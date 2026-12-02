@@ -1,4 +1,5 @@
-/* =====================================================================
+/* 版 12/2-1: 記入例を「川村 理絵」に
+    =====================================================================
    記録者(管理者)と記録日を、すべての記録に残すための共通部品(2026/10)
    使い方: RecBy.install(db, [ { modal:"#xxxModalOverlay", before:".modal-actions", cols:["コレクション名"], idInput:"#xxxEditId" }, … ])
      modal    … 入力画面(モーダル)のいちばん外側
@@ -98,7 +99,7 @@
       if (!c.useInput){
         const box = document.createElement("div"); box.className = "recby";
         box.innerHTML = '<label style="display:block;font-size:13px;font-weight:700;color:#1e3a5f;margin:10px 0 4px;">記録者（管理者） <span style="background:#fee2e2;color:#b91c1c;border-radius:4px;padding:0 6px;font-size:11px;">必須</span></label>'+
-          '<input class="recby-in" type="text" placeholder="例: 関根 理絵" autocomplete="name" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px;">'+
+          '<input class="recby-in" type="text" placeholder="例: 川村 理絵" autocomplete="name" style="width:100%;box-sizing:border-box;padding:9px 10px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px;">'+
           '<div class="recby-last" style="font-size:12px;color:#475569;margin-top:4px;"></div>';
         const before = c.before ? root.querySelector(c.before) : null;
         if (before && before.parentNode) before.parentNode.insertBefore(box, before); else (root.querySelector(".modal") || root).appendChild(box);

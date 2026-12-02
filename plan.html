@@ -55,7 +55,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>ISOの計画・リスク<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1>ISOの計画・リスク<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div class="tabs" id="tabs"></div>
@@ -601,7 +601,7 @@ const REC_APPROVE = ["comms","nearMiss","zoneReport","auditCheck","extAudit","ch
    計画書などの表まるごとの承認(この下の approvalCard)だけ残す */
 let apv = {};
 db.collection("isoSettings").doc("approvals").onSnapshot(s => { apv = s.exists ? s.data() : {}; render(); }, () => {});
-function apName(role){ const def = (window.RecBy && RecBy.getName()) || ""; const v = prompt(role+"の名前（例: 環境管理責任者 関根理絵／代表取締役 関根健巳）", def); return v === null ? null : v.trim(); }
+function apName(role){ const def = (window.RecBy && RecBy.getName()) || ""; const v = prompt(role+"の名前（例: 環境管理責任者 川村理絵／代表取締役 関根健巳）", def); return v === null ? null : v.trim(); }
 function lastEdit(list){ return list.reduce((m, r) => { const d = r.recDate || (r.updatedAt && r.updatedAt.toDate ? (d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(r.updatedAt.toDate()) : ""); return d > m.d ? { d, by:r.recBy || "" } : m; }, { d:"", by:"" }); }
 function approvalCard(reg, list){
   if (REC_APPROVE.includes(reg.key) || !list.length) return "";

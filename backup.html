@@ -14,7 +14,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>バックアップ（記録をまとめて保存）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1>
+  <div><h1>バックアップ（記録をまとめて保存）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
   <div class="sub">ISO管理の記録を全部、1つのファイル（ZIP）にしてパソコンに保存します。月に1回と、審査の前に取っておくと安心です</div></div>
 </header>
 <div class="wrap">
@@ -26,7 +26,7 @@
       ・<b>backup.json</b>：全部の記録をそのまま。万一のときに元に戻す用（戻すときはClaudeに渡せば戻せます）<br>
       保存したZIPは、会社のパソコンやUSBなど、<b>このアプリとは別の場所</b>に置いてください。</div>
     <label style="display:flex;gap:6px;align-items:center;font-weight:normal;margin:0 0 10px;"><input type="checkbox" id="withFiles" style="width:auto;"> PDF・写真の中身も入れる（ファイルが大きくなり、時間がかかります。年に1回くらいでOK）</label>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><label for="by" style="margin:0;font-weight:700;color:var(--navy);">取った人</label><input id="by" style="width:auto;" placeholder="例: 関根 理絵">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><label for="by" style="margin:0;font-weight:700;color:var(--navy);">取った人</label><input id="by" style="width:auto;" placeholder="例: 川村 理絵">
       <button class="btn pri big" id="goBtn" onclick="run()">💾 バックアップを取る</button></div>
     <div class="note" id="last" style="margin-top:8px;"></div>
   </div>
