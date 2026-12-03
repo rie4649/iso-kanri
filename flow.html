@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISOの流れ | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  /* 版 12/2-1: ISO14001の流れ(①〜⑦の輪)。押すとそのページへ。今月やることを色で出す */
+  .now { background:#fff7ed; border:2px solid #fdba74; border-radius:12px; padding:12px 14px; margin-bottom:14px; }
+  .now h2 { margin:0 0 6px; font-size:17px; color:#9a3412; }
+  .now ul { margin:0; padding-left:1.2em; line-height:1.9; font-size:15px; }
+  .now a { color:#9a3412; font-weight:700; }
+  .ring { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+  .step { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; position:relative; }
+  .step.on { border-color:#f97316; box-shadow:0 0 0 3px #fed7aa; }
+  .step .n { display:inline-flex; width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; align-items:center; justify-content:center; font-weight:900; font-size:17px; margin-right:8px; flex:none; }
+  .step.on .n { background:#f97316; }
+  .step .hd { display:flex; align-items:center; flex-wrap:wrap; gap:4px 0; }
+  .step .ttl { font-size:18px; font-weight:900; color:var(--navy); }
+  .step .when { margin-left:auto; font-size:12px; color:#64748b; background:#f1f5f9; border-radius:999px; padding:3px 10px; }
+  .step.on .when { background:#ffedd5; color:#9a3412; font-weight:700; }
+  .step .what { font-size:14px; color:#334155; margin:6px 0 8px 42px; line-height:1.7; }
+  .step .ex { font-size:13px; color:#0f766e; background:#f0fdfa; border-left:3px solid #14b8a6; padding:4px 8px; margin:0 0 8px 42px; border-radius:0 6px 6px 0; }
+  .links { display:flex; flex-wrap:wrap; gap:6px; margin-left:42px; }
+  .links button { border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; text-align:left; }
+  .links button:hover { border-color:var(--navy); background:#eef3fb; }
+  .links button small { display:block; font-size:11px; color:#64748b; }
+  .arrow { text-align:center; color:#94a3b8; font-size:22px; line-height:1; margin:4px 0; }
+  .loop { text-align:center; margin:8px 0 4px; font-size:14px; color:var(--navy); font-weight:700; background:#eef3fb; border-radius:10px; padding:8px; }
+  .pdca { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; font-size:13px; }
+  .pdca span { border-radius:999px; padding:4px 10px; background:#e2e8f0; color:#1e3a5f; font-weight:700; }
+  @media (max-width:600px){ .step .what, .step .ex, .links { margin-left:0; } .step .when { margin-left:42px; } }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>🔄 ISOの流れ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
+  <div class="sub">ISO14001は ①〜⑦ を1年かけて1周して、また①にもどる輪です。迷ったら、ここから入ってください</div></div>
+</header>
+<div class="wrap">
+  <div class="now" id="now"></div>
+  <div class="pdca"><span>計画（①〜③）</span><span>実行（④）</span><span>点検（⑤⑥）</span><span>改善（⑦）</span></div>
+  <div class="ring" id="ring"></div>
+  <div class="note" style="margin-top:14px;">年度は 8月〜翌7月です。オレンジ色の段が、今月やることのある段です。ボタンを押すと、ISO管理のそのページが開きます。<br>アプリどうしのつながりは <a href="https://rie4649.github.io/sekine-store/connections.html">🔗 つながりマップ</a> で見られます。</div>
+</div>
+<script>
+/* months: その段の仕事がある月(1〜12)。"毎月" はいつも */
+const STEPS = [
+  { n:"①", ttl:"調べる・洗い出す", when:"8月", m:[8],
+    what:"仕事が環境にどんな影響を与えるか（環境側面）、守る法律、まわりの人の期待、リスクと機会を洗い出す。",
+    ex:"例）センダライ粉がたくさん出る → 資源にもどすことが大事",
+    links:[["plan:aspects","環境側面","8月に見直す"],["volumes","産廃・非鉄の量（環境側面調査記録）","8月・去年度の量"],["horei","法規制の一覧",""],["plan:issues","会社の状況・課題",""],["plan:risks","リスクと機会",""]] },
+  { n:"②", ttl:"目標を決める", when:"7〜8月", m:[7, 8],
+    what:"大事なもの（著しい環境側面）から、1年の目標と活動計画を決める。",
+    ex:"例）ブリケット化率を3年平均80%に（SDGs目標12）",
+    links:[["plan:objectives","環境目標・活動計画",""],["sdgs","SDGsの目標と進み具合",""],["plan:sigAspects","著しい環境側面",""]] },
+  { n:"③", ttl:"準備する（人・教育・文書）", when:"8月・年間", m:[8],
+    what:"だれが何をするか決めて、教育をして、手順書などの文書をそろえる。",
+    ex:"例）8月の自覚教育で、全員に環境方針と自分の仕事の影響を伝える",
+    links:[["plan:roles","役割・責任と権限",""],["plan:trainPlan","年間の教育訓練計画","8月"],["jikaku","自覚教育（全社員）","8月"],["docs","EMS文書管理",""],["manualbook","環境マニュアル",""]] },
+  { n:"④", ttl:"やる・記録する", when:"毎月", m:"all",
+    what:"決めたとおりに仕事をして、記録を残す。何かあったら（事故・苦情・ヒヤリ）すぐ記録する。",
+    ex:"例）毎日ブリケットを作る・点検ラクラクで点検・マニフェストを出す",
+    links:[["lifeline","ライフライン（電気・ガス・水道）","毎月"],["diesel","軽油・CO₂","毎月"],["noiseCheck","騒音チェック","毎月"],["https://rie4649.github.io/tenken-rakuraku/","点検ラクラク","毎日"],["ttest","緊急事態の訓練","11月"],["plan:nearMiss","ヒヤリハット","何かあったとき"],["plan:comms","苦情・問い合わせ","何かあったとき"],["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit","電子マニフェスト",""],["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit","紙マニフェスト",""]] },
+  { n:"⑤", ttl:"測る", when:"毎月・8月", m:"all",
+    what:"数字で結果を見る。目標に近づいているか、量がどう変わったか。",
+    ex:"例）2025年度のブリケット化率 61.2%、3年平均 58.6%",
+    links:[["trends","毎月の記録の年間まとめ",""],["volumes:非鉄・金属","非鉄・金属インプット・ブリケット化率","8月"],["lifeline","ライフラインの年間の一覧",""],["waterTest","水質検査","年1回"]] },
+  { n:"⑥", ttl:"確かめる", when:"9〜2月・1月末", m:[9, 10, 11, 12, 1, 2],
+    what:"ルールや法律を守れているか、決めたとおりにできているかを、社内の目で確かめる。",
+    ex:"例）内部監査で「ブリケットの記録はとれているか」を確認",
+    links:[["audit","内部監査","9月計画・10〜2月"],["plan:legal","法令の順守評価","年1回"],["plan:objectives","目標の半期の評価","1月末"],["kiroku","不適合・是正処置",""]] },
+  { n:"⑦", ttl:"社長と見直す", when:"7月", m:[7],
+    what:"1年の結果を社長に報告して、次の年に何を変えるか決める。ここで決めたことが、次の①・②になる。",
+    ex:"例）「まだ58.6%。来年はブリケットの機械の動かし方を見直す」",
+    links:[["plan:review","マネジメントレビュー（資料を自動で作る）","年1回"],["summary","年間サマリー",""],["docs","文書・活動計画の見直し","7月"],["plan:minutes","環境管理会議の議事録","年7〜8回"]] }
+];
+const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const mon = new Date().getMonth() + 1;
+const isOn = s => s.m === "all" ? false : s.m.includes(mon);   // 毎月の段は色をつけない(いつもなので)
+function go(k){
+  if (/^https?:/.test(k)) { window.open(k, "_blank"); return; }
+  // 別のページになっているものは直接開く(ISO管理のトップを通らないので速い・読み取りも少ない)
+  if (k.startsWith("plan:")) { location.href = "plan.html#" + k.slice(5); return; }
+  if (k.startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(k.slice(8)); return; }
+  const PAGES = { volumes:"volumes.html", trends:"trends.html", audit:"audit.html", jikaku:"jikaku.html", horei:"horei.html", kiroku:"kiroku.html", summary:"summary.html", docs:"docs.html" };
+  if (PAGES[k]) { location.href = PAGES[k]; return; }
+  location.href = "index.html#sec=" + encodeURIComponent(k);
+}
+document.getElementById("ring").innerHTML = STEPS.map((s, i) =>
+  '<div class="step'+(isOn(s) ? ' on' : '')+'"><div class="hd"><span class="n">'+s.n.replace(/[①-⑦]/, c => "①②③④⑤⑥⑦".indexOf(c) + 1)+'</span><span class="ttl">'+esc(s.ttl)+'</span><span class="when">'+esc(s.when)+(isOn(s) ? '　← 今月' : '')+'</span></div>'+
+  '<div class="what">'+esc(s.what)+'</div><div class="ex">'+esc(s.ex)+'</div>'+
+  '<div class="links">'+s.links.map(([k, n, w]) => '<button onclick="go(\''+esc(k)+'\')">'+esc(n)+(/^https?:/.test(k) ? ' ↗' : '')+(w ? '<small>'+esc(w)+'</small>' : '')+'</button>').join("")+'</div></div>'+
+  (i < STEPS.length - 1 ? '<div class="arrow">▼</div>' : '<div class="loop">🔄 ⑦で決めたことを持って、また ① へ（次の年度）</div>')).join("");
+/* 今月やること */
+const nowItems = [];
+STEPS.forEach(s => s.links.forEach(([k, n, w]) => {
+  const ms = [];
+  if (/毎月|毎日/.test(w)) ms.push(mon);
+  (w.match(/(\d+)月/g) || []).forEach(x => ms.push(Number(x)));
+  const r = w.match(/(\d+)〜(\d+)月/); if (r){ let a = +r[1], b = +r[2]; for (let x = a; ; x = x % 12 + 1){ ms.push(x); if (x === b) break; } }
+  if (ms.includes(mon) && !nowItems.some(x => x[0] === k)) nowItems.push([k, n, w, s.n]);
+}));
+document.getElementById("now").innerHTML = '<h2>📅 '+mon+'月にやること</h2>'+(nowItems.length ? '<ul>'+nowItems.map(([k, n, w, sn]) =>
+  '<li><a href="javascript:void(0)" onclick="go(\''+esc(k)+'\')">'+esc(n)+'</a>　<span style="color:#64748b;font-size:13px;">'+esc(sn)+'・'+esc(w)+'</span></li>').join("")+'</ul>' : '<div>決まった仕事はありません。毎月の記録だけ続けてください。</div>');
+</script>
+</body>
+</html>

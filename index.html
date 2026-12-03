@@ -24,7 +24,7 @@
 <script src="diesel-2025.js"></script>
 <script>
 /* ===== Firebase読み取り節約(通信の自動休止・再開) 2026-10 =====
-   ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が5分続いたら、リアルタイム監視を止めます
+   ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が30分続いたら、リアルタイム監視を止めます
      → 画面に戻ると自動で再開します
    ・夜間(19時〜翌6時)は、30分さわらなければ休止します(モニター出しっぱなし対策)
      → 画面をタップすると再開、朝6時には自動で再開します
@@ -33,7 +33,7 @@
   if(!window.firebase || !firebase.firestore) return;
   var NIGHT_FROM = 19;              // 夜間休止の開始(時)
   var NIGHT_TO   = 6;               // 夜間休止の終了(時)
-  var HIDDEN_WAIT = 5*60*1000;      // 見えなくなってから休止するまで(5分)
+  var HIDDEN_WAIT = 30*60*1000;      // 見えなくなってから休止するまで(30分・12/2: 5分だと戻るたびに全部を読み直して無料枠を使うので長くした)
   var NIGHT_IDLE  = 30*60*1000;     // 夜間、さわらずに休止するまで(30分)
 
   var subs = [], paused = false, reason = '', hiddenTimer = null, lastInput = Date.now(), overlay = null;
@@ -483,7 +483,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-2</span></h1>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
   <div class="section-header-bar" id="sectionHeaderBar" style="display:none;">
@@ -6109,7 +6109,7 @@ const FIND_TOPICS = [
     ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"], ["survey", "委託先調査票の回答", "取引先から届いたとき"],
     ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
   ["iso", "📘", "ISOのしくみ", "マニュアル・計画・監査・レビュー", [
-    ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
+    ["flow", "🔄 ISOの流れ（迷ったらここ）", "①〜⑦の輪・今月やること"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
     ["plan", "ISOの計画", "課題・利害関係者・環境側面・リスク・目標"], ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
     ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "外部審査の指摘と対応", ""], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
     ["plan:changes", "変更管理", "何かが変わったとき"], ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", ""], ["summary", "📊 年間サマリー", ""]]],
@@ -6138,7 +6138,7 @@ function renderHomeMenu() {
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["library", "📥 写真・書類を入れる", 1], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
+  const quick = [["flow", "🔄 ISOの流れ（迷ったらここ）", 1], ["library", "📥 写真・書類を入れる", 1], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
   document.getElementById("homeMenu").innerHTML =
     `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
       `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
@@ -6195,6 +6195,7 @@ function renderHomeNow() { renderTodoTabs(); }
 
 window.openSection = function(sec) {
   if (sec === "show") { location.href = "show.html"; return; }
+  if (sec === "flow") { location.href = "flow.html"; return; }
   if (sec === "shokaki") { location.href = "shokaki.html"; return; }
   if (sec === "photos") { location.href = "photos.html"; return; }
   if (sec === "plan") { location.href = "plan.html"; return; }

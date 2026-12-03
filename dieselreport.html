@@ -45,7 +45,7 @@
 <body>
 
 <header>
-  <h1>📊 軽油使用量・CO2 分析報告書<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1>
+  <h1>📊 軽油使用量・CO2 分析報告書<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
   <div class="sub">毎月の⛽入力から、前年度と同じ形の報告書を自動で作ります</div>
 </header>
 
@@ -64,7 +64,7 @@
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script>
 /* ===== Firebase読み取り節約(通信の自動休止・再開) 2026-10 =====
-   ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が5分続いたら、リアルタイム監視を止めます
+   ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が30分続いたら、リアルタイム監視を止めます
      → 画面に戻ると自動で再開します
    ・夜間(19時〜翌6時)は、30分さわらなければ休止します(モニター出しっぱなし対策)
      → 画面をタップすると再開、朝6時には自動で再開します
@@ -73,7 +73,7 @@
   if(!window.firebase || !firebase.firestore) return;
   var NIGHT_FROM = 19;              // 夜間休止の開始(時)
   var NIGHT_TO   = 6;               // 夜間休止の終了(時)
-  var HIDDEN_WAIT = 5*60*1000;      // 見えなくなってから休止するまで(5分)
+  var HIDDEN_WAIT = 30*60*1000;      // 見えなくなってから休止するまで(30分・12/2: 5分だと戻るたびに全部を読み直して無料枠を使うので長くした)
   var NIGHT_IDLE  = 30*60*1000;     // 夜間、さわらずに休止するまで(30分)
 
   var subs = [], paused = false, reason = '', hiddenTimer = null, lastInput = Date.now(), overlay = null;

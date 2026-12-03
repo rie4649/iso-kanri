@@ -331,8 +331,10 @@ function toast(m){ const t = document.getElementById("toast"); t.textContent = m
 /* ---------- 読み込み(1回だけ) ---------- */
 const cache = {}, loaded = {};
 let touched = new Set();   // いま描いているページで使ったデータ
-function col(name){ touched.add(name); return cache[name] || (cache[name] = db.collection(name).get().then(s => (loaded[name] = s.docs.map(d => ({ id:d.id, ...d.data() })))).catch(e => { console.error(name, e); return (loaded[name] = []); })); }
-function docGet(c, id){ const k = c+"/"+id; touched.add(k); return cache[k] || (cache[k] = db.collection(c).doc(id).get().then(d => { loaded[k] = d.exists ? [d.data()] : []; return d.exists ? d.data() : null; }).catch(() => { loaded[k] = []; return null; })); }
+/* 版 12/2-1: 20秒たっても返ってこないときは、あきらめて「もう一度読み込む」を出す(ずっと「読み込み中」で止まらないように) */
+function withTO(p, name){ let t; return Promise.race([p, new Promise((_, ng) => { t = setTimeout(() => { const e = new Error("時間がかかっています。電波のよい所で「もう一度読み込む」を押してください"); e.timeout = true; ng(e); }, 20000); })]).finally(() => clearTimeout(t)); }
+function col(name){ touched.add(name); return cache[name] || (cache[name] = withTO(db.collection(name).get(), name).then(s => (loaded[name] = s.docs.map(d => ({ id:d.id, ...d.data() })))).catch(e => { console.error(name, e); if (e && e.timeout){ delete cache[name]; throw e; } return (loaded[name] = []); })); }
+function docGet(c, id){ const k = c+"/"+id; touched.add(k); return cache[k] || (cache[k] = withTO(db.collection(c).doc(id).get(), k).then(d => { loaded[k] = d.exists ? [d.data()] : []; return d.exists ? d.data() : null; }).catch(e => { if (e && e.timeout){ delete cache[k]; throw e; } loaded[k] = []; return null; })); }
 function tsOf(v){ if (!v) return ""; if (typeof v.toDate === "function"){ const d = v.toDate(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); } if (typeof v === "number"){ const d = new Date(v); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); } return /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? String(v).slice(0,10) : ""; }
 const IGNORE_LAST = new Set(["sectionPurposes","eventMarks","activityTypes","isoKyokaSettings/groupOrder"]);
 function lastUpdated(){
@@ -506,7 +508,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 11/19-2</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/2-1</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -1008,6 +1010,21 @@ async function renderReg(p){
         hk.map(r => { const [t, c] = PermitSync.state(r); return '<div style="margin-top:6px;">'+esc([r.area, r.kind].filter(Boolean).join(" ") || r.label)+(r.num ? '　'+esc(r.num) : '')+(r.exp ? '　有効期限 '+fd(r.exp) : '')+
           ' <span class="badge '+({ ok:"b-ok", wa:"b-wn", ng:"b-ng", gr:"b-gr" })[c]+'">'+esc(t)+'</span>'+(r.pdf ? ' <button class="openBtn" onclick="openChunked(\'isoKyokaChunks\',\''+r.pdf.id+'\',\''+esc(r.pdf.fileType||"application/pdf")+'\',\''+esc(String(r.label||r.kind||"許可証").replace(/'/g,""))+'\')">📄 検査証</button>' : '')+'</div>'; }).join("")+'</div>';
     } catch(e){ console.error(e); }
+  }
+  /* 版 12/2-1: 役割・責任と権限がまだ空のときも、環境マニュアル5.3の表を見せる(担当者は組織図・名簿から自動で入れる) */
+  if (!list.length && R.key === "roles"){
+    let o = null, ros = [];
+    try { [o, ros] = await Promise.all([docGet("companyInfo", "orgChart"), col("isoRoster")]); } catch(e){ console.error(e); }
+    const t0 = todayYmd(), act = (ros || []).filter(r => r.name && !(r.leaveDate && r.leaveDate < t0));
+    const flat = ((o && o.upper) || []).flatMap(lv => Array.isArray(lv) ? lv : String(lv).split("・")).map(x => String(x).trim()).filter(Boolean);
+    const findP = role => { const base = role.replace(/[（(].*?[)）]/g, "").trim();
+      const r = act.find(x => String(x.title || "").includes(base) || String(x.memo || "").includes(base)); if (r) return r.name;
+      const e = flat.find(x => x.includes(base) && x.replace(base, "").trim()); return e ? e.replace(base, "").replace(/^[\s:：・]+/, "").trim() : ""; };
+    list = R.examples.map((ex, i) => ({ ...ex, person: ex.person || findP(ex.role) || "（まだ決まっていません）", createdMs:i }));
+    pdb += '<div class="purpose" style="margin-bottom:10px;border:2px dashed #93c5fd;background:#eff6ff;"><b>📘 環境マニュアル 5.3「責任と権限」の表です</b>　'+
+      'まだISO管理で確定していないので、マニュアルの表と、組織図・従業員名簿にある名前を出しています。'+
+      '<div style="margin-top:8px;"><a class="openBtn" href="plan.html#roles" target="_top">✏️ ISO管理で担当者を確定する</a></div></div>';
+    touched = new Set();   // まだ入力がないので「最終入力」の日付は出さない
   }
   if (!list.length && R.key === "calib") return await head(p, sub) + pdb + (pdb.includes("トラックスケール") ? '' : empty("まだ登録がありません")) +
     '<div class="purpose" style="margin-top:12px;"><b>このページに載せるもの</b>　測定に使う機器が正しく測れるかの確認です。水質は外部の検査機関（計量証明事業者）が測定しています。</div>';
@@ -2051,8 +2068,8 @@ window.addEventListener("resize", fitBar); window.addEventListener("load", fitBa
 let hiddenAt = 0;
 function refreshData(){ Object.keys(cache).forEach(k => delete cache[k]); purposes = null; if (typeof ContractStats !== "undefined") ContractStats.reset();
   if (!document.getElementById("fileViewer")){ const y = window.scrollY; show(cur).then(() => window.scrollTo({ top:y })); } }
-// 別のタブ(ISO管理など)に行って30秒以上たってから戻ったときだけ読み直す(押した瞬間に描き直されてボタンがずれないように)
-document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 30000){ hiddenAt = 0; refreshData(); } });
+// 別のタブ(ISO管理など)に行って10分以上たってから戻ったときだけ読み直す(版 12/2-1: 30秒だと戻るたびに全部を読み直して無料枠を使うので10分に)
+document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 600000){ hiddenAt = 0; refreshData(); } });
 function step(d){ go(cur + d); }
 /* ===== スタック連動（版 11/15-1）=====
    ロボット「スタック」が「◯◯を開いて」「次」と言うと、このページが切り替わり、表示した中身の文字をスタックに渡す。
