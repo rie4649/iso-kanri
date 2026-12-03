@@ -483,7 +483,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-2</span></h1>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
   <div class="section-header-bar" id="sectionHeaderBar" style="display:none;">
@@ -2952,7 +2952,7 @@ async function maybeImportDiesel2024() {
     }
   } catch (err) { console.error("2024年度データ登録エラー", err); }
 }
-/* 版 12/3-1: 2025年度の宇佐美の分で「3」になっていたのは 340号(長野100は5488)。1回だけ全部の月を「5488」に直す */
+/* 版 12/3-2: 2025年度の宇佐美の分で「3」になっていたのは 340号(長野100は5488)。1回だけ全部の月を「5488」に直す */
 let dieselFix3Tried = false;
 async function fixDiesel3Once(){
   if (dieselFix3Tried || !allDieselRecords.length) return; dieselFix3Tried = true;
@@ -3621,8 +3621,10 @@ function renderLifelineList() {
     }).join("");
 
     let co2Yoy = "";
+    // 版 12/3-2: 前の年にも記録がある種類どうしでくらべる(電気のように去年の記録がないものを入れると、何万%にもなってしまうので)
+    const cmpCo2Kg = Object.entries(byType).reduce((sum, [name, usage]) => { const info = lifelineTypeInfo(name); return sum + (prevByType[name] !== undefined && info ? usage * (info.co2Factor||0) : 0); }, 0);
     if (prevTotalCo2Kg > 0) {
-      const pct = ((totalCo2Kg - prevTotalCo2Kg) / prevTotalCo2Kg) * 100;
+      const pct = ((cmpCo2Kg - prevTotalCo2Kg) / prevTotalCo2Kg) * 100;
       const color = pct > 0 ? "#b91c1c" : "#15803d";
       co2Yoy = `　<span style="color:${color};">前年同期比 ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%</span>`;
     }
@@ -3776,6 +3778,22 @@ function llTrendHtml(curFy, curYm){
   const auto = LL_KEYS.map(([k, n, u]) => { const L = fys.filter(f => full(f, k)); if (L.length < 2) return "";
     const pk = L.reduce((a, f) => V[f][k].v > V[a][k].v ? f : a, L[0]), lastF = L[L.length-1], prevF = L[L.length-2], d = (V[lastF][k].v - V[prevF][k].v) / V[prevF][k].v * 100;
     return '・'+n+'：いちばん多かったのは '+pk+'（'+fmt(V[pk][k].v)+u+'）。直近の '+lastF+' は前年度より '+(d >= 0 ? '+' : '')+d.toFixed(1)+'%'+(d <= -5 ? '（目標の5％削減を達成）' : d < 0 ? '（減ったが5％には届かず）' : '（増えた）'); }).filter(Boolean);
+  // 版 12/3-2: まとめの文も数字から自動で(目標の達成・今年度の途中経過・これからやること)
+  const LL_ACT = { gas:"給湯・暖房の使い方を見直す", elec:"使っていない照明・空調を消す声かけと、設備を替えるときは省エネ型を選ぶ", water:"洗車・散水の水の使い方と、水漏れがないかを点検する" };
+  const lastAll = [...fys].filter(f => f < curFy).reverse().find(f => LL_KEYS.some(([k]) => full(f, k)));
+  const sum2 = [];
+  if (lastAll){
+    const res = LL_KEYS.map(([k, n]) => { const p = fys[fys.indexOf(lastAll) - 1]; if (!full(lastAll, k) || !p || !full(p, k)) return null; const d = (V[lastAll][k].v - V[p][k].v) / V[p][k].v * 100; return { k, n, d }; }).filter(Boolean);
+    if (res.length){ const ok = res.filter(x => x.d <= -5);
+      sum2.push('・まとめ：'+lastAll+' 年度は、'+res.length+'項目のうち '+ok.length+'項目で目標（前年比5％削減）を達成'+(ok.length ? '（'+ok.map(x => x.n).join('・')+'）' : '')+'。');
+      res.filter(x => x.d > -5).forEach(x => sum2.push('・'+x.n+'は目標に届かなかったので、'+LL_ACT[x.k]+'。')); }
+  }
+  if (V[curFy]){ const S = llSum(), types = llTypeOrder(), ms = llMonthsOf(curFy), pf = (([a2, b2]) => (a2-1)+"-"+(b2-1))(curFy.split("-").map(Number)), pms = llMonthsOf(pf);
+    const pr = LL_KEYS.map(([k, n, u, re]) => { const nm = types.find(t => re.test(t)); if (!nm) return null; let a = 0, b = 0, c = 0, okb = true;
+      ms.forEach((m, i) => { const x = (S[m] || {})[nm]; if (x){ a += x.v; c++; const px = (S[pms[i]] || {})[nm]; if (px) b += px.v; else okb = false; } });
+      return c && okb && b ? n+' '+((a - b) / b * 100 >= 0 ? '+' : '')+((a - b) / b * 100).toFixed(1)+'%' : null; }).filter(Boolean);
+    if (pr.length) sum2.push('・今年度（'+curFy+'）の途中経過（前年の同じ月とくらべて）：'+pr.join('・')+'。'); }
+  auto.push(...sum2);
   h += '<div style="margin-top:12px;font-weight:800;color:#854d0e;">📝 傾向と考察</div>'+
     (auto.length ? '<div style="font-size:13px;color:#0f766e;line-height:1.7;margin:4px 2px;">'+auto.map(escapeHtml).join("<br>")+'<div style="font-size:11px;color:#94a3b8;">↑ 数字から自動で出しています</div></div>' : '')+
     '<div contenteditable="plaintext-only" id="llNote" onblur="llSaveNote(this.textContent)" style="white-space:pre-wrap;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.8;min-height:60px;outline:none;">'+escapeHtml(((llYearly || {})._note || {}).text || "")+'</div>'+
