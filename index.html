@@ -483,7 +483,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-1</span></h1>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
   <div class="section-header-bar" id="sectionHeaderBar" style="display:none;">
@@ -2952,11 +2952,39 @@ async function maybeImportDiesel2024() {
     }
   } catch (err) { console.error("2024年度データ登録エラー", err); }
 }
+/* 版 12/3-1: 2025年度の宇佐美の分で「3」になっていたのは 340号(長野100は5488)。1回だけ全部の月を「5488」に直す */
+let dieselFix3Tried = false;
+async function fixDiesel3Once(){
+  if (dieselFix3Tried || !allDieselRecords.length) return; dieselFix3Tried = true;
+  try {
+    const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+    if (f.exists && f.data().diesel3to5488) return;
+    const b = db.batch(); let n = 0;
+    allDieselRecords.forEach(r => {
+      if (!(r.vehicles || []).some(v => String(v.name || "").trim() === "3")) return;
+      b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(r.id), { vehicles: r.vehicles.map(v => String(v.name || "").trim() === "3" ? { ...v, name:"5488" } : v), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      n++;
+    });
+    b.set(fr, { diesel3to5488: true }, { merge: true });
+    await b.commit();
+    if (n) { const t = document.createElement("div"); t.textContent = "軽油の「3」を 5488（340号）に直しました（"+n+"か月分）"; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px;"; document.body.appendChild(t); setTimeout(() => t.remove(), 5000); }
+  } catch(e){ console.error("軽油の3を直せませんでした", e); dieselFix3Tried = false; }
+}
+/* 車番(ナンバーの数字)から、マスタ管理の愛称を探す */
+function dieselNick(name){
+  const k = String(name || "").normalize("NFKC").trim(); if (!/^\d+$/.test(k)) return "";
+  const v = (allMasterVehicles || []).find(x => { const m = String(x.number || "").normalize("NFKC").replace(/\s/g, "").match(/(\d+)$/); return m && m[1] === k; });
+  const nk = v && String(v.nickname || "").trim();
+  return nk && nk !== k ? nk : "";
+}
+function dieselNameHtml(name){ const nk = dieselNick(name); return escapeHtml(name) + (nk ? ' <span style="color:#0369a1;font-weight:700;font-size:.92em;">'+escapeHtml(nk)+'</span>' : ''); }
+function dieselNameText(name){ const nk = dieselNick(name); return name + (nk ? "（"+nk+"）" : ""); }
 function subscribeDieselRecords() {
   db.collection(DIESEL_RECORD_COLLECTION).onSnapshot(snapshot => {
     allDieselRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     renderDieselList();
     maybeImportDiesel2024();
+    fixDiesel3Once();
   }, err => {
     document.getElementById("dieselListContainer").innerHTML = `<div class="empty-state">読み込みエラー: ${err.message}</div>`;
   });
@@ -3161,7 +3189,7 @@ function buildDieselMonthMatrix(r) {
       return `<td>${dieselFmtL(val)}</td>`;
     }).join("");
     grand += rowTotal;
-    html += `<tr><td>${escapeHtml(name)}</td>${cells}<td class="coltotal">${dieselFmtL(rowTotal)}</td></tr>`;
+    html += `<tr><td style="white-space:nowrap;">${dieselNameHtml(name)}</td>${cells}<td class="coltotal">${dieselFmtL(rowTotal)}</td></tr>`;
   });
   html += `<tr class="total-row"><td>合計</td>${stands.map(s => `<td>${dieselFmtL(standTotals[s]||0)}</td>`).join("")}<td class="coltotal">${dieselFmtL(grand)}</td></tr>`;
   html += `</tbody></table></div>`;
@@ -3199,7 +3227,7 @@ function buildDieselYearMatrix(records) {
       return `<td>${dieselFmtL(val)}</td>`;
     }).join("");
     grand += rowTotal;
-    html += `<tr><td>${escapeHtml(name)}</td>${cells}<td class="coltotal">${dieselFmtL(rowTotal)}</td></tr>`;
+    html += `<tr><td style="white-space:nowrap;">${dieselNameHtml(name)}</td>${cells}<td class="coltotal">${dieselFmtL(rowTotal)}</td></tr>`;
   });
   html += `<tr class="total-row"><td>月合計</td>${DIESEL_FY_MONTHS.map(m => `<td>${dieselFmtL(monthTotals[m]||0)}</td>`).join("")}<td class="coltotal">${dieselFmtL(grand)}</td></tr>`;
   html += `</tbody></table></div>`;
@@ -3225,7 +3253,7 @@ window.exportDieselYearMatrixJpeg = function(y) {
       return dieselFmtL(val);
     });
     grand += rowTotal;
-    return [escapeHtml(name), ...cells, dieselFmtL(rowTotal)];
+    return [escapeHtml(dieselNameText(name)), ...cells, dieselFmtL(rowTotal)];
   });
   rows.push(["月合計", ...DIESEL_FY_MONTHS.map(m => dieselFmtL(monthTotals[m]||0)), dieselFmtL(grand)]);
   exportTableAsJpeg(`軽油使用量 年間票 ${y}年度(${y}.8〜${+y+1}.7)`, ["車両", ...DIESEL_FY_MONTHS.map(m => m+"月"), "合計"], rows, `軽油年間票${y}年度`);
@@ -3312,7 +3340,7 @@ function renderDieselList() {
         <div class="event-card" style="border-left-color:#15803d;">
           <div class="event-title" style="font-size:13px;">使用量 上位車両</div>
           <div class="water-test-card-items">
-            ${top5.map(([name,liters]) => `<div class="water-test-item-line"><span>${escapeHtml(name)}</span><span>${liters.toLocaleString()} L</span></div>`).join("")}
+            ${top5.map(([name,liters]) => `<div class="water-test-item-line"><span>${dieselNameHtml(name)}</span><span>${liters.toLocaleString()} L</span></div>`).join("")}
           </div>
         </div>
       ` : ""}
@@ -3320,7 +3348,7 @@ function renderDieselList() {
         <div class="event-card" style="border-left-color:#8b8b9e;">
           <div class="event-title" style="font-size:13px;">使用量 少ない車両</div>
           <div class="water-test-card-items">
-            ${bottom5.map(([name,liters]) => `<div class="water-test-item-line"><span>${escapeHtml(name)}</span><span>${liters.toLocaleString()} L</span></div>`).join("")}
+            ${bottom5.map(([name,liters]) => `<div class="water-test-item-line"><span>${dieselNameHtml(name)}</span><span>${liters.toLocaleString()} L</span></div>`).join("")}
           </div>
         </div>
       ` : ""}
