@@ -483,7 +483,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-3</span></h1>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
   <div class="section-header-bar" id="sectionHeaderBar" style="display:none;">
@@ -5861,6 +5861,7 @@ const FIND_INDEX = [
   ["新入社員 新人 入社 教育 研修 自覚 渡す書類", "🔰 新入社員研修", "newhire"],
   ["履歴 直した 消した 元に戻す 間違えた 変更履歴 だれが", "🕘 直した履歴", "edithist"],
   ["書類 置き場 PDF 入れる 保存 フォルダ 環境マニュアル 資料 ファイル", "📁 書類の置き場（PDF・写真を入れる）", "library"],
+  ["資料セット 新入社員 しおり 渡す 配る 会社案内 パンフレット 会社の資料 まとめて PDF 採用 見学", "📦 資料セット（新入社員・会社案内のPDF）", "kit"],
   ["CO2 二酸化炭素 排出量 温暖化 脱炭素", "🌍 CO₂排出量（会社全体・環境への取り組み）", "show"],
   ["教育訓練計画 年間計画 教育の計画 力量", "年間の教育訓練計画", "plan:trainPlan"],
   ["年間サマリー 年度 まとめ 1年 資料 集計", "📊 年間サマリー（年度のまとめ）", "summary"],
@@ -6104,8 +6105,8 @@ const CABINET = [   // [アイコン, 名前, 画面の一覧, 書類の置き�
   ["📋", "ISOの計画・ルール", [["manualbook", "📘 環境マニュアル（EMS-A-01）を読む", ""], ["plan", "ISOの計画（課題・利害関係者・環境側面・リスク・目標など）", ""], ["docs", "EMS文書管理（書類の一覧・原本PDF）", "監査の前は「ISOの要求と書類」タブ"], ["manual", "環境手順書", ""], ["plan:monitoring", "監視・測定の計画", ""], ["plan:distrib", "文書の配布記録", ""]], "plan"],
   ["📜", "許可・法令・届出", [["kyoka", "許可一覧", "許可証と有効期限"], ["permit", "許可の内容", "事業の範囲・積替え保管場所"], ["horei", "法規制一覧", "法改正のお知らせ"], ["reports", "届出・報告の期限一覧", "実績報告・定期検査など。期限が近いとホームに出る"]], "permit"],
   ["🏭", "委託先・行先", [["plan:vendors", "外部委託先の管理（取引先チェック）", ""], ["plan:routes", "産業廃棄物の行先経路（B-06）", ""], ["survey", "委託先調査票の回答", "取引先から届いたとき"]], "vendor"],
-  ["👥", "人・車両", [["skills", "力量（資格の一覧）", ""], ["vehlist", "車両の愛称一覧", "A4の半分で印刷"], ["plan:trainPlan", "年間の教育訓練計画", ""]], "people"],
-  ["🏢", "会社", [["company", "会社情報（沿革・組織図・環境方針）", ""], ["sdgs", "SDGs", ""]], "company"],
+  ["👥", "人・車両", [["skills", "力量（資格の一覧）", ""], ["vehlist", "車両の愛称一覧", "A4の半分で印刷"], ["kit", "📦 資料セット（新入社員）", "まとめて1つのPDF"], ["plan:trainPlan", "年間の教育訓練計画", ""]], "people"],
+  ["🏢", "会社", [["company", "会社情報（沿革・組織図・環境方針）", ""], ["kit:annai", "📦 会社案内セット（PDF）", "許可・設備・SDGsなどを1つに"], ["sdgs", "SDGs", ""]], "company"],
   ["🗂️", "その他", [], "other"]
 ];
 /* 2026/11/5：「🗂 さがす」= 何についてのことかで分けたカード(環境への取り組みの「ひと目で分かるまとめ」と同じ形)。
@@ -6119,7 +6120,7 @@ const FIND_TOPICS = [
     ["trends:comp", "🛠 圧縮機定期点検", "要修理の件数の推移"], ["trends:veh", "🔧 車両の不具合と修理", "報告件数の推移"],
     ["trends:freon", "❄️ フロン簡易点検", "異常の件数の推移"], ["trends:life", "💡 ライフライン（ガス・電気・水道）", "使用量の推移（くわしくはライフラインの年間の一覧）"]]],
   ["veh", "🚛", "車両・設備", "車両の一覧・写真・点検・車検・タイヤ", [
-    ["vehlist", "車両の愛称と車番の一覧", "新入社員に配る。A4の半分で印刷・項目を選べる", "p"], ["show:equip", "車両・設備の写真", "主な設備・車両（写真で見る）"],
+    ["vehlist", "車両の愛称と車番の一覧", "新入社員に配る。A4の半分で印刷・項目を選べる", "p"], ["kit", "📦 資料セット（新入社員・会社案内）", "選んだ資料を1つのPDFに", "p"], ["show:equip", "車両・設備の写真", "主な設備・車両（写真で見る）"],
     ["photos", "写真を入れる・直す（写真の記録）", "車両・設備・保管・掲示・現場"], ["plan:vehRepair", "車両の不具合と修理", "点検ラクラクの不具合報告から・月1回PDF"],
     ["https://rie4649.github.io/tenken-rakuraku/", "🚚 点検ラクラク（車両点検アプリ）", "QR点検・不具合報告・緊急連絡先"], ["show:tenkenNum", "車両点検の実績", "点検ラクラクの記録の数"],
     ["calendar", "車検の予定", "カレンダーの「車検」"], ["https://rie4649.github.io/sekine-tire/", "🛞 タイヤ管理", "別のアプリ"],
@@ -6139,7 +6140,7 @@ const FIND_TOPICS = [
   ["people", "👥", "人・教育", "名簿・資格・教育・新しい人", [
     ["company", "従業員名簿・組織図", "会社情報の中"], ["skills", "力量（資格の一覧）", ""], ["plan:roles", "役割・責任と権限", ""],
     ["plan:trainPlan", "年間の教育訓練計画", "8月"], ["safety", "教育訓練の記録", "講習・研修"], ["jikaku", "自覚教育（全社員）", "8月・資料の印刷も", "p"],
-    ["newhire", "🔰 新しい人が入った", "新入社員の研修"]]],
+    ["newhire", "🔰 新しい人が入った", "新入社員の研修"], ["kit", "📦 新入社員セット（渡す資料をPDFで）", "しおり・用語集・車両の愛称・安全のきまり…", "p"]]],
   ["law", "📜", "許可・法令", "許可証・法律・届出の期限", [
     ["kyoka", "許可一覧", "許可証と有効期限"], ["permit", "許可の内容", "事業の範囲・積替え保管場所"], ["horei", "法規制一覧", "法改正のお知らせ"],
     ["plan:legal", "法令の順守評価", "年1回"], ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」フォルダ"],
@@ -6254,6 +6255,7 @@ window.openSection = function(sec) {
   if (String(sec).startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(sec.slice(8)); return; }
   if (sec === "backup") { location.href = "backup.html"; return; }
   if (sec === "vehlist") { location.href = "vehicles-list.html"; return; }
+  if (sec === "kit" || sec === "kit:annai") { location.href = "kit.html" + (sec === "kit:annai" ? "#annai" : ""); return; }
   if (sec.startsWith("show:")) { location.href = "show.html#" + sec.slice(5); return; }
   if (sec === "cleanprint") { location.href = "clean.html#print"; return; }
   if (sec === "cleanzones") { location.href = "clean.html#zones"; return; }

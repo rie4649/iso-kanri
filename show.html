@@ -294,6 +294,8 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 <script src="permit-sync.js"></script>
 <script src="tenken-stats.js"></script>
 <script src="trends-core.js"></script>
+<script src="kit-items.js"></script>
+<script src="tk-lessons.js"></script>
 <script>
 /* =====================================================================
    環境への取り組み(旧 見せるモード。監査・視察・プロジェクター用)
@@ -508,7 +510,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/2-1</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/3-1</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -2130,7 +2132,7 @@ function doPrint(html){
   setTimeout(() => window.print(), 300);
 }
 /* 印刷の上に会社名・ページ名・印刷日 */
-function printHead(p){ const t = new Date(); return '<div style="display:flex;justify-content:space-between;font-size:10pt;color:#475569;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:8px;"><span>'+esc(COMPANY)+'　環境への取り組み　'+esc(p.name)+'</span><span>印刷日 '+t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()+'</span></div>'; }
+function printHead(p, label){ const t = new Date(); return '<div style="display:flex;justify-content:space-between;font-size:10pt;color:#475569;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:8px;"><span>'+esc(COMPANY)+'　'+esc(label || '環境への取り組み')+'　'+esc(p.name)+'</span><span>印刷日 '+t.getFullYear()+'/'+(t.getMonth()+1)+'/'+t.getDate()+'</span></div>'; }
 async function printCurrent(){
   const p = coursePages()[cur]; touched = new Set();
   tkPrinting = true;
@@ -2175,8 +2177,128 @@ async function saveSet(){
   finally { b.disabled = false; }
 }
 
+/* =====================================================================
+   版 12/3-1：資料セット(kit.html → show.html?kit=newhire / annai)
+   選んだページを、表紙と目次つきで1つにまとめて見せる → 「印刷・PDFに保存」で1つのPDFになる。
+   中身は毎回データから作るので、車・許可・研修が変わっても作り直しはいらない。
+   ===================================================================== */
+const KIT_PAGES = {
+  kAbout: { name:"会社のあらまし", render: renderKAbout },
+  kVeh: { name:"車両の愛称と車番の一覧", render: renderKVeh },
+  kApps: { name:"使うアプリとQRコード", render: renderKApps },
+  kNewhire: { name:"新入社員研修テキスト", render: renderKNewhire },
+  kLib: { name:"資料", render: renderKLib }
+};
+let kitCfg = null;
+function kitPage(k){
+  const it = (window.KIT_ITEMS || []).find(x => x[0] === k), nm = it ? it[1] : k;
+  if (k.startsWith("tk:")) return { key:k, ch:0, name:nm, render: renderKTk };
+  if (KIT_PAGES[k]) return { key:k, ch:0, ...KIT_PAGES[k], name:nm };
+  const p = PAGES.find(x => x.key === k); return p ? { ...p, ch:0 } : null;   // ch:0 … 章の札(ISO14001 ◯章)は出さない
+}
+const lines = t => String(t || "").split(/\r?\n/).map(x => x.trim().replace(/^[-・]\s*/, "")).filter(Boolean);
+async function renderKAbout(p){
+  const [pf, st, emps, vs] = await Promise.all([profile(), docGet("companyInfo", "stack"), col("employees"), col("master_vehicles")]);
+  const s = st || {}, si = staffInfo(pf, emps);
+  const kv = [["会社名", pf.company || COMPANY], ["代表者", pf.rep], ["所在地", pf.address], ["創業・設立", pf.founded], ["従業員", si.n ? si.n + "名（" + si.sub + "）" : pf.employees],
+    ["車両", vs.length ? vs.length + "台" : ""], ["事業の内容", pf.business], ["ISO14001", pf.certNo ? (pf.standard || "ISO 14001") + "　登録番号 " + pf.certNo + (pf.certBody ? "（" + pf.certBody + "）" : "") : ""]].filter(x => x[1]);
+  const ul = t => lines(t).length ? '<ul style="margin:4px 0 0 1.3em;line-height:1.8;font-size:17px;">' + lines(t).map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' : "";
+  return await head(p) + (s.catchCopy ? '<div style="font-size:22px;font-weight:900;color:#1e3a5f;margin:4px 0 14px;">' + esc(s.catchCopy) + '</div>' : '') +
+    '<div class="tw"><table class="t">' + kv.map(([k, v]) => '<tr><th style="width:9em;">' + esc(k) + '</th><td style="white-space:pre-wrap;">' + esc(v) + '</td></tr>').join("") + '</table></div>' +
+    (s.works ? '<h3 class="sec">主な仕事</h3>' + ul(s.works) : '') + (s.strength ? '<h3 class="sec">強み</h3>' + ul(s.strength) : '') + (s.points ? '<h3 class="sec">取り組み</h3>' + ul(s.points) : '') +
+    (!st ? '<div class="note">※「強み・取り組み」は、ISO管理 → 会社情報 → スタック(紹介のことば) に書くと出ます。</div>' : '');
+}
+async function renderKVeh(p){
+  const vs = (await col("master_vehicles")).filter(v => v.nickname || v.number);
+  const nk = v => String(v.nickname || "").trim() || String(v.number || "").trim(), pl = v => { const n = String(v.number || "").trim(); return n && n !== nk(v) ? n : ""; };
+  vs.sort((a, b) => { const x = nk(a), y = nk(b), ia = /^\d/.test(x), ib = /^\d/.test(y); return ia !== ib ? (ia ? -1 : 1) : x.localeCompare(y, "ja", { numeric:true }); });
+  const kg = x => x ? (Number(String(x).replace(/[^\d.]/g, "")) ? Number(String(x).replace(/[^\d.]/g, "")).toLocaleString() + "kg" : String(x)) : "";
+  if (!vs.length) return await head(p) + empty("マスタ管理に車両が入っていません");
+  return await head(p, "全" + vs.length + "台・会社では愛称で呼びます") + '<div class="tw"><table class="t"><tr><th>愛称（呼び方）</th><th>車番</th><th>車の形</th><th>最大積載量</th></tr>' +
+    vs.map(v => '<tr><td style="font-size:1.15em;"><b>' + esc(nk(v)) + '</b></td><td class="nw">' + esc(pl(v)) + '</td><td>' + esc(v.model || v.type || "") + '</td><td class="r">' + esc(kg(v.maxLoad)) + '</td></tr>').join("") + '</table></div>' +
+    '<div class="note">マスタ管理の車両から自動で作っています。もっと細かい形（ポケット版・車ごとのカード）は ISO管理 →「車両の愛称と車番の一覧」で印刷できます。</div>';
+}
+function loadQr(){ return window.QRCode ? Promise.resolve() : new Promise((ok, ng) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload = ok; s.onerror = () => ng(new Error("QRコードの部品を読めませんでした")); document.head.appendChild(s); }); }
+function qrImg(url){ try { const d = document.createElement("div"); new QRCode(d, { text:url, width:220, height:220, correctLevel: QRCode.CorrectLevel.M }); const c = d.querySelector("canvas"); return c ? c.toDataURL("image/png") : ((d.querySelector("img") || {}).src || ""); } catch(e){ return ""; } }
+async function renderKApps(p){
+  let qr = true; try { await loadQr(); } catch(e){ qr = false; }
+  return await head(p, "スマホのカメラで読み取ると開きます") + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;">' +
+    (window.KIT_APPS || []).map(([n, u, d]) => { const im = qr ? qrImg(u) : ""; return '<div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;text-align:center;break-inside:avoid;">' + (im ? '<img src="' + im + '" alt="" style="width:130px;height:130px;">' : '') +
+      '<div style="font-weight:900;font-size:17px;color:#1e3a5f;margin-top:6px;">' + esc(n) + '</div><div class="note">' + esc(d) + '</div><div style="font-size:11px;color:#64748b;word-break:break-all;">' + esc(u) + '</div></div>'; }).join("") + '</div>' +
+    '<div class="note" style="margin-top:10px;">ホーム画面に追加しておくと、アプリのように開けます。わからないときは事務所に聞いてください。</div>';
+}
+async function renderKNewhire(p){
+  const d = await docGet("isoSettings", "newhire"), items = (d && d.items) || [];
+  const DAYS = [["d1", "入社日", "初日に必ず"], ["w1", "1週目", "仕事を始めながら"], ["m1", "1か月以内", "担当する人だけ"]];
+  if (!items.length) return await head(p) + empty("新入社員研修のプログラムがまだありません（ISO管理 → 新入社員研修）");
+  const dayOf = x => DAYS.some(y => y[0] === x.day) ? x.day : "w1";
+  return await head(p, "わからないことは、いつでも聞いてください") +
+    '<div style="font-size:15px;margin-bottom:8px;">名前：＿＿＿＿＿＿＿＿＿＿＿＿　入社日：＿＿＿＿年＿＿月＿＿日</div>' +
+    DAYS.map(([k, l, sub]) => { const L = items.filter(x => dayOf(x) === k); if (!L.length) return "";
+      return '<h3 class="sec">' + esc(l) + '（' + esc(sub) + '）</h3>' + L.map(x => '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin-bottom:8px;break-inside:avoid;"><b style="font-size:17px;color:#1e3a5f;">' + esc(x.name) + '</b>' + (x.time ? '　<span class="note">' + esc(x.time) + '</span>' : '') +
+        '<div style="white-space:pre-wrap;font-size:15px;line-height:1.7;margin-top:4px;">' + esc(x.note || "") + '</div>' +
+        (x.check ? '<div style="margin-top:6px;font-weight:700;color:#0f766e;">❓ ' + esc(x.check) + '</div><div style="border-bottom:1px dashed #94a3b8;height:26px;"></div>' : '') + '</div>').join(""); }).join("");
+}
+async function renderKLib(p){
+  const ids = (kitCfg && kitCfg.libs) || [];
+  if (!ids.length || !window.Library) return "";
+  const all = await Library.list(db), L = ids.map(id => all.find(d => d.id === id)).filter(Boolean);
+  if (!L.length) return "";
+  const isImg = d => String(d.type || "").startsWith("image/") && !d.link;
+  const imgs = await Promise.all(L.map(d => isImg(d) ? Library.dataUrl(db, d).catch(() => d.thumb || "") : Promise.resolve("")));
+  const docs = L.filter(d => !isImg(d));
+  return await head(p, "書類・資料の置き場から") +
+    (docs.length ? '<h3 class="sec">別紙（PDF・リンク）</h3><div class="tw"><table class="t"><tr><th style="width:3em;">No.</th><th>資料の名前</th><th>メモ</th><th class="noPrintBar">開く</th></tr>' +
+      docs.map((d, i) => '<tr><td class="c">' + (i + 1) + '</td><td><b>' + esc(d.name) + '</b></td><td>' + esc(d.memo || "") + '</td><td class="c noPrintBar"><button class="openBtn" onclick="Library.open(db,\'' + d.id + '\')">開く</button></td></tr>').join("") + '</table></div>' +
+      '<div class="note">別紙は、それぞれ開いて一緒に印刷・送ってください。</div>' : '') +
+    L.map((d, i) => imgs[i] ? '<div style="break-inside:avoid;margin-top:12px;text-align:center;"><img src="' + imgs[i] + '" alt="" style="max-width:100%;max-height:160mm;object-fit:contain;border-radius:6px;"><div style="font-weight:700;margin-top:4px;">' + esc(d.name) + '</div>' + (d.memo ? '<div class="note">' + esc(d.memo) + '</div>' : '') + '</div>' : '').join("");
+}
+async function renderKTk(p){
+  const k = p.key.slice(3);
+  let T; try { T = await TkLessons.load(db); } catch(e){ return await head(p) + empty("トラック管理の研修を読めませんでした（" + esc(e.message) + "）"); }
+  let S = []; try { S = T.scenes(k); } catch(e){ return await head(p) + empty("この研修を作れませんでした（" + esc(e.message) + "）"); }
+  if (!S.length) return await head(p) + empty("この研修には、まだ中身がありません");
+  const pics = S.filter(x => /sglimg/.test(x.html)).length > S.length / 2;   // 画面の写真が多い研修は2列にして紙を減らす
+  return await head(p, "トラック管理の社員研修から") + '<div class="tkl' + (pics ? ' pics' : '') + '">' + S.map(s => '<div class="sc"><h4>' + esc(s.title) + '</h4>' + s.html + (s.say ? '<div class="say">' + esc(s.say) + '</div>' : '') + '</div>').join("") + '</div>';
+}
+async function buildKit(setKey){
+  document.body.classList.add("kitMode");
+  if (!document.getElementById("tklCss")) { const st = document.createElement("style"); st.id = "tklCss"; st.textContent = (window.TkLessons ? TkLessons.CSS : "") + "\nbody.kitMode .slide{min-height:0;margin-bottom:18px;} body.kitMode #stage .pslide{margin-bottom:18px;} @media print{ .noPrintBar{display:none !important;} }"; document.head.appendChild(st); }
+  const base = (window.KIT_SETS || {})[setKey] || { name:"資料セット", title:"資料", keys:[] };
+  let saved = null; try { const d = await db.collection("isoSettings").doc("kit").get(); saved = d.exists ? ((d.data().sets || {})[setKey] || null) : null; } catch(e){}
+  kitCfg = Object.assign({ keys: base.keys, libs: [], orient:"portrait", title: base.title, to:"" }, saved || {});
+  document.getElementById("pageStyle").textContent = "@page { size: A4 " + (kitCfg.orient === "landscape" ? "landscape" : "portrait") + "; margin: 10mm; }";
+  const bar = document.getElementById("bar");
+  bar.innerHTML = '<button class="bt" onclick="location.href=\'kit.html#' + setKey + '\'">← 資料セット</button><div class="ttl" id="barTtl">' + esc(kitCfg.title || base.title) + '</div><span class="pg" id="barPg"></span>' +
+    '<button class="bt" id="kitPrint" disabled onclick="kitPrint()" style="background:#ea580c;border-color:#ea580c;">🖨️ 印刷・PDFに保存</button><span class="appVer" style="font-size:11px;opacity:.6;">版 12/3-1</span>';
+  fitBar();
+  const pages = (kitCfg.keys || []).map(kitPage).filter(Boolean), parts = [], stage = document.getElementById("stage");
+  const t = new Date(), pf = await profile().catch(() => ({})), label = kitCfg.title || base.title;
+  tkPrinting = true;
+  try {
+    for (let i = 0; i < pages.length; i++){
+      const p = pages[i]; document.getElementById("barPg").textContent = "作っています " + (i + 1) + " / " + pages.length;
+      stage.innerHTML = '<div class="empty" style="padding:60px 0;">資料を作っています…（' + esc(p.name) + '）</div>';
+      touched = new Set(); let h = "";
+      try { h = KIT_PAGES[p.key] || p.key.startsWith("tk:") ? await p.render(p) : await renderFull(p); }
+      catch(e){ console.error(e); h = '<h2 style="color:#1e3a5f;">' + esc(p.name) + '</h2>' + empty("読み込めませんでした（" + esc(e && e.message || e) + "）"); }
+      if (h) parts.push({ p, h: '<div class="pslide"><div class="slide">' + printHead(p, label) + noEmoji(h) + '</div></div>' });
+    }
+  } finally { tkPrinting = false; }
+  const toc = parts.map((x, i) => '<div>' + (i + 1) + '.　' + esc(x.p.name) + '</div>').join("");
+  const cover = '<div class="pslide"><div class="slide"><div class="cover" style="padding-top:30px;"><div class="co">' + esc(pf.company || COMPANY) + '</div><h1>' + esc(label) + '</h1>' +
+    (kitCfg.to ? '<div class="dt" style="font-size:20px;">' + esc(kitCfg.to) + '</div>' : '') + '<div class="dt">' + t.getFullYear() + '年' + (t.getMonth() + 1) + '月' + t.getDate() + '日 現在</div></div>' +
+    '<h3 class="sec" style="margin-top:24px;">目次</h3><div style="column-count:2;column-gap:24px;font-size:15px;line-height:2;">' + toc + '</div></div></div>';
+  window._kitHtml = cover + parts.map(x => x.h).join("");
+  stage.innerHTML = window._kitHtml;
+  document.getElementById("barPg").textContent = "全" + (parts.length + 1) + "ページ";
+  document.getElementById("kitPrint").disabled = false;
+}
+function kitPrint(){ doPrint(window._kitHtml || ""); }
+
 /* 最初に開くページ(アドレスの #名前 があればそのページ) */
-(function(){ const h = location.hash.replace("#",""); const c = h ? courseFor(h) : null; if (c) course = c; const i = coursePages().findIndex(p => p.key === h); show(i >= 0 ? i : 0); })();
+const KIT_SET = new URLSearchParams(location.search).get("kit");
+if (KIT_SET) buildKit(KIT_SET); else (function(){ const h = location.hash.replace("#",""); const c = h ? courseFor(h) : null; if (c) course = c; const i = coursePages().findIndex(p => p.key === h); show(i >= 0 ? i : 0); })();
 </script>
 </body>
 </html>

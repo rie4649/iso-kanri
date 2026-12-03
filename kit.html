@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料セット | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  /* 版 12/3-1：新入社員セット・会社案内セット。選んだ資料を表紙・目次つきで1つのPDFにする */
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:12px; }
+  .card h2 { font-size:16px; color:var(--navy); margin-bottom:8px; }
+  .set { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .set button { flex:1 1 200px; border:2px solid var(--line); background:#fff; border-radius:12px; padding:12px; font-size:17px; font-weight:800; color:var(--navy); cursor:pointer; text-align:left; }
+  .set button small { display:block; font-size:12px; font-weight:normal; color:var(--muted); margin-top:2px; }
+  .set button.on { border-color:var(--navy); background:var(--navyBg); box-shadow:0 0 0 3px #c7d2fe; }
+  .grp { font-size:13px; font-weight:800; color:var(--navy2); margin:10px 0 4px; }
+  .it { display:flex; gap:10px; align-items:flex-start; padding:8px 6px; border-bottom:1px solid var(--line2); cursor:pointer; }
+  .it input { width:20px; height:20px; margin-top:2px; flex:none; }
+  .it b { font-size:15px; } .it small { display:block; font-size:12px; color:var(--muted); }
+  .it.off b { color:#94a3b8; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .row label { font-size:13px; color:var(--muted); min-width:5em; }
+  .row input[type=text] { flex:1 1 220px; border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:15px; }
+  .seg button { border:1px solid var(--line); background:#fff; padding:7px 14px; font-size:14px; cursor:pointer; }
+  .seg button:first-child { border-radius:6px 0 0 6px; } .seg button:last-child { border-radius:0 6px 6px 0; border-left:none; }
+  .seg button.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .tag { display:inline-block; font-size:11px; border-radius:99px; padding:1px 8px; background:#ecfeff; color:#0e7490; margin-left:6px; font-weight:700; }
+  .go { position:sticky; bottom:0; background:rgba(243,244,246,.95); padding:10px 0; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .go .big { font-size:17px; padding:12px 22px; background:#ea580c; border-color:#ea580c; color:#fff; }
+  .q { width:100%; border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:14px; margin-bottom:6px; }
+  #libBox { max-height:340px; overflow-y:auto; }
+  #toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#1e3a5f; color:#fff; padding:10px 18px; border-radius:10px; display:none; z-index:99; font-size:14px; }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>📦 資料セット<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-1</span></h1>
+  <div class="sub">新入社員に渡す資料・会社案内の資料を、チェックで選んで1つのPDFにします。中身はデータから毎回自動で作ります</div></div>
+</header>
+<div class="wrap">
+  <div class="set" id="sets"></div>
+  <div class="card">
+    <h2>📄 表紙</h2>
+    <div class="row"><label>題名</label><input type="text" id="title" oninput="dirty()"></div>
+    <div class="row"><label>あて名</label><input type="text" id="to" placeholder="例）◯◯株式会社 御中／◯◯ ◯◯ さん（なくてもOK）" oninput="dirty()"></div>
+    <div class="row"><label>紙の向き</label><span class="seg" id="orient"><button data-o="portrait" onclick="setOrient('portrait')">縦</button><button data-o="landscape" onclick="setOrient('landscape')">横</button></span></div>
+  </div>
+  <div class="card">
+    <h2>✅ 入れる資料 <span style="font-size:12px;font-weight:normal;color:var(--muted);">この順番でPDFになります</span></h2>
+    <div id="items"></div>
+  </div>
+  <div class="card">
+    <h2>📁 書類・資料の置き場から足す <span style="font-size:12px;font-weight:normal;color:var(--muted);">「資料」にチェックが入っているときだけ入ります</span></h2>
+    <input class="q" placeholder="🔍 しぼりこむ（名前）" oninput="libQ=this.value;renderLib()">
+    <div id="libBox"><div class="note">読み込み中…</div></div>
+    <div class="note" style="margin-top:6px;">新しい資料は、ISO管理の「📁 書類・資料の置き場」で入れてください。「🔰 新入社員研修の教材」「審査・視察で見せる資料」を選んだものは、印が付いて上に出ます。</div>
+  </div>
+  <div class="go">
+    <button class="btn big" onclick="makePdf()">📄 PDFを作る</button>
+    <button class="btn" onclick="resetSet()">はじめの選び方にもどす</button>
+    <span class="note" id="saveMsg"></span>
+  </div>
+  <div class="note" style="margin-top:6px;line-height:1.8;">「PDFを作る」を押すと、表紙と目次つきでまとめた画面が開きます。そこで「🖨️ 印刷・PDFに保存」を押して、プリンターの代わりに「PDFに保存」を選ぶと、1つのPDFになります。<br>
+  選んだ組み合わせは自動で保存されます（ほかの人が開いても同じ）。</div>
+</div>
+<div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="pdf-view.js"></script>
+<script src="library.js"></script>
+<script src="kit-items.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const REF = db.collection("isoSettings").doc("kit");
+const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2400); }
+let setKey = (location.hash.slice(1) in KIT_SETS) ? location.hash.slice(1) : "newhire";
+let saved = {}, cfg = null, libs = [], libQ = "", saveT = null;
+const def = k => ({ keys: KIT_SETS[k].keys.slice(), libs: [], orient: "portrait", title: KIT_SETS[k].title, to: "" });
+function pick(k){
+  setKey = k; try { history.replaceState(null, "", "#" + k); } catch(e){}
+  cfg = Object.assign(def(k), saved[k] || {});
+  document.getElementById("title").value = cfg.title || "";
+  document.getElementById("to").value = cfg.to || "";
+  render();
+}
+function render(){
+  document.getElementById("sets").innerHTML = Object.entries(KIT_SETS).map(([k, s]) =>
+    '<button class="'+(k === setKey ? 'on' : '')+'" onclick="pick(\''+k+'\')">'+s.icon+' '+esc(s.name)+'<small>'+(k === "newhire" ? "入社の日に渡す・研修で使う" : "取引先・見学・採用・審査・申請に")+'</small></button>').join("");
+  document.querySelectorAll("#orient button").forEach(b => b.classList.toggle("on", b.dataset.o === cfg.orient));
+  // 選んだものを選んだ順に上へ、そのあとに選んでいないもの(一覧の順)
+  const on = cfg.keys.filter(k => KIT_ITEMS.some(x => x[0] === k)), off = KIT_ITEMS.map(x => x[0]).filter(k => !on.includes(k));
+  let lastG = "";
+  const row = (k, i) => { const it = KIT_ITEMS.find(x => x[0] === k), c = on.includes(k);
+    return '<div class="it'+(c ? '' : ' off')+'"><input type="checkbox" '+(c ? 'checked' : '')+' onchange="tog(\''+k+'\',this.checked)">'+
+      '<div style="flex:1;" onclick="tog(\''+k+'\','+(!c)+')"><b>'+(c ? (i + 1) + '. ' : '')+esc(it[1])+'</b>'+(it[2] ? '<small>'+esc(it[2])+'</small>' : '')+'</div>'+
+      (c ? '<span style="display:flex;gap:4px;"><button class="btn" style="padding:4px 9px;" onclick="mv(\''+k+'\',-1)" '+(i ? '' : 'disabled')+'>↑</button><button class="btn" style="padding:4px 9px;" onclick="mv(\''+k+'\',1)" '+(i < on.length - 1 ? '' : 'disabled')+'>↓</button></span>' : '')+'</div>'; };
+  document.getElementById("items").innerHTML = on.map(row).join("") +
+    (off.length ? '<div class="grp" style="margin-top:14px;">ほかに入れられるもの</div>' + off.map(k => { const g = KIT_ITEMS.find(x => x[0] === k)[3], h = g !== lastG ? '<div class="grp" style="font-weight:600;color:var(--muted);">'+esc(g)+'</div>' : ''; lastG = g; return h + row(k, -1); }).join("") : "");
+  renderLib();
+}
+function renderLib(){
+  const box = document.getElementById("libBox"); if (!cfg) return;
+  if (!libs.length){ box.innerHTML = '<div class="note">書類・資料の置き場に、まだ書類がありません。</div>'; return; }
+  const use = KIT_SETS[setKey].use, mark = d => (d.uses || []).includes(use) || (setKey === "newhire" && (d.uses || []).includes("newhire"));
+  const L = libs.filter(d => !libQ || String(d.name || "").includes(libQ)).sort((a, b) => (cfg.libs.includes(b.id) - cfg.libs.includes(a.id)) || (mark(b) - mark(a)) || String(a.name || "").localeCompare(String(b.name || ""), "ja"));
+  box.innerHTML = L.map(d => { const c = cfg.libs.includes(d.id);
+    return '<label class="it'+(c ? '' : ' off')+'"><input type="checkbox" '+(c ? 'checked' : '')+' onchange="togLib(\''+d.id+'\',this.checked)"><div style="flex:1;"><b>'+Library.icon(d)+' '+esc(d.name)+'</b>'+(mark(d) ? '<span class="tag">'+(setKey === "newhire" ? "研修の教材" : "見せる資料")+'</span>' : '')+(d.memo ? '<small>'+esc(d.memo)+'</small>' : '')+'</div>'+
+      '<button class="btn" style="padding:4px 10px;" onclick="event.preventDefault();Library.open(db,\''+d.id+'\')">見る</button></label>'; }).join("") || '<div class="note">見つかりません</div>';
+}
+function tog(k, v){ cfg.keys = cfg.keys.filter(x => x !== k); if (v) cfg.keys.push(k); dirty(); render(); }
+function mv(k, d){ const i = cfg.keys.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= cfg.keys.length) return; [cfg.keys[i], cfg.keys[j]] = [cfg.keys[j], cfg.keys[i]]; dirty(); render(); }
+function togLib(id, v){ cfg.libs = cfg.libs.filter(x => x !== id); if (v){ cfg.libs.push(id); if (!cfg.keys.includes("kLib")) cfg.keys.push("kLib"); } dirty(); render(); }
+function setOrient(o){ cfg.orient = o; dirty(); render(); }
+function dirty(){ cfg.title = document.getElementById("title").value.trim(); cfg.to = document.getElementById("to").value.trim();
+  document.getElementById("saveMsg").textContent = "保存中…"; clearTimeout(saveT); saveT = setTimeout(save, 800); }
+async function save(){
+  clearTimeout(saveT); saveT = null;
+  saved[setKey] = JSON.parse(JSON.stringify(cfg));
+  try { await REF.set({ sets: { [setKey]: saved[setKey] }, updatedMs: Date.now() }, { merge: true }); document.getElementById("saveMsg").textContent = "✅ 保存しました"; }
+  catch(e){ document.getElementById("saveMsg").textContent = "保存できませんでした（" + e.message + "）"; throw e; }
+}
+async function makePdf(){
+  if (!cfg.keys.length){ toast("入れる資料を1つ以上選んでください"); return; }
+  try { await save(); } catch(e){ toast("保存できなかったので、作れませんでした"); return; }
+  location.href = "show.html?kit=" + setKey;
+}
+function resetSet(){ if (!confirm("「" + KIT_SETS[setKey].name + "」を、はじめの選び方にもどしますか？")) return; const t = cfg.to; cfg = def(setKey); cfg.to = t; document.getElementById("title").value = cfg.title; dirty(); render(); }
+REF.get().then(d => { saved = (d.exists && d.data().sets) || {}; }).catch(() => {}).finally(() => pick(setKey));
+Library.list(db).then(L => { libs = L; renderLib(); }).catch(() => { document.getElementById("libBox").innerHTML = '<div class="note">読み込めませんでした</div>'; });
+</script>
+</body>
+</html>
