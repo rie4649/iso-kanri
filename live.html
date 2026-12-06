@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見る側（連動）| ISO管理</title>
+<style>
+  /* 版 12/6-4：連動の「見る側」の待つ画面。この端末は見る側になり、見せる側が始めると自動でそのページへ移る */
+  :root { --navy:#1e3a5f; }
+  html, body { margin:0; height:100%; }
+  body { background:linear-gradient(160deg,#1e3a5f,#0f766e); color:#fff; font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .box { padding:24px; max-width:720px; }
+  .ic { font-size:72px; animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.08); opacity:.75; } }
+  h1 { font-size:30px; margin:10px 0 6px; }
+  p { font-size:18px; line-height:1.8; opacity:.9; margin:6px 0; }
+  .clock { font-size:44px; font-weight:800; margin:18px 0 6px; letter-spacing:2px; }
+  .sub { font-size:13px; opacity:.7; margin-top:26px; line-height:1.8; }
+  .stop { margin-top:14px; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:8px 16px; font-size:13px; cursor:pointer; }
+  #smBadge { display:none !important; }
+</style>
+<script>
+  // この端末を「見る側」にする(見せるモードもON)。前にどこまで見たかは消して、今の画面から始める
+  try { localStorage.setItem("isoShowRole", "follow"); localStorage.setItem("isoShowMode", "1"); sessionStorage.removeItem("smApplied"); } catch(e){}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+  firebase.initializeApp({ apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" });
+</script>
+<script src="show-mode.js"></script>
+</head>
+<body>
+<div class="box">
+  <div class="ic">📺</div>
+  <h1>見る側の画面です</h1>
+  <p>見せる側の端末で「連動を始める」を押すと、<br>同じページがここに自動で出ます。</p>
+  <div class="clock" id="clock"></div>
+  <div class="sub">この画面は開いたままにしておいてください。<br>ホーム画面・ブックマークに入れておくと、次からは開くだけで待てます。<br>版 12/6-5</div>
+  <button class="stop" onclick="if(confirm('この端末の「見る側」をやめますか？')){ ISOShowMode.setRole(''); ISOShowMode.set(false); location.href='index.html'; }">この端末の「見る側」をやめる</button>
+</div>
+<script>
+  const ck = () => { const d = new Date(); document.getElementById("clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
+  ck(); setInterval(ck, 10000);
+</script>
+</body>
+</html>

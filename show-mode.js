@@ -1,5 +1,5 @@
 /* =====================================================================
-   版 12/6-3：見せるモード(全ページ共通) ＋ 連動(ほかの端末に同じページを出す)。トラック管理(会社案内・社員研修)でも使う
+   版 12/6-4：見せるモード(全ページ共通) ＋ 連動(ほかの端末に同じページを出す)。トラック管理(会社案内・社員研修)でも使う
    監査・説明のときに、会社のタブレット1台でISO管理を見せるためのモード。
    ・ONの間は、編集・削除・追加・保存などの「書き換えにつながるボタン」を隠す(見た目だけ。OFFで元どおり)
    ・入力画面(モーダル)の中の入力欄とチェックボックスは押せなくする(中身は見られる。閉じる・キャンセルは押せる)
@@ -11,9 +11,11 @@
      見せる側が開いたページ(と、上下の位置)を isoSettings/showLive に書き、見る側はそれを見張って同じページを開く。
      書くのはページを移ったとき・スクロールしたとき(1秒に1回まで)だけ。見る側の読み取りは、変わったときに1回ずつ。
      役は localStorage の isoShowRole("send"/"follow")に覚える
+   版 12/6-4：川村さんの画面1つで始める・やめる。見る側の端末は、はじめに1回だけ live.html を開いておけば、
+     あとは「待っています」の画面で待って、川村さんが始めると自動でついていく(やめると、また待つ画面に戻る)
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/6-3";
+  var KEY = "isoShowMode", VER = "版 12/6-5";
   var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
   if (role && !on) role = "";
@@ -129,7 +131,7 @@
     if (role !== "send") return;
     if (url) lastSent = url;
     var y = sy();
-    var o = { url: lastSent || here(), sy: y, at: Date.now(), by: myId }; if (url) o.st = null;   // ページが変わったら、ページの中の状態(会社案内の場面など)は消す
+    var o = { url: lastSent || here(), sy: y, at: Date.now(), by: myId, live: true }; if (url) o.st = null;   // ページが変わったら、ページの中の状態(会社案内の場面など)は消す
     getRef().then(function(r){ return r.set(o, { merge: true }); }).catch(function(e){ console.warn("連動の書き込みエラー", e && e.message); });
     lastSy = y;
   }
@@ -163,8 +165,12 @@
     getRef().then(function(r){
       if (liveUnsub) liveUnsub();
       liveUnsub = r.onSnapshot(function(snap){
-        var d = snap.data() || {}; if (role !== "follow" || !d.url) return;
-        if (d.at && Date.now() - d.at > 3 * 3600000) return;      // 3時間より前の分は使わない
+        var d = snap.data() || {}; if (role !== "follow") return;
+        var waiting = /\/iso-kanri\/live\.html$/.test(pathNow());
+        if (d.live === false || !d.url || (d.at && Date.now() - d.at > 3 * 3600000)){   // 見せる側がやめた・3時間より前 → 待つ画面へ
+          if (!waiting){ try { sessionStorage.removeItem("smApplied"); } catch(e){} location.href = "/iso-kanri/live.html"; }
+          return;
+        }
         var applied = ""; try { applied = sessionStorage.getItem("smApplied") || ""; } catch(e){}
         var go = function(){ if (typeof d.sy === "number"){ var h = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); window.scrollTo({ top: Math.round(h * d.sy), behavior: "smooth" }); } };
         var stGo = function(wait){   // ページの中の状態(会社案内の場面など)
@@ -182,6 +188,7 @@
   }
   function stopLive(){ clearInterval(pollT); pollT = null; window.removeEventListener("scroll", onScroll); if (liveUnsub){ try { liveUnsub(); } catch(e){} liveUnsub = null; } }
   function setRole(r){
+    if (role === "send" && r !== "send") getRef().then(function(ref){ return ref.set({ live: false, st: null, at: Date.now() }, { merge: true }); }).catch(function(){});   // 見る側を「待っています」に戻す
     role = r || ""; try { localStorage.setItem(RKEY, role); sessionStorage.removeItem("smApplied"); } catch(e){}
     stopLive();
     if (role && !on){ on = true; try { localStorage.setItem(KEY, "1"); } catch(e){} scan(document.body); }
@@ -191,11 +198,15 @@
   function livePanel(){
     var p = document.getElementById("smLivePanel"); if (p){ p.remove(); return; }
     p = document.createElement("div"); p.id = "smLivePanel";
-    p.innerHTML = '<b>📡 ほかの端末と連動</b>見せる側の端末で開いたページが、見る側の端末にも自動で出ます（両方の端末でこの画面を開いて、役を選んでください）。' +
-      '<button type="button" data-r="send" class="' + (role === "send" ? "cur" : "") + '">📤 この端末は「見せる側」<small>川村さんが操作する端末</small></button>' +
-      '<button type="button" data-r="follow" class="' + (role === "follow" ? "cur" : "") + '">📺 この端末は「見る側」<small>見せる側と同じページが自動で開きます（操作しなくてOK）</small></button>' +
-      (role ? '<button type="button" data-r="">⏹ 連動をやめる</button>' : '') + '<button type="button" data-r="x">閉じる</button>';
-    p.addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; var r = b.getAttribute("data-r"); p.remove(); if (r !== "x") setRole(r); });
+    p.innerHTML = '<b>📡 ほかの端末に出す</b>この端末で開いたページが、見る側の端末にも自動で出ます。' +
+      (role === "send" ? '<button type="button" data-r="">⏹ 連動をやめる<small>見る側は「待っています」の画面に戻ります</small></button>'
+                       : '<button type="button" data-r="send" class="cur">▶ この端末から見せる（連動を始める）<small>見せるモードにもなります</small></button>') +
+      (role === "follow" ? '<button type="button" data-r="">この端末の「見る側」をやめる</button>'
+                         : '<button type="button" data-r="wait">📺 この端末を「見る側」にする<small>見る側の端末（テレビ・パソコンなど）で、はじめに1回だけ押します。待つ画面になり、次からはその画面を開いておくだけです</small></button>') +
+      '<button type="button" data-r="x">閉じる</button>';
+    p.addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; var r = b.getAttribute("data-r"); p.remove();
+      if (r === "wait"){ location.href = "/iso-kanri/live.html"; return; }
+      if (r !== "x") setRole(r); });
     document.body.appendChild(p);
   }
   function hookIndex(){
