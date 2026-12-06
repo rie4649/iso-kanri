@@ -1,5 +1,5 @@
 /* =====================================================================
-   版 12/6-2：見せるモード(全ページ共通) ＋ 連動(ほかの端末に同じページを出す)
+   版 12/6-3：見せるモード(全ページ共通) ＋ 連動(ほかの端末に同じページを出す)。トラック管理(会社案内・社員研修)でも使う
    監査・説明のときに、会社のタブレット1台でISO管理を見せるためのモード。
    ・ONの間は、編集・削除・追加・保存などの「書き換えにつながるボタン」を隠す(見た目だけ。OFFで元どおり)
    ・入力画面(モーダル)の中の入力欄とチェックボックスは押せなくする(中身は見られる。閉じる・キャンセルは押せる)
@@ -13,13 +13,14 @@
      役は localStorage の isoShowRole("send"/"follow")に覚える
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/6-2";
+  var KEY = "isoShowMode", VER = "版 12/6-3";
   var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
   if (role && !on) role = "";
   var html = document.documentElement;
-  var isIndex = /\/(index\.html)?$/.test(location.pathname) || /\/iso-kanri\/?$/.test(location.pathname);
-  var noZoom = /\/(show|slideshow)\.html$/.test(location.pathname);   // 見せる用の画面は、もともと大きいので拡大しない
+  var isIndex = /\/iso-kanri\/(index\.html)?$/.test(location.pathname);   // ISO管理のトップだけ(トラック管理のトップは、ほかのページと同じ扱い)
+  var isIso = /\/iso-kanri\//.test(location.pathname);
+  var noZoom = !isIso || /\/(show|slideshow)\.html$/.test(location.pathname);   // ISO管理の外(トラック管理)は拡大しない   // 見せる用の画面は、もともと大きいので拡大しない
 
   /* ---- 見た目(CSS) ---- */
   var css =
@@ -105,6 +106,7 @@
   function toggle(){ set(!on); }
   /* ===================== 連動(ほかの端末に同じページを出す) ===================== */
   var CFG = { apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" };
+  var lastStKey = "", firstSnap = true;
   var liveRef = null, liveUnsub = null, lastLoc = "", lastSent = "", lastSy = -1, syTimer = null, pollT = null, myId = "";
   try { myId = sessionStorage.getItem("smLiveId") || ""; if (!myId){ myId = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("smLiveId", myId); } } catch(e){ myId = Math.random().toString(36).slice(2, 10); }
   function loadJs(src){ return new Promise(function(ok, ng){ var x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = ng; document.head.appendChild(x); }); }
@@ -118,17 +120,26 @@
       .then(function(){ if (!firebase.apps.length) firebase.initializeApp(CFG); });
     return ready.then(function(){ liveRef = firebase.firestore().collection("isoSettings").doc("showLive"); return liveRef; });
   }
-  function here(){ var f = location.pathname.split("/").pop() || "index.html"; return f + location.search + location.hash; }
+  // ページの場所は「/iso-kanri/plan.html#legal」のように、アプリの名前から書く(トラック管理にも移れるように)
+  function pathNow(){ var p = location.pathname; return /\/$/.test(p) ? p + "index.html" : p; }
+  function here(){ return pathNow() + location.search + location.hash; }
+  function absUrl(u){ return /^\//.test(u) ? u : "/iso-kanri/" + u; }   // 版 12/6-2 で書いた古い形(plan.html#…)も読めるように
   function sy(){ var h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); return Math.round(Math.min(1, Math.max(0, window.scrollY / h)) * 100) / 100; }
   function send(url){
     if (role !== "send") return;
     if (url) lastSent = url;
     var y = sy();
-    getRef().then(function(r){ return r.set({ url: lastSent || here(), sy: y, at: Date.now(), by: myId }, { merge: true }); }).catch(function(e){ console.warn("連動の書き込みエラー", e && e.message); });
+    var o = { url: lastSent || here(), sy: y, at: Date.now(), by: myId }; if (url) o.st = null;   // ページが変わったら、ページの中の状態(会社案内の場面など)は消す
+    getRef().then(function(r){ return r.set(o, { merge: true }); }).catch(function(e){ console.warn("連動の書き込みエラー", e && e.message); });
     lastSy = y;
   }
+  // ページの中の状態を送る(トラック管理の会社案内の「何章の何場面」など)。見る側は window.smApplyState(st) で同じにする
+  function sendState(st){
+    if (role !== "send") return;
+    getRef().then(function(r){ return r.set({ url: lastSent || here(), st: st == null ? null : st, at: Date.now(), by: myId }, { merge: true }); }).catch(function(e){ console.warn("連動の書き込みエラー", e && e.message); });
+  }
   function startSend(){
-    lastLoc = here(); lastSent = (isIndex && !location.hash) ? (window._smSec ? "index.html#sec=" + window._smSec : "index.html") : lastLoc;
+    lastLoc = here(); lastSent = (isIndex && !location.hash) ? (window._smSec ? "/iso-kanri/index.html#sec=" + window._smSec : "/iso-kanri/index.html") : lastLoc;
     send(lastSent);
     clearInterval(pollT);
     pollT = setInterval(function(){ var h = here(); if (h !== lastLoc){ lastLoc = h; send(h); } }, 700);   // タブの切りかえ(アドレスの#)も追いかける
@@ -137,9 +148,10 @@
   function onScroll(){ if (role !== "send" || syTimer) return; syTimer = setTimeout(function(){ syTimer = null; var y = sy(); if (Math.abs(y - lastSy) >= 0.02) send(); }, 1000); }
   function applyHere(url){
     // 見る側：同じページの中の切りかえは、そのページの関数で。ちがうページは開き直す
-    var file = url.split(/[?#]/)[0], hash = (url.split("#")[1] || ""), cur = location.pathname.split("/").pop() || "index.html";
+    url = absUrl(url);
+    var file = url.split(/[?#]/)[0], hash = (url.split("#")[1] || ""), cur = pathNow();
     if (file === cur){
-      if (file === "index.html" && typeof window.openSection === "function"){ var m = hash.match(/^sec=(.+)$/); window.openSection(m ? decodeURIComponent(m[1]) : "home"); return true; }
+      if (isIndex && typeof window.openSection === "function"){ var m = hash.match(/^sec=(.+)$/); window.openSection(m ? decodeURIComponent(m[1]) : "home"); return true; }
       if (url === here()) return true;
       if (hash && typeof window.goKey === "function"){ window.goKey(hash); return true; }
       if (hash && typeof window.setTab === "function"){ window.setTab(hash); return true; }
@@ -155,11 +167,16 @@
         if (d.at && Date.now() - d.at > 3 * 3600000) return;      // 3時間より前の分は使わない
         var applied = ""; try { applied = sessionStorage.getItem("smApplied") || ""; } catch(e){}
         var go = function(){ if (typeof d.sy === "number"){ var h = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); window.scrollTo({ top: Math.round(h * d.sy), behavior: "smooth" }); } };
+        var stGo = function(wait){   // ページの中の状態(会社案内の場面など)
+          var k = JSON.stringify(d.st == null ? null : d.st); if (k === lastStKey) return; lastStKey = k;
+          setTimeout(function(){ if (typeof window.smApplyState === "function"){ try { window.smApplyState(d.st == null ? null : d.st); } catch(e){ console.warn(e); } } }, wait);
+        };
         if (d.url !== applied){
           try { sessionStorage.setItem("smApplied", d.url); } catch(e){}
           if (!applyHere(d.url)) return;
-          setTimeout(go, 900);
-        } else go();
+          setTimeout(go, 900); stGo(300);
+        } else { go(); stGo(firstSnap ? 1500 : 0); }
+        firstSnap = false;
       }, function(e){ console.warn("連動の読み込みエラー", e && e.message); });
     }).catch(function(e){ console.warn("連動できません", e && e.message); });
   }
@@ -185,11 +202,11 @@
     // ISO管理のトップは、画面(セクション)を切りかえてもアドレスが変わらないので、openSection に「見せる側なら知らせる」を足す
     if (typeof window.openSection !== "function" || window.openSection._sm) return;
     var o = window.openSection;
-    window.openSection = function(sec){ var r = o.apply(this, arguments); window._smSec = sec === "home" ? "" : sec; if (role === "send"){ setTimeout(function(){ send(sec && sec !== "home" ? "index.html#sec=" + encodeURIComponent(sec) : "index.html"); }, 50); } return r; };
+    window.openSection = function(sec){ var r = o.apply(this, arguments); window._smSec = sec === "home" ? "" : sec; if (role === "send"){ setTimeout(function(){ send(sec && sec !== "home" ? "/iso-kanri/index.html#sec=" + encodeURIComponent(sec) : "/iso-kanri/index.html"); }, 50); } return r; };
     window.openSection._sm = true;
   }
 
-  window.ISOShowMode = { set: set, toggle: toggle, isOn: function(){ return on; }, scan: function(){ scan(document.body); }, ver: VER, live: livePanel, role: function(){ return role; }, setRole: setRole };
+  window.ISOShowMode = { set: set, toggle: toggle, isOn: function(){ return on; }, scan: function(){ scan(document.body); }, ver: VER, live: livePanel, role: function(){ return role; }, setRole: setRole, sendState: sendState };
   html.classList.toggle("show-mode", on);
   window.addEventListener("storage", function(e){ if (e.key === KEY){ on = e.newValue === "1"; apply(); } });   // ほかのタブで切りかえたとき
 

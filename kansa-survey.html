@@ -32,7 +32,7 @@
 <body>
 <header class="bz">
   <button class="back" id="backBtn" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🗳️ 内部監査アンケート（EMS-C-03）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub">9.2 内部監査。①質問を作る → ②印刷して配る（スマホでもOK）→ ③回答を入れる → ④集計</div></div>
+  <div><h1>🗳️ 内部監査アンケート（EMS-C-03）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-3</span></h1><div class="sub">9.2 内部監査。①質問を作る → ②印刷して配る（スマホでもOK）→ ③回答を入れる → ④集計</div></div>
 </header>
 <div class="wrap" style="max-width:900px;">
   <div class="bar" style="margin-bottom:8px;align-items:center;"><label style="margin:0;">年度</label><select id="fySel" style="width:auto;"></select><span class="note" id="fyNote"></span></div>
@@ -103,7 +103,7 @@ async function loadAll(){
   const [fs, as, rs, rg] = await Promise.all([db.collection("isoAuditSurveyForms").get(), db.collection("isoAuditSurveyAns").get(), db.collection("isoRoster").get().catch(() => null), db.collection("isoRegisters").get().catch(() => null)]);
   forms = {}; fs.docs.forEach(d => forms[d.id] = d.data());
   ans = as.docs.map(d => ({ id: d.id, ...d.data() }));
-  const t = today(); roster = rs ? rs.docs.map(d => d.data()).filter(r => r.name && !(r.leaveDate && r.leaveDate < t) && !(r.joinDate && r.joinDate > t)).sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999)) : [];
+  const t = today(); roster = rs ? rs.docs.map(d => d.data()).filter(r => r.name && !(r.leaveDate && r.leaveDate < t) && !(r.joinDate && r.joinDate > t)).sort((a, b) => (a.order ?? 99999) - (b.order ?? 99999) || (a.createdMs || 0) - (b.createdMs || 0)) : [];
   legacy = rg ? rg.docs.map(d => d.data()).filter(r => r.reg === "auditSurvey" && !r.draft) : [];
 }
 function pickForm(){

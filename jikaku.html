@@ -26,7 +26,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🎓 自覚教育（年1回・全社員）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub">環境マニュアル 7.3「教育区分①」。毎年8月に、全員に資料を見せて説明し、理解できたかを確認して記録します</div></div>
+  <div><h1>🎓 自覚教育（年1回・全社員）<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-3</span></h1><div class="sub">環境マニュアル 7.3「教育区分①」。毎年8月に、全員に資料を見せて説明し、理解できたかを確認して記録します</div></div>
 </header>
 <div class="wrap" style="max-width:860px;">
   <div class="tabs" id="tabs">
@@ -160,7 +160,7 @@ async function load(){
   auto.s4 = FIXED.s4; auto.s5 = FIXED.s5; auto.s6 = FIXED.s6; auto.q = SURVEY_DEFAULT;
   over = (st && st.exists && st.data().sections) || {};
   const td = t;
-  roster = ros.filter(r => r.name && !(r.leaveDate && r.leaveDate < td) && !(r.joinDate && r.joinDate > td)).sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+  roster = ros.filter(r => r.name && !(r.leaveDate && r.leaveDate < td) && !(r.joinDate && r.joinDate > td)).sort((a, b) => (a.order ?? 99999) - (b.order ?? 99999) || (a.createdMs || 0) - (b.createdMs || 0));   // 従業員名簿と同じ並び
   recs = tr.filter(r => r.src === "jikaku" || /自覚教育/.test(r.theme || "")).sort((a, b) => String(b.date||"").localeCompare(String(a.date||"")));
 }
 const txt = k => (over[k] != null && over[k] !== "") ? over[k] : auto[k];

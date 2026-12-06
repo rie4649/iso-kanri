@@ -1335,7 +1335,7 @@ async function renderOrg(p){
   }
   h += '</div>';
   if (act.length){   // 従業員一覧(ISO管理の従業員名簿から)
-    const KO = ["役員","事務員","作業員","パート"], ls = act.slice().sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999) || String(a.name).localeCompare(String(b.name), "ja"));
+    const KO = ["役員","事務員","作業員","パート"], ls = act.slice().sort((a, b) => (a.order ?? 99999) - (b.order ?? 99999) || (a.createdMs || 0) - (b.createdMs || 0))   /* 版 12/6-1：ISO管理の従業員名簿と同じ並び(順番→登録した順) */;
     const kc = KO.map(k => [k, act.filter(r => r.kind === k).length]).filter(x => x[1]);
     h += '<h3 class="sec" style="margin-top:22px;">👥 従業員一覧（'+act.length+'名'+(kc.length ? '：'+kc.map(([k, n]) => k+n+'名').join('・') : '')+'）</h3>'+
       '<div class="tw"><table class="staff"><tr><th style="width:44px">No.</th><th>名前</th><th>区分</th><th>所属</th><th>役職</th></tr>'+
@@ -2271,7 +2271,7 @@ async function buildKit(setKey){
   document.getElementById("pageStyle").textContent = "@page { size: A4 " + (kitCfg.orient === "landscape" ? "landscape" : "portrait") + "; margin: 10mm; }";
   const bar = document.getElementById("bar");
   bar.innerHTML = '<button class="bt" onclick="location.href=\'kit.html#' + setKey + '\'">← 資料セット</button><div class="ttl" id="barTtl">' + esc(kitCfg.title || base.title) + '</div><span class="pg" id="barPg"></span>' +
-    '<button class="bt" id="kitPrint" disabled onclick="kitPrint()" style="background:#ea580c;border-color:#ea580c;">🖨️ 印刷・PDFに保存</button><span class="appVer" style="font-size:11px;opacity:.6;">版 12/3-1</span>';
+    '<button class="bt" id="kitPrint" disabled onclick="kitPrint()" style="background:#ea580c;border-color:#ea580c;">🖨️ 印刷・PDFに保存</button><span class="appVer" style="font-size:11px;opacity:.6;">版 12/6-3</span>';
   fitBar();
   const pages = (kitCfg.keys || []).map(kitPage).filter(Boolean), parts = [], stage = document.getElementById("stage");
   const t = new Date(), pf = await profile().catch(() => ({})), label = kitCfg.title || base.title;
