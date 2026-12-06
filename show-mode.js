@@ -15,7 +15,7 @@
      あとは「待っています」の画面で待って、川村さんが始めると自動でついていく(やめると、また待つ画面に戻る)
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/6-5";
+  var KEY = "isoShowMode", VER = "版 12/6-7";
   var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
   if (role && !on) role = "";
@@ -146,6 +146,9 @@
     clearInterval(pollT);
     pollT = setInterval(function(){ var h = here(); if (h !== lastLoc){ lastLoc = h; send(h); } }, 700);   // タブの切りかえ(アドレスの#)も追いかける
     window.addEventListener("scroll", onScroll, { passive: true });
+    if (!startSend._vis){ startSend._vis = true;
+      // 別のタブ(ISO管理 → 会社案内)から戻ってきたとき、見る側もこのページに戻す
+      document.addEventListener("visibilitychange", function(){ if (role === "send" && document.visibilityState === "visible"){ lastLoc = here(); send((isIndex && !location.hash) ? (window._smSec ? "/iso-kanri/index.html#sec=" + window._smSec : "/iso-kanri/index.html") : lastLoc); } }); }
   }
   function onScroll(){ if (role !== "send" || syTimer) return; syTimer = setTimeout(function(){ syTimer = null; var y = sy(); if (Math.abs(y - lastSy) >= 0.02) send(); }, 1000); }
   function applyHere(url){
@@ -165,7 +168,12 @@
     getRef().then(function(r){
       if (liveUnsub) liveUnsub();
       liveUnsub = r.onSnapshot(function(snap){
+        // 版 12/6-7：端末に残っている古いデータ(キャッシュ)は使わない。前のページに戻る→新しいページへ…と、読み込み直しをくり返していた
+        if (snap.metadata && snap.metadata.fromCache) return;
         var d = snap.data() || {}; if (role !== "follow") return;
+        var lastAt = 0; try { lastAt = Number(sessionStorage.getItem("smAt") || 0); } catch(e){}
+        if (d.at && d.at < lastAt) return;   // 前に使ったのより古い知らせは使わない
+        try { if (d.at) sessionStorage.setItem("smAt", String(d.at)); } catch(e){}
         var waiting = /\/iso-kanri\/live\.html$/.test(pathNow());
         if (d.live === false || !d.url || (d.at && Date.now() - d.at > 3 * 3600000)){   // 見せる側がやめた・3時間より前 → 待つ画面へ
           if (!waiting){ try { sessionStorage.removeItem("smApplied"); } catch(e){} location.href = "/iso-kanri/live.html"; }
