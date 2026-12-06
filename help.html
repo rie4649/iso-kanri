@@ -87,7 +87,7 @@
     <tr><th>manual-text.js</th><td>環境マニュアル（EMS-A-01 第10版）の本文の写し。新入社員研修の「📘 環境マニュアル」でその節を開くのに使う。<b>マニュアルを改訂したら作り直す</b>（「原本を開く」はEMS文書管理の A-01 を開く）</td></tr>
     <tr><th>tenken-stats.js</th><td>点検ラクラク（別のFirebase：tenken-rakuraku の Realtime Database）の点検記録を読むだけで数える。終わった月は端末に覚えて読み取りを減らす。表示は環境への取り組みの「車両点検の実績」・年間サマリー・ホーム（未対応の不具合報告）</td></tr>
     <tr><th>phone-complaint.js</th><td>電話依頼の中から苦情かもしれないものを見つけて、コミュニケーション・苦情の表に1回押すだけで入れる（電話依頼アプリには書き込まない）</td></tr>
-    <tr><th>show-mode.js</th><td>見せるモード（全ページで読み込む）。トップの「👀 見せるモード」でON/OFF。ONの間は編集・削除・追加・保存などのボタンを隠し、入力画面の入力欄とチェックを押せなくし、文字を1割大きくする。ON/OFFは localStorage の isoShowMode。ボタンはクラス（btn-edit など）と、ボタンの文字（削除・編集・保存・追加…）で見つける。Firestoreは読まない・書かない</td></tr>
+    <tr><th>show-mode.js</th><td>見せるモード（全ページで読み込む）。トップの「👀 見せるモード」でON/OFF。ONの間は編集・削除・追加・保存などのボタンを隠し、入力画面の入力欄とチェックを押せなくし、文字を1割大きくする。ON/OFFは localStorage の isoShowMode。ボタンはクラス（btn-edit など）と、ボタンの文字（削除・編集・保存・追加…）で見つける。<br>版 12/6-2 連動：「📡 連動」で「見せる側」「見る側」を選ぶ。見せる側が開いたページと上下の位置を isoSettings/showLive に書き、見る側はそれを見張って同じページを開く（役は localStorage の isoShowRole）</td></tr>
     <tr><th>kit.html ＋ kit-items.js ＋ tk-lessons.js</th><td>資料セット（新入社員セット・会社案内セット）。選んだ資料を表紙・目次つきで1つのPDFにする（印刷は show.html?kit=…）。トラック管理の社員研修は、トラック管理の index.html から研修の部分だけ読んで使う（<b>トラック管理の研修を直すと自動で新しくなる</b>）。選んだ組み合わせは isoSettings/kit</td></tr>
     <tr><th>library.html ＋ library.js</th><td>書類の置き場（PDF・写真を1回入れると、ホームのフォルダ・研修の教材・環境への取り組みの「資料」から見られる）</td></tr>
     <tr><th>vehicles-list.html</th><td>車両の愛称と車両番号の一覧（マスタ管理から自動）</td></tr>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   版 12/6-1：見せるモード(全ページ共通)
+   版 12/6-2：見せるモード(全ページ共通) ＋ 連動(ほかの端末に同じページを出す)
    監査・説明のときに、会社のタブレット1台でISO管理を見せるためのモード。
    ・ONの間は、編集・削除・追加・保存などの「書き換えにつながるボタン」を隠す(見た目だけ。OFFで元どおり)
    ・入力画面(モーダル)の中の入力欄とチェックボックスは押せなくする(中身は見られる。閉じる・キャンセルは押せる)
@@ -7,10 +7,16 @@
    ・ON/OFFは localStorage(isoShowMode)に覚えるので、ほかのページへ移っても続く
    ・Firestore は読まない・書かない。各ページの処理(関数)は変えない
    使い方：ISO管理のトップの「👀 見せるモード」ボタン、ほかのページは右上の「👀 見せるモード中 ✕」で切りかえ
+   版 12/6-2 連動：「📡 連動」で、この端末を「見せる側」か「見る側」にする。
+     見せる側が開いたページ(と、上下の位置)を isoSettings/showLive に書き、見る側はそれを見張って同じページを開く。
+     書くのはページを移ったとき・スクロールしたとき(1秒に1回まで)だけ。見る側の読み取りは、変わったときに1回ずつ。
+     役は localStorage の isoShowRole("send"/"follow")に覚える
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/6-1";
+  var KEY = "isoShowMode", VER = "版 12/6-2";
   var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
+  var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
+  if (role && !on) role = "";
   var html = document.documentElement;
   var isIndex = /\/(index\.html)?$/.test(location.pathname) || /\/iso-kanri\/?$/.test(location.pathname);
   var noZoom = /\/(show|slideshow)\.html$/.test(location.pathname);   // 見せる用の画面は、もともと大きいので拡大しない
@@ -35,7 +41,15 @@
     /* トップのボタン */
     ".sm-toggle{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}" +
     "html.show-mode .sm-toggle{background:#7c3aed;border-color:#7c3aed;}" +
-    "@media print{#smBadge{display:none !important;}}";
+    ".sm-live{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;margin-right:8px;}" +
+    ".sm-live.on{background:#0891b2;border-color:#0891b2;}" +
+    "#smLivePanel{position:fixed;z-index:9600;top:60px;right:10px;width:300px;max-width:calc(100vw - 20px);background:#fff;color:#1f2937;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px;font-size:14px;line-height:1.6;}" +
+    "#smLivePanel b{display:block;font-size:16px;color:#1e3a5f;margin-bottom:4px;}" +
+    "#smLivePanel button{display:block;width:100%;text-align:left;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px;font-weight:700;cursor:pointer;color:#1e3a5f;}" +
+    "#smLivePanel button small{display:block;font-weight:normal;font-size:12px;color:#64748b;}" +
+    "#smLivePanel button.cur{border-color:#0891b2;background:#ecfeff;}" +
+    "#smBadge .lv{background:rgba(255,255,255,.25);width:auto;padding:0 8px;font-size:12px;}" +
+    "@media print{#smBadge, #smLivePanel{display:none !important;}}";
   var st = document.createElement("style"); st.id = "showModeCss"; st.textContent = css;
   (document.head || html).appendChild(st);
 
@@ -52,7 +66,7 @@
     var list = (root && root.querySelectorAll) ? root.querySelectorAll(BTN_SEL) : [];
     for (var i = 0; i < list.length; i++){
       var el = list[i]; if (el.closest && el.closest("#smBadge")) continue;
-      if (el.classList.contains("sm-toggle")) continue;
+      if (el.classList.contains("sm-toggle") || el.classList.contains("sm-live")) continue;
       var t = textOf(el); if (el.getAttribute("data-sm-t") === t) continue;
       el.setAttribute("data-sm-t", t);
       var isTab = !!(el.closest && el.closest(".tabs, #tabs, [role=tablist], nav, .hm-tabs, #fdTabs, .tab-bar"));   // 切りかえのタブ(「変更管理記録」など)は見るための入口
@@ -82,21 +96,114 @@
     if (document.body) document.body.classList.toggle("show-mode", on);
     var b = document.querySelectorAll(".sm-toggle");
     for (var i = 0; i < b.length; i++) b[i].textContent = on ? "👀 見せるモード中(押すと戻る)" : "👀 見せるモード";
+    var lb = document.querySelectorAll(".sm-live");
+    for (var k = 0; k < lb.length; k++){ lb[k].textContent = role === "send" ? "📡 連動中：見せる側" : role === "follow" ? "📺 連動中：見る側" : "📡 連動"; lb[k].classList.toggle("on", !!role); }
+    var bt = document.querySelector("#smBadge span");
+    if (bt) bt.textContent = role === "send" ? "📡 見せる側（連動中）" : role === "follow" ? "📺 見る側（連動中）" : "👀 見せるモード中";
   }
-  function set(v){ on = !!v; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){} apply(); if (on) scan(document.body); }
+  function set(v){ on = !!v; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){} if (!on && role) setRole(""); apply(); if (on) scan(document.body); }
   function toggle(){ set(!on); }
-  window.ISOShowMode = { set: set, toggle: toggle, isOn: function(){ return on; }, scan: function(){ scan(document.body); }, ver: VER };
+  /* ===================== 連動(ほかの端末に同じページを出す) ===================== */
+  var CFG = { apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" };
+  var liveRef = null, liveUnsub = null, lastLoc = "", lastSent = "", lastSy = -1, syTimer = null, pollT = null, myId = "";
+  try { myId = sessionStorage.getItem("smLiveId") || ""; if (!myId){ myId = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("smLiveId", myId); } } catch(e){ myId = Math.random().toString(36).slice(2, 10); }
+  function loadJs(src){ return new Promise(function(ok, ng){ var x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = ng; document.head.appendChild(x); }); }
+  function getRef(){
+    if (liveRef) return Promise.resolve(liveRef);
+    var ready = (window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) ? Promise.resolve() :
+      // Firebase を使っていないページ(ISOの流れ など)では、ここで読み込む
+      (window.firebase && firebase.firestore ? Promise.resolve() : loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+        .then(function(){ return loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+        .then(function(){ return loadJs("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1").catch(function(){}); }))
+      .then(function(){ if (!firebase.apps.length) firebase.initializeApp(CFG); });
+    return ready.then(function(){ liveRef = firebase.firestore().collection("isoSettings").doc("showLive"); return liveRef; });
+  }
+  function here(){ var f = location.pathname.split("/").pop() || "index.html"; return f + location.search + location.hash; }
+  function sy(){ var h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); return Math.round(Math.min(1, Math.max(0, window.scrollY / h)) * 100) / 100; }
+  function send(url){
+    if (role !== "send") return;
+    if (url) lastSent = url;
+    var y = sy();
+    getRef().then(function(r){ return r.set({ url: lastSent || here(), sy: y, at: Date.now(), by: myId }, { merge: true }); }).catch(function(e){ console.warn("連動の書き込みエラー", e && e.message); });
+    lastSy = y;
+  }
+  function startSend(){
+    lastLoc = here(); lastSent = (isIndex && !location.hash) ? (window._smSec ? "index.html#sec=" + window._smSec : "index.html") : lastLoc;
+    send(lastSent);
+    clearInterval(pollT);
+    pollT = setInterval(function(){ var h = here(); if (h !== lastLoc){ lastLoc = h; send(h); } }, 700);   // タブの切りかえ(アドレスの#)も追いかける
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+  function onScroll(){ if (role !== "send" || syTimer) return; syTimer = setTimeout(function(){ syTimer = null; var y = sy(); if (Math.abs(y - lastSy) >= 0.02) send(); }, 1000); }
+  function applyHere(url){
+    // 見る側：同じページの中の切りかえは、そのページの関数で。ちがうページは開き直す
+    var file = url.split(/[?#]/)[0], hash = (url.split("#")[1] || ""), cur = location.pathname.split("/").pop() || "index.html";
+    if (file === cur){
+      if (file === "index.html" && typeof window.openSection === "function"){ var m = hash.match(/^sec=(.+)$/); window.openSection(m ? decodeURIComponent(m[1]) : "home"); return true; }
+      if (url === here()) return true;
+      if (hash && typeof window.goKey === "function"){ window.goKey(hash); return true; }
+      if (hash && typeof window.setTab === "function"){ window.setTab(hash); return true; }
+    }
+    try { sessionStorage.setItem("smApplied", url); } catch(e){}
+    location.href = url; return false;
+  }
+  function startFollow(){
+    getRef().then(function(r){
+      if (liveUnsub) liveUnsub();
+      liveUnsub = r.onSnapshot(function(snap){
+        var d = snap.data() || {}; if (role !== "follow" || !d.url) return;
+        if (d.at && Date.now() - d.at > 3 * 3600000) return;      // 3時間より前の分は使わない
+        var applied = ""; try { applied = sessionStorage.getItem("smApplied") || ""; } catch(e){}
+        var go = function(){ if (typeof d.sy === "number"){ var h = Math.max(0, document.documentElement.scrollHeight - window.innerHeight); window.scrollTo({ top: Math.round(h * d.sy), behavior: "smooth" }); } };
+        if (d.url !== applied){
+          try { sessionStorage.setItem("smApplied", d.url); } catch(e){}
+          if (!applyHere(d.url)) return;
+          setTimeout(go, 900);
+        } else go();
+      }, function(e){ console.warn("連動の読み込みエラー", e && e.message); });
+    }).catch(function(e){ console.warn("連動できません", e && e.message); });
+  }
+  function stopLive(){ clearInterval(pollT); pollT = null; window.removeEventListener("scroll", onScroll); if (liveUnsub){ try { liveUnsub(); } catch(e){} liveUnsub = null; } }
+  function setRole(r){
+    role = r || ""; try { localStorage.setItem(RKEY, role); sessionStorage.removeItem("smApplied"); } catch(e){}
+    stopLive();
+    if (role && !on){ on = true; try { localStorage.setItem(KEY, "1"); } catch(e){} scan(document.body); }
+    if (role === "send") startSend(); else if (role === "follow") startFollow();
+    apply();
+  }
+  function livePanel(){
+    var p = document.getElementById("smLivePanel"); if (p){ p.remove(); return; }
+    p = document.createElement("div"); p.id = "smLivePanel";
+    p.innerHTML = '<b>📡 ほかの端末と連動</b>見せる側の端末で開いたページが、見る側の端末にも自動で出ます（両方の端末でこの画面を開いて、役を選んでください）。' +
+      '<button type="button" data-r="send" class="' + (role === "send" ? "cur" : "") + '">📤 この端末は「見せる側」<small>川村さんが操作する端末</small></button>' +
+      '<button type="button" data-r="follow" class="' + (role === "follow" ? "cur" : "") + '">📺 この端末は「見る側」<small>見せる側と同じページが自動で開きます（操作しなくてOK）</small></button>' +
+      (role ? '<button type="button" data-r="">⏹ 連動をやめる</button>' : '') + '<button type="button" data-r="x">閉じる</button>';
+    p.addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; var r = b.getAttribute("data-r"); p.remove(); if (r !== "x") setRole(r); });
+    document.body.appendChild(p);
+  }
+  function hookIndex(){
+    // ISO管理のトップは、画面(セクション)を切りかえてもアドレスが変わらないので、openSection に「見せる側なら知らせる」を足す
+    if (typeof window.openSection !== "function" || window.openSection._sm) return;
+    var o = window.openSection;
+    window.openSection = function(sec){ var r = o.apply(this, arguments); window._smSec = sec === "home" ? "" : sec; if (role === "send"){ setTimeout(function(){ send(sec && sec !== "home" ? "index.html#sec=" + encodeURIComponent(sec) : "index.html"); }, 50); } return r; };
+    window.openSection._sm = true;
+  }
+
+  window.ISOShowMode = { set: set, toggle: toggle, isOn: function(){ return on; }, scan: function(){ scan(document.body); }, ver: VER, live: livePanel, role: function(){ return role; }, setRole: setRole };
   html.classList.toggle("show-mode", on);
   window.addEventListener("storage", function(e){ if (e.key === KEY){ on = e.newValue === "1"; apply(); } });   // ほかのタブで切りかえたとき
 
   function init(){
     if (!isIndex && !document.getElementById("smBadge")){
       var d = document.createElement("div"); d.id = "smBadge"; d.title = "見せるモード(" + VER + ")";
-      d.innerHTML = '<span>👀 見せるモード中</span><button type="button" aria-label="見せるモードをやめる" title="見せるモードをやめる">✕</button>';
-      d.querySelector("button").onclick = function(){ set(false); };
+      d.innerHTML = '<span>👀 見せるモード中</span><button type="button" class="lv" title="ほかの端末と連動">📡</button><button type="button" class="x" aria-label="見せるモードをやめる" title="見せるモードをやめる">✕</button>';
+      d.querySelector(".lv").onclick = livePanel;
+      d.querySelector(".x").onclick = function(){ set(false); };
       document.body.appendChild(d);
     }
+    if (isIndex) hookIndex();
     apply(); scan(document.body);
+    if (role === "send") startSend(); else if (role === "follow") startFollow();
     try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch(e){}
   }
   if (document.body) init(); else document.addEventListener("DOMContentLoaded", init);
