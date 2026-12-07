@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-7</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-10</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="sm-toggle" id="showModeBtn" type="button" style="margin-right:8px;" onclick="ISOShowMode.toggle()" title="監査・説明で見せるとき用。編集・削除のボタンを隠します">👀 見せるモード</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
@@ -5857,6 +5857,7 @@ const FIND_INDEX = [
   ["顧客対応確認書 顧客対応確認表 EMS-C-15", "顧客対応の進捗（電話依頼）", "custlog"],
   ["行先経路 行先 処分先 中間処理 品目 EMS-B-06", "産業廃棄物の行先経路", "plan:routes"],
   ["環境側面調査記録 取扱量 インプット 産廃 非鉄 推移 傾向 EMS-A-17 C-20", "環境側面調査記録（取扱量の推移）", "volumes"],
+  ["月の任務報告 スタック 先月 まとめ 処分先 取引先 電話依頼 期限 報告 9.1", "📊 月の任務報告（スタック）", "tsuki"],
   ["年間まとめ 推移 傾向 年度別 クリーン度 パトロール 騒音 圧縮機 フロン 軽油 ライフライン 車両不具合 監視 測定 9.1", "📊 毎月の記録の年間まとめ", "trends"],
   ["使い方 ヘルプ 質問 わからない どこ", "❓ 使い方（よくある質問）", "help"],
   ["バックアップ 保存 ダウンロード 控え", "💾 バックアップ", "backup"],
@@ -6118,6 +6119,7 @@ const CABINET = [   // [アイコン, 名前, 画面の一覧, 書類の置き�
 const FIND_TOPICS = [
   ["trends", "📊", "記録の年間まとめ", "毎月の記録の推移と傾向・PDF・Excel", [
     ["trends", "📊 全部の記録をまとめて見る", "年度を選んで、12か月の表・年度別の推移・傾向"],
+    ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ。処分先ごとの数・期限など"],
     ["trends:clean", "🧹 クリーン度チェック", "平均％の推移・ゾーン別"], ["trends:safety", "🦺 安全衛生パトロール", "不備の件数の推移"],
     ["trends:diesel", "⛽ 軽油使用量・CO₂", "使用量の推移"], ["trends:noise", "🔊 騒音チェック", "平均dBの推移"],
     ["trends:comp", "🛠 圧縮機定期点検", "要修理の件数の推移"], ["trends:veh", "🔧 車両の不具合と修理", "報告件数の推移"],
@@ -6254,6 +6256,7 @@ window.openSection = function(sec) {
   if (sec === "custlog") { location.href = "custlog.html"; return; }
   if (sec === "volumes") { location.href = "volumes.html"; return; }
   if (sec === "trends") { location.href = "trends.html"; return; }
+  if (sec === "tsuki") { location.href = "tsuki.html"; return; }
   if (String(sec).startsWith("trends:")) { location.href = "trends.html#b-" + sec.slice(7); return; }
   if (String(sec).startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(sec.slice(8)); return; }
   if (sec === "backup") { location.href = "backup.html"; return; }

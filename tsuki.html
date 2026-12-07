@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>月の任務報告 | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  /* 版 12/6-10：月の任務報告(スタックが毎月作る先月のまとめ)を受け取って、残して、見せる */
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .bar select { font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; min-width:200px; }
+  .msg { background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:14px; line-height:1.7; }
+  .msg.info { background:#eff6ff; border-color:#93c5fd; color:#1e3a8a; }
+  .rep h2.ttl { font-size:24px; color:var(--navy); margin:4px 0 2px; }
+  .rep .made { font-size:13px; color:#64748b; }
+  .rep .src { font-size:12px; color:#94a3b8; margin-top:2px; }
+  .sample { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:999px; font-size:12px; font-weight:800; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:14px 0; }
+  .kpi { background:#fff; border:1px solid var(--line); border-left:6px solid #94a3b8; border-radius:12px; padding:12px 14px; }
+  .kpi .l { font-size:13px; color:#475569; font-weight:700; }
+  .kpi .v { font-size:30px; font-weight:900; color:var(--navy); margin:2px 0; }
+  .kpi .n { font-size:12px; color:#64748b; }
+  .lv-hot { border-left-color:#dc2626 !important; } .lv-warn { border-left-color:#ea580c !important; } .lv-ok { border-left-color:#16a34a !important; }
+  .sec { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; break-inside:avoid; }
+  .sec h3 { font-size:17px; color:var(--navy); display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+  .iso { font-size:11px; font-weight:800; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; border-radius:999px; padding:2px 9px; }
+  .lead { font-size:14px; color:#334155; line-height:1.7; margin-bottom:8px; }
+  .notes { font-size:12px; color:#64748b; margin-top:6px; line-height:1.6; }
+  table.tt { width:100%; border-collapse:collapse; font-size:14px; }
+  table.tt th, table.tt td { border-bottom:1px solid #e2e8f0; padding:6px 8px; text-align:left; vertical-align:top; }
+  table.tt th { background:#f1f5f9; color:var(--navy); font-size:13px; }
+  table.tt td.r, table.tt th.r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.lv-hot td { background:#fef2f2; } tr.lv-hot td:first-child { box-shadow:inset 4px 0 0 #dc2626; }
+  tr.lv-warn td { background:#fff7ed; } tr.lv-warn td:first-child { box-shadow:inset 4px 0 0 #ea580c; }
+  tr.lv-ok td { background:#f0fdf4; } tr.lv-ok td:first-child { box-shadow:inset 4px 0 0 #16a34a; }
+  .tsBars { display:flex; flex-direction:column; gap:5px; }
+  .tsBr { display:grid; grid-template-columns:minmax(80px,9em) 1fr 6.5em; gap:8px; align-items:center; font-size:14px; }
+  .tsBr .tsL { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tsBr .tsG { background:#f1f5f9; border-radius:4px; height:16px; overflow:hidden; }
+  .tsBr .tsF { height:100%; background:#3b82f6; border-radius:4px; }
+  .tsBr .tsF.warn { background:#ea580c; } .tsBr .tsF.hot { background:#dc2626; } .tsBr .tsF.ok { background:#16a34a; }
+  .tsBr .tsT { font-variant-numeric:tabular-nums; color:#334155; font-size:13px; white-space:nowrap; text-align:right; }
+  #setBox { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  #setBox label { display:block; font-size:13px; color:#475569; margin:6px 0 2px; }
+  #setBox input { width:100%; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+  @media print {
+    @page { size:A4 portrait; margin:12mm; }
+    body { background:#fff !important; color:#000; }
+    header.bz, .bar, .msg, #setBox, #smBadge, .noPrint { display:none !important; }
+    .wrap { padding:0 !important; max-width:none !important; }
+    .rep h2.ttl { font-size:18pt; color:#000; }
+    .kpis { grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; }
+    .kpi { padding:6px 8px; border-radius:6px; } .kpi .v { font-size:16pt; color:#000; }
+    .sec { border:1px solid #999; border-radius:6px; padding:6px 8px; margin-bottom:6px; }
+    .sec h3 { font-size:12pt; color:#000; }
+    table.tt { font-size:9.5pt; } table.tt th, table.tt td { padding:3px 5px; }
+    .tsBr { font-size:9.5pt; } .tsBr .tsG { height:10px; }
+    .lead, .notes { font-size:9pt; color:#222; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+<script src="show-mode.js"></script>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>📊 月の任務報告<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-10</span></h1>
+  <div class="sub">スタックが毎月はじめに作る、先月のまとめ。ISO管理に記録として残ります（9.1 監視・測定、順守評価）</div></div>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <select id="mon" onchange="show(this.value)"></select>
+    <button class="btn" onclick="window.print()">🖨 印刷</button>
+    <button class="btn" id="refetchBtn" onclick="refetch()">🔄 スタックから取り直す</button>
+    <button class="btn" onclick="toggleSet()">⚙️ スタックの設定</button>
+  </div>
+  <div id="setBox">
+    <b>スタックとつなぐ設定</b>
+    <div class="note" style="margin-top:4px;">スタックの司令室からコピーして貼ってください。<b>この端末だけ</b>に保存します（通信キーはデータベースには入れません）。</div>
+    <label>スタックのURL（https:// から）</label><input id="sUrl" placeholder="https://…">
+    <label>通信キー</label><input id="sKey" type="password" placeholder="通信キー">
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn pri" onclick="saveSet()">保存する</button><button class="btn" onclick="clearSet()">消す</button></div>
+  </div>
+  <div id="msg"></div>
+  <div id="out"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+firebase.initializeApp({ apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" });
+const db = firebase.firestore();
+const COL = "isoMonthlyReports";
+/* 保存の形：{ month, title, made, json: 受け取ったJSON(文字), savedAt }
+   Firestore は「表の中の表(配列の中の配列)」を保存できないので、受け取ったJSONは文字のまま json に入れる */
+let reports = {};          // month → 報告(JSON)
+let sample = null;         // 見本(tsuki-sample.json)
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function lvCls(l){ return /^(hot|warn|ok)$/.test(l || "") ? "lv-" + l : ""; }
+function setMsg(t, info){ const m = $("msg"); m.innerHTML = ""; if (t){ const d = el("div", "msg" + (info ? " info" : ""), t); m.appendChild(d); } }
+function prevMonth(){ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function getSet(){ try { return { url: (localStorage.getItem("isoStackUrl") || "").trim(), key: (localStorage.getItem("isoStackKey") || "").trim() }; } catch(e){ return { url:"", key:"" }; } }
+function toggleSet(){ const b = $("setBox"), s = getSet(); b.style.display = b.style.display === "block" ? "none" : "block"; $("sUrl").value = s.url; $("sKey").value = s.key; }
+function saveSet(){ const u = $("sUrl").value.trim(), k = $("sKey").value.trim();
+  if (u && !/^https:\/\//.test(u)){ alert("URLは https:// から始まるものを貼ってください"); return; }
+  try { localStorage.setItem("isoStackUrl", u); localStorage.setItem("isoStackKey", k); } catch(e){}
+  $("setBox").style.display = "none"; init(); }
+function clearSet(){ try { localStorage.removeItem("isoStackUrl"); localStorage.removeItem("isoStackKey"); } catch(e){} $("sUrl").value = ""; $("sKey").value = ""; init(); }
+
+/* ---- スタックにもらう ---- */
+async function askStack(month){
+  const s = getSet(); if (!s.url || !s.key) return null;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(s.url.replace(/\/+$/, "") + "/report", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ key: s.key, month }), signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || j.ok === false || j.month !== month || !Array.isArray(j.sections)) return null;
+    return j;
+  } catch(e){ console.warn("スタックにつながりません", e && e.message); return null; }
+  finally { clearTimeout(t); }
+}
+async function saveReport(j){
+  const d = { month: j.month, title: String(j.title || ""), made: String(j.made || ""), json: JSON.stringify(j), savedAt: firebase.firestore.FieldValue.serverTimestamp() };
+  await db.collection(COL).doc(j.month).set(d);
+  reports[j.month] = j;
+}
+async function refetch(){
+  const s = getSet(); if (!s.url || !s.key){ toggleSet(); setMsg("先に「⚙️ スタックの設定」で、スタックのURLと通信キーを入れてください。"); return; }
+  const m = $("mon").value || prevMonth(), mm = m.replace(/\(見本\)$/, "");
+  if (reports[mm] && !confirm(mm + " の報告を、スタックから取り直して上書きしますか？")) return;
+  setMsg("スタックに聞いています…", true);
+  const j = await askStack(mm);
+  if (!j){ setMsg("まだ届いていません。あとでもう一度開いてね（スタックが休んでいるかもしれません）"); return; }
+  try { await saveReport(j); setMsg("✅ スタックから取り直して、保存しました。", true); } catch(e){ setMsg("保存できませんでした（" + (e && e.message) + "）"); return; }
+  fillSelect(mm); show(mm);
+}
+
+/* ---- 表示(項目名を決め打ちしない。知らないキーは無視) ---- */
+function render(j, isSample){
+  const out = $("out"); out.innerHTML = "";
+  if (!j){ out.appendChild(el("div", "note", "表示できる報告がありません。")); return; }
+  const rep = el("div", "rep");
+  const h = el("h2", "ttl", j.title || (j.month + " の任務報告")); if (isSample || j.sample) h.appendChild(el("span", "sample", "見本"));
+  rep.appendChild(h);
+  if (j.made) rep.appendChild(el("div", "made", "作った日時：" + j.made));
+  if (j.source) rep.appendChild(el("div", "src", j.source));
+  if (Array.isArray(j.kpi) && j.kpi.length){
+    const k = el("div", "kpis");
+    j.kpi.forEach(x => { if (!x) return; const c = el("div", "kpi " + lvCls(x.level)); c.appendChild(el("div", "l", x.label || "")); c.appendChild(el("div", "v", x.value != null ? x.value : "")); if (x.note) c.appendChild(el("div", "n", x.note)); k.appendChild(c); });
+    rep.appendChild(k);
+  }
+  (Array.isArray(j.sections) ? j.sections : []).forEach(s => {
+    if (!s) return;
+    const sec = el("div", "sec"), h3 = el("h3", "", s.title || "");
+    if (s.iso) h3.appendChild(el("span", "iso", "ISO " + s.iso));
+    sec.appendChild(h3);
+    if (s.lead) sec.appendChild(el("div", "lead", s.lead));
+    const t = s.table;
+    if (t && Array.isArray(t.rows)){
+      const num = new Set(Array.isArray(t.num) ? t.num : []), lv = Array.isArray(t.levels) ? t.levels : [];
+      const wrap = el("div", "tw"), tb = el("table", "tt");
+      if (Array.isArray(t.cols)){ const tr = el("tr"); t.cols.forEach((c, i) => tr.appendChild(el("th", num.has(i) ? "r" : "", c))); tb.appendChild(tr); }
+      t.rows.forEach((r, ri) => { const tr = el("tr", lvCls(lv[ri])); (Array.isArray(r) ? r : [r]).forEach((v, i) => tr.appendChild(el("td", num.has(i) ? "r" : "", v == null ? "" : v))); tb.appendChild(tr); });
+      wrap.appendChild(tb); sec.appendChild(wrap);
+    }
+    if (Array.isArray(s.bars) && s.bars.length){
+      const max = Math.max(1, ...s.bars.map(b => Number(b && b.value) || 0)), bs = el("div", "tsBars");
+      s.bars.forEach(b => { if (!b) return; const r = el("div", "tsBr"); r.appendChild(el("div", "tsL", b.label || ""));
+        const bg = el("div", "tsG"), f = el("div", "tsF" + (/^(hot|warn|ok)$/.test(b.level || "") ? " " + b.level : "")); f.style.width = Math.max(1, (Number(b.value) || 0) / max * 100).toFixed(1) + "%"; bg.appendChild(f); r.appendChild(bg);
+        r.appendChild(el("div", "tsT", b.text != null ? b.text : (b.value != null ? b.value : ""))); bs.appendChild(r); });
+      sec.appendChild(bs);
+    }
+    if (Array.isArray(s.notes) && s.notes.length){ const n = el("div", "notes"); s.notes.forEach(x => n.appendChild(el("div", "", "※ " + x))); sec.appendChild(n); }
+    rep.appendChild(sec);
+  });
+  out.appendChild(rep);
+}
+function fillSelect(sel){
+  const ms = Object.keys(reports).sort().reverse(), s = $("mon"); s.innerHTML = "";
+  ms.forEach(m => { const o = el("option", "", m.replace("-", "年") + "月"); o.value = m; s.appendChild(o); });
+  if (sample && !reports[sample.month]){ const o = el("option", "", sample.month.replace("-", "年") + "月（見本）"); o.value = sample.month + "(見本)"; s.appendChild(o); }
+  if (sel) s.value = reports[sel] ? sel : (sel + "(見本)");
+}
+function show(v){
+  if (!v){ render(null); return; }
+  if (/\(見本\)$/.test(v)) render(sample, true); else render(reports[v], false);
+}
+async function init(){
+  setMsg("読み込み中…", true);
+  reports = {}; sample = null;
+  // 月の一覧はページを開いたときに1回だけ読む(見張らない。1年で12件)
+  try { const sn = await db.collection(COL).get(); sn.docs.forEach(d => { const x = d.data(); try { reports[d.id] = x.json ? JSON.parse(x.json) : x; } catch(e){} }); }
+  catch(e){ setMsg("報告を読めませんでした（" + (e && e.message) + "）"); }
+  const pm = prevMonth(), s = getSet();
+  setMsg("");
+  if (!reports[pm]){
+    if (s.url && s.key){
+      setMsg("先月（" + pm + "）の報告をスタックに聞いています…", true);
+      const j = await askStack(pm);
+      if (j){ try { await saveReport(j); setMsg("✅ 先月の報告がスタックから届いたので、保存しました。", true); } catch(e){ setMsg("保存できませんでした（" + (e && e.message) + "）"); } }
+      else setMsg("先月（" + pm + "）の報告は、まだ届いていません。あとでもう一度開いてね。");
+    } else {
+      // スタックとつないでいないときだけ、見本を出す(保存はしない)
+      try { sample = await fetch("tsuki-sample.json", { cache:"no-cache" }).then(r => r.ok ? r.json() : null); } catch(e){ sample = null; }
+      if (sample) setMsg("スタックとまだつないでいないので、見本（11月の本物の数字）を出しています。つなぐときは「⚙️ スタックの設定」から。", true);
+    }
+  }
+  const ms = Object.keys(reports).sort().reverse();
+  const first = ms[0] || (sample ? sample.month : "");
+  fillSelect(first); show($("mon").value);
+}
+init();
+</script>
+</body>
+</html>

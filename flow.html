@@ -37,7 +37,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🔄 ISOの流れ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
+  <div><h1>🔄 ISOの流れ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-10</span></h1>
   <div class="sub">ISO14001は ①〜⑦ を1年かけて1周して、また①にもどる輪です。迷ったら、ここから入ってください</div></div>
 </header>
 <div class="wrap">
@@ -68,7 +68,7 @@ const STEPS = [
   { n:"⑤", ttl:"測る", when:"毎月・8月", m:"all",
     what:"数字で結果を見る。目標に近づいているか、量がどう変わったか。",
     ex:"例）2025年度のブリケット化率 61.2%、3年平均 58.6%",
-    links:[["trends","毎月の記録の年間まとめ",""],["volumes:非鉄・金属","非鉄・金属インプット・ブリケット化率","8月"],["lifeline","ライフラインの年間の一覧",""],["waterTest","水質検査","年1回"]] },
+    links:[["trends","毎月の記録の年間まとめ",""],["tsuki","月の任務報告（スタック）","毎月はじめ"],["volumes:非鉄・金属","非鉄・金属インプット・ブリケット化率","8月"],["lifeline","ライフラインの年間の一覧",""],["waterTest","水質検査","年1回"]] },
   { n:"⑥", ttl:"確かめる", when:"9〜2月・1月末", m:[9, 10, 11, 12, 1, 2],
     what:"ルールや法律を守れているか、決めたとおりにできているかを、社内の目で確かめる。",
     ex:"例）内部監査で「ブリケットの記録はとれているか」を確認",
@@ -86,7 +86,7 @@ function go(k){
   // 別のページになっているものは直接開く(ISO管理のトップを通らないので速い・読み取りも少ない)
   if (k.startsWith("plan:")) { location.href = "plan.html#" + k.slice(5); return; }
   if (k.startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(k.slice(8)); return; }
-  const PAGES = { volumes:"volumes.html", trends:"trends.html", audit:"audit.html", jikaku:"jikaku.html", horei:"horei.html", kiroku:"kiroku.html", summary:"summary.html", docs:"docs.html" };
+  const PAGES = { volumes:"volumes.html", trends:"trends.html", tsuki:"tsuki.html", audit:"audit.html", jikaku:"jikaku.html", horei:"horei.html", kiroku:"kiroku.html", summary:"summary.html", docs:"docs.html" };
   if (PAGES[k]) { location.href = PAGES[k]; return; }
   location.href = "index.html#sec=" + encodeURIComponent(k);
 }
