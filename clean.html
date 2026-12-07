@@ -44,7 +44,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html#sec=clean'">← クリーン度チェックに戻る</button>
-  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1>
+  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-4</span></h1>
   <div class="sub">チェックの入力は「クリーン度チェック」の＋から。ここでは点数表・まとめの確認・紙の印刷をします</div></div>
 </header>
 <div class="wrap">
@@ -185,9 +185,10 @@ function snapHtml(S, forPrint){
 }
 
 function render(){
-  document.getElementById("tabs").innerHTML = [["zones","🗺️ ゾーンと担当","地図・担当者・最新の点数"],["table","📊 点数表・まとめ","期間を選んで自動で集計"],["past","📁 過去のまとめ","確認して保存したもの "+sums.length+"件"],["print","🖨️ チェックシート印刷","紙の白紙・記録の印刷"],["import","📥 Excelから取り込む","今までの集計表をまとめて入れる"]]
+  document.getElementById("tabs").innerHTML = [["zones","🗺️ ゾーンと担当","地図・担当者・最新の点数"],["history","📈 これまでの推移","2019年度から・年ごとの点数"],["table","📊 点数表・まとめ","期間を選んで自動で集計"],["past","📁 過去のまとめ","確認して保存したもの "+sums.length+"件"],["print","🖨️ チェックシート印刷","紙の白紙・記録の印刷"],["import","📥 Excelから取り込む","今までの集計表をまとめて入れる"]]
     .map(([k, l, s]) => '<button class="'+(tab === k ? "on" : "")+'" onclick="setTab(\''+k+'\')">'+l+'<small>'+esc(s)+'</small></button>').join("");
   const b = document.getElementById("body");
+  if (tab === "history") return renderHistory(b);
   if (tab === "past") return renderPast(b);
   if (tab === "zones") return renderZones(b);
   if (tab === "print") return renderPrint(b);
@@ -208,6 +209,67 @@ window.setTab = t => { tab = t; viewSum = null; try { history.replaceState(null,
 window.setPer = v => { if (v === "custom") { per.kind = "custom"; if (!per.from) { per.from = (per.fy || fyOf(today())) + "-08-01"; per.to = today(); } } else { per.kind = "fy"; per.fy = Number(v); } render(); };
 window.setTarget = async v => { target = Number(v) || CLEAN_DEFAULT_TARGET; try { await db.collection("isoSettings").doc("cleanItems").set({ target }, { merge: true }); } catch(e){} render(); };
 
+
+
+/* ---- 📈 これまでの推移(版 12/7-4) ----
+   2024年度までは clean-history.json(Sheet1 の集計一覧表をアプリのファイルにしたもの)から。読み取り0回。
+   2025年度からは、このページで読んだチェックの記録(checks)から自動で出す(読み取りは増えない) */
+let HIST = null;
+function loadHist(){ return HIST ? Promise.resolve(HIST) : fetch("clean-history.json", { cache:"no-cache" }).then(r => r.ok ? r.json() : null).then(j => (HIST = j)).catch(() => null); }
+function histAvg(a){ const v = (a || []).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; }
+function histChart(pts, tgt){
+  // pts: [{label, v}]  折れ線(85〜100点)
+  const W = 720, H = 220, L = 40, R = 40, T = 16, B = 34, lo = 85, hi = 100;
+  const x = i => L + (pts.length < 2 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1)), y = v => T + (hi - Math.max(lo, Math.min(hi, v))) * (H - T - B) / (hi - lo);
+  let g = '';
+  for (let v = lo; v <= hi; v += 5) g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e2e8f0"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" fill="#64748b">'+v+'</text>';
+  g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(tgt)+'" y2="'+y(tgt)+'" stroke="#dc2626" stroke-dasharray="5 4"/><text x="'+(W-R)+'" y="'+(y(tgt)-5)+'" text-anchor="end" font-size="11" fill="#dc2626">目標 '+tgt+'点</text>';
+  const ok = pts.filter(p => p.v != null);
+  g += '<polyline fill="none" stroke="#2563eb" stroke-width="3" points="'+pts.map((p, i) => p.v != null ? x(i)+','+y(p.v) : '').filter(Boolean).join(" ")+'"/>';
+  pts.forEach((p, i) => { g += '<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" fill="#334155">'+esc(p.label)+'</text>';
+    if (p.v != null) g += '<circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="5" fill="'+(p.cur ? '#f59e0b' : '#2563eb')+'"/><text x="'+x(i)+'" y="'+(y(p.v)-10)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a5f">'+p.v+'</text>'; });
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:760px;display:block;margin:0 auto;" role="img" aria-label="年間クリーン度の推移">'+g+'</svg>';
+}
+async function renderHistory(b){
+  b.innerHTML = '<div class="empty">読み込み中…</div>';
+  const H0 = await loadHist(); if (tab !== "history") return;
+  if (!H0){ b.innerHTML = '<div class="empty">これまでの記録（clean-history.json）を読めませんでした</div>'; return; }
+  const tgt = H0.target || 90, cls = v => v == null ? "" : v < tgt ? "ng" : v >= 98 ? "ok" : "";
+  const old = H0.years.slice().sort((a, b) => a.fy - b.fy), oldZ = ["A","B","C","D","E","F","駐車場"];
+  // 2025年度から：このページで読んだ記録から
+  const lastOld = old.length ? old[old.length - 1].fy : 2024;
+  const nfys = [...new Set(checks.map(c => fyOf(c.date)).filter(y => y != null && y > lastOld))].sort((a, b) => a - b);
+  const saveP = per, news = nfys.map(fy => { per = { kind:"fy", fy }; const S = buildSnap(); return { fy, S }; }); per = saveP;
+  const pts = old.map(y => ({ label: y.fy + "年度", v: y.annual })).concat(news.map(n => ({ label: n.fy + "年度", v: n.S.overall != null ? Math.round(n.S.overall) : null, cur: n.fy === fyOf(today()) })));
+  let h = '<div class="card"><b style="color:var(--navy);font-size:17px;">年間クリーン度の推移</b><span class="note" style="margin-left:8px;">年度は8月〜翌7月</span>'+histChart(pts, tgt)+
+    '<div class="note">青い点は年間の点数、オレンジの点は今の年度（途中）。赤い点線が目標（'+tgt+'点）。</div></div>';
+  // 年度×ゾーン(古いゾーン)
+  h += '<h3 class="sh">2024年度までの点数（古いゾーン）</h3><div class="wrapTbl"><table class="st"><tr><th>年度</th>'+oldZ.map(z => '<th>'+esc(z)+'</th>').join("")+'<th>全体</th></tr>'+
+    old.map(y => '<tr><td>'+y.fy+'年度</td>'+oldZ.map(z => { const v = (y.zoneAnnual || {})[z]; return '<td class="'+cls(v)+'">'+(v != null ? v : '－')+'</td>'; }).join("")+'<td class="'+cls(y.annual)+'"><b>'+y.annual+'</b></td></tr>').join("")+'</table></div>';
+  // 新しいゾーン
+  const map = H0.zoneMap || {}, last = old[old.length - 1];
+  const nz = news.length ? [...new Set(news.flatMap(n => n.S.zones))] : defs.map(d => d.name);
+  const ref = {}; if (last){ Object.entries(map).forEach(([o, n]) => { const v = (last.zoneAnnual || {})[o]; if (v != null){ (ref[n] = ref[n] || []).push(v); } }); }
+  h += '<h3 class="sh">2025年度からの点数（新しいゾーン）</h3><div class="wrapTbl"><table class="st"><tr><th>年度</th>'+nz.map(z => '<th>'+esc(z)+'</th>').join("")+'<th>全体</th></tr>'+
+    (last ? '<tr style="background:#f8fafc;"><td class="l">（くらべる用）'+last.fy+'年度を新しいゾーンにまとめると</td>'+nz.map(z => { const a = ref[String(z).replace(/ゾーン$/, "")]; const v = a ? Math.round(histAvg(a)) : null; return '<td class="'+cls(v)+'">'+(v != null ? v : '－')+'</td>'; }).join("")+'<td><b>'+last.annual+'</b></td></tr>' : '')+
+    (news.length ? news.map(n => '<tr><td>'+n.fy+'年度'+(n.fy === fyOf(today()) ? '<div class="note" style="margin:0;">途中・'+n.S.count+'回</div>' : '')+'</td>'+nz.map(z => { const v = n.S.zoneAvg[z]; return '<td class="'+cls(v)+'">'+(v != null ? v : '－')+'</td>'; }).join("")+'<td class="'+cls(n.S.overall)+'"><b>'+(n.S.overall ?? '－')+'</b></td></tr>').join("")
+      : '<tr><td colspan="'+(nz.length + 2)+'" class="note">まだ記録がありません</td></tr>')+'</table></div>'+
+    '<div class="note">くらべる用の行は、古いゾーンを新しいゾーンにまとめた平均です（A＋C→AC、B＋D→BD、駐車場→倉庫・駐車場、E・Fはそのまま）。油水分離槽は2025年度からです。</div>';
+  // 変わったこと・年度ごとの改善点
+  const notes = H0.notes || {};
+  h += '<h3 class="sh">変わったこと・その年の改善点</h3><div class="card" style="line-height:1.8;font-size:14px;">'+
+    '<div>・<b>2024年度</b>：5段階評価（各項目5点満点）。ゾーンごとに「合計点÷満点×100」で100点に換算しています。</div>'+
+    '<div>・<b>2025年度から</b>：100点から引く付け方（△−2点・×−5点）になり、ゾーンが AC・BD・E・F・倉庫・駐車場・油水分離槽 に変わりました。</div>'+
+    Object.keys(notes).sort().map(fy => { const n = notes[fy]; return '<div style="margin-top:8px;"><b>'+esc(fy)+'年度のまとめ</b>'+(n.memo ? '<div class="note" style="margin:2px 0;">'+esc(n.memo)+'</div>' : '')+
+      ((n.kaizen || []).length ? '<ul style="margin:2px 0 0 1.2em;">'+n.kaizen.map(k => '<li>'+esc(k)+'</li>').join("")+'</ul>' : '')+'</div>'; }).join("")+'</div>';
+  // 年度ごとの詳しい表(押すと開く)
+  const halves = []; ["8月","9月","10月","11月","12月","1月","2月","3月","4月","5月","6月","7月"].forEach(m => { halves.push(m + "前"); halves.push(m + "後"); });
+  h += '<h3 class="sh">年度ごとの詳しい点数（前半・後半）</h3>'+old.slice().reverse().map(y => '<details class="card" style="padding:8px 12px;"><summary style="cursor:pointer;font-weight:800;color:var(--navy);">'+y.fy+'年度（'+y.fy+'年8月〜'+(y.fy + 1)+'年7月）　全体 '+y.annual+'点</summary>'+
+    '<div class="wrapTbl" style="margin-top:8px;"><table class="st" style="font-size:12px;"><tr><th>ゾーン</th>'+halves.map(x => '<th>'+x+'</th>').join("")+'<th>年間</th></tr>'+
+    Object.keys(y.zones).map(z => '<tr><td>'+esc(z)+'</td>'+y.zones[z].map(v => '<td class="'+cls(v)+'">'+(v != null ? Math.round(v) : '')+'</td>').join("")+'<td><b>'+((y.zoneAnnual || {})[z] ?? '')+'</b></td></tr>').join("")+'</table></div></details>').join("")+
+    '<div class="note">2024年度までの元の記録：'+esc(H0.source || "")+'（書類・資料の置き場に原本を入れておくと、審査ですぐ見せられます）</div>';
+  b.innerHTML = h;
+}
 
 /* ---- ゾーンと担当(社内図 EMS-B-01 の地図 zone-map.png ＋ 従業員名簿のゾーン担当) ---- */
 function zoneStaff(n){ return sortRos(roster.filter(r => r.name && !(r.leaveDate && r.leaveDate < today()) && (r.zone === n || r.zone2 === n))); }
