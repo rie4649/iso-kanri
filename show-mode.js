@@ -15,7 +15,7 @@
      あとは「待っています」の画面で待って、川村さんが始めると自動でついていく(やめると、また待つ画面に戻る)
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/6-7";
+  var KEY = "isoShowMode", VER = "版 12/7-3";
   var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
   if (role && !on) role = "";
@@ -113,14 +113,18 @@
   try { myId = sessionStorage.getItem("smLiveId") || ""; if (!myId){ myId = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("smLiveId", myId); } } catch(e){ myId = Math.random().toString(36).slice(2, 10); }
   function loadJs(src){ return new Promise(function(ok, ng){ var x = document.createElement("script"); x.src = src; x.onload = ok; x.onerror = ng; document.head.appendChild(x); }); }
   function getRef(){
+    // 版 12/7-3：連動には名前つきの別アプリ「smLive」を使う。ページ自身の Firebase([DEFAULT])にはさわらない
+    // (前は [DEFAULT] を先に作ってしまい、あとでページが initializeApp するとエラーになって、トラック管理が止まっていた)
     if (liveRef) return Promise.resolve(liveRef);
-    var ready = (window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) ? Promise.resolve() :
-      // Firebase を使っていないページ(ISOの流れ など)では、ここで読み込む
-      (window.firebase && firebase.firestore ? Promise.resolve() : loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+    var load = (window.firebase && firebase.firestore) ? Promise.resolve() :
+      loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
         .then(function(){ return loadJs("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
-        .then(function(){ return loadJs("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1").catch(function(){}); }))
-      .then(function(){ if (!firebase.apps.length) firebase.initializeApp(CFG); });
-    return ready.then(function(){ liveRef = firebase.firestore().collection("isoSettings").doc("showLive"); return liveRef; });
+        .then(function(){ return loadJs("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1").catch(function(){}); });
+    return load.then(function(){
+      var app; try { app = firebase.app("smLive"); } catch(e){ app = firebase.initializeApp(CFG, "smLive"); }
+      liveRef = app.firestore().collection("isoSettings").doc("showLive");
+      return liveRef;
+    });
   }
   // ページの場所は「/iso-kanri/plan.html#legal」のように、アプリの名前から書く(トラック管理にも移れるように)
   function pathNow(){ var p = location.pathname; return /\/$/.test(p) ? p + "index.html" : p; }
@@ -242,5 +246,6 @@
     if (role === "send") startSend(); else if (role === "follow") startFollow();
     try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch(e){}
   }
-  if (document.body) init(); else document.addEventListener("DOMContentLoaded", init);
+  // 版 12/7-3：ページの読み込みが終わってから始める(ページの Firebase の準備やボタンの関数ができてから)
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
