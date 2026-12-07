@@ -6,7 +6,7 @@
    ・文字を1割大きくする。版の表示・アプリを追加・❓説明 などの社内向けの表示を隠す
    ・ON/OFFは localStorage(isoShowMode)に覚えるので、ほかのページへ移っても続く
    ・Firestore は読まない・書かない。各ページの処理(関数)は変えない
-   使い方：ISO管理のトップの「👀 見せるモード」ボタン、ほかのページは右上の「👀 見せるモード中 ✕」で切りかえ
+   使い方：版 12/7-5 からボタンはなし。連動で「見る側」にした端末だけが見せるモードになる(見せる側はいつもの画面のまま)
    版 12/6-2 連動：「📡 連動」で、この端末を「見せる側」か「見る側」にする。
      見せる側が開いたページ(と、上下の位置)を isoSettings/showLive に書き、見る側はそれを見張って同じページを開く。
      書くのはページを移ったとき・スクロールしたとき(1秒に1回まで)だけ。見る側の読み取りは、変わったときに1回ずつ。
@@ -15,10 +15,10 @@
      あとは「待っています」の画面で待って、川村さんが始めると自動でついていく(やめると、また待つ画面に戻る)
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/7-3";
-  var on = false; try { on = localStorage.getItem(KEY) === "1"; } catch(e){}
+  var KEY = "isoShowMode", VER = "版 12/7-5";
+  // 版 12/7-5：見せるモードのボタンはなくした。見せるモード(ボタンを隠す)になるのは、連動の「見る側」の端末だけ
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
-  if (role && !on) role = "";
+  var on = role === "follow"; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){}
   var html = document.documentElement;
   var isIndex = /\/iso-kanri\/(index\.html)?$/.test(location.pathname);   // ISO管理のトップだけ(トラック管理のトップは、ほかのページと同じ扱い)
   var isIso = /\/iso-kanri\//.test(location.pathname);
@@ -40,7 +40,8 @@
     /* ほかのページの右上の帯 */
     "#smBadge{position:fixed;top:8px;right:8px;z-index:9500;display:none;align-items:center;gap:6px;background:#7c3aed;color:#fff;border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:inherit;}" +
     "#smBadge button{border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;width:26px;height:26px;font-size:14px;font-weight:900;cursor:pointer;line-height:1;}" +
-    "html.show-mode #smBadge{display:flex;}" +
+    "html.show-mode #smBadge, html.sm-send #smBadge{display:flex;}" +
+    "html.sm-send #smBadge{background:#0891b2;}" +
     /* トップのボタン */
     ".sm-toggle{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}" +
     "html.show-mode .sm-toggle{background:#7c3aed;border-color:#7c3aed;}" +
@@ -96,6 +97,7 @@
   /* ---- ON/OFF ---- */
   function apply(){
     html.classList.toggle("show-mode", on);
+    html.classList.toggle("sm-send", role === "send");
     if (document.body) document.body.classList.toggle("show-mode", on);
     var b = document.querySelectorAll(".sm-toggle");
     for (var i = 0; i < b.length; i++) b[i].textContent = on ? "👀 見せるモード中(押すと戻る)" : "👀 見せるモード";
@@ -203,7 +205,7 @@
     if (role === "send" && r !== "send") getRef().then(function(ref){ return ref.set({ live: false, st: null, at: Date.now() }, { merge: true }); }).catch(function(){});   // 見る側を「待っています」に戻す
     role = r || ""; try { localStorage.setItem(RKEY, role); sessionStorage.removeItem("smApplied"); } catch(e){}
     stopLive();
-    if (role && !on){ on = true; try { localStorage.setItem(KEY, "1"); } catch(e){} scan(document.body); }
+    on = role === "follow"; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){} if (on) scan(document.body);
     if (role === "send") startSend(); else if (role === "follow") startFollow();
     apply();
   }
@@ -231,7 +233,7 @@
 
   window.ISOShowMode = { set: set, toggle: toggle, isOn: function(){ return on; }, scan: function(){ scan(document.body); }, ver: VER, live: livePanel, role: function(){ return role; }, setRole: setRole, sendState: sendState };
   html.classList.toggle("show-mode", on);
-  window.addEventListener("storage", function(e){ if (e.key === KEY){ on = e.newValue === "1"; apply(); } });   // ほかのタブで切りかえたとき
+  window.addEventListener("storage", function(e){ if (e.key === RKEY){ role = e.newValue || ""; on = role === "follow"; apply(); } });   // ほかのタブで切りかえたとき
 
   function init(){
     if (!isIndex && !document.getElementById("smBadge")){

@@ -44,7 +44,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html#sec=clean'">← クリーン度チェックに戻る</button>
-  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-4</span></h1>
+  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-5</span></h1>
   <div class="sub">チェックの入力は「クリーン度チェック」の＋から。ここでは点数表・まとめの確認・紙の印刷をします</div></div>
 </header>
 <div class="wrap">
@@ -259,7 +259,7 @@ async function renderHistory(b){
   const notes = H0.notes || {};
   h += '<h3 class="sh">変わったこと・その年の改善点</h3><div class="card" style="line-height:1.8;font-size:14px;">'+
     '<div>・<b>2024年度</b>：5段階評価（各項目5点満点）。ゾーンごとに「合計点÷満点×100」で100点に換算しています。</div>'+
-    '<div>・<b>2025年度から</b>：100点から引く付け方（△−2点・×−5点）になり、ゾーンが AC・BD・E・F・倉庫・駐車場・油水分離槽 に変わりました。</div>'+
+    '<div>・<b>2025年度から</b>：ゾーンが AC・BD・E・F・倉庫・駐車場・油水分離槽 に変わりました。点の付け方は今までと同じ（各項目0〜5点・合計÷満点×100）です。</div>'+
     Object.keys(notes).sort().map(fy => { const n = notes[fy]; return '<div style="margin-top:8px;"><b>'+esc(fy)+'年度のまとめ</b>'+(n.memo ? '<div class="note" style="margin:2px 0;">'+esc(n.memo)+'</div>' : '')+
       ((n.kaizen || []).length ? '<ul style="margin:2px 0 0 1.2em;">'+n.kaizen.map(k => '<li>'+esc(k)+'</li>').join("")+'</ul>' : '')+'</div>'; }).join("")+'</div>';
   // 年度ごとの詳しい表(押すと開く)
@@ -390,7 +390,7 @@ function renderPrint(b){
 }
 /* 2026/10/29〜 の紙：100点から △−2・×−5 を引く。前の付け方(0〜5点)の記録は sheetHtmlOld で前の形のまま */
 function sheetHtml(def, zrec, date){
-  if (zrec && zrec.mode !== "ded" && (zrec.items || []).some(x => x.score != null)) return sheetHtmlOld(def, zrec, date);
+  if (!zrec || zrec.mode !== "ded") return sheetHtmlOld(def, zrec, date);   // 版 12/7-5：白紙も0〜5点の紙(今までと同じ)。○△×で入れた記録だけ下の形
   const items = cleanParseItemsShared(def.items), mk = {}; ((zrec && zrec.items) || []).forEach(x => mk[x.label] = x.mark);
   let last = "", ded = 0, nT = 0, nX = 0;
   const rows = items.map((it, i) => { const v = mk[it.label]; if (v) ded += CLEAN_DED[v]; if (v === "△") nT++; if (v === "×") nX++;

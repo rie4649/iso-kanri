@@ -484,9 +484,8 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-5</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
-    <button class="sm-toggle" id="showModeBtn" type="button" style="margin-right:8px;" onclick="ISOShowMode.toggle()" title="監査・説明で見せるとき用。編集・削除のボタンを隠します">👀 見せるモード</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
   <div class="section-header-bar" id="sectionHeaderBar" style="display:none;">
@@ -635,7 +634,7 @@
     <div class="search-box"><input type="text" id="cleanSearchInput" placeholder="ゾーン名で検索"></div>
     <button class="jpeg-btn" id="jpegBtnClean">🖨️ JPEG</button>
   </div>
-  <button type="button" onclick="document.getElementById('addCleanBtn').click()" style="width:100%;margin:0 0 8px;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">✏️ アプリでチェックを入れる（○△×）<span style="display:block;font-size:12px;font-weight:400;">100点からスタート。△は2点・×は5点引く。紙に書かなくてもOK</span></button>
+  <button type="button" onclick="document.getElementById('addCleanBtn').click()" style="width:100%;margin:0 0 8px;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">✏️ アプリでチェックを入れる（0〜5点）<span style="display:block;font-size:12px;font-weight:400;">今までと同じ付け方。ゾーンごとに100点満点に自動で直します。紙に書かなくてもOK</span></button>
   <button type="button" onclick="location.href='clean.html#zones'" style="width:100%;margin:0 0 8px;padding:10px;border:2px solid #0e7490;border-radius:12px;background:#ecfeff;color:#0e7490;font-size:14.5px;font-weight:800;cursor:pointer;">🗺️ ゾーンの地図と担当者・最新の点数</button>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;">
     <button type="button" onclick="location.href='clean.html#table'" style="padding:12px;border:none;border-radius:12px;background:#0e7490;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;">📊 点数表・まとめ<span style="display:block;font-size:11.5px;font-weight:400;">怠っているところ・確認して保存</span></button>
@@ -2585,7 +2584,7 @@ function addCleanZoneRow(prefill) {   // 去年までの「ゾーンごとに1�
 }
 document.getElementById("addCleanZoneRowBtn").addEventListener("click", () => addCleanZoneRow());
 // ---- クリーン度チェック(2026/10〜 新ゾーン) ----
-// 2026/10/29〜 ゾーンごとに100点からスタートし、△−2・×−5を引く(clean-items.js の CLEAN_DED)。前の記録は0〜5点・％＝合計÷(項目数×5)×100
+// 2026/10/29〜 (版 12/7-5〜 今までと同じ付け方に戻した)各項目0〜5点・ゾーンごとに％＝合計÷(項目数×5)×100。2026/10/29〜12/7 は100点から△−2・×−5を引く形(mode:"ded")もあった
 // 項目の定義：isoSettings/cleanItems { zones:[{ name, items:["【整理】…", "…"] }] }(なければ下の初期値)。「【整理】」などで始まる行から区分が変わる
 // 保存(cleanlinessChecks)：zones:[{ name, items:[{ cat, label, score }], total, max, pct, score(=pct÷20・5点満点に直した値), checker, note }], avgPct, avgScore
 // 初期の項目(CLEAN_DEFAULT_ITEMS)は clean-items.js にある(クリーン度チェックのまとめ・印刷 clean.html と共通)
@@ -2605,7 +2604,7 @@ function cleanParseItems(lines) {
 }
 const cleanPct = z => z && z.max ? Math.round(z.total / z.max * 1000) / 10 : null;
 /* 2026/10/29〜 100点から、できていない所だけ引く(○0・△−2・×−5)。前の形(0〜5点)で付けた記録を直すときだけ前の形で出す */
-const cleanIsLegacy = prev => !!(prev && prev.mode !== "ded" && (prev.items || []).some(x => x.score != null));
+const cleanIsLegacy = prev => !(prev && prev.mode === "ded");   // 版 12/7-5：新しく入れるときも0〜5点(今までと同じ)。○△×で入れた記録を直すときだけ○△×
 function cleanZoneHtml(def, zi, prev) {
   const legacy = cleanIsLegacy(prev);
   const items = cleanParseItems(def.items), pv = {}; ((prev && prev.items) || []).forEach(x => pv[x.label] = legacy ? x.score : x.mark);
@@ -2627,7 +2626,7 @@ function cleanZoneHtml(def, zi, prev) {
         <div class="field"><label>チェック担当</label><input type="text" class="clean-zone-checker" list="cleanStaff${zi}" value="${escapeHtml(ck)}" placeholder="${escapeHtml(staff[0] || "名前")}"><datalist id="cleanStaff${zi}">${staff.map(n => `<option value="${escapeHtml(n)}">`).join("")}</datalist></div>
         <div class="field"><label>改善点</label><input type="text" class="clean-zone-note" value="${escapeHtml((prev && prev.note) || "")}" placeholder="任意"></div>
       </div>
-      ${legacy ? '<div style="font-size:12px;color:#b45309;margin:4px 0;">この記録は前の付け方（0〜5点）です。前の形のまま直せます。</div>' : ""}<button type="button" class="jpeg-btn" style="margin-top:4px;" onclick="cleanAllFive(this)">${legacy ? "残りを全部5点にする" : "残りを全部○にする"}</button>
+      ${legacy ? "" : '<div style="font-size:12px;color:#b45309;margin:4px 0;">この記録は○△×の付け方（100点から引く）で入れたものです。その形のまま直せます。</div>'}<button type="button" class="jpeg-btn" style="margin-top:4px;" onclick="cleanAllFive(this)">${legacy ? "残りを全部5点にする" : "残りを全部○にする"}</button>
     </div></details>`;
 }
 window.cleanPick = function(btn) {
@@ -2645,7 +2644,7 @@ function cleanCollectZone(z) {
   if (z.dataset.mode === "old") {
     const items = [...z.querySelectorAll(".clean-it")].map(r => { const on = r.querySelector(".clean-sc.on"); return { cat: r.dataset.cat, label: r.dataset.label, score: on ? Number(on.dataset.v) : null }; });
     const done = items.filter(x => x.score != null), total = done.reduce((a, x) => a + x.score, 0), max = done.length * 5;
-    return { name: z.dataset.zone, items, total, max, done: done.length, pct: cleanPct({ total, max }) };
+    return { name: z.dataset.zone, mode: "five", items, total, max, done: done.length, pct: cleanPct({ total, max }) };
   }
   const items = [...z.querySelectorAll(".clean-it")].map(r => { const on = r.querySelector(".clean-sc.on"), m = on ? on.dataset.v : null;
     return { cat: r.dataset.cat, label: r.dataset.label, mark: m, score: m ? CLEAN_MARK_SCORE[m] : null }; });
@@ -2655,7 +2654,7 @@ function cleanCollectZone(z) {
 }
 function cleanUpdatePct(z) {
   const c = cleanCollectZone(z), el = z.querySelector(".clean-zone-pct");
-  el.textContent = !c.done ? "" : c.mode === "ded" ? `${c.pct}点（100 − ${c.ded}${c.nTri ? "・△" + c.nTri : ""}${c.nX ? "・×" + c.nX : ""}）${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}` : `${c.pct}点（前の付け方・${c.done}/${c.items.length}項目）`;
+  el.textContent = !c.done ? "" : c.mode === "ded" ? `${c.pct}点（100 − ${c.ded}${c.nTri ? "・△" + c.nTri : ""}${c.nX ? "・×" + c.nX : ""}）${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}` : `${c.pct}点（${c.total}／${c.max}点${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}）`;
 }
 async function renderCleanForm(prevZones) {
   const box = document.getElementById("cleanZonesContainer");
@@ -2663,12 +2662,12 @@ async function renderCleanForm(prevZones) {
   const defs = await loadCleanItemDefs(), pz = {}; (prevZones || []).forEach(z => pz[z.name] = z);
   // 旧ゾーン(A〜Fなど)の記録を直すときは、その時の項目のまま出す
   const oldOnly = (prevZones || []).filter(z => !defs.some(d => d.name === z.name)).map(z => ({ name: z.name, items: (z.items || []).map(x => (x.cat ? "【" + x.cat + "】" : "") + x.label) }));
-  box.innerHTML = '<div class="field-hint" style="color:#64748b;font-size:12px;margin-bottom:6px;"><a href="clean.html#zones" target="_blank">🗺️ ゾーンの地図と担当を見る</a>　ゾーンを押すと項目が開きます。<b>100点からスタート</b>して、△は2点・×は5点引きます（○は引きません。もう一度押すと外れます）。<a href="#" onclick="cleanShowManual();return false;">○△×の基準</a></div>' +
+  box.innerHTML = '<div class="field-hint" style="color:#64748b;font-size:12px;margin-bottom:6px;"><a href="clean.html#zones" target="_blank">🗺️ ゾーンの地図と担当を見る</a>　ゾーンを押すと項目が開きます。各項目を<b>0〜5点</b>で付けると、ゾーンごとに<b>100点満点</b>に直します（合計 ÷ 満点 × 100。項目の数がちがっても同じ100点満点）。もう一度押すと外れます。<a href="#" onclick="cleanShowManual();return false;">点の基準</a></div>' +
     defs.concat(oldOnly).map((d, i) => cleanZoneHtml(d, i, pz[d.name])).join("");
   box.querySelectorAll(".clean-zone").forEach(cleanUpdatePct);
 }
 window.cleanShowManual = function() {
-  alert("クリーン度チェックの付け方（全ゾーン共通）\n100点からスタートして、できていない所だけ引きます\n\n" + CLEAN_GUIDE);
+  alert("クリーン度チェックの付け方（全ゾーン共通）\n" + CLEAN_GUIDE5);
 };
 
 
