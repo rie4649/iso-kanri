@@ -40,6 +40,7 @@
   .tsBr .tsF { height:100%; background:#3b82f6; border-radius:4px; }
   .tsBr .tsF.warn { background:#ea580c; } .tsBr .tsF.hot { background:#dc2626; } .tsBr .tsF.ok { background:#16a34a; }
   .tsBr .tsT { font-variant-numeric:tabular-nums; color:#334155; font-size:13px; white-space:nowrap; text-align:right; }
+  html.show-mode #askMon { display:none; }
   #setBox { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
   #setBox label { display:block; font-size:13px; color:#475569; margin:6px 0 2px; }
   #setBox input { width:100%; font-size:15px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
@@ -64,14 +65,14 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📊 月の任務報告<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-10</span></h1>
+  <div><h1>📊 月の任務報告<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-1</span></h1>
   <div class="sub">スタックが毎月はじめに作る、先月のまとめ。ISO管理に記録として残ります（9.1 監視・測定、順守評価）</div></div>
 </header>
 <div class="wrap">
   <div class="bar">
     <select id="mon" onchange="show(this.value)"></select>
-    <button class="btn" onclick="window.print()">🖨 印刷</button>
-    <button class="btn" id="refetchBtn" onclick="refetch()">🔄 スタックから取り直す</button>
+    <button class="btn" onclick="window.print()" title="印刷の画面で「PDFに保存」を選ぶとPDFになります">🖨 印刷・PDF</button>
+    <input type="month" id="askMon" style="font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;" title="スタックからもらう月"><button class="btn" id="refetchBtn" onclick="refetch()">🔄 スタックから取り直す</button>
     <button class="btn" onclick="toggleSet()">⚙️ スタックの設定</button>
   </div>
   <div id="setBox">
@@ -111,7 +112,7 @@ function clearSet(){ try { localStorage.removeItem("isoStackUrl"); localStorage.
 /* ---- スタックにもらう ---- */
 async function askStack(month){
   const s = getSet(); if (!s.url || !s.key) return null;
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);   // 版 12/7-1：スタックが休んでいた直後などは時間がかかるので60秒待つ
   try {
     const r = await fetch(s.url.replace(/\/+$/, "") + "/report", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ key: s.key, month }), signal: ctl.signal });
     if (!r.ok) return null;
@@ -128,9 +129,11 @@ async function saveReport(j){
 }
 async function refetch(){
   const s = getSet(); if (!s.url || !s.key){ toggleSet(); setMsg("先に「⚙️ スタックの設定」で、スタックのURLと通信キーを入れてください。"); return; }
-  const m = $("mon").value || prevMonth(), mm = m.replace(/\(見本\)$/, "");
+  // 版 12/7-1：横の欄で選んだ月をもらう(前の月も取りに行ける)
+  const mm = ($("askMon").value || prevMonth());
+  if (mm < "2026-09" || mm > prevMonth()){ alert("2026年9月から先月までの月を選んでください"); return; }
   if (reports[mm] && !confirm(mm + " の報告を、スタックから取り直して上書きしますか？")) return;
-  setMsg("スタックに聞いています…", true);
+  setMsg(mm + " の報告をスタックに聞いています…（1分ほどかかることがあります）", true);
   const j = await askStack(mm);
   if (!j){ setMsg("まだ届いていません。あとでもう一度開いてね（スタックが休んでいるかもしれません）"); return; }
   try { await saveReport(j); setMsg("✅ スタックから取り直して、保存しました。", true); } catch(e){ setMsg("保存できませんでした（" + (e && e.message) + "）"); return; }
@@ -195,6 +198,7 @@ async function init(){
   catch(e){ setMsg("報告を読めませんでした（" + (e && e.message) + "）"); }
   const pm = prevMonth(), s = getSet();
   setMsg("");
+  try { const a = $("askMon"); a.min = "2026-09"; a.max = pm; if (!a.value) a.value = pm; } catch(e){}
   if (!reports[pm]){
     if (s.url && s.key){
       setMsg("先月（" + pm + "）の報告をスタックに聞いています…", true);
