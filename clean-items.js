@@ -45,6 +45,12 @@ var CLEAN_MARK_SCORE = { "○": 5, "△": 3, "×": 0 };
 function cleanDedPct(ded){ return Math.max(0, 100 - ded); }
 /* 前の形(0〜5点)の項目を○△×に読みかえる(集計で使うだけ。記録は書きかえない) */
 function cleanMarkOf(x){ if (!x) return null; if (x.mark) return x.mark; if (x.score == null) return null; var s = Number(x.score); return s >= 4 ? "○" : s >= 2 ? "△" : "×"; }
-var CLEAN_GUIDE5 = "（版 12/7-5〜 今までと同じ付け方）各項目を0〜5点で付けて、ゾーンごとに「合計点 ÷ 満点（項目数×5）× 100」で100点満点にする。項目の数がちがっても、どのゾーンも100点満点\n5 理想状態（完璧）\n4 ほぼ良好（軽微な改善のみ）\n3 普通（改善が必要）\n2 不良（要改善）\n1 重大不良（危険）\n0 未実施・放置・危険状態";
+var CLEAN_GUIDE5 = "（版 12/8-1〜）各項目を0〜5点で付ける（今までと同じ）。点数は「100点 −（下がった点 × そのゾーンの1点）」で、どのゾーンも全部5点なら100点\n・下がった点…5点より低い分を全部足した数（4点なら1、3点なら2）\n・1点…AC・BD 約1.1点／E 約1.5点／F 約1.7点／倉庫・駐車場 2点／油水分離槽 4点（100 ÷ 満点）\n・計算がめんどうなときは、紙の下の「早見表」で下がった点から点数を見る\n\n5 理想状態（完璧）\n4 ほぼ良好（軽微な改善のみ）\n3 普通（改善が必要）\n2 不良（要改善）\n1 重大不良（危険）\n0 未実施・放置・危険状態";
+/* 版 12/8-1：減点の見方。1点＝100÷満点。点数＝100−下がった点×1点（＝合計÷満点×100 と同じ答え） */
+function cleanPerPt(n){ return n ? 100 / (n * 5) : null; }
+function cleanPerPtText(n){ var v = cleanPerPt(n); if (v == null) return ""; return Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) + "点" : "約" + (Math.round(v * 10) / 10) + "点"; }
+function cleanDownPct(n, down){ return Math.round((100 - down * 100 / (n * 5)) * 10) / 10; }
+/* 早見表：下がった点 0〜upTo → 点数 */
+function cleanQuickList(n, upTo){ var a = []; for (var d = 0; d <= Math.min(upTo, n * 5); d++) a.push({ down: d, pct: cleanDownPct(n, d) }); return a; }
 /* ↓ 2026/10/29〜12/7 に使っていた ○△× の付け方(その形で入れた記録を直す・印刷するときだけ使う) */
 var CLEAN_GUIDE = "○ できている（引かない）…基準どおり。ゴミ・油漏れ・指定外の物がない\n△ 少し乱れている（2点引く）…少しのゴミ・ずれ・油じみ、張り出しが一部できていない\n× できていない（5点引く）…はっきりした乱れ・油漏れ・飛散・放置、指定外の物が多い、危ない";

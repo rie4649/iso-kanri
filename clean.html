@@ -44,7 +44,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html#sec=clean'">← クリーン度チェックに戻る</button>
-  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/7-5</span></h1>
+  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-1</span></h1>
   <div class="sub">チェックの入力は「クリーン度チェック」の＋から。ここでは点数表・まとめの確認・紙の印刷をします</div></div>
 </header>
 <div class="wrap">
@@ -259,7 +259,7 @@ async function renderHistory(b){
   const notes = H0.notes || {};
   h += '<h3 class="sh">変わったこと・その年の改善点</h3><div class="card" style="line-height:1.8;font-size:14px;">'+
     '<div>・<b>2024年度</b>：5段階評価（各項目5点満点）。ゾーンごとに「合計点÷満点×100」で100点に換算しています。</div>'+
-    '<div>・<b>2025年度から</b>：ゾーンが AC・BD・E・F・倉庫・駐車場・油水分離槽 に変わりました。点の付け方は今までと同じ（各項目0〜5点・合計÷満点×100）です。</div>'+
+    '<div>・<b>2025年度から</b>：ゾーンが AC・BD・E・F・倉庫・駐車場・油水分離槽 に変わりました。点の付け方は今までと同じ（各項目0〜5点）。点数は「100点 − 下がった点 × 1点（100÷満点）」で、合計÷満点×100と同じ答えです。</div>'+
     Object.keys(notes).sort().map(fy => { const n = notes[fy]; return '<div style="margin-top:8px;"><b>'+esc(fy)+'年度のまとめ</b>'+(n.memo ? '<div class="note" style="margin:2px 0;">'+esc(n.memo)+'</div>' : '')+
       ((n.kaizen || []).length ? '<ul style="margin:2px 0 0 1.2em;">'+n.kaizen.map(k => '<li>'+esc(k)+'</li>').join("")+'</ul>' : '')+'</div>'; }).join("")+'</div>';
   // 年度ごとの詳しい表(押すと開く)
@@ -406,6 +406,12 @@ function sheetHtml(def, zrec, date){
     '<tr><td>評価</td><td style="width:30%;">'+(pct != null ? evalMark(pct) : '◎ ・ 〇 ・ ✖')+'</td><td style="width:16%;">改善点</td><td>'+esc(zrec && zrec.note || "")+'</td></tr></table>'+
     '<div style="font-size:8.5pt;margin-top:6px;line-height:1.5;white-space:pre-line;">付け方（100点からスタートして、できていない所だけ引く）\n'+esc(CLEAN_GUIDE)+'\n◎ 計画以上（目標＋5点以上）　〇 達成（目標 '+target+'点以上）　✖ 未達成</div></div>';
 }
+/* 版 12/8-1：早見表（下がった点 → 点数）。かけ算しなくても点数が分かる */
+function quickHtml(n){
+  const L = cleanQuickList(n, 12);
+  return '<table style="margin-top:6px;font-size:8.5pt;table-layout:fixed;"><tr><th style="width:16%;">早見表　下がった点</th>'+L.map(x => '<th>'+x.down+'</th>').join("")+'</tr>'+
+    '<tr><th>点数（1点＝'+esc(cleanPerPtText(n))+'）</th>'+L.map(x => '<td style="text-align:center;'+(x.pct < target ? 'color:#c00;' : '')+'">'+x.pct+'</td>').join("")+'</tr></table>';
+}
 function sheetHtmlOld(def, zrec, date){
   const items = cleanParseItemsShared(def.items), sc = {}; ((zrec && zrec.items) || []).forEach(x => sc[x.label] = x.score);
   let last = "", total = 0, n = 0;
@@ -418,8 +424,9 @@ function sheetHtmlOld(def, zrec, date){
     '<table class="box" style="width:100%;margin-bottom:6px;"><tr><td style="width:14%;">チェック日</td><td style="width:36%;">'+(date ? esc(fj(date)) : "　　年　　月　　日")+'</td><td style="width:16%;">チェック担当</td><td>'+esc(zrec && zrec.checker || "")+'</td></tr>'+
     '<tr><td>ゾーン担当</td><td colspan="3" style="font-size:9pt;">'+esc(staff)+'</td></tr></table>'+
     '<table><tr><th>No.</th><th>項目</th><th colspan="6">点数（○をつける）</th></tr>'+rows+'</table>'+
-    '<table class="box" style="width:100%;margin-top:6px;"><tr><td style="width:20%;">合計点</td><td style="width:30%;">'+(n ? total+' 点 ／ '+(n*5)+' 点' : '　　　点 ／ '+(items.length*5)+' 点')+'</td><td style="width:20%;">100点満点で</td><td><b>'+(pct != null ? pct+' 点' : '　　　点')+'</b>　（合計 ÷ '+(n ? n*5 : items.length*5)+' × 100）</td></tr>'+
+    '<table class="box" style="width:100%;margin-top:6px;"><tr><td style="width:20%;">下がった点</td><td style="width:30%;">'+(n ? (n*5 - total)+' 点' : '　　　点')+'　<small>（5点より低い分の合計）</small></td><td style="width:20%;">点数</td><td><b>'+(pct != null ? pct+' 点' : '　　　点')+'</b>　（100 − 下がった点 × '+esc(cleanPerPtText(n || items.length))+'）</td></tr>'+
     '<tr><td>評価</td><td>'+(pct != null ? evalMark(pct) : '◎ ・ 〇 ・ ✖')+'</td><td>改善点</td><td>'+esc(zrec && zrec.note || "")+'</td></tr></table>'+
+    quickHtml(n || items.length)+
     '<div style="font-size:8.5pt;margin-top:6px;line-height:1.5;">評価の基準　5：理想状態（完璧）　4：ほぼ良好（軽微な改善のみ）　3：普通（改善が必要）　2：不良（要改善）　1：重大不良（危険）　0：未実施・放置・危険状態<br>◎ 計画以上　〇 達成（目標 '+target+'点以上）　✖ 未達成</div></div>';
 }
 /* 地図と担当の1枚。担当者は1人ずつ枠で区切る(2026/11/5：見やすく線を引く) */
