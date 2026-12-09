@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-2</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -634,7 +634,7 @@
     <div class="search-box"><input type="text" id="cleanSearchInput" placeholder="ゾーン名で検索"></div>
     <button class="jpeg-btn" id="jpegBtnClean">🖨️ JPEG</button>
   </div>
-  <button type="button" onclick="document.getElementById('addCleanBtn').click()" style="width:100%;margin:0 0 8px;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">✏️ アプリでチェックを入れる（0〜5点）<span style="display:block;font-size:12px;font-weight:400;">今までと同じ付け方。100点から「下がった点 × 1点」を引いて自動で点数にします。紙に書かなくてもOK</span></button>
+  <button type="button" onclick="document.getElementById('addCleanBtn').click()" style="width:100%;margin:0 0 8px;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">✏️ アプリでチェックを入れる<span style="display:block;font-size:12px;font-weight:400;">下がった項目だけ押す（押すたびに4→3→2→1→0点）。点数は自動。紙に書かなくてもOK</span></button>
   <button type="button" onclick="location.href='clean.html#zones'" style="width:100%;margin:0 0 8px;padding:10px;border:2px solid #0e7490;border-radius:12px;background:#ecfeff;color:#0e7490;font-size:14.5px;font-weight:800;cursor:pointer;">🗺️ ゾーンの地図と担当者・最新の点数</button>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;">
     <button type="button" onclick="location.href='clean.html#table'" style="padding:12px;border:none;border-radius:12px;background:#0e7490;color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;">📊 点数表・まとめ<span style="display:block;font-size:11.5px;font-weight:400;">怠っているところ・確認して保存</span></button>
@@ -2591,7 +2591,7 @@ document.getElementById("addCleanZoneRowBtn").addEventListener("click", () => ad
 let cleanItemDefs = null, cleanRosterAll = [];
 async function loadCleanItemDefs() {
   if (cleanItemDefs) return cleanItemDefs;
-  try { const d = await db.collection("isoSettings").doc("cleanItems").get(); cleanItemDefs = d.exists && Array.isArray(d.data().zones) && d.data().zones.length ? d.data().zones : CLEAN_DEFAULT_ITEMS; }
+  try { const d = await db.collection("isoSettings").doc("cleanItems").get(); cleanItemDefs = cleanFixDefs(d.exists && Array.isArray(d.data().zones) && d.data().zones.length ? d.data().zones : CLEAN_DEFAULT_ITEMS); }
   catch (e) { cleanItemDefs = CLEAN_DEFAULT_ITEMS; }
   try { cleanRosterAll = (await db.collection("isoRoster").get()).docs.map(x => ({ id: x.id, ...x.data() })).filter(r => r.name && !(r.leaveDate && r.leaveDate < todayStrClean())); } catch (e) { cleanRosterAll = []; }
   return cleanItemDefs;
@@ -2612,23 +2612,32 @@ function cleanZoneHtml(def, zi, prev) {
   const ck = (prev && prev.checker) || "";
   let last = "";
   const btns = (v) => legacy
-    ? [5,4,3,2,1,0].map(n => `<button type="button" class="clean-sc${v === n ? " on" : ""}" data-v="${n}" onclick="cleanPick(this)" style="width:30px;height:30px;border-radius:6px;border:1px solid ${v === n ? "#0891b2" : "#cbd5e1"};background:${v === n ? "#0891b2" : "#fff"};color:${v === n ? "#fff" : "#334155"};font-weight:700;cursor:pointer;">${n}</button>`).join("")
+    ? `<button type="button" class="clean-tap" data-v="${v == null ? 5 : v}" onclick="cleanTap(this)" style="${cleanTapStyle(v == null ? 5 : v)}">${v == null ? 5 : v}点</button>`
     : [["○", "", "#16a34a"], ["△", "−2", "#d97706"], ["×", "−5", "#dc2626"]].map(([m, t, c]) => `<button type="button" class="clean-sc${v === m ? " on" : ""}" data-v="${m}" data-c="${c}" onclick="cleanPick(this)" style="min-width:46px;height:34px;border-radius:8px;border:1px solid ${v === m ? c : "#cbd5e1"};background:${v === m ? c : "#fff"};color:${v === m ? "#fff" : "#334155"};font-weight:800;font-size:15px;cursor:pointer;">${m}<small style="font-size:10px;font-weight:600;">${t}</small></button>`).join("");
-  return `<details class="clean-zone" data-zone="${escapeHtml(def.name)}" data-mode="${legacy ? "old" : "ded"}" style=""border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;background:#fff;"${prev ? " open" : ""}>
-    <summary style="padding:10px 12px;font-weight:800;cursor:pointer;display:flex;gap:8px;align-items:center;">${escapeHtml(def.name)}<span style="font-weight:400;font-size:12px;color:#64748b;">${items.length}項目・1点＝${cleanPerPtText(items.length)}${staff.length ? "・担当 " + escapeHtml(staff.map(n => String(n).split(/[\s　]/)[0]).join("・")) : ""}</span><span class="clean-zone-pct" style="margin-left:auto;font-size:15px;color:#0891b2;"></span></summary>
+  return `<details class="clean-zone" data-zone="${escapeHtml(def.name)}" data-mode="${legacy ? "old" : "ded"}" data-done="${prev ? 1 : 0}" style="border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;background:#fff;"${prev ? " open" : ""}>
+    <summary style="padding:10px 12px;font-weight:800;cursor:pointer;display:flex;gap:8px;align-items:center;">${legacy ? `<span class="clean-done-mark" style="font-size:16px;">${prev ? "✅" : "⬜"}</span>` : ""}${escapeHtml(def.name)}<span style="font-weight:400;font-size:12px;color:#64748b;">${items.length}項目・1点＝${cleanPerPtText(items.length)}${staff.length ? "・担当 " + escapeHtml(staff.map(n => String(n).split(/[\s　]/)[0]).join("・")) : ""}</span><span class="clean-zone-pct" style="margin-left:auto;font-size:15px;color:#0891b2;"></span></summary>
     <div style="padding:0 10px 10px;">
       ${items.map((it, ii) => { const head = it.cat && it.cat !== last ? `<div style="font-size:12px;font-weight:800;color:#0e7490;margin:8px 0 2px;">【${escapeHtml(it.cat)}】</div>` : ""; last = it.cat || last;
         const v = pv[it.label];
         return head + `<div class="clean-it" data-cat="${escapeHtml(it.cat)}" data-label="${escapeHtml(it.label)}" style="display:flex;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed #e5e7eb;">
-          <div style="flex:1;font-size:13.5px;">${escapeHtml(it.label)}</div>
+          <div style="flex:1;font-size:13.5px;">${legacy ? (ii + 1) + "．" : ""}${escapeHtml(it.label)}</div>
           <div style="display:flex;gap:4px;">${btns(v)}</div></div>`; }).join("")}
       <div class="field-row" style="margin-top:8px;">
-        <div class="field"><label>チェック担当</label><input type="text" class="clean-zone-checker" list="cleanStaff${zi}" value="${escapeHtml(ck)}" placeholder="${escapeHtml(staff[0] || "名前")}"><datalist id="cleanStaff${zi}">${staff.map(n => `<option value="${escapeHtml(n)}">`).join("")}</datalist></div>
+        <div class="field"><label>チェック担当（なくてもよい）</label><input type="text" class="clean-zone-checker" list="cleanStaff${zi}" value="${escapeHtml(ck)}" placeholder="${escapeHtml(staff[0] || "名前")}"><datalist id="cleanStaff${zi}">${staff.map(n => `<option value="${escapeHtml(n)}">`).join("")}</datalist></div>
         <div class="field"><label>改善点</label><input type="text" class="clean-zone-note" value="${escapeHtml((prev && prev.note) || "")}" placeholder="任意"></div>
       </div>
-      ${legacy ? "" : '<div style="font-size:12px;color:#b45309;margin:4px 0;">この記録は○△×の付け方（100点から引く）で入れたものです。その形のまま直せます。</div>'}<button type="button" class="jpeg-btn" style="margin-top:4px;" onclick="cleanAllFive(this)">${legacy ? "残りを全部5点にする" : "残りを全部○にする"}</button>
+      ${legacy ? "" : '<div style="font-size:12px;color:#b45309;margin:4px 0;">この記録は○△×の付け方（100点から引く）で入れたものです。その形のまま直せます。</div>'}${legacy ? `<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;"><button type="button" class="jpeg-btn" onclick="cleanMarkDone(this,1)" style="background:#16a34a;color:#fff;">✅ このゾーンをチェックした（下がった所がなければこれだけ）</button><button type="button" class="jpeg-btn" onclick="cleanMarkDone(this,0)">このゾーンはまだ</button></div>` : '<button type="button" class="jpeg-btn" style="margin-top:4px;" onclick="cleanAllFive(this)">残りを全部○にする</button>'}
     </div></details>`;
 }
+/* 版 12/8-2：下がった項目だけ押す。押すたびに 5→4→3→2→1→0→5。押した時点でそのゾーンは「チェックした」になる */
+function cleanTapStyle(v) { const c = v >= 5 ? ["#fff", "#94a3b8", "#cbd5e1"] : v >= 4 ? ["#fef3c7", "#b45309", "#f59e0b"] : v >= 2 ? ["#fed7aa", "#c2410c", "#f97316"] : ["#fecaca", "#b91c1c", "#ef4444"];
+  return `min-width:56px;height:34px;border-radius:8px;border:2px solid ${c[2]};background:${c[0]};color:${c[1]};font-weight:800;font-size:15px;cursor:pointer;`; }
+window.cleanTap = function(btn) {
+  let v = Number(btn.dataset.v); v = v <= 0 ? 5 : v - 1; btn.dataset.v = v; btn.textContent = v + "点"; btn.style.cssText = cleanTapStyle(v);
+  cleanSetDone(btn.closest(".clean-zone"), 1);
+};
+function cleanSetDone(z, on) { z.dataset.done = on ? 1 : 0; const m = z.querySelector(".clean-done-mark"); if (m) m.textContent = on ? "✅" : "⬜"; cleanUpdatePct(z); }
+window.cleanMarkDone = function(btn, on) { const z = btn.closest(".clean-zone"); if (!on) z.querySelectorAll(".clean-tap").forEach(b => { b.dataset.v = 5; b.textContent = "5点"; b.style.cssText = cleanTapStyle(5); }); cleanSetDone(z, on); if (on) z.open = false; };
 window.cleanPick = function(btn) {
   const row = btn.closest(".clean-it"), on = btn.classList.contains("on");
   row.querySelectorAll(".clean-sc").forEach(b => { b.classList.remove("on"); b.style.background = "#fff"; b.style.color = "#334155"; b.style.borderColor = "#cbd5e1"; });
@@ -2642,7 +2651,8 @@ window.cleanAllFive = function(btn) {
 };
 function cleanCollectZone(z) {
   if (z.dataset.mode === "old") {
-    const items = [...z.querySelectorAll(".clean-it")].map(r => { const on = r.querySelector(".clean-sc.on"); return { cat: r.dataset.cat, label: r.dataset.label, score: on ? Number(on.dataset.v) : null }; });
+    const on = z.dataset.done === "1";
+    const items = [...z.querySelectorAll(".clean-it")].map(r => { const b = r.querySelector(".clean-tap"); return { cat: r.dataset.cat, label: r.dataset.label, score: on && b ? Number(b.dataset.v) : null }; });
     const done = items.filter(x => x.score != null), total = done.reduce((a, x) => a + x.score, 0), max = done.length * 5;
     return { name: z.dataset.zone, mode: "five", items, total, max, done: done.length, pct: cleanPct({ total, max }) };
   }
@@ -2654,7 +2664,7 @@ function cleanCollectZone(z) {
 }
 function cleanUpdatePct(z) {
   const c = cleanCollectZone(z), el = z.querySelector(".clean-zone-pct");
-  el.textContent = !c.done ? "" : c.mode === "ded" ? `${c.pct}点（100 − ${c.ded}${c.nTri ? "・△" + c.nTri : ""}${c.nX ? "・×" + c.nX : ""}）${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}` : `${c.pct}点（下がった点 ${c.max - c.total} × ${cleanPerPtText(c.done)}${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}）`;
+  el.textContent = !c.done ? "" : c.mode === "ded" ? `${c.pct}点（100 − ${c.ded}${c.nTri ? "・△" + c.nTri : ""}${c.nX ? "・×" + c.nX : ""}）${c.done < c.items.length ? "・" + c.done + "/" + c.items.length + "項目" : ""}` : `${c.pct}点（下がった点 ${c.max - c.total} × ${cleanPerPtText(c.done)}）`;
 }
 async function renderCleanForm(prevZones) {
   const box = document.getElementById("cleanZonesContainer");
@@ -2662,7 +2672,7 @@ async function renderCleanForm(prevZones) {
   const defs = await loadCleanItemDefs(), pz = {}; (prevZones || []).forEach(z => pz[z.name] = z);
   // 旧ゾーン(A〜Fなど)の記録を直すときは、その時の項目のまま出す
   const oldOnly = (prevZones || []).filter(z => !defs.some(d => d.name === z.name)).map(z => ({ name: z.name, items: (z.items || []).map(x => (x.cat ? "【" + x.cat + "】" : "") + x.label) }));
-  box.innerHTML = '<div class="field-hint" style="color:#64748b;font-size:12px;margin-bottom:6px;"><a href="clean.html#zones" target="_blank">🗺️ ゾーンの地図と担当を見る</a>　ゾーンを押すと項目が開きます。各項目を<b>0〜5点</b>で付けると、<b>100点 −（下がった点 × そのゾーンの1点）</b>で自動で点数にします。全部5点ならどのゾーンも100点です。もう一度押すと外れます。<a href="#" onclick="cleanShowManual();return false;">点の基準</a></div>' +
+  box.innerHTML = '<div class="field-hint" style="color:#64748b;font-size:12px;margin-bottom:6px;"><a href="clean.html#zones" target="_blank">🗺️ ゾーンの地図と担当を見る</a>　ゾーンを押すと項目が開きます。チェックしたゾーンを開いて、<b>下がった項目だけ押します</b>（押すたびに 4→3→2→1→0点、押していない項目は5点）。下がった所がないゾーンは「✅このゾーンをチェックした」を押すだけ。点数は <b>100点 −（下がった点 × そのゾーンの1点）</b> で自動です。もう一度押すと外れます。<a href="#" onclick="cleanShowManual();return false;">点の基準</a></div>' +
     defs.concat(oldOnly).map((d, i) => cleanZoneHtml(d, i, pz[d.name])).join("");
   box.querySelectorAll(".clean-zone").forEach(cleanUpdatePct);
 }
@@ -2738,9 +2748,7 @@ cleanFormEl.addEventListener("submit", async (e) => {
       return { name: c.name, ...(c.mode === "ded" ? { mode: "ded", ded: c.ded } : {}), items: c.items, total: c.total, max: c.max, pct, score: Math.round(pct / 20 * 10) / 10,
         checker: z.querySelector(".clean-zone-checker").value.trim(), note: z.querySelector(".clean-zone-note").value.trim() };
     }).filter(Boolean);
-    if (!zones.length) { alert("どれかのゾーンに点数を付けてください"); return; }
-    const noCk = zones.filter(z => !z.checker).map(z => z.name);
-    if (noCk.length) { alert("チェック担当を入れてください：" + noCk.join("、") + "\n（だれがチェックしたかは、監査で見られます）"); return; }
+    if (!zones.length) { alert("チェックしたゾーンがありません。ゾーンを開いて、下がった項目を押すか「✅このゾーンをチェックした」を押してください"); return; }
     avgPct = Math.round(zones.reduce((a, z) => a + z.pct, 0) / zones.length * 10) / 10;
   }
   const scores = zones.map(z => z.score).filter(s => s !== null && s !== undefined);
@@ -6131,7 +6139,7 @@ const FIND_TOPICS = [
     ["diesel", "軽油使用量", "毎月・前の月の分"], ["comp", "圧縮機定期点検", "月1回"], ["freon", "フロン簡易点検", "3か月ごと"],
     ["plan:calib", "測定機器の点検・校正", "トラックスケール・騒音計"]]],
   ["yard", "🧹", "構内・5S", "クリーン度・パトロール・ゾーン担当", [
-    ["clean", "クリーン度チェック", "月2回・○△×で入力"], ["cleanzones", "ゾーンの地図と担当", "担当を変える"], ["cleanprint", "クリーン度の白紙・地図と担当", "チェックシート印刷", "p"],
+    ["clean", "クリーン度チェック", "月2回・下がった項目だけ押す"], ["cleanzones", "ゾーンの地図と担当", "担当を変える"], ["cleanprint", "クリーン度の白紙・地図と担当", "チェックシート印刷", "p"],
     ["safety", "安全衛生パトロール", "月1回"], ["metal", "金属拾い上げ", "拾ったとき"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
     ["show:records", "保管・掲示の写真", "マニフェスト・許可証・環境方針の掲示など"]]],
   ["env", "💧", "水・音・電気", "水質・騒音・ライフライン", [

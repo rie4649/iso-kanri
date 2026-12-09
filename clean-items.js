@@ -14,7 +14,7 @@ var CLEAN_DEFAULT_ITEMS = [
     "【清掃】ゾーン内の掃き掃除（空箱置場周辺含む）", "溝の清掃（U字溝・事務所横・鉱さい置場入口）",
     "【清潔】粉置場（AL・SUS・スケール）の油漏れ 有・対応", "非鉄置場の油漏れ 有・対応", "鉱さい置場の油処理", "その他油漏れ 有・対応",
     "【その他】廃プラ飛散防止・東側ネットの状態"] },
-  { name: "Eゾーン", items: ["【整理】発泡スチロール置場の整理・飛散防止", "廃タイヤ置場の整理", "空箱置場の整理", "木屑置場の整理・出荷状況", "指定置場以外の品物（量で判断）",
+  { name: "Eゾーン", items: ["【整理】発泡スチロール置場の整理・飛散防止", "廃タイヤ置場の整理", "空箱置場の整理", "指定置場以外の品物（量で判断）",
     "【整頓】副資材置場の整頓（張り出し）", "フレコン置場の整頓（張り出し）", "ドラム缶置場の整頓",
     "【清掃】ゾーン内の掃き掃除", "溝の清掃", "ドラム缶切り周辺の清掃",
     "【清潔】ドラム缶置場の油漏れ", "廃油置場の管理状況（油処分含む）"] },
@@ -31,6 +31,11 @@ var CLEAN_DEFAULT_ITEMS = [
   { name: "油水分離槽", items: ["【整理】分離槽周辺の整理", "【清掃】油の浮き・回収の状況", "【清潔】ふた・周辺の油漏れ 有・対応", "水の色・においの異常", "【その他】吸着マットの備え"] }
 ];
 
+/* 版 12/8-2：なくなった項目。isoSettings/cleanItems に残っていても読みこむときに外す */
+var CLEAN_REMOVED_ITEMS = { "Eゾーン": ["木屑置場の整理・出荷状況"] };
+function cleanFixDefs(zones){ var ch = false; var out = (zones || []).map(function(z){ var rm = CLEAN_REMOVED_ITEMS[z.name]; if (!rm) return z;
+  var it = (z.items || []).filter(function(t){ var lb = String(t).replace(/^【.+?】\s*/, ""); return rm.indexOf(lb) < 0; });
+  if (it.length !== (z.items || []).length) { ch = true; return { name: z.name, items: it }; } return z; }); out.changed = ch; return out; }
 var CLEAN_DEFAULT_TARGET = 90;   // 目標(％)。まとめの画面で変えられる
 function cleanParseItemsShared(lines){
   var cat = "";
@@ -45,7 +50,7 @@ var CLEAN_MARK_SCORE = { "○": 5, "△": 3, "×": 0 };
 function cleanDedPct(ded){ return Math.max(0, 100 - ded); }
 /* 前の形(0〜5点)の項目を○△×に読みかえる(集計で使うだけ。記録は書きかえない) */
 function cleanMarkOf(x){ if (!x) return null; if (x.mark) return x.mark; if (x.score == null) return null; var s = Number(x.score); return s >= 4 ? "○" : s >= 2 ? "△" : "×"; }
-var CLEAN_GUIDE5 = "（版 12/8-1〜）各項目を0〜5点で付ける（今までと同じ）。点数は「100点 −（下がった点 × そのゾーンの1点）」で、どのゾーンも全部5点なら100点\n・下がった点…5点より低い分を全部足した数（4点なら1、3点なら2）\n・1点…AC・BD 約1.1点／E 約1.5点／F 約1.7点／倉庫・駐車場 2点／油水分離槽 4点（100 ÷ 満点）\n・計算がめんどうなときは、紙の下の「早見表」で下がった点から点数を見る\n\n5 理想状態（完璧）\n4 ほぼ良好（軽微な改善のみ）\n3 普通（改善が必要）\n2 不良（要改善）\n1 重大不良（危険）\n0 未実施・放置・危険状態";
+var CLEAN_GUIDE5 = "（版 12/8-2〜）下がった項目だけ押す（押すたびに4→3→2→1→0点。押していない項目は5点）。点数は「100点 −（下がった点 × そのゾーンの1点）」で、どのゾーンも全部5点なら100点\n・下がった点…5点より低い分を全部足した数（4点なら1、3点なら2）\n・1点…AC・BD 約1.1点／E 約1.7点／F 約1.7点／倉庫・駐車場 2点／油水分離槽 4点（100 ÷ 満点）\n・計算がめんどうなときは、紙の下の「早見表」で下がった点から点数を見る\n\n5 理想状態（完璧）\n4 ほぼ良好（軽微な改善のみ）\n3 普通（改善が必要）\n2 不良（要改善）\n1 重大不良（危険）\n0 未実施・放置・危険状態";
 /* 版 12/8-1：減点の見方。1点＝100÷満点。点数＝100−下がった点×1点（＝合計÷満点×100 と同じ答え） */
 function cleanPerPt(n){ return n ? 100 / (n * 5) : null; }
 function cleanPerPtText(n){ var v = cleanPerPt(n); if (v == null) return ""; return Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) + "点" : "約" + (Math.round(v * 10) / 10) + "点"; }

@@ -44,7 +44,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html#sec=clean'">← クリーン度チェックに戻る</button>
-  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-1</span></h1>
+  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-2</span></h1>
   <div class="sub">チェックの入力は「クリーン度チェック」の＋から。ここでは点数表・まとめの確認・紙の印刷をします</div></div>
 </header>
 <div class="wrap">
@@ -113,12 +113,13 @@ const fyLabel = y => y+"年度（"+y+"年8月〜"+(y+1)+"年7月）";
 const r1 = v => v == null || isNaN(v) ? null : Math.round(v * 10) / 10;
 
 let mapSrc = "zone-map.png", mapWhen = "";   // 社内図：写真の記録の「社内図」のいちばん新しいもの(なければ zone-map.png)
-let checks = [], sums = [], defs = CLEAN_DEFAULT_ITEMS, target = CLEAN_DEFAULT_TARGET, roster = [];
+let checks = [], sums = [], defs = cleanFixDefs(CLEAN_DEFAULT_ITEMS), target = CLEAN_DEFAULT_TARGET, roster = [];
 let tab = (location.hash.match(/^#(\w+)/) || [])[1] || "zones";
+let weakZone = "";
 let per = { kind: "fy", fy: fyOf(today()), from: "", to: "" }, sumEdit = null, viewSum = null;
 
 Promise.all([
-  db.collection("isoSettings").doc("cleanItems").get().then(d => { if (d.exists) { const x = d.data(); if (Array.isArray(x.zones) && x.zones.length) defs = x.zones; if (x.target != null) target = Number(x.target); } }).catch(() => {}),
+  db.collection("isoSettings").doc("cleanItems").get().then(d => { if (d.exists) { const x = d.data(); if (Array.isArray(x.zones) && x.zones.length) { defs = cleanFixDefs(x.zones); if (defs.changed) db.collection("isoSettings").doc("cleanItems").set({ zones: defs.map(z => ({ name: z.name, items: z.items })) }, { merge: true }).catch(() => {}); } if (x.target != null) target = Number(x.target); } }).catch(() => {}),
   db.collection("isoRoster").get().then(s => roster = s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => {}),
   db.collection("isoPhotos").where("targetId", "==", "r:社内図").get().then(async s => {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.shotDate||"").localeCompare(String(a.shotDate||"")) || (b.createdMs||0) - (a.createdMs||0));
@@ -152,10 +153,12 @@ function buildSnap(){
   const allV = rows.map(r => r.avg).filter(x => x != null), overall = allV.length ? r1(allV.reduce((a, b) => a + b, 0) / allV.length) : null;
   // 月ごとの実施回数(ゾーン別)
   const months = {}; list.forEach(c => { const ym = String(c.date).slice(0, 7); months[ym] = months[ym] || {}; (c.zones||[]).forEach(z => months[ym][z.name] = (months[ym][z.name] || 0) + 1); });
-  // 項目ごとに △・× になった回数(前の0〜5点の記録は ○△× に読みかえる：4〜5＝○・2〜3＝△・0〜1＝×)
-  const it = {}; list.forEach(c => (c.zones||[]).forEach(z => (z.items||[]).forEach(x => { const m = cleanMarkOf(x); if (!m) return; const k = z.name + "｜" + x.label;
-    it[k] = it[k] || { zone: z.name, cat: x.cat || "", label: x.label, n: 0, tri: 0, x: 0, last: "" }; it[k].n++; if (m === "△") it[k].tri++; if (m === "×") it[k].x++; if (m !== "○") it[k].last = c.date; })));
-  const weak = Object.values(it).map(x => ({ ...x, ded: x.tri * CLEAN_DED["△"] + x.x * CLEAN_DED["×"] })).filter(x => x.ded > 0).sort((a, b) => b.ded - a.ded || b.x - a.x).slice(0, 15);
+  // 版 12/8-2：よく下がる項目。5点にならなかった回をすべて数える(4点も)。点数への影響＝下がった点×(100÷その回の満点)
+  const it = {}; list.forEach(c => (c.zones||[]).forEach(z => { const its = (z.items||[]).filter(x => x.mark || x.score != null), mx = its.length * 5; if (!mx) return;
+    its.forEach(x => { const dn = x.mark ? 5 - CLEAN_MARK_SCORE[x.mark] : 5 - Number(x.score); if (!(dn > 0)) return; const k = z.name + "｜" + x.label;
+      const no = (() => { const d = defs.find(q => q.name === z.name); if (!d) return null; const i = cleanParseItemsShared(d.items).findIndex(q => q.label === x.label); return i >= 0 ? i + 1 : null; })();
+      it[k] = it[k] || { zone: z.name, cat: x.cat || "", label: x.label, no, times: 0, down: 0, imp: 0, last: "" }; it[k].times++; it[k].down += dn; it[k].imp += dn * 100 / mx; if (c.date > it[k].last) it[k].last = c.date; }); }));
+  const weak = Object.values(it).map(x => ({ ...x, imp: r1(x.imp) })).sort((a, b) => b.imp - a.imp || b.times - a.times);
   return { period: periodText(), kind: per.kind, fy: per.kind === "fy" ? per.fy : null, from: per.kind === "fy" ? per.fy + "-08-01" : per.from, to: per.kind === "fy" ? (per.fy + 1) + "-07-31" : per.to,
     target, zones: used, rows, zoneAvg, zoneN, zoneEval, overall, overallEval: evalMark(overall), months, weak, count: list.length };
 }
@@ -175,17 +178,25 @@ function snapHtml(S, forPrint){
   if (ms.length) h += '<h3 class="sh">月ごとの実施回数（月2回が目安）</h3><div class="wrapTbl"><table'+T+'><tr><th>ゾーン</th>'+ms.map(m => '<th>'+Number(m.slice(5))+'月</th>').join("")+'</tr>'+
     z.map(n => '<tr><td class="l">'+esc(n)+'</td>'+ms.map(m => { const c = (S.months[m] || {})[n] || 0; return '<td class="'+(c < 2 ? 'ng' : '')+'">'+c+'</td>'; }).join("")+'</tr>').join("")+'</table></div>'+
     '<div class="note">赤い数字は、その月のチェックが2回より少ないところです。</div>';
-  // 点数の低い項目
-  h += '<h3 class="sh">点数の低い項目（怠っているところ）</h3>' + (S.weak.length ?
-    '<div class="wrapTbl"><table'+T+'><tr><th>ゾーン</th><th>項目</th><th>△の回数</th><th>×の回数</th><th>引かれた点（合計）</th></tr>'+
-    S.weak.map(w => '<tr><td>'+esc(w.zone)+'</td><td class="l">'+(w.cat ? '【'+esc(w.cat)+'】' : '')+esc(w.label)+'</td><td class="'+(w.tri ? 'mid' : '')+'">'+(w.tri ? w.tri+'回' : '－')+'</td><td class="'+(w.x ? 'ng' : '')+'">'+(w.x ? w.x+'回' : '－')+'</td><td class="ng">−'+(w.ded ?? 0)+'点</td></tr>').join("")+'</table></div>'+
-    '<div class="note">△（−2点）・×（−5点）になった項目を、引かれた点の多い順に並べています。前の付け方（0〜5点）の記録は、4〜5点＝○・2〜3点＝△・0〜1点＝×として数えています。</div>'
-    : '<div class="note">項目ごとの点数がまだありません（新しい形で入力した記録から出ます）。</div>');
+  // よく下がる項目(版 12/8-2)。前に保存したまとめ(△×の形)はその形のまま出す
+  const W = (S.weak || []), isNew = !W.length || W[0].times != null;
+  if (!isNew) {
+    h += '<h3 class="sh">点数の低い項目（前の数え方で保存したまとめ）</h3><div class="wrapTbl"><table'+T+'><tr><th>ゾーン</th><th>項目</th><th>△の回数</th><th>×の回数</th><th>引かれた点（合計）</th></tr>'+
+      W.map(w => '<tr><td>'+esc(w.zone)+'</td><td class="l">'+(w.cat ? '【'+esc(w.cat)+'】' : '')+esc(w.label)+'</td><td>'+(w.tri ? w.tri+'回' : '－')+'</td><td>'+(w.x ? w.x+'回' : '－')+'</td><td class="ng">−'+(w.ded ?? 0)+'点</td></tr>').join("")+'</table></div>';
+    return h;
+  }
+  const wz = [...new Set(W.map(w => w.zone))], fz = !forPrint && weakZone && wz.includes(weakZone) ? weakZone : "", WL = W.filter(w => !fz || w.zone === fz).slice(0, forPrint ? 15 : 30);
+  h += '<h3 class="sh">よく下がる項目（点数への影響が大きい順）</h3>' + (W.length ?
+    (forPrint ? '' : '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">'+['', ...wz].map(n => '<button class="btn'+(fz === n ? ' pri' : '')+'" style="padding:4px 10px;font-size:13px;" onclick="weakZone=\''+esc(n)+'\';render()">'+(n ? esc(n) : 'すべて')+'</button>').join("")+'</div>')+
+    '<div class="wrapTbl"><table'+T+'><tr><th>ゾーン</th><th>項目</th><th>下がった回数</th><th>下がった点</th><th>点数への影響</th><th>最後に下がった日</th></tr>'+
+    WL.map(w => '<tr><td>'+esc(w.zone)+'</td><td class="l">'+(w.no ? w.no+'．' : '')+(w.cat ? '【'+esc(w.cat)+'】' : '')+esc(w.label)+'</td><td>'+w.times+'／'+(S.zoneN[w.zone] || '－')+'回</td><td>'+w.down+'点</td><td class="ng">−'+w.imp+'</td><td>'+esc(fs(w.last))+'</td></tr>').join("")+'</table></div>'+
+    '<div class="note">5点にならなかった回をすべて数えています（4点も1点下がりとして数えます）。点数への影響＝下がった点 × そのゾーンの1点（100÷満点）を、この期間の全部の回で足したものです。</div>'
+    : '<div class="note">この期間は、下がった項目はありませんでした。</div>');
   return h;
 }
 
 function render(){
-  document.getElementById("tabs").innerHTML = [["zones","🗺️ ゾーンと担当","地図・担当者・最新の点数"],["history","📈 これまでの推移","2019年度から・年ごとの点数"],["table","📊 点数表・まとめ","期間を選んで自動で集計"],["past","📁 過去のまとめ","確認して保存したもの "+sums.length+"件"],["print","🖨️ チェックシート印刷","紙の白紙・記録の印刷"],["import","📥 Excelから取り込む","今までの集計表をまとめて入れる"]]
+  document.getElementById("tabs").innerHTML = [["zones","🗺️ ゾーンと担当","地図・担当者・最新の点数"],["history","📈 これまでの推移","2019年度から・年ごとの点数"],["table","📊 点数表・まとめ","期間を選んで自動で集計"],["past","📁 過去のまとめ","確認して保存したもの "+sums.length+"件"],["print","🖨️ チェックシート印刷","紙の白紙・記録の印刷"],["import","📥 取り込む","手書きの年間表・今までのExcel"]]
     .map(([k, l, s]) => '<button class="'+(tab === k ? "on" : "")+'" onclick="setTab(\''+k+'\')">'+l+'<small>'+esc(s)+'</small></button>').join("");
   const b = document.getElementById("body");
   if (tab === "history") return renderHistory(b);
@@ -385,6 +396,9 @@ function renderPrint(b){
     '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+defs.map((d, i) => '<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:normal;"><input type="checkbox" class="pz" value="'+i+'" checked style="width:auto;">'+esc(d.name)+'</label>').join("")+'</div>'+
     '<label style="display:flex;gap:6px;align-items:center;margin:8px 0 0;font-weight:normal;"><input type="checkbox" id="pMap" checked style="width:auto;"> いちばん前に地図（ゾーンと担当者）も付ける</label>'+
     '<div class="bar" style="margin-top:8px;"><button class="btn pri" onclick="printBlank()">🖨️ 白紙を印刷</button><button class="btn" onclick="printMapOnly()">🗺 地図と担当だけ印刷</button></div></div>'+
+    '<div class="card"><b style="color:var(--navy);">年間表（1ゾーン1枚）</b><div class="note" style="margin:2px 0 8px;">選んだ年度の記録が、日付・下がった項目No.・下がった点・点数・評価・改善点で自動で入ります。残りの行は空欄（手書き用）。早見表・項目一覧つき。</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><select id="yrSel" style="width:auto;">'+[...new Set(checks.map(c => fyOf(c.date)).filter(x => x != null).concat([fyOf(today())]))].sort((a, b) => b - a).map(y => '<option value="'+y+'">'+esc(fyLabel(y))+'</option>').join("")+'</select>'+
+    '<button class="btn pri" onclick="printYear(Number(document.getElementById(\'yrSel\').value))">🖨️ 年間表を印刷</button></div></div>'+
     '<div class="card"><b style="color:var(--navy);">入力した記録を紙の形で印刷</b><div class="note" style="margin:2px 0 8px;">チェックした日を選ぶと、ゾーンごとの点数・チェック担当・100点満点の点数が紙と同じ形で出ます。</div>'+
     (recent.length ? '<select id="recSel" style="max-width:420px;">'+recent.map(c => '<option value="'+c.id+'">'+esc(fj(c.date))+'　'+esc((c.zones||[]).map(z => z.name).join("・"))+'</option>').join("")+'</select><div class="bar" style="margin-top:8px;"><button class="btn pri" onclick="printRec(document.getElementById(\'recSel\').value)">🖨️ この日の記録を印刷</button></div>' : '<div class="note">まだ記録がありません</div>')+'</div>';
 }
@@ -429,6 +443,27 @@ function sheetHtmlOld(def, zrec, date){
     quickHtml(n || items.length)+
     '<div style="font-size:8.5pt;margin-top:6px;line-height:1.5;">評価の基準　5：理想状態（完璧）　4：ほぼ良好（軽微な改善のみ）　3：普通（改善が必要）　2：不良（要改善）　1：重大不良（危険）　0：未実施・放置・危険状態<br>◎ 計画以上　〇 達成（目標 '+target+'点以上）　✖ 未達成</div></div>';
 }
+/* 版 12/8-2：年間表。1ゾーン1枚。記録のある回は自動で入れ、残りは空欄(合わせて24行＝月2回×12か月) */
+window.printYear = function(fy){
+  const list = checks.filter(c => fyOf(c.date) === fy);
+  const pages = defs.map(d => {
+    const its = cleanParseItemsShared(d.items), n = its.length, rows = [];
+    list.forEach(c => { const z = (c.zones || []).find(x => x.name === d.name); if (!z) return;
+      const sc = {}; (z.items || []).forEach(x => sc[x.label] = x.mark ? CLEAN_MARK_SCORE[x.mark] : x.score);
+      const dn = its.map((x, i) => ({ no: i + 1, d: sc[x.label] != null ? 5 - Number(sc[x.label]) : 0 })).filter(x => x.d > 0);
+      const p = r1(zPct(z));
+      rows.push('<tr><td>'+esc(fj(c.date))+'</td><td>'+(Number(c.date.slice(8)) <= 15 ? '前半' : '後半')+'</td><td>'+dn.map(x => x.no + (x.d > 1 ? '('+x.d+')' : '')).join('・')+'</td><td>'+(dn.length ? dn.reduce((a, x) => a + x.d, 0) : '')+'</td><td><b>'+(p ?? '')+'</b></td><td>'+(p != null ? evalMark(p) : '')+'</td><td style="font-size:8.5pt;">'+esc(z.note || '')+'</td></tr>'); });
+    while (rows.length < 24) rows.push('<tr><td style="height:6mm;"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+    const q = cleanQuickList(n, 12), staff = zoneStaff(d.name).map(r => r.name).join("・");
+    return '<div class="pg"><div class="ph"><h1>クリーン度チェック　'+esc(d.name)+'　年間表</h1><div style="font-size:9pt;text-align:right;">文書番号 EMS-C-23　株式会社関根商店<br>'+esc(fyLabel(fy))+'</div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:9pt;margin-bottom:4px;"><span>ゾーン担当：'+esc(staff)+'</span><b style="font-size:11pt;">'+n+'項目　1点＝'+esc(cleanPerPtText(n))+'</b></div>'+
+      '<table style="font-size:9.5pt;"><tr><th style="width:24%;">チェック日</th><th style="width:7%;"></th><th style="width:18%;">下がった項目No.</th><th style="width:9%;">下がった点</th><th style="width:8%;">点数</th><th style="width:6%;">評価</th><th>改善点</th></tr>'+rows.join("")+'</table>'+
+      '<table style="margin-top:5px;font-size:8.5pt;"><tr><th style="width:16%;">早見表 下がった点</th>'+q.map(x => '<th>'+x.down+'</th>').join("")+'</tr><tr><th>点数</th>'+q.map(x => '<td style="text-align:center;'+(x.pct < target ? 'color:#c00;' : '')+'">'+x.pct+'</td>').join("")+'</tr></table>'+
+      '<div style="font-size:8pt;margin-top:4px;">点数の付け方：5 理想状態（完璧）／4 ほぼ良好（軽微な改善のみ）／3 普通（改善が必要）／2 不良（要改善）／1 重大不良（危険）／0 未実施・放置・危険状態。下がった点＝5点より低い分の合計（4点なら1）。（ ）は2点以上下がった項目。評価：◎ 計画以上　〇 達成（目標 '+target+'点以上）　✖ 未達成</div>'+
+      '<div style="columns:2;font-size:8pt;line-height:1.35;border:1px solid #000;padding:3px 6px;margin-top:4px;">'+its.map((x, i) => '<div>'+(i + 1)+'．'+(x.cat && (!i || its[i - 1].cat !== x.cat) ? '【'+esc(x.cat)+'】' : '')+esc(x.label)+'</div>').join("")+'</div></div>'; });
+  document.getElementById("printArea").innerHTML = pages.join("");
+  setTimeout(() => window.print(), 50);
+};
 /* 地図と担当の1枚。担当者は1人ずつ枠で区切る(2026/11/5：見やすく線を引く) */
 function mapPageHtml(){
   const cols = Math.max(1, Math.min(5, Math.max(...defs.map(d => zoneStaff(d.name).length), 1)));
@@ -458,13 +493,50 @@ window.printRec = function(id){
   setTimeout(() => window.print(), 50);
 };
 
+const HAND = {"dates":["2025-07-10","2025-07-25","2025-08-08","2025-08-25","2025-09-10","2025-09-25","2025-10-10","2025-10-24","2025-11-10","2025-11-25","2025-12-10","2025-12-25","2026-01-09","2026-01-26","2026-02-10","2026-02-25","2026-03-10","2026-03-25","2026-04-10","2026-04-24","2026-05-11","2026-05-25","2026-06-10","2026-06-25","2026-07-10","2026-07-24","2026-08-10","2026-08-25","2026-09-10","2026-09-25","2026-10-09","2026-10-26","2026-11-10","2026-11-25"],"items":{"ACゾーン":["【整理】指定置場以外の品物（量で判断）","処理前鉄屑置場の管理（入物別・張り出し）","SUS置場の管理（入物別・張り出し）","スケール置場の対応（品物空け状況・張り出し）","ブリキ置場の対応（張り出し・有価物の分別）","【整頓】ALサッシ置場の整理整頓（置き方）","RPF置場の整理整頓（張り出し）","鉄屑置場の整理整頓（入物別・張り出し）","事務所横・副資材置場の整理整頓（機械道具も含む）","【清掃】ヤード内の掃き掃除","バケット圧縮機の対応（管理状況・清掃等）","ホッパー周辺の清掃","【清潔】箱置場（本社・APS）の油漏れ 有・対応","ブリケット圧縮機廃油置場の油漏れ 有・対応","ダライ粉側ヤード、油ます及び周辺の油処理","センダライ粉筒 油マスの管理","その他油漏れ（ヤード内含む）有・対応","【その他】RPFのシート掛け"],"BDゾーン":["【整理】非鉄倉庫（前・内）の整理","空箱置場の整理","山行非鉄・被覆線置場の整理","鉱さい置場の整理（張り出し）","蛍光管・ガラス屑置場の整理","廃プラ置場・梱包品の整理","指定置場以外の品物（量で判断）","【整頓】AL粉・SUS粉置場の整頓（空け状況・張り出し・清掃）","フレコン置場の整頓（廃プラ詰め含む・張り出し）","金属粉（スケール）仮置場の整頓","非鉄・AL屑置場の整頓（入物別・張り出し）","【清掃】ゾーン内の掃き掃除（空箱置場周辺含む）","溝の清掃（U字溝・事務所横・鉱さい置場入口）","【清潔】粉置場（AL・SUS・スケール）の油漏れ 有・対応","非鉄置場の油漏れ 有・対応","鉱さい置場の油処理","その他油漏れ 有・対応","【その他】廃プラ飛散防止・東側ネットの状態"],"Eゾーン":["【整理】発泡スチロール置場の整理・飛散防止","廃タイヤ置場の整理","空箱置場の整理","指定置場以外の品物（量で判断）","【整頓】副資材置場の整頓（張り出し）","フレコン置場の整頓（張り出し）","ドラム缶置場の整頓","【清掃】ゾーン内の掃き掃除","溝の清掃","ドラム缶切り周辺の清掃","【清潔】ドラム缶置場の油漏れ","廃油置場の管理状況（油処分含む）"],"Fゾーン":["【整理】事務所内の整理","ロッカーの整理","2F事務所の整理","応接室の整理","【整頓】事務所内の整頓","手洗い場の整頓","【清掃】事務所内の清掃","手洗い場・ロッカーの清掃","【清潔】可燃ごみの管理状況","玄関の管理状況","【その他】ごみ置場の管理","事務所横駐車場の管理"],"倉庫・駐車場":["【整理】空箱置場の整理","指定外物の有無","倉庫内の整理","【整頓】機械の保管（シートの有無）","倉庫の鍵の保管","【清掃】駐車場清掃","溝の清掃（駐車場入口）","【清潔】機械の油漏れ 有・対応","空箱の油漏れ 有・対応","【その他】機械の出荷状況"]},"data":{"ACゾーン":[[[14,2],[13,2]],[[6,1],[14,1],[13,1]],[[14,1],[13,1]],[[6,1],[14,1]],[[14,1],[6,1],[13,1]],[[6,1],[14,1]],[[14,1],[6,1]],[[6,1],[14,1],[13,1]],[[14,1]],[[6,1],[14,1]],[[14,1],[4,1]],[[6,1],[14,1]],[],[[14,1],[13,1]],[],[[17,1],[13,1]],[[17,1],[13,1]],[[17,1]],[[14,1],[10,1]],[[4,1],[6,1]],[[6,1],[9,1]],[[14,1],[6,1]],[[4,1],[14,1]],[[6,1],[13,1]],[[6,1],[4,1]],[[14,1],[6,1]],[[6,1],[3,1],[14,1]],[[14,1],[13,1]],[[13,1],[14,1]],[[5,1],[14,1]],[[14,1],[13,1]],[[6,1],[13,1]],[[6,1]],[[14,1],[17,1]]],"BDゾーン":[[],[],[[5,1]],[],[],[],[],[],[],[],[[5,1]],[],[],[],[],[[5,1]],[],[],[],[],[],[[5,1]],[],[],[],[],[],[[5,1]],[],[],[],[],[],[[5,1]]],"Eゾーン":[[[12,1],[6,1]],[],[],[[6,1]],[],[],[],[[2,1],[6,1]],[],[],[],[[12,1]],[],[],[],[],[],[[6,1]],[],[],[],[[12,1]],[],[],[],[[6,1]],[],[],[],[],[[12,1]],[],[],[[6,1]]],"Fゾーン":[[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]],"倉庫・駐車場":[[],[],[[1,1]],[],[],[],[],[[1,1]],[],[],[],[[1,1]],[],[],[[1,1]],[[1,1]],[],[],[],[[1,1]],[],[[1,1]],[],[[1,1]],[],[[1,1]],[],[[1,1]],[],[[1,1]],[],[[1,1]],[],[[1,1]]]}};
+/* 版 12/8-2：手書きの年間表(2025/7〜2026/11・月2回・34回分)を取り込む。書いてある項目＝下がった項目(数字は下がった点)、ほかは5点。
+   同じ日・同じゾーンの記録がもうあるときは飛ばす(二重にしない) */
+function handRecords(){
+  return HAND.dates.map((d, k) => ({ date: d, zones: Object.keys(HAND.data).map(zn => {
+    const lines = HAND.items[zn], its = cleanParseItemsShared(lines), dn = {}; (HAND.data[zn][k] || []).forEach(([no, x]) => dn[no] = x);
+    const items = its.map((x, i) => ({ cat: x.cat, label: x.label, score: 5 - (dn[i + 1] || 0) }));
+    const total = items.reduce((a, x) => a + x.score, 0), max = items.length * 5, pct = r1(total / max * 100);
+    return { name: zn, items, total, max, pct, score: r1(pct / 20), checker: "", note: "" }; }) }));
+}
+function handCardHtml(){
+  const R = handRecords(); let n = 0, ex = 0;
+  R.forEach(r => r.zones.forEach(z => { n++; if (checks.some(c => c.date === r.date && (c.zones || []).some(x => x.name === z.name))) ex++; }));
+  const inRange = checks.filter(c => c.date >= HAND.dates[0] && c.date <= HAND.dates[HAND.dates.length - 1] && c.src !== "hand").length;
+  return '<div class="card" style="border:2px solid #16a34a;"><b style="color:var(--navy);">📝 手書きの年間表（2025年7月〜2026年11月）を取り込む</b>'+
+    '<div class="note" style="margin:4px 0 8px;line-height:1.7;">月2回・34回分 × 5ゾーン（AC・BD・E・F・倉庫・駐車場）。紙に書いた「下がった項目」を下げた点数にして、ほかの項目は5点で入れます。'+
+    (ex >= n ? '<br><b style="color:#16a34a;">✅ もう全部入っています。</b>' : ex ? '<br>'+ex+'件はもう入っているので飛ばします。' : '')+
+    (inRange ? '<br><b style="color:#b45309;">⚠ この期間に、ほかの形で入れた記録が '+inRange+' 件あります。同じ回が2つにならないか、📊点数表で確かめてください。</b>' : '')+'</div>'+
+    (ex >= n ? '' : '<div class="bar"><button class="btn pri" onclick="saveHand()">📥 取り込む（'+(n - ex)+'件）</button></div>')+'</div>';
+}
+window.saveHand = async function(){
+  if (!confirm("手書きの年間表の34回分を取り込みます。よろしいですか？")) return;
+  let add = 0, skip = 0;
+  try {
+    for (const r of handRecords()) {
+      const zs = r.zones.filter(z => { const e = checks.some(c => c.date === r.date && (c.zones || []).some(x => x.name === z.name)); if (e) skip++; return !e; });
+      if (!zs.length) continue;
+      const same = checks.find(c => c.date === r.date && c.src === "hand");
+      const all = (same ? same.zones || [] : []).concat(zs), avgPct = r1(all.reduce((a, z) => a + z.pct, 0) / all.length);
+      const data = { date: r.date, zones: all, avgPct, avgScore: r1(avgPct / 20), notes: "手書きの年間表から取り込み", src: "hand", recDate: today(), updatedMs: Date.now() };
+      if (same) await db.collection("cleanlinessChecks").doc(same.id).set(data, { merge: true }); else await db.collection("cleanlinessChecks").add({ ...data, createdMs: Date.now() });
+      add += zs.length;
+    }
+    toast(add + "件取り込みました" + (skip ? "・" + skip + "件はもうあったので飛ばしました" : "")); per = { kind: "fy", fy: 2025, from: "", to: "" }; setTab("table");
+  } catch(e){ toast("取り込めませんでした: " + e.message); }
+};
+
 /* ---- Excelから取り込む ----
    形：「クリーン度チェック　◯ゾーン」の行 → 同じ行の右に日付(Excelの日付) …「合計」。その下の行に「項目名, 点数, 点数…」。「合計」で始まる行・空の行は読まない
    Excelの日付は年がずれていることがあるので、月・日だけを使い、年は選んだ年度から決める(8〜12月＝その年、1〜7月＝次の年) */
 let imp = null;
 function renderImport(b){
   const fy0 = fyOf(today()) - 1;
-  b.innerHTML = '<div class="card"><b style="color:var(--navy);">今までの集計表（Excel）を取り込む</b>'+
+  b.innerHTML = handCardHtml() + '<div class="card"><b style="color:var(--navy);">今までの集計表（Excel）を取り込む</b>'+
     '<div class="note" style="margin:4px 0 8px;line-height:1.8;">① 何年度のデータか選ぶ　② Excelファイルを選ぶ　③ 下に出る中身を確かめて「取り込む」<br>すでに同じ日・同じゾーンの記録があるときは、二重にならないように飛ばします。</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><label style="margin:0;">年度</label><select id="impFy" style="width:auto;" onchange="if(imp)parseImp()">'+[fy0+1, fy0, fy0-1, fy0-2].map(y => '<option value="'+y+'"'+(y === fy0 ? " selected" : "")+'>'+esc(fyLabel(y))+'</option>').join("")+'</select>'+
     '<input type="file" id="impFile" accept=".xlsx,.xls" onchange="readImp(this.files[0])" style="width:auto;"></div>'+
