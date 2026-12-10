@@ -532,7 +532,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/6-9</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/10-1</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -1326,15 +1326,17 @@ async function renderSitemap(p){
   const [ph, ros, bs] = await Promise.all([col("isoPhotos"), col("isoRoster"), docGet("companyInfo", "bikaSettings")]);
   eqPhotos = ph;
   const maps = ph.filter(x => x.targetId === "r:社内図").sort((a, b) => String(b.shotDate||"").localeCompare(String(a.shotDate||"")) || (b.createdMs||0) - (a.createdMs||0));
-  let src = "zone-map.png", when = "";
-  if (maps.length){ const f = await docGet("isoPhotoFiles", maps[0].id); src = (f && f.data) || maps[0].thumb; when = maps[0].shotDate ? fd(maps[0].shotDate)+"から" : ""; }
+  /* 版 12/10-1：図面の形で描き直した社内図(zone-map.png)の日付。写真の記録に、これより新しい社内図があれば、そちらを出す */
+  const MAP_DATE = "2026-12-10", mapNew = maps.length && String(maps[0].shotDate||"") > MAP_DATE;
+  let src = "zone-map.png?v=1210", when = fd(MAP_DATE)+"から";
+  if (mapNew){ const f = await docGet("isoPhotoFiles", maps[0].id); src = (f && f.data) || maps[0].thumb; when = maps[0].shotDate ? fd(maps[0].shotDate)+"から" : ""; }
   const zones = bs && Array.isArray(bs.zones) && bs.zones.length ? bs.zones : ["ACゾーン","BDゾーン","Eゾーン","Fゾーン","倉庫・駐車場","油水分離槽"];
   const act = ros.filter(r => r.name && !(r.leaveDate && r.leaveDate < todayYmd())).sort((a, b) => (a.zoneOrder ?? a.order ?? 9999) - (b.zoneOrder ?? b.order ?? 9999));
   const rows = zones.map(z => { const l = act.filter(r => r.zone === z || r.zone2 === z); return '<tr><td class="nw"><b>'+esc(z)+'</b></td><td>'+(l.length ? l.map(r => esc(r.name)+(r.han ? '<span class="note">（'+esc(r.han)+'班）</span>' : '')).join("　") : '<span class="note">－</span>')+'</td></tr>'; }).join("");
   return await head(p, "社内図 EMS-B-01"+(when ? "・"+when : "")) +
     '<img src="'+src+'" alt="社内図" style="display:block;width:100%;max-width:900px;margin:0 auto 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:zoom-in;" onclick="window.open(this.src)">'+
     '<h3 class="sec">ゾーンの担当者</h3><div class="tw"><table class="t"><tr><th style="width:160px;">ゾーン</th><th>担当者</th></tr>'+rows+'</table></div>'+
-    (maps.length > 1 ? '<h3 class="sec">前の社内図（履歴）</h3>'+phGrid(maps.slice(1)) : '')+
+    (maps.length > (mapNew ? 1 : 0) ? '<h3 class="sec">前の社内図（履歴）</h3>'+phGrid(mapNew ? maps.slice(1) : maps) : '<div class="note">前の社内図（2026/12/9まで）：<a href="zone-map-old.png" target="_blank">開く</a></div>')+
     '<div class="note">社内図が変わったときは、ISO管理の「写真の記録」→「社内図」に新しい社内図（写真またはPDF）を追加します。前の社内図は履歴としてここに残ります。担当者は「美化活動・ゾーン担当」で直します。</div>';
 }
 async function renderOrg(p){

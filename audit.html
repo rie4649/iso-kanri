@@ -22,7 +22,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub">9.2 内部監査・10.2 是正処置。毎年10月〜2月に、①〜④の順に進めます</div></div>
+  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-4</span></h1><div class="sub">9.2 内部監査・10.2 是正処置。毎年10月〜2月に、①〜④の順に進めます</div></div>
 </header>
 <div class="wrap" style="max-width:760px;">
   <div class="note" style="margin:0 0 12px;">内部監査に関係する画面をここにまとめました。番号の順に進めると、監査で聞かれる記録（EMS-C-01・C-02・C-03・C-06・C-07）がそろいます。</div>
@@ -53,7 +53,7 @@ const STEPS = [
   { no:"②", ttl:"内部監査チェックシート", ds:"監査の日に、項目ごとに確認して記録する（EMS-C-02）。", go:"plan.html#auditCheck", reg:"auditCheck" },
   { no:"③", ttl:"内部監査アンケート", ds:"質問を作る → 印刷して配る（スマホでもOK）→ 回答を入れる → 集計（EMS-C-03）。", go:"kansa-survey.html", reg:"auditSurvey" },
   { no:"④", ttl:"監査の結果・是正処置", ds:"指摘と対応、事故・苦情・不適合の原因と対策を記録する（EMS-C-06・C-07）。", go:"kiroku.html", col:["isoAudits","isoCorrectives"] },
-  { no:"参考", ttl:"外部審査の指摘と対応", ds:"審査機関の審査で受けた指摘と、その対応。", go:"plan.html#extAudit", reg:"extAudit" }
+  { no:"参考", ttl:"観察事項の取り組み", ds:"審査機関の審査で受けた観察事項（改善の機会など）と、その対策。", go:"plan.html#extAudit", reg:"extAudit" }
 ];
 (async () => {
   let rg = [], au = [], co = [], sv = [];

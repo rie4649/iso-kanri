@@ -477,17 +477,21 @@ const ISO_REGS = [
     ]
   },
   {
-    key:"extAudit", icon:"🏅", name:"外部審査の指摘と対応", clause:"9.2 / 10.2",
-    help:"審査機関の審査(更新審査・維持審査)で受けた指摘と、その対応の記録です(監査結果記録 EMS-C-06)。区分 A・B は是正処置が必要、O は改善の機会(次の審査で検討結果を確認される)。対応が終わったら状況を「対応済み」にします。",
-    title:"finding", dated:"date",
+    key:"extAudit", icon:"🏅", name:"観察事項の取り組み", clause:"9.2 / 10.2",
+    help:"審査機関の審査(更新審査・維持審査)の「観察事項一覧表」で受けた指摘と、その対応の記録です(監査結果記録 EMS-C-06)。区分 A・B は是正処置が必要、O は改善の機会(次の審査で検討結果を確認される)。「編集」で対策・対応した日を入れ、「📷 写真」で直したあとの写真を残せます。対応が終わったら状況を「対応済み」にします。",
+    title:"finding", short:"topic", dated:"date",
     fields:[
       { k:"date", label:"審査日", type:"date", list:true },
       { k:"kind", label:"審査", type:"text", list:true, ph:"例: ISO14001:2015 更新審査" },
       { k:"auditor", label:"審査員", type:"text", list:true },
       { k:"no", label:"No.", type:"text", list:true, ph:"例: MDF-02" },
       { k:"grade", label:"区分", type:"select", options:[["",""],["A","A(是正処置が必要・影響あり)"],["B","B(是正処置が必要・影響なし)"],["O","O(改善の機会)"]], list:true },
+      { k:"topic", label:"見出し(短く)", type:"text", ph:"例: 事務所1階トイレ横の片づけ" },
       { k:"finding", label:"所見(指摘の内容)", type:"textarea", req:true, list:true },
-      { k:"action", label:"改善内容(会社の対応)", type:"textarea", list:true },
+      { k:"plan", label:"これからやること", type:"textarea" },
+      { k:"action", label:"対策(会社がしたこと)", type:"textarea", list:true },
+      { k:"doneDate", label:"対応した日", type:"date" },
+      { k:"linkTo", label:"関係する画面", type:"select", options:[["",""],["review","マネジメントレビュー"],["kiroku","内部監査の結果・是正処置"],["clean","クリーン度チェック"],["diesel","軽油使用量・CO₂"],["lifeline","ライフライン(電気・ガス・水道)"],["mfE","電子マニフェスト"],["water","水質検査"],["library","書類・資料の置き場"],["trends","記録の年間まとめ(軽油・CO₂)"],["mfK","会社ごとの電子・紙(点検ラクラク)"],["map","社内図(溝・ピット・油水分離槽)"]] },
       { k:"status", label:"状況", type:"select", options:[["検討中","検討中"],["対応中","対応中"],["対応済み","対応済み"]], list:true }
     ]
   },

@@ -44,7 +44,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html#sec=clean'">← クリーン度チェックに戻る</button>
-  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/8-3</span></h1>
+  <div><h1>クリーン度チェック　点数表・まとめ・印刷<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-1</span></h1>
   <div class="sub">チェックの入力は「クリーン度チェック」の＋から。ここでは点数表・まとめの確認・紙の印刷をします</div></div>
 </header>
 <div class="wrap">
@@ -112,7 +112,8 @@ const fyOf = ds => { const m = String(ds||"").match(/^(\d{4})-(\d{2})/); if (!m)
 const fyLabel = y => y+"年度（"+y+"年8月〜"+(y+1)+"年7月）";
 const r1 = v => v == null || isNaN(v) ? null : Math.round(v * 10) / 10;
 
-let mapSrc = "zone-map.png", mapWhen = "";   // 社内図：写真の記録の「社内図」のいちばん新しいもの(なければ zone-map.png)
+const MAP_DATE = "2026-12-10";   // zone-map.png（図面の形で描き直した社内図）の日付。show.html と同じ日付にする
+let mapSrc = "zone-map.png?v=1210", mapWhen = MAP_DATE;   // 社内図：写真の記録の「社内図」に、これより新しい日付のものがあれば、そちらを出す
 let checks = [], sums = [], defs = cleanFixDefs(CLEAN_DEFAULT_ITEMS), target = CLEAN_DEFAULT_TARGET, roster = [];
 let tab = (location.hash.match(/^#(\w+)/) || [])[1] || "zones";
 let weakZone = "";
@@ -123,7 +124,7 @@ Promise.all([
   db.collection("isoRoster").get().then(s => roster = s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => {}),
   db.collection("isoPhotos").where("targetId", "==", "r:社内図").get().then(async s => {
     const l = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.shotDate||"").localeCompare(String(a.shotDate||"")) || (b.createdMs||0) - (a.createdMs||0));
-    if (!l.length) return; const f = await db.collection("isoPhotoFiles").doc(l[0].id).get(); mapSrc = (f.exists && f.data().data) || l[0].thumb; mapWhen = l[0].shotDate || "";
+    if (!l.length || String(l[0].shotDate||"") <= MAP_DATE) return; const f = await db.collection("isoPhotoFiles").doc(l[0].id).get(); mapSrc = (f.exists && f.data().data) || l[0].thumb; mapWhen = l[0].shotDate || "";
   }).catch(() => {})
 ]).then(() => {
   db.collection("cleanlinessChecks").onSnapshot(s => { checks = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.date).localeCompare(String(b.date))); render(); }, e => toast("読み込みエラー: " + e.message));

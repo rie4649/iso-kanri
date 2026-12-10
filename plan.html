@@ -50,13 +50,28 @@
   details.cardC > dl, details.cardC > .note, details.cardC > div { margin-left:12px; margin-right:12px; } details.cardC[open] { padding-bottom:8px; }
   details.doneGrp { margin-top:10px; border:1px dashed #86efac; border-radius:8px; background:#f0fdf4; padding:4px 8px; }
   details.doneGrp > summary { cursor:pointer; padding:8px 4px; font-weight:800; color:#166534; } details.doneGrp > summary span { font-weight:normal; font-size:12px; color:#64748b; margin-left:8px; }
+  /* 版 12/10-2：観察事項の取り組み */
+  .exTabs > summary { cursor:pointer; font-size:13.5px; font-weight:700; color:var(--navy); padding:4px; }
+  .exGrp { border:1px solid var(--line); border-radius:8px; background:#fff; padding:10px 12px 12px; margin-bottom:14px; }
+  .exHd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .exHd > b { font-size:17px; color:var(--navy); } .exN { font-size:13px; color:#475569; } .exBtns { margin-left:auto; display:flex; gap:6px; }
+  .exBar { height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden; margin:0 0 10px; } .exBar i { display:block; height:100%; background:#16a34a; }
+  .exT { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; line-height:1.6; } .exT th { background:#dbe4f3; color:var(--navy); border:1px solid #b6c2d6; padding:6px 4px; font-size:13px; } .exT td { border:1px solid #cbd5e1; padding:8px; vertical-align:top; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .exT td.c { text-align:center; } .exT tr.dn td { background:#f0fdf4; } .exTp { display:block; color:var(--navy); } .exAc { font-weight:600; } .exNo { color:#b45309; font-weight:700; } .exPl { font-size:12.5px; color:#475569; margin-top:4px; } .exD { font-size:12px; margin-top:4px; } .exT .tag { margin:0; }
+  .exLk { display:block; width:fit-content; margin-top:6px; padding:5px 8px; border:1px solid #93c5fd; background:#eff6ff; color:#1d4ed8; border-radius:6px; font-size:12.5px; font-weight:700; text-decoration:none; text-align:left; cursor:pointer; white-space:normal; line-height:1.4; }
+  .exOp { white-space:normal !important; } .exOp .btn { display:block; width:100%; padding:7px 2px; font-size:12.5px; margin-bottom:6px; } .exMore > td { background:#f8fafc; }
+  @media (max-width:700px){ .exBtns { margin-left:0; width:100%; } .exBtns .btn { flex:1; } .exT colgroup, .exT thead { display:none; } .exT, .exT tbody, .exT tr, .exT td { display:block; } .exT tr { border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px; overflow:hidden; }
+    .exT td, .exT td.c { border:none; border-bottom:1px solid #e5e7eb; text-align:left; padding:8px 10px; } .exT td[data-l]::before { content:attr(data-l); display:inline-block; font-size:12px; color:#64748b; font-weight:700; margin-right:8px; } .exT td[data-l="内容"]::before, .exT td[data-l="対策"]::before { display:block; } .exOp { display:flex !important; gap:8px; } .exOp .btn { margin:0; } }
+  .exTool { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .exTool a { text-decoration:none; } .exTool .exAdd { margin:0; } .exAdd input { display:none; }
+  .exPh { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; } .exP { width:150px; text-align:center; } .exP img { width:150px; height:150px; object-fit:cover; border-radius:6px; border:1px solid var(--line); cursor:pointer; display:block; margin-bottom:4px; }
+  .exW { width:150px; height:150px; display:flex; align-items:center; justify-content:center; background:#e5e7eb; border-radius:6px; font-size:12px; color:#475569; margin-bottom:4px; }
+  .exBig { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:9600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; } .exBig img { max-width:96vw; max-height:88vh; } .exBig span { color:#fff; font-size:13px; }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>ISOの計画・リスク<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-2</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1>ISOの計画・リスク<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-9</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div class="tabs" id="tabs"></div>
@@ -102,7 +117,7 @@
   <label for="mvMemo">改訂内容</label><input id="mvMemo" placeholder="例: 脱炭素社会への移行を追加">
   <div class="mBtns"><button class="btn" onclick="previewForm(true)">先に見る</button><span style="flex:1"></span><button class="btn" onclick="closeMakeVer()">キャンセル</button><button class="btn pri" id="mvSave" onclick="makeVer()">PDFを作って登録</button></div>
 </div></div>
-<div id="formStage" style="position:fixed;left:-20000px;top:0;"></div>
+<div id="formStage" style="position:fixed;left:-20000px;top:0;text-spacing-trim:space-all;font-kerning:none;"></div>
 <div id="toast"></div>
 <div class="bg" id="mrBg" style="z-index:86;" onclick="if(event.target===this)closeMr()"><div class="modal" style="max-width:620px;">
   <h2>マネジメントレビューの資料（報告書 EMS-C-04）を作る</h2>
@@ -784,6 +799,10 @@ function render(){
     return '<button class="chipT'+(k===cur?" on":"")+'" onclick="setTab(\''+k+'\')">'+esc(r.name)+(d ? '<span class="dr">下書き'+d+'</span>' : '')+'</button>'; };
   document.getElementById("tabs").innerHTML = TAB_GROUPS.concat(rest.length ? [["そのほか", rest]] : []).map(([l, ks]) => '<div class="tg"><span class="tgl">'+l+'</span>'+ks.map(chip).join("")+'</div>').join("");
   const reg = regOf(cur), list = sorted(reg);
+  if (reg.key === "extAudit"){   // 観察事項の取り組み：開いてすぐ一覧が見えるように、ほかの表の並びはたたんで、表だけを出す
+    const tb = document.getElementById("tabs"); tb.innerHTML = '<details class="exTabs"><summary>ほかの表を開く</summary>'+tb.innerHTML+'</details>';
+    document.getElementById("body").innerHTML = extPage(reg, list); return;
+  }
   const hp = String(reg.help || ""), cut = hp.indexOf("。") + 1, h1 = cut > 0 && cut < hp.length ? hp.slice(0, cut) : hp, h2 = cut > 0 && cut < hp.length ? hp.slice(cut) : "";
   let h = '<div class="help"><div class="ttl">'+esc(reg.name)+'<span class="cl">ISO14001 '+esc(reg.clause)+'</span></div>'+esc(h1)+(h2 ? '<details class="hmore"><summary>説明をもっと見る</summary>'+esc(h2)+'</details>' : '')+'</div>';
   const ldsTop = linkedDocs(reg.key);
@@ -926,7 +945,7 @@ const FORM_DEFS = {
     cols:[{k:"party",l:"利害関係者",w:11},{k:"needs",l:"利害関係者の要求事項",w:22},{v:r => (r.obligation === "する" ? "〇" : r.obligation === "しない" ? "△" : ""),l:"順守義務該当",w:5,c:1},{k:"obLaw",l:null,w:10},
       {k:"risk",l:"リスク",w:21},{k:"chance",l:"チャンス",w:21},{v:r => r.checkDate ? String(r.checkDate).replace(/-/g, ".") : "",l:"確認日",w:8,c:1}] },
   "C-06": { font:10.5, foot: () => "※区分 A：意図した成果を達成するMS能力に影響があり、是正処置が必要　B：影響はないが是正処置が必要　O：改善の機会(次回の審査で検討結果を確認)",
-    cols:[{v:r => String(r.date || "").replace(/-/g, "."),l:"審査日",w:9,c:1},{k:"no",l:"№",w:8,c:1},{k:"grade",l:"区分",w:5,c:1},{k:"finding",l:"総合所見",w:38},{k:"action",l:"改善内容",w:30},{k:"status",l:"状況",w:10,c:1}] },
+    cols:[{v:r => String(r.date || "").replace(/-/g, "."),l:"審査日",w:9,c:1},{k:"no",l:"№",w:8,c:1},{k:"grade",l:"区分",w:5,c:1},{k:"finding",l:"総合所見",w:38},{k:"action",l:"改善内容",w:30},{v:r => (r.status || "")+(r.doneDate ? "\n"+String(r.doneDate).replace(/-/g, ".") : ""),l:"状況",w:10,c:1}] },
   "C-12": { font:10.5, cols:[{v:r => String(r.date || "").replace(/-/g, "."),l:"日付",w:9,c:1},{k:"who",l:"氏名",w:10},{v:r => ({ 社内:"社内での作業中", 引取:"引き取り作業中", 危険個所:"気付いた危険個所" }[r.kind] || r.kind || ""),l:"どんなとき",w:11},{k:"place",l:"場所",w:12},{k:"what",l:"危険だと思った事",w:24},{k:"measure",l:"対応または改善対策",w:22},{k:"status",l:"状況",w:6,c:1},{k:"checker",l:"確認者",w:6}] },
   "C-14": { font:10.5, cols:[{v:r => String(r.date || "").replace(/-/g, "."),l:"発生日",w:8,c:1},{k:"who",l:"報告者",w:8},{v:r => r.zone ? (/^[A-F]$/.test(r.zone) ? r.zone+"ゾーン" : r.zone) : "",l:"ゾーン",w:7,c:1},{k:"content",l:"発生内容",w:22},{v:r => String(r.doneDate || "").replace(/-/g, "."),l:"対応日",w:8,c:1},{k:"doneBy",l:"対応者",w:8},{k:"action",l:"今後の対策・改善対応",w:21},{k:"chkMgr",l:"環境管理責任者",w:8},{k:"chkIso",l:"ISO推進委員",w:8}] },
   "B-06": { font:10.5, cols:[{k:"item",l:"品名",w:20},{k:"carrier",l:"収集運搬",w:14},{k:"mid",l:"中間処理",w:22},{k:"final",l:"処分",w:30},{k:"note",l:"備考",w:14}] },
@@ -1480,6 +1499,154 @@ function cardsHtml(reg, list){
     (done.length ? '<details class="doneGrp"><summary>✅ 対応済み・完了（'+done.length+'件）<span>押すと開きます</span></summary>'+done.map(r => cardHtml(reg, r)).join("")+'</details>' : '');
 }
 function fdTs(v){ const d = v.toDate ? v.toDate() : new Date(v); return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(); }
+
+/* ===== 観察事項の取り組み（審査で受けた指摘と対策。版 12/10-2） =====
+   審査ごとに「番号・区分・内容・対策・状況」の表で見せる。表ごとに印刷・PDF。
+   写真は「写真の記録」と同じ置き場(isoPhotos＝小さい写真 / isoPhotoFiles＝大きい写真、kind:"finding")に入れ、行には写真のIDだけを持つ。
+   写真を読むのは「📷 写真」を押して開いたときだけ(一覧では読まない＝Firestoreの読み取りを増やさない) */
+const EXT_LINK = { review:["👔 マネジメントレビュー","plan.html#review"], kiroku:["🔍 内部監査の結果・是正処置","kiroku.html"], clean:["🧹 クリーン度チェック","index.html#sec=clean"],
+  diesel:["⛽ 軽油使用量・CO₂","index.html#sec=diesel"], lifeline:["💡 ライフライン","index.html#sec=lifeline"], mfE:LK.mfE, water:LK.water, library:["📁 書類・資料の置き場","library.html"],
+  trends:["📊 軽油・CO₂の年間まとめ","trends.html#b-diesel"], mfK:["💻📄 会社ごとの電子・紙（点検ラクラク）","https://rie4649.github.io/tenken-rakuraku/clients.html#contracts"], map:["🗺️ 社内図（赤い線＝溝・ピット）","clean.html#zones"] };
+/* 最初から付いている写真(リポジトリの画像。Firestoreは読まない)。隣の建物はぼかしてある */
+const EXT_PICS = { "ext2602-MDF-03": ["ext-mdf03-1.jpg", "ext-mdf03-2.jpg"], "ext2602-MDF-01": ["ext-mdf01-1.png"] };
+function extLinkHtml(r, cls){ const l = EXT_LINK[r.linkTo]; return l ? '<a class="'+cls+'" href="'+esc(l[1])+'"'+(/^https?:/.test(l[1]) ? ' target="_blank" rel="noopener"' : r.linkTo === "review" ? ' onclick="event.preventDefault();setTab(\'review\')"' : '')+'>'+esc(l[0])+' を開く ›</a>' : ''; }
+const extOpen = new Set(), extPh = {};   // 写真を開いている行・一度読んだ写真
+const extAct = r => { const a = String(r.action || "").trim(); return a === "検討中" ? "" : a; };
+const extStat = L => { const d = L.filter(isDoneRow).length; return L.length+"件中 "+d+"件 対応済み"; };
+function extPage(reg, list){
+  const by = {}; list.forEach(r => { const k = r.date || ""; (by[k] = by[k] || []).push(r); });
+  const tables = Object.keys(by).sort().reverse().map(d => {
+    const L = by[d], done = L.filter(isDoneRow).length, left = L.length - done;
+    return '<section class="exGrp"><div class="exHd"><b>'+(d ? esc(fdj(d)) : "審査日なし")+'の審査</b><span class="tag '+(left ? "sig" : "ok")+'">'+(left ? "残り "+left+"件" : "すべて対応済み")+'</span><span class="exN">'+extStat(L)+'</span>'+
+        '<span class="exBtns"><button class="btn sm" onclick="extPrint(\''+esc(d)+'\')">🖨 一覧を印刷</button><button class="btn sm pri" onclick="extPdf(\''+esc(d)+'\',this)">📄 PDFで見る</button></span></div>'+
+      '<div class="exBar"><i style="width:'+Math.round(done / L.length * 100)+'%"></i></div>'+
+      '<table class="exT"><colgroup><col style="width:11%"><col style="width:7%"><col style="width:36%"><col style="width:26%"><col style="width:10%"><col style="width:10%"></colgroup>'+
+      '<thead><tr><th>番号</th><th>区分</th><th>内容</th><th>対策</th><th>状況</th><th></th></tr></thead><tbody>'+L.map(extRowHtml).join("")+'</tbody></table></section>';
+  }).join("");
+  const hp = String(reg.help || ""), cut = hp.indexOf("。") + 1;
+  return '<div class="help"><div class="ttl">'+esc(reg.name)+'<span class="cl">ISO14001 '+esc(reg.clause)+'</span></div>審査で受けた観察事項と、会社の対策の一覧です。区分 O＝改善の機会、A・B＝是正処置が必要。<details class="hmore"><summary>説明をもっと見る</summary>'+esc(hp.slice(cut))+'</details></div>'+
+    '<div class="bar"><button class="btn" onclick="openEdit()">＋ 観察事項を追加</button></div>'+
+    (tables || '<div class="empty">まだ観察事項がありません。「＋ 観察事項を追加」から入力できます。</div>')+
+    '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--navy);">📄 EMS文書として残す（EMS-C-06 監査結果記録）</summary><div class="note" style="margin:6px 0 8px;">全部の審査をまとめた会社の様式です。新しい版のPDFを作ると、EMS文書管理に残ります。</div>'+
+      (list.length && linkedDocs(reg.key).length ? '<div class="bar"><button class="btn" onclick="openMakeVer()">📄 この表でPDFを作る（新しい版）</button><button class="btn" onclick="previewForm()">様式で見る・印刷</button></div>' : '')+emsDocsHtml(reg, list.length)+'</details>';
+}
+function extRowHtml(r){
+  const act = extAct(r), done = isDoneRow(r), op = extOpen.has(r.id), n = (r.photos || []).length + (EXT_PICS[r.id] || []).length;
+  return '<tr class="'+(done ? "dn" : "")+'"><td data-l="番号" class="c"><b>'+esc(r.no || "")+'</b></td><td data-l="区分" class="c">'+esc(r.grade || "")+'</td>'+
+    '<td data-l="内容">'+(r.topic ? '<b class="exTp">'+esc(r.topic)+'</b>' : '')+'<div>'+esc(r.finding || "")+'</div></td>'+
+    '<td data-l="対策">'+(act ? '<div class="exAc">'+esc(act)+'</div>' : '<div class="exNo">まだ対策が入っていません</div>')+(r.plan ? '<div class="exPl">やること：'+esc(r.plan)+'</div>' : '')+(n ? '<button class="exLk" onclick="extToggle(\''+r.id+'\')">'+(r.id === "ext2602-MDF-01" ? '🗺️ 雨水・排水の経路図を見る' : '📷 直したあとの写真を見る')+'（'+n+'枚）›</button>' : '')+extLinkHtml(r, "exLk")+'</td>'+
+    '<td data-l="状況" class="c"><span class="tag '+(done ? "ok" : "sig")+'">'+esc(r.status || "未対応")+'</span>'+(r.doneDate ? '<div class="exD">'+esc(String(r.doneDate).replace(/-/g, "/"))+'</div>' : '')+'</td>'+
+    '<td class="c exOp"><button class="btn sm" onclick="openEdit(\''+r.id+'\')">編集</button><button class="btn sm" onclick="extToggle(\''+r.id+'\')">📷 写真'+(n ? " "+n : "")+'</button></td></tr>'+
+    (op ? '<tr class="exMore"><td colspan="6">'+extExtra(r)+'</td></tr>' : '');
+}
+function extExtra(r){
+  const n = (r.photos || []).length, pics = EXT_PICS[r.id] || [];
+  return '<div class="exTool"><label class="btn sm exAdd">📷 写真を追加<input type="file" accept="image/*" multiple onchange="extAddPhotos(\''+r.id+'\',this)"></label></div>'+
+    (pics.length ? '<div class="exPh">'+pics.map(p => '<div class="exP"><img src="'+p+'" alt="対応の写真" onclick="extShow(\''+p+'\')"></div>').join("")+'</div>' : '')+
+    '<div class="exPh" id="exPh_'+r.id+'">'+(n ? extPhHtml(r) : pics.length ? '' : '<div class="note">まだ写真がありません。</div>')+'</div>';
+}
+/* 一覧の印刷・PDF(審査1回分。A4横) */
+function extPages(d){
+  const reg = regOf("extAudit"), L = sorted(reg).filter(r => !r.draft && (r.date || "") === d), k = (L.find(r => r.kind) || {}).kind || "";
+  FORM_DEFS.EXT = { font:11, filter: r => (r.date || "") === d, foot: () => "審査："+(d ? fdj(d) : "")+"　"+k+"　　"+extStat(L)+"　　区分 A・B：是正処置が必要　O：改善の機会",
+    cols:[{k:"no",l:"番号",w:9,c:1},{v:r => r.grade || "",l:"区分",w:5,c:1},{v:r => (r.topic ? "【"+r.topic+"】\n" : "")+(r.finding || ""),l:"内容",w:42},{v:extAct,l:"対策",w:27},
+      {v:r => r.doneDate ? String(r.doneDate).replace(/-/g, ".") : "",l:"対応した日",w:8,c:1},{v:r => r.status || "",l:"状況",w:9,c:1}] };
+  return buildFormPages(reg, { code:"EXT", title:reg.name, docNo:"EMS-C-06 関連", author:(window.RecBy && RecBy.getName()) || "", checker:"", dateTxt:today().replace(/-/g, ".") });
+}
+function extPrint(d){
+  const pages = extPages(d); document.getElementById("formStage").innerHTML = "";
+  const w = window.open("", "_blank"); if (!w){ toast("ポップアップを許可してください"); return; }
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>観察事項の取り組み_'+esc(d)+'</title><style>@page{size:A4 landscape;margin:0;} body{margin:0;background:#888;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .fp{margin:10px auto;page-break-after:always;} .fp:last-child{page-break-after:auto;} @media print{body{background:#fff;} .fp{margin:0;}}</style></head><body>'+pages.join("")+'<script>setTimeout(()=>print(),400)<\/script></body></html>');
+  w.document.close();
+}
+async function extPdf(d, btn){
+  if (typeof html2canvas === "undefined" || !window.jspdf){ toast("PDFを作る部品を読み込めませんでした(ネットにつながっているか確認してください)"); return; }
+  const t0 = btn.textContent; btn.disabled = true; btn.textContent = "作成中…";
+  const st = document.getElementById("formStage");
+  try {
+    const pages = extPages(d), pdf = new window.jspdf.jsPDF({ orientation:"landscape", unit:"mm", format:"a4" });
+    for (let i = 0; i < pages.length; i++){ st.innerHTML = pages[i]; const cv = await html2canvas(st.firstChild, { scale:2, backgroundColor:"#ffffff" });
+      if (i) pdf.addPage("a4", "landscape"); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 297, 210); }
+    PdfView.open(pdf.output("blob"), "観察事項の取り組み_"+d);
+  } catch(e){ console.error(e); toast("PDFを作れませんでした: "+e.message); }
+  st.innerHTML = ""; btn.disabled = false; btn.textContent = t0;
+}
+function extPhHtml(r){
+  return (r.photos || []).map(id => { const p = extPh[id];
+    return '<div class="exP">'+(p === undefined ? '<div class="exW">読み込み中…</div>' : p === null ? '<div class="exW">写真がありません</div>' : '<img src="'+esc(p)+'" alt="対応の写真" onclick="extShow(\''+id+'\')">')+
+      '<button class="btn sm del" onclick="extDelPhoto(\''+r.id+'\',\''+id+'\')">削除</button></div>'; }).join("");
+}
+function extToggle(id){ if (extOpen.has(id)) extOpen.delete(id); else extOpen.add(id); render(); extLoad(id); }
+async function extLoad(id){
+  const r = rows.find(x => x.id === id), need = r ? (r.photos || []).filter(p => extPh[p] === undefined) : []; if (!need.length) return;
+  await Promise.all(need.map(async p => { try { const d = await db.collection("isoPhotos").doc(p).get(); extPh[p] = d.exists ? d.data().thumb || null : null; } catch(e){ console.error(e); } }));
+  const box = document.getElementById("exPh_"+id), now = rows.find(x => x.id === id); if (box && now) box.innerHTML = extPhHtml(now);
+}
+async function extShow(id){
+  const bg = document.createElement("div"); bg.className = "exBig"; bg.innerHTML = '<img src="'+esc(extPh[id] || (/\.(jpg|png)$/.test(id) ? id : ""))+'" alt="対応の写真"><span>押すと閉じます</span>'; bg.onclick = () => bg.remove(); document.body.appendChild(bg);
+  if (/\.(jpg|png)$/.test(id)) return;
+  try { const d = await db.collection("isoPhotoFiles").doc(id).get(); if (d.exists) bg.querySelector("img").src = d.data().data; } catch(e){}
+}
+function extShrink(file, maxPx, q){
+  return new Promise((ok, ng) => { const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const s = Math.min(1, maxPx / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q)); };
+    im.onerror = () => { URL.revokeObjectURL(url); ng(new Error("写真を読み込めませんでした")); }; im.src = url; });
+}
+async function extAddPhotos(id, inp){
+  const r = rows.find(x => x.id === id), files = [...inp.files]; if (!r || !files.length) return;
+  inp.disabled = true; const add = []; let err = "";
+  for (const [i, f] of files.entries()){
+    toast("写真を保存中… "+(i + 1)+"/"+files.length);
+    try {
+      let full = ""; for (const [px, q] of [[1600, .82], [1400, .75], [1200, .7], [1000, .65]]) { full = await extShrink(f, px, q); if (full.length < 900 * 1024) break; }
+      if (full.length >= 900 * 1024) throw new Error("写真が大きすぎます");
+      const thumb = await extShrink(f, 480, .72), ref = db.collection("isoPhotos").doc();
+      await db.collection("isoPhotoFiles").doc(ref.id).set({ data: full });
+      await ref.set({ kind:"finding", targetId:"x:"+id, targetName:"外部審査の指摘 "+(r.no || "")+" "+(r.topic || ""), memo:"", thumb, shotDate:"", isMain:false, createdMs:Date.now(), createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+      extPh[ref.id] = thumb; add.push(ref.id);
+    } catch(e){ console.error(e); err = e.message; }
+  }
+  extOpen.add(id);
+  try {
+    if (add.length) { const now = rows.find(x => x.id === id) || r; await db.collection(ISO_REG_COL).doc(id).update({ photos:(now.photos || []).concat(add), updatedAt:firebase.firestore.FieldValue.serverTimestamp() }); }
+    toast(err ? add.length+"枚 保存。保存できない写真がありました: "+err : add.length+"枚 保存しました");
+  } catch(e){ toast("保存できませんでした: "+e.message); }
+  inp.disabled = false; inp.value = "";
+}
+async function extDelPhoto(id, pid){
+  const r = rows.find(x => x.id === id); if (!r || !confirm("この写真を削除します。よろしいですか？")) return;
+  try { await db.collection(ISO_REG_COL).doc(id).update({ photos:(r.photos || []).filter(x => x !== pid), updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection("isoPhotos").doc(pid).delete(); await db.collection("isoPhotoFiles").doc(pid).delete(); toast("写真を削除しました"); } catch(e){ toast("削除できませんでした: "+e.message); }
+}
+/* 最初の1回だけ(2026/12/10): 2026年2月の更新審査の改善の機会7件を入れる。もう読んである rows と custSeeds を使うので、読み取りは増えない */
+let ext2602Busy = false;
+async function ext2602Once(){
+  if (ext2602Busy || typeof EXT_2602 === "undefined" || !custSeeds || !custSeeds.planSeed3 || custSeeds.ext2602 || !rows.length) return;
+  ext2602Busy = true;
+  const have = rows.filter(x => x.reg === "extAudit" && String(x.date || "").startsWith("2026-02")), t = Date.now(), b = db.batch(); let n = 0;
+  EXT_2602.forEach(({ _id, ...r }, i) => { if (have.some(x => x.id === _id || x.no === r.no)) return;
+    b.set(db.collection(ISO_REG_COL).doc(_id), { ...r, reg:"extAudit", draft:false, fromDoc:true, srcDoc:"2026年2月 観察事項一覧表", createdMs:t+i, updatedAt:firebase.firestore.FieldValue.serverTimestamp() }); n++; });
+  b.set(db.collection("isoSettings").doc("seeds"), { ext2602:true, ext2602b:true, ext2602c:true }, { merge:true });
+  try { await b.commit(); if (n) toast("2026年2月の審査の改善の機会 "+n+"件を入れました"); } catch(e){ console.error(e); toast("改善の機会を入れられませんでした: "+e.message); ext2602Busy = false; }
+}
+/* 版 12/10-2 を先に上げて7件が入っていたときは、対策がまだ空の行だけ、あとから決まった中身を入れる(1回だけ) */
+async function ext2602b(){
+  if (!custSeeds || custSeeds.ext2602b || !custSeeds.ext2602) return;
+  const b = db.batch(); let n = 0;
+  EXT_2602.forEach(({ _id, ...r }) => { const x = rows.find(v => v.id === _id); if (x && !extAct(x)) { b.update(db.collection(ISO_REG_COL).doc(_id), { action:r.action, plan:r.plan, status:r.status, linkTo:r.linkTo }); n++; } });
+  b.set(db.collection("isoSettings").doc("seeds"), { ext2602b:true }, { merge:true });
+  try { await b.commit(); if (n) toast("観察事項の対策 "+n+"件を入れました"); } catch(e){ console.error(e); }
+}
+/* 版 12/10-5：先に 12/10-4 を上げて開いていたときは、電子マニフェスト(MDF-05)を新しい文に直す。人が直した文はさわらない(1回だけ) */
+async function ext2602c(){
+  if (!custSeeds || custSeeds.ext2602c || !custSeeds.ext2602) return;
+  const id = "ext2602-MDF-05", x = rows.find(v => v.id === id), n = EXT_2602.find(v => v._id === id), b = db.batch();
+  if (x && n && String(x.action || "").startsWith("どの会社が電子か紙かを、")) b.update(db.collection(ISO_REG_COL).doc(id), { action:n.action, plan:n.plan, status:n.status });
+  b.set(db.collection("isoSettings").doc("seeds"), { ext2602c:true }, { merge:true });
+  try { await b.commit(); } catch(e){ console.error(e); }
+}
+setTimeout(() => ext2602Once().then(ext2602b).then(ext2602c), 3600);
 
 /* ---------- 入力フォーム ---------- */
 function fieldHtml(f, v){

@@ -51,7 +51,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
+  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-2</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
 </header>
 <div class="wrap">
   <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方(ここを押すと開きます)<span class="cl">7.5 文書化した情報</span></summary>
@@ -130,7 +130,7 @@ const LINKS = [["",""],["manualbook","環境マニュアルを読む"],["kansa",
   ["plan:legal","法的要求事項特定書(A-05)"],["plan:sigAspects","著しい環境側面特定表(A-08)"],["plan:changes","変更管理記録"],["plan:vendors","外部委託先の管理"],["plan:comms","コミュニケーション・苦情"],["plan:emergency","緊急事態の訓練・テスト"],["plan:monitoring","監視・測定の計画"],["plan:calib","測定機器の点検・校正"],
   ["skills","力量(資格の一覧)"],["safety","安全災害対策(パトロール・教育訓練)"],["manual","環境手順書"],["sdgs","SDGs"],["clean","クリーン度チェック"],["metal","金属拾い上げ"],
   ["donation","地域貢献"],["custlog","顧客対応の進捗記録(電話依頼)"],["freon","フロン排出抑制法簡易点検"],["noiseCheck","騒音チェック・圧縮機定期点検"],["waterTest","水質検査"],["diesel","軽油使用量"],["lifeline","ライフライン"],
-  ["calendar","カレンダー"],["plan:roles","役割・責任と権限"],["plan:review","マネジメントレビュー(記録)"],["docs","EMS文書管理(この画面)"],["plan:auditPlan","内部監査の計画(C-01)"],["plan:auditCheck","内部監査チェックシート(C-02)"],["plan:auditSurvey","内部監査アンケート(C-03)"],["plan:routes","産業廃棄物の行先経路(B-06)"],["plan:extAudit","外部審査の指摘と対応(C-06)"],["volumes","環境側面調査記録(取扱量の推移・A-17)"],["backup","バックアップ"],["help","使い方(よくある質問)"],["plan:zoneReport","ゾーン報告(C-14)"],["plan:nearMiss","ヒヤリハット報告(C-12)"],["plan:minutes","会議の議事録(C-19)"],["plan:distrib","文書の配布記録(C-18)"],["custlog","顧客対応の進捗記録"],["process","ISOの要求と書類(この画面のタブ)"],["abolist","廃止文書の一覧(この画面)"],["ext:master","マスター管理(車両・担当)"],["kiroku","内部監査・是正処置"],["summary","年間サマリー・マネジメントレビュー"],["shokaki","消火器・防火管理"],["photos","写真の記録"]];
+  ["calendar","カレンダー"],["plan:roles","役割・責任と権限"],["plan:review","マネジメントレビュー(記録)"],["docs","EMS文書管理(この画面)"],["plan:auditPlan","内部監査の計画(C-01)"],["plan:auditCheck","内部監査チェックシート(C-02)"],["plan:auditSurvey","内部監査アンケート(C-03)"],["plan:routes","産業廃棄物の行先経路(B-06)"],["plan:extAudit","観察事項の取り組み(C-06)"],["volumes","環境側面調査記録(取扱量の推移・A-17)"],["backup","バックアップ"],["help","使い方(よくある質問)"],["plan:zoneReport","ゾーン報告(C-14)"],["plan:nearMiss","ヒヤリハット報告(C-12)"],["plan:minutes","会議の議事録(C-19)"],["plan:distrib","文書の配布記録(C-18)"],["custlog","顧客対応の進捗記録"],["process","ISOの要求と書類(この画面のタブ)"],["abolist","廃止文書の一覧(この画面)"],["ext:master","マスター管理(車両・担当)"],["kiroku","内部監査・是正処置"],["summary","年間サマリー・マネジメントレビュー"],["shokaki","消火器・防火管理"],["photos","写真の記録"]];
 const linkName = k => (LINKS.find(l => l[0] === k) || ["",""])[1];
 function goLink(k){
   if (k === "backup" || k === "help"){ location.href = k + ".html"; return; }
