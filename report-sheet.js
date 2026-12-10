@@ -143,26 +143,17 @@ const RepSheet = (function(){
     const code = codeOf(reg.key, r), ps = r.pdfs || [], app = ps.filter(p => p.kind === "app").pop(), paper = ps.filter(p => p.kind === "paper");
     const stale = app && r.updatedAt && r.updatedAt.toMillis && r.updatedAt.toMillis() > (app.ms || 0) + 5000;
     return '<div class="rsBar">'+
-      (r.handwritten ? '' : '<button class="btn sm" onclick="RepSheet.print(\''+r.id+'\')">🖨️ 報告書で印刷</button><button class="btn sm" style="border-color:#0f766e;color:#0f766e;" onclick="RepSheet.savePdf(\''+r.id+'\')">📄 '+(app ? 'PDFを作り直す' : 'PDFで残す')+'</button>')+
+      (r.handwritten ? '' : '<button class="btn sm" onclick="RepSheet.print(\''+r.id+'\')">🖨️ 印刷</button><button class="btn sm" style="border-color:#0f766e;color:#0f766e;" onclick="RepSheet.savePdf(\''+r.id+'\')">📄 '+(app ? 'PDFを作り直す' : 'PDFで残す')+'</button>')+
       (app ? '<button class="btn sm" onclick="EMS.view(\''+app.id+'\')">📄 PDFを見る</button>' : '')+
       paper.map((p, i) => '<button class="btn sm" onclick="EMS.view(\''+p.id+'\')">✍️ 手書きの紙'+(paper.length > 1 ? (i+1) : '')+'</button>').join("")+
       '<button class="btn sm" onclick="RepSheet.openPaper(\''+reg.key+'\',\''+r.id+'\')">📎 手書きの紙を付ける</button>'+
       '<span class="note" style="margin:0;">EMS-'+code+' '+SHEETS[code].name+(stale ? '　<b style="color:#b45309;">直したあとのPDFはまだ（作り直してください）</b>' : '')+'</span></div>';
   }
-  /* 一覧の上の大きいカード */
-  function topCard(reg, list){
+  /* 版 12/10-10：紙に手で書くとき(下の「紙で書く・書類」の中) */
+  function paperHtml(reg){
     const codes = CODES_OF[reg.key]; if (!codes) return "";
-    const n = list.filter(r => (r.pdfs || []).length).length, nNo = list.filter(r => !r.draft && !(r.pdfs || []).length).length;
-    return '<div class="card" style="border-left:4px solid #0f766e;"><b style="color:var(--navy);font-size:16px;">📄 '+codes.map(c => SHEETS[c].name).join("・")+'（'+codes.map(c => "EMS-"+c).join("・")+'）</b>'+
-      '<div class="note" style="margin:4px 0 10px;font-size:13.5px;">1件ずつ、紙と同じ形の報告書になります。どちらのやり方でもOKです。</div>'+
-      '<div class="rsWays"><div class="rsWay"><b>✏️ アプリで書く</b><span>入力すると、そのまま報告書の形で印刷・PDFにできます</span><button class="btn pri" onclick="openEdit()">＋ アプリで書く</button>'+
-      '<small>書いたあと、下の行を開いて「📄 PDFで残す」</small></div>'+
-      '<div class="rsWay"><b>✍️ 紙に手で書く</b><span>白紙を印刷して書く → 書いた紙を撮って（スキャンして）入れる</span>'+
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+codes.map(c => '<button class="btn" onclick="RepSheet.blank(\''+c+'\')">🖨️ 白紙'+(codes.length > 1 ? '：'+SHEETS[c].name : 'を印刷')+'</button>').join("")+'</div>'+
-      '<button class="btn pri" style="background:#0f766e;border-color:#0f766e;" onclick="RepSheet.openPaper(\''+reg.key+'\')">📥 手書きの紙を入れる</button></div></div>'+
-      '<div class="note" style="margin:8px 0 0;">PDFは EMS文書管理の '+codes.map(c => "EMS-"+c).join("・")+' に1件ずつ残ります。PDFで残した '+n+'件'+(nNo ? '・<b style="color:#b45309;">まだPDFにしていない '+nNo+'件</b>' : '')+'</div></div>'+
-      '<style>.rsWays{display:grid;grid-template-columns:1fr 1fr;gap:10px;} @media (max-width:640px){.rsWays{grid-template-columns:1fr;}} .rsWay{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#f8fafc;} .rsWay b{font-size:15px;color:var(--navy);} .rsWay span{font-size:13px;color:#475569;} .rsWay small{font-size:12px;color:#64748b;}'+
-      ' .rsBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;padding-top:8px;border-top:1px dashed var(--line);}</style>';
+    return '<p class="sSub">紙に手で書くとき</p><div class="sBtns">'+codes.map(c => '<button class="btn" onclick="RepSheet.blank(\''+c+'\')">🖨️ 白紙を印刷'+(codes.length > 1 ? '：'+SHEETS[c].name : '')+'</button>').join("")+
+      '<button class="btn" onclick="RepSheet.openPaper(\''+reg.key+'\')">📥 書いた紙を入れる（写真・スキャン）</button></div>';
   }
-  return { SHEETS, CODES_OF, codeOf, html, print, blank, savePdf, openPaper, rowBar, topCard, has: k => !!CODES_OF[k] };
+  return { SHEETS, CODES_OF, codeOf, html, print, blank, savePdf, openPaper, rowBar, paperHtml, has: k => !!CODES_OF[k] };
 })();

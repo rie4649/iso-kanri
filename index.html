@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-9</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-10</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5841,6 +5841,7 @@ window.addEventListener("load", () => {
   // ほかの画面の「← ISO管理に戻る」で来たときは、出たときの画面・位置に戻す(年間サマリーなどから戻っても一番上にならない)
   let restore = null; try { if (sessionStorage.getItem("isoRestore")) { sessionStorage.removeItem("isoRestore"); restore = JSON.parse(sessionStorage.getItem("isoBack") || "null"); } } catch (e) {}
   if (restore && !location.hash) {
+    if (restore.fd) { fdTab = restore.fd; renderFindTabs(); }   // 版 12/10-10：「さがす」で開いていたカードも、開いたままに戻す
     if (restore.sec && restore.sec !== "home") setTimeout(() => openSection(restore.sec), 200);
     const back = () => { document.querySelectorAll("details").forEach((d, i) => { if ((restore.open || []).includes(i)) d.open = true; }); window.scrollTo(0, restore.y || 0); };
     [700, 1500, 2500].forEach(t => setTimeout(back, t));
@@ -5870,7 +5871,7 @@ window.addEventListener("pagehide", () => {
   try {
     const act = document.querySelector(".section.active"), sec = act ? act.id.replace(/^section-/, "") : "home";
     const open = []; document.querySelectorAll("details").forEach((d, i) => { if (d.open) open.push(i); });
-    sessionStorage.setItem("isoBack", JSON.stringify({ sec, y: window.scrollY, open }));
+    sessionStorage.setItem("isoBack", JSON.stringify({ sec, y: window.scrollY, open, fd: fdTab }));
   } catch (e) {}
 });
 /* ===== ホームの「やることから探す」入口 ===== */
@@ -6238,7 +6239,7 @@ const FIND_TOPICS = [
     ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
   ["iso", "📘", "ISOのしくみ", "マニュアル・計画・監査・レビュー", [
     ["flow", "🔄 ISOの流れ（迷ったらここ）", "①〜⑦の輪・今月やること"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
-    ["plan", "ISOの計画", "課題・利害関係者・環境側面・リスク・目標"], ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
+    ["plan", "ISOの計画・記録を全部見る", "26の画面の一覧"], ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
     ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "番号・区分・内容・対策の一覧、印刷・PDF"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
     ["plan:changes", "変更管理", "何かが変わったとき"], ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", ""], ["summary", "📊 年間サマリー", ""]]],
   ["co", "🏢", "会社・地域", "沿革・環境方針・SDGs・地域貢献", [

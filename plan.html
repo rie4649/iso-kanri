@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ISOの計画・リスク | ISO管理</title>
+<title>ISOの計画・記録 | ISO管理</title>
 <link rel="stylesheet" href="biz.css">
 <style>
   .card .top { display:flex; gap:8px; align-items:flex-start; }
@@ -23,13 +23,6 @@
   .kpi { background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:6px; padding:8px 12px; min-width:150px; }
   .kpi .k { font-size:12px; color:var(--muted); font-weight:700; } .kpi .v { font-size:24px; font-weight:800; color:var(--navy); } .kpi .v small { font-size:12px; color:var(--muted); margin-left:2px; }
   table.cs { border-collapse:collapse; width:100%; font-size:13px; background:#fff; } table.cs th, table.cs td { border:1px solid var(--line); padding:5px 8px; } table.cs th { background:var(--navyBg); color:var(--navy); text-align:left; }
-  /* 表の切り替え(2026/10): 3つのまとまりで折り返して全部見える */
-  #tabs.tabs { display:block; overflow:visible; border-bottom:none; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
-  #tabs .tg { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:4px 0; } #tabs .tg + .tg { border-top:1px dashed var(--line); }
-  #tabs .tgl { font-size:11px; font-weight:700; color:var(--muted); width:100%; }
-  #tabs .chipT { border:1px solid var(--line); background:#f8fafc; color:var(--ink); border-radius:999px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; margin:0; white-space:nowrap; }
-  #tabs .chipT.on { background:var(--navy); color:#fff; border-color:var(--navy); } #tabs .chipT:hover:not(.on) { border-color:var(--navy); color:var(--navy); }
-  #tabs .chipT .dr { font-size:10px; margin-left:4px; color:#b45309; } #tabs .chipT.on .dr { color:#fde68a; }
   .help details.hmore summary { cursor:pointer; color:var(--navy); font-size:12px; font-weight:700; margin-top:2px; } .help details.hmore[open] summary { margin-bottom:2px; }
   .flow { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; padding:8px 12px; margin-bottom:12px; font-size:13.5px; color:#1e3a5f; font-weight:600; }
   .flow b { background:var(--navy); color:#fff; border-radius:4px; padding:1px 8px; font-size:12px; }
@@ -50,8 +43,25 @@
   details.cardC > dl, details.cardC > .note, details.cardC > div { margin-left:12px; margin-right:12px; } details.cardC[open] { padding-bottom:8px; }
   details.doneGrp { margin-top:10px; border:1px dashed #86efac; border-radius:8px; background:#f0fdf4; padding:4px 8px; }
   details.doneGrp > summary { cursor:pointer; padding:8px 4px; font-weight:800; color:#166534; } details.doneGrp > summary span { font-weight:normal; font-size:12px; color:#64748b; margin-left:8px; }
+  /* 版 12/10-10：どの画面も同じ並び */
+  .sLead { font-size:16px; line-height:1.7; margin:6px 2px 12px; color:#334155; }
+  .sBig { display:block; width:100%; background:#1d4ed8; color:#fff; border:none; border-radius:12px; padding:20px 12px; font-size:20px; font-weight:800; cursor:pointer; font-family:inherit; line-height:1.4; } .sBig:hover { background:#1e40af; }
+  .sState { font-size:14px; font-weight:700; color:#b45309; margin:8px 2px 0; line-height:1.7; } .sState.ok { color:#15803d; }
+  .sPick { display:block; font-size:15px; font-weight:700; margin:0 0 10px; } .sPick select { width:auto; font-size:15px; }
+  .sHd { display:flex; align-items:center; gap:10px; margin:26px 2px 6px; } .sHd h2 { flex:1; margin:0; font-size:18px; color:var(--navy); } .sHd h2 small { font-size:13px; font-weight:normal; color:#64748b; margin-left:8px; } .sHd a { text-decoration:none; }
+  .sTip { font-size:13px; color:#64748b; margin:0 2px 8px; } .sTip b { color:#b45309; }
+  .sNone { border:1px dashed #cbd5e1; border-radius:10px; background:#fff; color:#64748b; text-align:center; padding:26px 10px; font-size:15px; }
+  .sFold { margin-top:12px; border:1px solid var(--line); border-radius:10px; background:#fff; } .cardC + .sFold, .doneGrp + .sFold, .sNone + .sFold { margin-top:28px; }
+  .sFold > summary { cursor:pointer; padding:14px; font-size:15px; font-weight:700; color:#475569; } .sFold > summary small { font-weight:normal; font-size:12px; color:#64748b; margin:0 8px; } .sFold > summary .tag { margin:0 0 0 8px; }
+  .sIn { padding:2px 14px 14px; } .sIn .card { box-shadow:none; } .sSub { font-size:14px; font-weight:700; color:var(--navy); margin:14px 0 6px; } .sBtns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .sOl { margin:4px 0 0; padding-left:1.5em; font-size:15px; line-height:1.9; } .sTxt { font-size:13.5px; line-height:1.8; color:#475569; }
+  .sMenu { margin-bottom:22px; } .sMenu h2 { font-size:17px; color:var(--navy); margin:0 2px 8px; } .sMenu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-bottom:none; padding:13px 14px; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .sMenu h2 + button { border-radius:10px 10px 0 0; } .sMenu button:last-child { border-bottom:1px solid var(--line); border-radius:0 0 10px 10px; } .sMenu button:hover { background:#eff6ff; } .sMenu span { flex:1; } .sMenu b { display:block; font-size:16px; } .sMenu small { font-size:13px; color:#64748b; line-height:1.6; } .sMenu i { font-style:normal; font-size:20px; color:#94a3b8; }
+  details.cardC > summary { padding:14px; } details.cardC > summary .ttl { font-size:15.5px; } .rowActs { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:10px; margin-top:10px; border-top:1px dashed var(--line); } .rowActs .sp { flex:1; }
+  .sFind { margin:0 0 4px; font-size:16px; padding:11px 12px; } .sRow { display:block; font-size:12.5px; font-weight:normal; color:#64748b; margin:2px 0 0 17px; }
+  .sBig + .card, .sState + .card, .sBig + .sFold { margin-top:14px; } .vehTop { margin-bottom:4px; }
+  .rsBar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0 2px; padding-top:8px; border-top:1px dashed var(--line); }
   /* 版 12/10-2：観察事項の取り組み */
-  .exTabs > summary { cursor:pointer; font-size:13.5px; font-weight:700; color:var(--navy); padding:4px; }
   .exGrp { border:1px solid var(--line); border-radius:8px; background:#fff; padding:10px 12px 12px; margin-bottom:14px; }
   .exHd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; } .exHd > b { font-size:17px; color:var(--navy); } .exN { font-size:13px; color:#475569; } .exBtns { margin-left:auto; display:flex; gap:6px; }
   .exBar { height:6px; background:#e5e7eb; border-radius:3px; overflow:hidden; margin:0 0 10px; } .exBar i { display:block; height:100%; background:#16a34a; }
@@ -70,11 +80,10 @@
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>ISOの計画・リスク<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-9</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <button class="back" onclick="goBack()">← もどる</button>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-10</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
-  <div class="tabs" id="tabs"></div>
   <div id="body"><div class="empty">読み込み中…</div></div>
 </div>
 
@@ -82,7 +91,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTtl">
     <h2 id="editTtl"></h2>
     <div id="editForm"></div>
-    <label class="chk"><input type="checkbox" id="editDraft"> 下書きにする(環境への取り組みには表示しない)</label>
+    <label class="chk"><input type="checkbox" id="editDraft"> まだ途中（下書きにして、「環境への取り組み」には出さない）</label>
     <div class="mBtns">
       <button class="btn del" id="editDelBtn" onclick="delRow(editId, true)">削除</button>
       <span style="flex:1"></span>
@@ -308,7 +317,7 @@ if (window.RecBy) RecBy.install(db, [
 
 let rows = [], cur = (location.hash || "").replace("#", ""), editId = null;
 setTimeout(() => { if (cur === "vendors") vendorSeedOnce().catch(e => console.error(e)); if (cur === "objectives") custPlanOnce().catch(e => console.error(e)); legal2026Once().catch(e => console.error(e)); }, 2500);
-if (!ISO_REGS.some(r => r.key === cur)) cur = ISO_REGS[0].key;
+if (!ISO_REGS.some(r => r.key === cur)) cur = "menu";   // 番号なしで開いたときは、全部の画面の一覧
 let toastTimer;
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2800); }
 function esc(t){ return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -329,18 +338,6 @@ function ycUnits(reg){   // 点検する単位(法的要求事項はNo.ごと、
 }
 const ycRaw = (u, y) => (u.rows[0].checks || {})[y];
 const ycOf = (u, y) => { const c = ycRaw(u, y); return c && c.r ? c : null; };   // 結果を選んだものだけ「点検済み」
-function yearCheckCard(reg){
-  const us = ycUnits(reg), y = ycFy(), n = us.filter(u => ycOf(u, y)).length, ng = us.filter(u => { const c = ycOf(u, y); return c && /要改善|見直し/.test(c.r); }).length;
-  const years = [...new Set(us.flatMap(u => Object.keys(u.rows[0].checks || {})))].sort().reverse();
-  const svs = Object.values(shSaved).filter(v => v.reg === reg.key && v.year === y);
-  return '<div class="card" style="border-left:4px solid '+(n === us.length && us.length ? '#16a34a' : '#d97706')+';"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'+
-    '<b style="flex:1;color:var(--navy);">📋 年度の点検（'+y+'年度：'+y+'年8月〜'+(y+1)+'年7月）</b>'+
-    '<span style="font-weight:700;color:'+(n === us.length && us.length ? '#15803d' : '#b45309')+';">'+n+' / '+us.length+(reg.yearCheck.perGroup ? ' 法令' : ' 行')+' 点検済み</span>'+(ng ? '<span class="tag sig">'+(reg.key === "legal" ? "要改善" : "見直しが必要")+' '+ng+'</span>' : '')+
-    '<button class="btn pri" onclick="openSheet()">📋 チェックシートを開く（直す・点検する）</button>'+
-    (years.filter(x => Number(x) !== y).length ? '<select style="width:auto;" onchange="if(this.value)openSheet(null, Number(this.value))"><option value="">過去の点検を見る</option>'+years.filter(x => Number(x) !== y).map(x => '<option value="'+x+'">'+x+'年度</option>').join("")+'</select>' : '')+'</div>'+
-    (svs.length ? '<div style="margin-top:4px;font-size:13px;color:#166534;font-weight:700;">'+svs.map(v => '✔ '+(v.code ? 'EMS-'+esc(v.code)+' ' : '')+'保存済み：確認日 '+esc(String(v.date).replace(/-/g, "/"))+'・確認者 '+esc(v.by || "-")).join("　")+'</div>' : '')+
-    '<div class="note" style="margin:4px 0 0;">チェックシートは紙の様式と同じ形の表です。文字はその場で書き換え、○はマスを押すだけで付け外しできます(自動で保存)。右端の「今年の点検」を全部付けたら、「この表で新しい版(PDF)を作る」で今年の版を作ります。</div></div>';
-}
 function openYc(y){ ycYear = y; renderYc(); document.getElementById("ycView").style.display = "block"; document.getElementById("ycView").scrollTop = 0; }
 function closeYc(){ document.getElementById("ycView").style.display = "none"; render(); }
 function ycLabel(reg, u){
@@ -789,44 +786,76 @@ function expired(reg, r){
   return false;
 }
 
-function render(){
-  // タブ: 計画書(EMS文書)の有無と、表の行数(0のときは出さない)
-  // タブ: 使う場面ごとに3つにまとめて、折り返して全部見えるように(2026/10)。下書きがあれば(下書き)を付ける
-  const TAB_GROUPS = [["計画を立てる（6章）", ["issues","parties","roles","aspects","sigAspects","risks","legal","objectives"]],
-    ["支援（7章）", ["trainPlan"]], ["運用・何かあったとき（6.3〜8章）", ["changes","vendors","routes","comms","nearMiss","zoneReport","vehRepair","emergency","minutes","distrib"]], ["監視・評価（9章）", ["monitoring","calib","auditPlan","auditCheck","auditSurvey","extAudit","review"]]];
-  const inG = new Set(TAB_GROUPS.flatMap(g => g[1])), rest = ISO_REGS.map(r => r.key).filter(k => !inG.has(k) && k !== "spillKit" && k !== "contractors");   // 緊急用品の点検は使わない(2026/10)。協力会社・来訪者は入口の掲示＋A-18取引先チェックで対応(2026/10/30)
-  const chip = k => { const r = regOf(k); if (!r) return ""; const d = rows.filter(x => x.reg === k && x.draft).length;
-    return '<button class="chipT'+(k===cur?" on":"")+'" onclick="setTab(\''+k+'\')">'+esc(r.name)+(d ? '<span class="dr">下書き'+d+'</span>' : '')+'</button>'; };
-  document.getElementById("tabs").innerHTML = TAB_GROUPS.concat(rest.length ? [["そのほか", rest]] : []).map(([l, ks]) => '<div class="tg"><span class="tgl">'+l+'</span>'+ks.map(chip).join("")+'</div>').join("");
-  const reg = regOf(cur), list = sorted(reg);
-  if (reg.key === "extAudit"){   // 観察事項の取り組み：開いてすぐ一覧が見えるように、ほかの表の並びはたたんで、表だけを出す
-    const tb = document.getElementById("tabs"); tb.innerHTML = '<details class="exTabs"><summary>ほかの表を開く</summary>'+tb.innerHTML+'</details>';
-    document.getElementById("body").innerHTML = extPage(reg, list); return;
-  }
-  const hp = String(reg.help || ""), cut = hp.indexOf("。") + 1, h1 = cut > 0 && cut < hp.length ? hp.slice(0, cut) : hp, h2 = cut > 0 && cut < hp.length ? hp.slice(cut) : "";
-  let h = '<div class="help"><div class="ttl">'+esc(reg.name)+'<span class="cl">ISO14001 '+esc(reg.clause)+'</span></div>'+esc(h1)+(h2 ? '<details class="hmore"><summary>説明をもっと見る</summary>'+esc(h2)+'</details>' : '')+'</div>';
-  const ldsTop = linkedDocs(reg.key);
-  const dn = esc(ldsTop.map(d => "EMS-"+d.id).join("・"));
-  if (reg.key === "vehRepair") h += '<div class="flow"><b>使い方</b><span>① 点検ラクラクの「🛠 不具合報告一覧」で ⚠️未対応・🤔検討中・✅対応済 を押す（ここには自動で写ります。ここでは直しません）</span><span>→ ② 月に1回「📄 月のまとめをPDFにして保存」</span><span>→ ③ 印刷して整備担当者に見せ、確認者の欄にサインをもらう</span></div>';
-  else if (RepSheet.has(reg.key)) h += '<div class="flow"><b>使い方</b><span>① 「＋ アプリで書く」か、白紙を印刷して手で書く</span><span>→ ② アプリで書いたものは、行を開いて「📄 PDFで残す」／手で書いた紙は「📥 手書きの紙を入れる」</span><span>→ ③ 1件ずつEMS文書管理に残ります（印刷もできます）</span></div>';
-  else if (ldsTop.length) h += reg.yearCheck
-    ? '<div class="flow"><b>使い方</b><span>① 「📋 チェックシートを開く」で中身を確認（文字はそのまま書き換え・行の追加もここ）</span><span>→ ② 右端の「今年の点検」を付けて 💾保存</span><span>→ ③ 「この表で新しい版(PDF)を作る」で '+dn+' がEMS文書管理に残ります</span></div>'
-    : '<div class="flow"><b>使い方</b><span>① 下の「✏️ ここで入力・直す」で中身を確認・追加・訂正</span><span>→ ② 「📄 この表でPDFを作る」で新しい版に</span><span>→ ③ '+dn+' としてEMS文書管理に自動で残ります（前の版も残ります）</span></div>';
-  h += reg.key === "vehRepair" ? vehMonthCard(list) : RepSheet.has(reg.key) ? RepSheet.topCard(reg, list) : emsDocsHtml(reg, list.length);   // 会社の書類(PDF)は「使い方」のすぐ下
-  h += approvalCard(reg, list);
-  if (reg.key === "comms") { h += '<div id="phoneCand"></div>'; setTimeout(phoneCand, 0); }
-  if (reg.key === "vehRepair" && !window._tkSynced) { window._tkSynced = true; setTimeout(tkSync, 0); }
-  if (reg.key === "objectives") h += custStepsCard();
-  if (reg.yearCheck) h += yearCheckCard(reg);
-  if (reg.key === "review"){   // マネジメントレビューの資料を1年分の記録から自動で集める(mr-report.js)
-    const fyNow = ycFy(), m = new Date().getMonth() + 1, def = m >= 8 && m <= 9 ? fyNow - 1 : fyNow, c04 = EMS.filesOf("C-04")[0];
-    h += '<div class="card" style="border-left:4px solid #0d9488;"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);font-size:16px;">📊 マネジメントレビューの資料を自動で作る（社長への報告）</b>'+
-      '<select id="mrFy" style="width:auto;">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'/8〜'+(y+1)+'/7）</option>').join("")+'</select>'+
-      (c04 ? '<button class="btn sm" onclick="EMS.view(\''+c04.id+'\')">前回の報告書（'+esc(fdj(c04.date))+'）</button>' : '')+
-      '<button class="btn pri" onclick="openMr()">資料を作る</button></div>'+
-      '<div class="note" style="margin:4px 0 0;">1年分の記録(環境目標・順守評価・内部監査・是正処置・ヒヤリハット・苦情・水質・騒音・フロン・軽油・リスク・取引先・訓練など)を集めて、社長に報告する「マネジメントレビュー報告書」を作ります(環境マニュアル9.3)。改善が必要なことも自動で拾います。</div></div>';
-  }
-  if (reg.key === "vendors"){   // 共通マスタ管理の契約件数(会社名は出さない)
+/* ===== 版 12/10-10：誰が見ても分かる画面に =====
+   どの画面も同じ並び：①ひとこと ②大きいボタン1つ ③一覧(押すと見る・直す・印刷) ④下にたたんだもの(印刷・PDF・書類／使い方)。
+   ほかの画面へのボタンの並びは出さない(ホームの「さがす」から来る)。番号なしで開いたときだけ、全部の画面の一覧(menu)を出す。
+   [ひとこと, 大きいボタンの文, 一覧の見出し] */
+const PLAN_UI = {
+  issues:["会社のまわりと会社の中の、気をつけること（課題）の一覧です","課題を書く","いまの一覧"],
+  parties:["お客様・行政・地域の人などが、会社に求めていることの一覧です","相手を書く","いまの一覧"],
+  roles:["環境の仕事を、だれが担当するかの一覧です","役割を書く","いまの一覧"],
+  aspects:["会社の仕事が、環境にどんな影響を与えるかの一覧です。年に1回、見直します","","いまの一覧"],
+  sigAspects:["環境への影響が大きい仕事の一覧です。年に1回、見直します","","いまの一覧"],
+  risks:["困ること（リスク）と良くなること（機会）の一覧です。年に1回、見直します","","いまの一覧"],
+  legal:["会社が守る法律の一覧です。年に1回、守れているか確かめます","","いまの一覧"],
+  objectives:["会社の環境の目標と、そのためにやることの一覧です。年に1回、見直します","","いまの一覧"],
+  trainPlan:["1年間に、だれに・何を・いつ教えるかの計画です","教育を書く",""],
+  changes:["新しい設備・人・場所・法律など、何かが変わるときに書きます","変わることを書く","これまでの記録"],
+  vendors:["処分や運搬をお願いしている会社の一覧です。年に1回、確かめます","","いまの一覧"],
+  routes:["品目ごとに、どこへ運んで、最後にどこで処分するかの一覧です","行先を書く","いまの一覧"],
+  comms:["苦情・問い合わせ・提案があったら、ここに1件書きます","苦情・問い合わせを書く","これまでの記録"],
+  nearMiss:["「あぶなかった！」と思ったら、ここに1件書きます","ヒヤリハットを書く","これまでの記録"],
+  zoneReport:["ゾーンで油漏れや置き場の乱れなどがあったら、ここに1件書きます","ゾーン報告を書く","これまでの記録"],
+  vehRepair:["点検ラクラクの不具合報告が、自動でここに出ます。書き写しはいりません","","不具合の一覧"],
+  emergency:["火事・油漏れ・地震などの訓練をしたら、ここから記録します","訓練・テストを記録する","前に入れた記録"],
+  minutes:["会議をしたら、ここに1件書きます","議事録を書く","これまでの記録"],
+  distrib:["新しい書類を配ったり貼ったりしたら、ここに1件書きます","配った記録を書く","これまでの記録"],
+  monitoring:["何を・いつ・どうやって測るかの一覧です","測るものを書く","いまの一覧"],
+  calib:["はかりや騒音計などの、点検・検査の一覧です","測定機器を書く","いまの一覧"],
+  auditPlan:["内部監査を、いつ・だれが・どこをするかの計画です","監査の計画を書く","これまでの計画"],
+  auditCheck:["内部監査の日に、確かめた結果を書きます","監査の結果を書く","これまでの記録"],
+  auditSurvey:["内部監査のアンケートの答えです。1人分が1件です","1人分の答えを書く","これまでの答え"],
+  extAudit:["審査で言われたことと、会社がした対策の一覧です","",""],
+  review:["1年分の記録をまとめて、社長に報告します。年に1回です","","これまでの記録"]
+};
+const PLAN_GROUPS = [["📝 何かあったとき・したときに書く", ["minutes","comms","nearMiss","zoneReport","changes","distrib","emergency","vehRepair"]],
+  ["📅 年に1回、見直す・確かめる", ["aspects","sigAspects","risks","legal","objectives","vendors","review"]],
+  ["🔍 監査・審査", ["auditPlan","auditCheck","auditSurvey","extAudit"]],
+  ["📋 決めてあること（変わったときに直す）", ["issues","parties","roles","trainPlan","routes","monitoring","calib"]]];
+let planFromMenu = cur === "menu";
+window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== cur && (k === "menu" || regOf(k))) setTab(k); });
+function goBack(){
+  if (planFromMenu && cur !== "menu") { setTab("menu"); return; }
+  let r = ""; try { const u = new URL(document.referrer); if (u.origin === location.origin && /\.html$/.test(u.pathname) && !/\/(index|plan)\.html$/.test(u.pathname)) r = u.href; } catch(e){}   // 内部監査のまとめなど、ほかの画面から来たときはそこへ戻る
+  if (r) { location.href = r; return; }
+  try { sessionStorage.setItem("isoRestore", "1"); } catch(e){}
+  location.href = "index.html";
+}
+function planMenuHtml(){
+  return '<p class="sLead">見たいものを押してください</p>'+PLAN_GROUPS.map(([g, ks]) => '<section class="sMenu"><h2>'+g+'</h2>'+ks.map(k => { const r = regOf(k); return r ? '<button onclick="setTab(\''+k+'\')"><span><b>'+esc(r.name)+'</b><small>'+esc(PLAN_UI[k][0])+'</small></span><i>›</i></button>' : ''; }).join("")+'</section>').join("");
+}
+/* 下にたたむ箱。k は、描き直しても開いたままにするための名前 */
+const sFold = (k, t, body, mark) => body ? '<details class="sFold" data-k="'+k+'"><summary>'+t+(mark || "")+'</summary><div class="sIn">'+body+'</div></details>' : "";
+const sBig = (t, js) => '<button class="sBig" onclick="'+js+'">'+t+'</button>';
+function yearTop(reg){   // 年1回の点検がある表：大きいボタンは「今年の点検をする」
+  const us = ycUnits(reg), y = ycFy(), n = us.filter(u => ycOf(u, y)).length, ng = us.filter(u => { const c = ycOf(u, y); return c && /要改善|見直し/.test(c.r); }).length, all = us.length && n === us.length;
+  const svs = Object.values(shSaved).filter(v => v.reg === reg.key && v.year === y);
+  return sBig(all ? "📋 今年の点検を見る・直す" : "📋 今年の点検をする", "openSheet()")+
+    '<p class="sState '+(all ? "ok" : "")+'">'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）：'+(all ? '✔ 全部できました' : us.length+(reg.yearCheck.perGroup ? "法令" : "件")+'のうち '+n+' できました')+(ng ? '　<span class="tag sig">'+(reg.key === "legal" ? "要改善" : "見直しが必要")+' '+ng+'</span>' : '')+'</p>'+
+    (svs.length ? '<p class="sState ok">'+svs.map(v => '✔ '+(v.code ? 'EMS-'+esc(v.code)+' ' : '')+'保存済み　'+esc(String(v.date).replace(/-/g, "/"))+'　'+esc(v.by || "")).join("<br>")+'</p>' : '');
+}
+function yearPast(reg){
+  const y = ycFy(), ys = [...new Set(ycUnits(reg).flatMap(u => Object.keys(u.rows[0].checks || {})))].map(Number).filter(x => x !== y).sort((a, b) => b - a);
+  return ys.length ? '<p class="sSub">前の年の点検を見る</p><div class="sBtns">'+ys.map(x => '<button class="btn" onclick="openSheet(null,'+x+')">'+x+'年度</button>').join("")+'</div>' : "";
+}
+function reviewTop(){   // マネジメントレビューの資料を1年分の記録から自動で集める(mr-report.js)
+  const fyNow = ycFy(), m = new Date().getMonth() + 1, def = m >= 8 && m <= 9 ? fyNow - 1 : fyNow;
+  return '<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
+    sBig("📊 社長への報告資料を作る", "openMr()")+'<p class="sTip" style="margin-top:8px;">1年分の記録を、自動で集めて作ります</p>';
+}
+function vendorCards(){
+  let h = "";
+  { const reg = regOf("vendors");
     const a26 = EMS.docs.find(d => d.id === "A-26"), a26f = EMS.filesOf("A-26")[0], fyS = ycFy()+"-08-01", a26ok = a26f && String(a26f.date || "") >= fyS;
     if (a26Rv === null){ a26Rv = []; db.collection(EMS.REVIEWS).where("code", "==", "A-26").get().then(s => { a26Rv = s.docs.map(d => d.data()); render(); }).catch(() => {}); }
     const a26by = a26f ? ((a26Rv || []).filter(v => v.date === a26f.date).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0))[0] || {}).by || a26f.author || "" : "";
@@ -838,31 +867,57 @@ function render(){
     h += '<div class="card" style="border-left:4px solid var(--navy);"><b style="color:var(--navy);">📑 契約件数(共通マスタ管理と連動)</b><div id="cstats" style="margin-top:8px;">'+(cstats ? ContractStats.html(cstats, { tableClass:"cs" }) : '<div class="note">読み込み中…</div>')+'</div></div>';
     if (!cstats && !cstatsLoading){ cstatsLoading = true; ContractStats.load().then(st => { cstats = st; render(); }).catch(e => { const el = document.getElementById("cstats"); if (el) el.textContent = "読み込めませんでした: "+e.message; }); }
   }
-  // 表(1行ずつの入力)。行があるときは開いたまま、0行のときはたたむ
-  const lds = linkedDocs(reg.key);
-  const vr = reg.key === "vehRepair";
-  const tbl = vr ? '' : '<div class="bar"><button class="btn pri" onclick="openEdit()">＋ 行を追加</button>'+
-      (lds.length && list.length ? '<button class="btn" style="border-color:var(--navy);color:var(--navy);" onclick="openMakeVer()">📄 この表でPDFを作る（新しい版）</button><button class="btn" onclick="previewForm()">様式で見る・印刷</button>' : '')+'</div>'+
-      '<div class="note" style="margin:-6px 0 8px;">直したい行の「編集」を押すと書き換えられます。いらない行は「削除」。保存すると、その日の日付と記録者が残ります。'+(lds.length && list.length ? '直し終わったら「📄 この表でPDFを作る」で、会社の様式('+esc(lds.map(d => "EMS-"+d.id).join("・"))+')のPDFが新しい版として残ります。' : '')+'</div>'+
-    (reg.key === "roles" && !list.length ? '<div class="card" style="border:2px dashed #93c5fd;background:#eff6ff;"><b>📘 環境マニュアル 5.3「責任と権限」の表から入れられます</b><div class="note" style="margin:4px 0 8px;">トップマネジメント（社長）・環境管理責任者・ISO事務局・内部環境監査委員長・内部監査委員・ISO推進委員会・ISO推進委員 の7つ。別のEMS書類は作らなくても大丈夫です（環境マニュアル5.3と組織図 A-03 が文書になります）。</div><button class="btn pri" onclick="addRolesFromManual()">環境マニュアルから入れる</button></div>' : '')+
-    (list.length ? '<div class="count">'+list.length+'行(確定 '+list.filter(r => !r.draft).length+'・下書き '+list.filter(r => r.draft).length+')</div>' : '<div class="empty">まだ行がありません。「＋ 行を追加」から入力できます。</div>')+
-    cardsHtml(reg, list);
-  if (reg.key === "trainPlan"){ h += trainPlanHtml(list); document.getElementById("body").innerHTML = h; return; }
-  if (vr){
-    h += '<div class="card" style="padding:12px 14px;border-left:4px solid var(--navy);"><div style="font-weight:700;color:var(--navy);font-size:16px;margin-bottom:2px;">🔧 点検ラクラクの不具合報告（ここでは見るだけ）</div>'+
-      '<div class="note" style="margin:0 0 8px;">状況（未対応・検討中・対応済）と「どう直したか」は、点検ラクラクの「🛠 不具合報告一覧」で押します。ここには自動で写ります。'+(list.length ? '今 '+list.length+'件。' : '')+'<a href="'+(window.TenkenStats ? TenkenStats.URL : "#")+'report-list.html" target="_blank">点検ラクラクの不具合報告一覧を開く</a></div>'+
-      (list.length ? '' : '<div class="empty">まだ報告はありません。</div>')+cardsHtml(reg, list)+'</div>';
-    document.getElementById("body").innerHTML = h; return;
+  return h;
+}
+const A26_OK = () => { const f = EMS.filesOf("A-26")[0]; return f && String(f.date || "") >= ycFy()+"-08-01"; };
+/* 使い方(1か所にまとめる) */
+function planHelp(reg){
+  const k = reg.key, rep = RepSheet.has(k), li = reg.yearCheck ? ["「今年の点検をする」を押すと、表が開きます","1件ずつ見て、右はしの「今年の点検」をつけます。文字もその場で直せます","終わったら、表の上のボタンで保存・PDFにします"]
+    : k === "vehRepair" ? ["直したら、点検ラクラクの「不具合報告一覧」で「対応済」を押します。ここでは直しません","月に1回「月のまとめをPDFにして保存」を押します","印刷して整備の担当者に見せ、確認者の欄にサインをもらいます"]
+    : k === "review" ? ["年度を選んで「社長への報告資料を作る」を押します","社長に報告して、話し合います","「結果を書く」から、社長の指示や決まったことを書きます"]
+    : k === "emergency" ? ["「訓練・テストを記録する」を押すと、チェック式の画面が開きます","参加した人と、できたかどうかを○×でつけます","新しい記録は「安全災害対策」の教育訓練に入ります。下の一覧は、前に入れた記録です"]
+    : k === "extAudit" ? ["「編集」で、会社がした対策と、対応した日を入れます","「📷 写真」で、直したあとの写真を残せます","「一覧を印刷」「PDFで見る」で、審査のときに見せられます"]
+    : k === "trainPlan" ? ["教育をしたら「記録する」を押して、記録を入れます","記録が入ると、自動で ✅ になります","月や中身を直すときは ✏️ を押します。「随時」は、新しい人が入ったときなど、必要なときにやります"]
+    : ["上の大きいボタンを押して書きます","書いたものは、下の一覧に並びます。押すと、見る・直す"+(rep ? "・印刷・PDF" : "")+"ができます", rep ? "紙に手で書いたときは「紙で書く・書類」を開いて、写真やスキャンを入れます" : linkedDocs(k).length ? "会社の書類にするときは「印刷・PDF・書類」を開きます" : "いらないものは、開いて「削除」を押します"];
+  return '<ol class="sOl">'+li.map(x => '<li>'+x+'</li>').join("")+'</ol><p class="sSub">くわしい説明（ISO14001 '+esc(reg.clause)+'）</p><div class="sTxt">'+esc(reg.help || "")+'</div>';
+}
+/* 紙・PDF・書類(EMS)・確認と承認は、全部ここに入れる */
+function planPaper(reg, list){
+  const k = reg.key, lds = linkedDocs(k), rep = RepSheet.has(k); let b = "";
+  if (rep) b += RepSheet.paperHtml(reg);
+  if (reg.yearCheck) b += yearPast(reg);
+  if (lds.length && list.length && k !== "vehRepair") b += '<p class="sSub">一覧を、会社の様式（'+esc(lds.map(d => "EMS-"+d.id).join("・"))+'）の表にする</p><div class="sBtns"><button class="btn" onclick="previewForm()">🖨️ 見る・印刷</button><button class="btn" onclick="openMakeVer()">📄 PDFを作って残す（新しい版）</button></div>';
+  if (k === "review"){ const c04 = EMS.filesOf("C-04")[0]; if (c04) b += '<p class="sSub">前回の報告書</p><div class="sBtns"><button class="btn" onclick="EMS.view(\''+c04.id+'\')">📄 '+esc(fdj(c04.date))+'の報告書を見る</button></div>'; }
+  b += approvalCard(reg, list)+(k === "vehRepair" ? "" : emsDocsHtml(reg, list.length));
+  return b;
+}
+function render(){
+  const body = document.getElementById("body"), keep = [...body.querySelectorAll("details[open][data-k]")].map(d => d.dataset.k), same = body.dataset.cur === cur;
+  const q0 = same ? (body.querySelector(".sFind") || {}).value || "" : "";
+  const put = h => { body.innerHTML = h; if (q0 && body.querySelector(".sFind")) setTimeout(() => { const i = body.querySelector(".sFind"); if (i) { i.value = q0; rowFind(q0); } }, 0); body.dataset.cur = cur; if (same) keep.forEach(k => { const d = [...body.querySelectorAll("details[data-k]")].find(x => x.dataset.k === k); if (d) d.open = true; }); };
+  const ttl = t => { document.getElementById("pTtl").textContent = t; document.title = t+" | ISO管理"; };
+  if (cur === "menu"){ ttl("ISOの計画・記録"); put(planMenuHtml()); return; }
+  const reg = regOf(cur), list = sorted(reg), k = reg.key, ui = PLAN_UI[k] || ["", reg.name+"を書く", "いまの一覧"], lds = linkedDocs(k);
+  ttl(reg.name);
+  const lead = '<p class="sLead">'+esc(ui[0])+'</p>', help = sFold("help", "❓ 使い方", planHelp(reg));
+  const apLate = !REC_APPROVE.includes(k) && list.length && (a => !a.apBy || (a.apDate && lastEdit(list).d > a.apDate))(apv[k] || {});
+  const paper = sFold("paper", RepSheet.has(k) ? "📄 紙で書く・書類" : "🖨️ 印刷・PDF・書類", planPaper(reg, list), (lds.length ? '<small>'+esc(lds.map(d => "EMS-"+d.id).join("・"))+'</small>' : '')+(apLate ? '<span class="tag gray">確認・承認がまだ</span>' : ''));
+  if (k === "extAudit"){ put(lead+extPage(reg, list)+help); return; }
+  if (k === "trainPlan"){ put(lead+trainPlanHtml(list)+paper+help); return; }
+  let h = lead;
+  if (k === "vehRepair"){
+    if (!window._tkSynced) { window._tkSynced = true; setTimeout(tkSync, 0); }
+    put(h+vehMonthCard(list)+'<div class="sHd"><h2>不具合の一覧</h2><a class="btn sm" href="'+(window.TenkenStats ? TenkenStats.URL : "#")+'report-list.html" target="_blank" rel="noopener">点検ラクラクで直す ↗</a></div>'+(list.length ? cardsHtml(reg, list) : '<div class="sNone">不具合の報告はありません</div>')+paper+help); return;
   }
-  if (!reg.yearCheck){
-    h += '<div class="card" style="padding:12px 14px;border-left:4px solid var(--navy);"><div style="font-weight:700;color:var(--navy);font-size:16px;margin-bottom:2px;">✏️ ここで入力・直す'+(lds.length ? '（'+esc(lds.map(d => "EMS-"+d.id+" "+d.name).join("・"))+' の中身）' : '')+'</div>'+
-      '<div class="note" style="margin:0 0 8px;">書類の1行が、ここの1件になります。'+(list.length ? '今 '+list.length+'件 入っています。' : '<b style="color:#b45309;">まだ1件も入っていません。</b>')+'</div>'+
-      (list.some(r => r.fromDoc) ? '<div class="note" style="margin:0 0 8px;">受け取った書類('+esc([...new Set(list.filter(r => r.srcDoc).map(r => r.srcDoc))].join("・")||"去年のPDF")+')から書き写した内容が入っています。</div>' : '')+tbl+'</div>';
-    document.getElementById("body").innerHTML = h; return;
-  }
-  h += '<details class="card" style="padding:10px 14px;"'+(list.length && !reg.yearCheck ? ' open' : '')+'><summary style="cursor:pointer;font-weight:700;color:var(--navy);">'+(reg.yearCheck ? '📝 1行ずつの画面（長い文をくわしく入力したいとき・PDFを作る）' : '📝 表で入力・修正する')+'（'+(list.length ? list.length+'行' : '任意')+'）</summary>'+
-    '<div class="note" style="margin:4px 0 8px;">計画書の中身を1行ずつ入力すると、環境への取り組みで表として見せられ、1行ずつ直せます。'+(list.some(r => r.fromDoc) ? '受け取った書類('+esc([...new Set(list.filter(r => r.srcDoc).map(r => r.srcDoc))].join("・"))+')から書き写した内容が入っています。' : '')+'</div>'+tbl+'</details>';
-  document.getElementById("body").innerHTML = h;
+  if (k === "comms") { h += '<div id="phoneCand"></div>'; setTimeout(phoneCand, 0); }
+  h += reg.yearCheck ? yearTop(reg) : k === "review" ? reviewTop() : k === "emergency" ? sBig("＋ "+ui[1], "location.href='index.html#sec=ttest'") : sBig("＋ "+ui[1], "openEdit()");
+  if (k === "objectives"){ const c = custStepsCard(); if (c) h += /全部終わりました/.test(c) ? sFold("cust", "✅ 顧客対応の計画を変えたあとの作業（全部終わりました）", c) : c; }
+  if (k === "vendors") h += sFold("a26", "📄 年1回の集計表・契約の数", vendorCards(), A26_OK() ? '<span class="tag ok">今年は作りました</span>' : '<span class="tag sig">今年の集計表がまだ</span>');
+  if (k === "roles" && !list.length) h += '<div class="card" style="border:2px dashed #93c5fd;background:#eff6ff;"><b>📘 環境マニュアルの「責任と権限」の表から、自動で入れられます</b><div style="margin-top:8px;"><button class="btn pri" onclick="addRolesFromManual()">環境マニュアルから入れる</button></div></div>';
+  const noPdf = RepSheet.has(k) ? list.filter(r => !r.draft && !r.fromDoc && !isDoneRow(r) && !(r.pdfs || []).length).length : 0, dr = list.filter(r => r.draft).length;
+  h += '<div class="sHd"><h2>'+esc(ui[2])+(list.length ? '<small>'+list.length+'件</small>' : '')+'</h2>'+(reg.yearCheck || k === "review" ? '<button class="btn sm" onclick="openEdit()">＋ '+(k === "review" ? "結果を書く" : "1件足す")+'</button>' : '')+'</div>'+
+    (list.length ? '<p class="sTip">押すと、中身が開きます'+(noPdf ? '。<b>PDFでまだ残していないもの '+noPdf+'件</b>' : '')+(dr ? '。下書き '+dr+'件' : '')+'</p>'+cardsHtml(reg, list) : '<div class="sNone">まだありません</div>');
+  put(h+paper+help);
 }
 /* ---------- 電話依頼から苦情かもしれないもの(phone-complaint.js) ----------
    押すだけで「コミュニケーション・苦情」に1行入る。苦情ではないものは「苦情ではない」で二度と出さない */
@@ -1208,7 +1263,6 @@ function trainPlanHtml(list){
     ' @media (max-width:640px){ .tpT tr{display:grid;grid-template-columns:52px 1fr;} .tpT th{display:none;} .tpS,.tpB{grid-column:2;width:auto;border:none!important;padding-top:0!important;} .tpB{text-align:left!important;} .tpB .btn{margin:2px 4px 2px 0;} }</style>'+
     '<div class="card" style="border-left:4px solid '+(mine.length && nDone === mine.length ? '#16a34a' : 'var(--navy)')+';">'+
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);font-size:16px;">🎓 '+fy+'年度の教育訓練（'+fy+'年8月〜'+(fy+1)+'年7月）</b><span style="font-weight:700;color:'+(nDone === mine.length && mine.length ? '#15803d' : '#b45309')+';">やった '+nDone+' / '+mine.length+'</span><button class="btn pri sm" onclick="openEdit()">＋ 教育を追加</button></div>'+
-    '<div class="note" style="margin:6px 0 8px;font-size:13.5px;">環境マニュアル 7.3 と 8.2 で決まっている教育です。月が書いてあるものは<b>年に1回その月に</b>、「随時」は<b>必要なとき（新しい人が入ったとき・内部監査員を育てるときなど）</b>にやります。やったら、自覚教育は「やる・記録する」、ほかは教育訓練（🎓）に記録すると、自動で ✅ になります。自覚教育は「📄 PDFにして残す」をすると、ここに確認PDFが出ます。月を変えたいときや中身を直すときは ✏️。</div>'+
     (mine.length ? '<table class="tpT"><tr><th>いつ</th><th>何を・だれに</th><th>やった？</th><th></th></tr>'+rowsH+'</table>' : '<div class="empty">'+fy+'年度の計画がまだありません。「＋ 教育を追加」から入れてください。</div>')+
     (others.length ? '<details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--navy);font-size:13px;">前の年度・下書き（'+others.length+'件）</summary>'+cardsHtml(regOf("trainPlan"), others)+'</details>' : '')+'</div>';
 }
@@ -1222,7 +1276,7 @@ function vehMonthCard(list){
   return '<div class="card" style="border-left:4px solid '+(ok ? '#16a34a' : '#d97706')+';"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);">📅 月のまとめ（EMS-C-29 車両不具合・修理記録）　月1回</b>'+
     '<button class="btn pri" onclick="openMakeVer(\'C-29\')">📄 月のまとめをPDFにして保存</button><button class="btn" onclick="previewForm()">🖨️ 印刷だけ</button></div>'+
     (ok ? '<div style="margin-top:4px;font-size:13px;color:#166534;font-weight:700;">✔ '+esc(monthOf(ok))+' 保存済み（EMS-C-29'+(ok.ver ? '-'+esc(ok.ver) : '')+'・'+esc(fdj(ok.date))+'）</div>' : '<div style="margin-top:4px;font-size:13px;color:#b45309;font-weight:700;">'+esc(prevM)+'・'+esc(thisM)+'のまとめは まだです</div>')+
-    '<div class="note" style="margin:4px 0 0;">その月に報告されたもの＋前から続いている未対応・検討中（その月に直したものも）が1枚にまとまります。印刷して整備担当者に見せ、確認者の欄にサインをもらってください。今まだ直していないもの：'+open+'件。</div>'+
+    '<div class="note" style="margin:4px 0 0;">まだ直していないもの：'+open+'件</div>'+
     (fs.length ? '<details style="margin-top:6px;"><summary style="cursor:pointer;font-size:13px;color:var(--navy);">保存したまとめ（'+fs.length+'）</summary>'+fs.map(f => '<div style="display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line);"><span style="flex:1;">'+esc(monthOf(f) || f.memo || "")+'　EMS-C-29'+(f.ver ? '-'+esc(f.ver) : '')+'　'+esc(fdj(f.date))+'</span><button class="btn sm" onclick="EMS.view(\''+f.id+'\')">見る</button></div>').join("")+'</details>' : '')+'</div>';
 }
 function linkedDocs(regKey){ return EMS.docs.filter(d => d.link === "plan:"+regKey && !d.abolished); }   // 廃止した文書は出さない
@@ -1231,9 +1285,9 @@ function emsDocsHtml(reg, nRows){
   const ds = linkedDocs(reg.key), anyFile = ds.some(d => EMS.filesOf(d.id).length);
   return '<div class="card" style="border-left:4px solid var(--navy);"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);">📄 会社の書類（PDF・版の記録）</b>'+
     (ds.length ? '<button class="btn sm" onclick="EMS.openForm({codes:'+esc(JSON.stringify(ds.map(d => d.id)))+'})" title="手で書いた紙をスキャン・写真にしたものや、パソコンにあるPDFを、この書類の版として入れます">📥 紙・PDFを入れる（スキャン・写真）</button>' : '')+'<button class="btn sm" onclick="location.href=\'docs.html\'">EMS文書管理へ</button></div>'+
-    (ds.length ? ds.map(d => '<div style="margin-top:8px;"><div style="font-weight:700;">EMS-'+esc(d.id)+'　'+esc(d.name)+'</div>'+EMS.versionsHtml(d.id).replace("原本(PDF)はまだありません", "まだPDFはありません。下の「✏️ ここで入力・直す」にある「📄 この表でPDFを作る」で作れます")+'</div>').join("")
+    (ds.length ? ds.map(d => '<div style="margin-top:8px;"><div style="font-weight:700;">EMS-'+esc(d.id)+'　'+esc(d.name)+'</div>'+EMS.versionsHtml(d.id).replace("原本(PDF)はまだありません", "まだPDFはありません")+'</div>').join("")
       : '<div class="note">この台帳に入れる計画書はまだ決まっていません。EMS文書管理で文書の「入力する場所」をこの台帳にすると、ここに出ます。</div>')+
-    (anyFile && nRows === 0 ? '<div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;font-size:13px;line-height:1.7;"><b>今の中身は、このPDFにだけ入っています。</b>アプリで直せるようにするには、PDFを「開く」で見ながら、下の「＋ 行を追加」で1件ずつ入れます。<br>(PDFをClaudeに送ってもらえれば、まとめて入力できる形にします)</div>' : '')+'</div>';
+    (anyFile && nRows === 0 ? '<div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;font-size:13px;line-height:1.7;"><b>今の中身は、このPDFにだけ入っています。</b>アプリで直せるようにするには、PDFを「開く」で見ながら、上の大きいボタンで1件ずつ入れます。<br>(PDFをClaudeに送ってもらえれば、まとめて入力できる形にします)</div>' : '')+'</div>';
 }
 EMS.subscribe(() => render());
 EMS.ensureSeed().then(did => { if (did) toast("受け取った書類の中身を台帳に入れました"); }).catch(e => console.error(e));
@@ -1484,19 +1538,32 @@ function cardHtml(reg, r){
     (sc && sc.sig !== null ? '<dt>評価</dt><dd>規模 '+r.scale+'・頻度 '+r.freq+'・法規制 '+r.law+' ＝ '+sc.total+'点</dd>' : '');
   /* 2026/10：ふだんは1行(題名・状況・日付)だけ。押すと中身が開く */
   const stv = r.status || r.overall || r.result || "", dv = reg.dated && r[reg.dated] && reg.dated !== reg.title ? String(r[reg.dated]).replace(/-/g, "/") : "";
-  const pTag = RepSheet.has(reg.key) && !r.draft ? (r.handwritten ? '<span class="tag gray">✍️ 手書き</span>' : (r.pdfs || []).some(p => p.kind === "app") ? '<span class="tag ok">📄 PDF</span>' : '<span class="tag gray">PDFまだ</span>') : '';
+  const pTag = RepSheet.has(reg.key) && !r.draft ? (r.handwritten ? '<span class="tag gray">✍️ 手書き</span>' : (r.pdfs || []).some(p => p.kind === "app") ? '<span class="tag ok">📄 PDF</span>' : '') : '';
   const stTag = pTag + (stv ? '<span class="tag '+(/完了|対応済|達成|適合|是正済|問題なし|直した|実施済/.test(stv) ? "ok" : /対応中|検討中|未|改善点|不適合/.test(stv) ? "sig" : "gray")+'">'+esc(stv)+'</span>' : '');
-  return '<details class="card cardC'+(r.draft ? ' draft' : '')+(sc && sc.sig ? ' sig' : '')+'"><summary class="top"><div class="ttl">'+tags+stTag+esc((regLabel(titleF, r[reg.title]) || "(未入力)")+(reg.key === "review" ? " 実施" : ""))+(dv ? '<span class="dv">'+esc(dv)+'</span>' : '')+'</div><div class="acts">'+
-    (r.draft ? '<button class="btn sm fix" onclick="event.preventDefault();confirmRow(\''+r.id+'\')">確定</button>' : '')+
-    (r.tkReportId ? '<span class="note" style="margin:0;">点検ラクラク</span>' : '<button class="btn sm" onclick="event.preventDefault();openEdit(\''+r.id+'\')">編集</button><button class="btn sm del" onclick="event.preventDefault();delRow(\''+r.id+'\')">削除</button>')+'</div></summary>'+
-    (dl ? '<dl>'+dl+'</dl>' : '')+RepSheet.rowBar(reg, r)+rowApproval(reg, r)+(r.recBy || r.recDate || (r.updatedAt && r.updatedAt.toDate) ? '<div class="note" style="text-align:right;margin-top:4px;">最終更新 '+esc(r.recDate ? r.recDate.replace(/-/g, "/").replace(/\/0/g, "/") : fdTs(r.updatedAt))+(r.recBy ? '　記録者 '+esc(r.recBy) : '　<span style="color:#b45309;">記録者 未入力</span>')+'</div>' : '')+'</details>';
+  return '<details data-k="r'+r.id+'" class="card cardC'+(r.draft ? ' draft' : '')+(sc && sc.sig ? ' sig' : '')+'"><summary class="top"><div class="ttl">'+tags+stTag+esc((regLabel(titleF, r[reg.title]) || "(未入力)")+(reg.key === "review" ? " 実施" : ""))+(dv ? '<span class="dv">'+esc(dv)+'</span>' : '')+(ROW_SUB[reg.key] && r[ROW_SUB[reg.key]] ? '<small class="sRow">'+esc(String(r[ROW_SUB[reg.key]]).replace(/\s+/g, " ").slice(0, 60))+'</small>' : '')+'</div>'+
+    (r.draft ? '<button class="btn sm fix" onclick="event.preventDefault();confirmRow(\''+r.id+'\')">確定する</button>' : '')+'</summary>'+
+    (dl ? '<dl>'+dl+'</dl>' : '')+RepSheet.rowBar(reg, r)+rowApproval(reg, r)+
+    (r.tkReportId ? '' : '<div class="rowActs"><button class="btn pri sm" onclick="openEdit(\''+r.id+'\')">✏️ 直す</button><span class="sp"></span><button class="btn sm del" onclick="delRow(\''+r.id+'\')">削除</button></div>')+(r.recBy || r.recDate || (r.updatedAt && r.updatedAt.toDate) ? '<div class="note" style="text-align:right;margin-top:4px;">最終更新 '+esc(r.recDate ? r.recDate.replace(/-/g, "/").replace(/\/0/g, "/") : fdTs(r.updatedAt))+(r.recBy ? '　記録者 '+esc(r.recBy) : '　<span style="color:#b45309;">記録者 未入力</span>')+'</div>' : '')+'</details>';
 }
 /* 対応済み・完了の行は、下の「✅ 対応済み・完了」にたたむ */
 const isDoneRow = r => /完了|対応済|達成|是正済|直した|実施済/.test(String(r.status || r.check2mRes || ""));
+/* 同じ題名の行を見分けるための小さい文(版 12/10-10) */
+const ROW_SUB = { risks:"content", aspects:"activity", sigAspects:"impact", objectives:"act", parties:"needs", legal:"content", monitoring:"method", routes:"mid", minutes:"kind", auditCheck:"auditor" };
+/* 一覧が多いとき：はじめの15件だけ出し、残りはたたむ。言葉で探せる */
+function rowFind(q){
+  const w = q.trim().toLowerCase(), box = document.getElementById("rowList"); if (!box) return; let n = 0;
+  box.querySelectorAll("details.cardC").forEach(d => { const hit = !w || d.textContent.toLowerCase().includes(w); d.style.display = hit ? "" : "none"; if (hit) n++; });
+  box.querySelectorAll("details.sMore, details.doneGrp").forEach(d => { d.open = !!w; });
+  document.getElementById("rowHit").textContent = w ? n+"件 見つかりました" : "";
+}
 function cardsHtml(reg, list){
+  if (list.length > 15) return '<input type="search" class="sFind" placeholder="🔍 言葉でさがす" oninput="rowFind(this.value)"><p class="sTip" id="rowHit"></p><div id="rowList">'+cardsHtml0(reg, list)+'</div>';
+  return cardsHtml0(reg, list);
+}
+function cardsHtml0(reg, list){
   const act = list.filter(r => !isDoneRow(r)), done = list.filter(isDoneRow);
-  return (act.length ? act.map(r => cardHtml(reg, r)).join("") : (done.length ? '<div class="note" style="margin:4px 0 8px;color:#166534;">対応中のものはありません 👍</div>' : '')) +
-    (done.length ? '<details class="doneGrp"><summary>✅ 対応済み・完了（'+done.length+'件）<span>押すと開きます</span></summary>'+done.map(r => cardHtml(reg, r)).join("")+'</details>' : '');
+  return (act.length ? act.slice(0, 15).map(r => cardHtml(reg, r)).join("")+(act.length > 15 ? '<details class="sFold sMore" data-k="more"><summary>残りの '+(act.length - 15)+'件も見る</summary><div class="sIn">'+act.slice(15).map(r => cardHtml(reg, r)).join("")+'</div></details>' : '') : (done.length ? '<div class="note" style="margin:4px 0 8px;color:#166534;">対応中のものはありません 👍</div>' : '')) +
+    (done.length ? '<details class="doneGrp" data-k="done"><summary>✅ 対応済み・完了（'+done.length+'件）<span>押すと開きます</span></summary>'+done.map(r => cardHtml(reg, r)).join("")+'</details>' : '');
 }
 function fdTs(v){ const d = v.toDate ? v.toDate() : new Date(v); return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate(); }
 
@@ -1523,8 +1590,7 @@ function extPage(reg, list){
       '<table class="exT"><colgroup><col style="width:11%"><col style="width:7%"><col style="width:36%"><col style="width:26%"><col style="width:10%"><col style="width:10%"></colgroup>'+
       '<thead><tr><th>番号</th><th>区分</th><th>内容</th><th>対策</th><th>状況</th><th></th></tr></thead><tbody>'+L.map(extRowHtml).join("")+'</tbody></table></section>';
   }).join("");
-  const hp = String(reg.help || ""), cut = hp.indexOf("。") + 1;
-  return '<div class="help"><div class="ttl">'+esc(reg.name)+'<span class="cl">ISO14001 '+esc(reg.clause)+'</span></div>審査で受けた観察事項と、会社の対策の一覧です。区分 O＝改善の機会、A・B＝是正処置が必要。<details class="hmore"><summary>説明をもっと見る</summary>'+esc(hp.slice(cut))+'</details></div>'+
+  return '<p class="sTip">区分　O＝こうするともっと良い（改善の機会）　A・B＝直す必要がある（是正処置）</p>'+
     '<div class="bar"><button class="btn" onclick="openEdit()">＋ 観察事項を追加</button></div>'+
     (tables || '<div class="empty">まだ観察事項がありません。「＋ 観察事項を追加」から入力できます。</div>')+
     '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--navy);">📄 EMS文書として残す（EMS-C-06 監査結果記録）</summary><div class="note" style="margin:6px 0 8px;">全部の審査をまとめた会社の様式です。新しい版のPDFを作ると、EMS文書管理に残ります。</div>'+
@@ -1660,7 +1726,7 @@ function fieldHtml(f, v){
 function openEdit(id){
   const reg = regOf(cur), r = id ? rows.find(x => x.id === id) : null;
   editId = r ? id : null;
-  document.getElementById("editTtl").textContent = reg.name+(r ? "　編集" : "　新規追加");
+  document.getElementById("editTtl").textContent = reg.name+(r ? "を直す" : "を書く");
   const normal = reg.fields.filter(f => !f.score && !f.pts), score = reg.fields.filter(f => f.score), pts = reg.fields.filter(f => f.pts);
   let h = normal.map(f => '<label for="f_'+f.k+'">'+esc(f.label)+(f.req ? ' <span style="color:var(--danger)">*</span>' : '')+'</label>'+fieldHtml(f, r ? r[f.k] : (f.type === "date" && reg.dated === f.k ? today() : ""))).join("");
   if (score.length) h += '<label>評価(1〜3)</label><div class="scoreRow">'+score.map(f => '<div><div class="lb">'+esc(f.label)+'</div>'+fieldHtml(f, r ? r[f.k] : "")+'</div>').join("")+'</div><div class="scoreBox" id="scoreBox"></div>';
@@ -1736,6 +1802,5 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit();
 render();
 </script>
 <script src="mr-report.js"></script>
-<script src="help-toggle.js"></script>
 </body>
 </html>
