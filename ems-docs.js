@@ -213,7 +213,16 @@ const EMS = (function(){
     const ref = db.collection(FILES).doc();
     const info = await writeChunks(ref.id, file);
     await ref.set({ code, docNo: meta.docNo || ("EMS-"+code+(meta.ver ? "-"+meta.ver : "")), ver: meta.ver || "", title: meta.title || docName(code), date: meta.date || "", author: meta.author || "", memo: meta.memo || "", ...info, createdMs: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    try { await autoDistrib(ref.id, code, meta); } catch(e){ console.error(e); }   // 配布記録がうまく残せなくても、PDFは入っているので止めない
     return ref.id;
+  }
+  /* 版 12/10-12：新しい版の書類(EMS-A・B)を入れたら、文書配布記録(EMS-C-18・環境マニュアル7.5.3)に「アプリで共有」を自動で残す。
+     残さないもの：記録類(EMS-C)／昔の版をあとから入れたとき(60日より前の日付・もっと新しい版がある)／一括登録。ID は dist_＋ファイルのID(消すときに読み取りなしで消せる) */
+  async function autoDistrib(id, code, meta){
+    if (!/^[AB]-/.test(code) || meta.memo === "一括登録") return;
+    const d = new Date(), ymd = x => x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"), t = ymd(d), from = ymd(new Date(d.getTime() - 60 * 86400000)), date = meta.date || t;
+    const prev = files.filter(f => f.code === code && f.id !== id); if (date < from || prev.some(f => String(f.date || "") > date)) return;
+    await db.collection("isoRegisters").doc("dist_"+id).set({ reg:"distrib", draft:false, auto:true, date:t, code: meta.docNo || ("EMS-"+code+(meta.ver ? "-"+meta.ver : "")), name: meta.title || docName(code), to:"社内（ISO管理アプリで見られる）", method:"アプリで共有", old: prev.length ? "入れ替え" : "なし", by:"自動で記録", recBy:"自動", recDate:t, createdMs: Date.now(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
   }
   async function edit(id, meta, file){
     const f = files.find(x => x.id === id); if (!f) throw new Error("見つかりません");
@@ -224,7 +233,7 @@ const EMS = (function(){
   async function remove(id){
     const f = files.find(x => x.id === id); if (!f) return;
     const s = await db.collection(f.chunkCol || CHUNKS).where("fileId","==",f.chunkId || id).get();
-    const b = db.batch(); s.docs.forEach(x => b.delete(x.ref)); b.delete(db.collection(FILES).doc(id)); await b.commit();
+    const b = db.batch(); s.docs.forEach(x => b.delete(x.ref)); b.delete(db.collection(FILES).doc(id)); b.delete(db.collection("isoRegisters").doc("dist_"+id)); await b.commit();   // まちがえて入れたPDFを消したら、自動の配布記録も消す
   }
   /* 別タブに飛ばず、画面の上に重ねて開く(← 戻るで閉じる) */
   async function view(id){
