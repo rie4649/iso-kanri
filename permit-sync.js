@@ -32,6 +32,10 @@
   }
   const daysLeft = ymd => { if (!ymd) return null; const [y, m, d] = ymd.split("-").map(Number), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, d) - t) / 86400000); };
   const labelOf = p => [p.area, p.wasteType, p.permitNumber ? "(" + p.permitNumber + ")" : ""].filter(Boolean).join(" ");
+  /* 版 12/10-1：名前が少しちがっても組み合わせる。自治体が同じで、一般／産廃／特別管理 の別も同じもの(例：PDF「長野市　一般廃棄物」↔ 業務管理「長野市 一般廃棄物収集運搬業」) */
+  const kindOf = s => /特別管理|特管/.test(s) ? "特管" : /一般廃棄物/.test(s) ? "一廃" : /産業廃棄物|産廃/.test(s) ? "産廃" : "";
+  const HAKARI = /はかり|台貫|トラックスケール/, isHakari = r => HAKARI.test(norm([r.label, r.kind, r.group].join(" ")));   // 大型はかり(台貫)は2年に1回の検査
+  const plusY = (ymd, n) => ymd ? (Number(ymd.slice(0, 4)) + n) + ymd.slice(4) : "";
   function build(permits, docs){
     const groups = {};
     docs.forEach(d => { const k = d.type || "(名前なし)"; (groups[k] = groups[k] || []).push(d); });
@@ -40,20 +44,25 @@
     permits.slice().sort((a, b) => ((a.order ?? 999) - (b.order ?? 999)) || String(a.area || "").localeCompare(String(b.area || ""), "ja")).forEach(p => {
       const label = labelOf(p) || p.name || "(名前なし)", nl = norm(label), nn = norm(p.permitNumber);
       const gk = Object.keys(groups).find(k => !used.has(k) && norm(k) === nl) || (nn.length >= 4 ? Object.keys(groups).find(k => !used.has(k) && norm(k).includes(nn)) : null)
-        || Object.keys(groups).find(k => !used.has(k) && norm(k).length >= 4 && nl.includes(norm(k)));   // 例：PDF「大型測り検査」→ 業務管理「長野県 大型はかり検査」
+        || Object.keys(groups).find(k => !used.has(k) && norm(k).length >= 4 && nl.includes(norm(k)))   // 例：PDF「大型測り検査」→ 業務管理「長野県 大型はかり検査」
+        || (norm(p.area).length >= 2 && kindOf(nl) ? (c => c.length === 1 ? c[0] : null)(Object.keys(groups).filter(k => !used.has(k) && norm(k).includes(norm(p.area)) && kindOf(norm(k)) === kindOf(nl))) : null);
       if (gk) used.add(gk);
       const l = gk ? groups[gk] : [], pdf = l[0] || null, pdfExp = l.find(d => (d.dateKind || "許可期限") === "許可期限");
-      const e = findExp(p), exp = e.date, pdfDate = pdfExp ? toYmd(pdfExp.date) : "";
+      const e = findExp(p), gExp = e.date, pdfDate = pdfExp ? toYmd(pdfExp.date) : "";
+      /* 版 12/10-1：業務管理に期限が入っていなくても、許可証PDFの期限があればそれを使う(前は「期限なし」と出て、期限が近くても知らせなかった)。PDFのほうが新しいときもPDFの期限を使う */
+      let exp = pdfDate > gExp ? pdfDate : gExp, est = "";
+      if (!exp && pdf && HAKARI.test(nl + norm(gk))) { exp = plusY(toYmd(pdf.date), 2); if (exp) est = "検査した日から2年で計算"; }
       let issue = "";
-      if (!exp) issue = "noexp";
+      if (!gExp && pdfDate) issue = "gyomunone";
+      else if (!gExp) issue = "noexp";
       else if (!pdf) issue = "nopdf";
-      else if (pdfDate && pdfDate < exp) issue = "oldpdf";       // 業務管理のほうが新しい → 新しい許可証PDFをまだ入れていない
-      else if (pdfDate && pdfDate > exp) issue = "oldexp";       // PDFのほうが新しい → 業務管理の期限を直し忘れ
-      rows.push({ label, area: p.area || "", kind: p.wasteType || "", num: p.permitNumber || "", exp, expKey: e.key, left: daysLeft(exp), pdf, pdfDate, pdfAll: l, group: gk || "", issue, src: "gyomu" });
+      else if (pdfDate && pdfDate < gExp) issue = "oldpdf";       // 業務管理のほうが新しい → 新しい許可証PDFをまだ入れていない
+      else if (pdfDate && pdfDate > gExp) issue = "oldexp";       // PDFのほうが新しい → 業務管理の期限を直し忘れ
+      rows.push({ id: p.id || "", gExp, est, label, area: p.area || "", kind: p.wasteType || "", num: p.permitNumber || "", exp, expKey: e.key, left: daysLeft(exp), pdf, pdfDate, pdfAll: l, group: gk || "", issue, src: "gyomu" });
     });
     // 業務管理にない許可証PDF(ISOだけにあるもの)
-    Object.keys(groups).filter(k => !used.has(k)).forEach(k => { const l = groups[k], pe = l.find(d => (d.dateKind || "許可期限") === "許可期限"), pd = pe ? toYmd(pe.date) : "";
-      rows.push({ label: k, area: "", kind: "", num: "", exp: pd, expKey: "", left: daysLeft(pd), pdf: l[0], pdfDate: pd, pdfAll: l, group: k, issue: "nogyomu", src: "pdf" }); });
+    Object.keys(groups).filter(k => !used.has(k)).forEach(k => { const l = groups[k], pe = l.find(d => (d.dateKind || "許可期限") === "許可期限"), est = !pe && HAKARI.test(norm(k)) && l[0].date ? "検査した日から2年で計算" : "", pd = pe ? toYmd(pe.date) : est ? plusY(toYmd(l[0].date), 2) : "";
+      rows.push({ id: "", gExp: "", est, label: k, area: "", kind: "", num: "", exp: pd, expKey: "", left: daysLeft(pd), pdf: l[0], pdfDate: pd, pdfAll: l, group: k, issue: "nogyomu", src: "pdf" }); });
     return rows;
   }
   async function load(db){
@@ -66,14 +75,16 @@
     if (r.left == null) return ["期限なし", "gr"];
     if (r.left < 0) return ["期限切れ", "ng"];
     if (r.left <= WARN_DAYS) return ["あと" + r.left + "日（更新の準備）", "wa"];
+    if (r.left <= 400) return ["有効（あと約" + Math.max(1, Math.round(r.left / 30.4)) + "か月）", "ok"];
     return ["有効", "ok"];
   }
   const ISSUE = {
     noexp: "",   // 古物商・計量証明事業など有効期限のない許可もあるので、知らせない
-    nopdf: "許可証のPDFがまだありません → マスタ管理の「📜許可証」で入れてください",
-    oldpdf: "許可は更新済み（業務管理の期限が新しい）なのに、許可証PDFが古いままです → 新しい許可証PDFをマスタ管理の「📜許可証」で入れてください",
+    gyomunone: "業務管理に期限が入っていません（許可証PDFの期限で見ています）",
+    nopdf: "許可証のPDFがまだありません → 「許可一覧」の「許可証・検査証を入れる」で入れてください",
+    oldpdf: "許可は更新済み（業務管理の期限が新しい）なのに、許可証PDFが古いままです → 「許可一覧」で新しい許可証PDFを入れてください",
     oldexp: "新しい許可証PDFは入っているのに、業務管理の有効期限が古いままです → 業務管理の許可証管理で有効期限を直してください",
     nogyomu: "業務管理の許可証管理にない許可です（期限はPDFの日付で見ています）"
   };
-  window.PermitSync = { WARN_DAYS, load, build, state, ISSUE, toYmd, daysLeft, findExp, labelOf };
+  window.PermitSync = { WARN_DAYS, isHakari, load, build, state, ISSUE, toYmd, daysLeft, findExp, labelOf };
 })();

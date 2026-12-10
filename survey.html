@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>委託先調査票の回答</title>
-<link rel="stylesheet" href="biz.css">
+<link rel="stylesheet" href="biz.css?v=1211">
 <style>
   .secHead { font-size:14px; font-weight:700; color:var(--navy); margin:16px 0 6px; border-bottom:1px solid var(--navy); padding-bottom:4px; }
   .it { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:6px; }
@@ -18,6 +18,10 @@
   .ans select, .ans input, .ans textarea { font-size:14px; padding:8px; }
   .onChk { font-size:12px; white-space:nowrap; display:flex; align-items:center; gap:4px; margin:0; font-weight:600; }
   .onChk input { width:18px; height:18px; }
+  .coRow { display:flex; gap:10px; align-items:center; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:8px; cursor:pointer; font-family:inherit; color:var(--ink); } .coRow:hover { background:#eff6ff; }
+  .coRow span { flex:1; min-width:0; } .coRow b { display:block; font-size:18px; } .coRow small { display:block; font-size:13px; color:#64748b; line-height:1.6; } .coRow .r { flex:0 0 auto; text-align:right; } .coRow em { font-style:normal; font-weight:700; font-size:14px; } .coRow em.ok { color:#15803d; } .coRow em.wa { color:#b45309; } .coRow em.gray { color:#64748b; } .coRow > i { font-style:normal; font-size:22px; color:#94a3b8; }
+  .ansB { margin-top:10px; display:grid; gap:8px; } .opB { display:flex; gap:8px; flex-wrap:wrap; } .opB button { border:2px solid #cbd5e1; background:#fff; border-radius:10px; padding:10px 16px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; color:#475569; } .opB button.on { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  .it { padding:14px; border-radius:10px; margin-bottom:10px; } .q { font-size:16px; } .qMore { margin-top:8px; } .qMore summary { font-size:12px; color:#94a3b8; cursor:pointer; } .qMore[open] { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .saveBar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 12px; display:flex; gap:10px; align-items:center; justify-content:center; z-index:20; }
   .saveBar .cnt { font-size:13px; font-weight:700; color:var(--navy); }
   @media (max-width:640px){ .saveBar { flex-wrap:wrap; } }
@@ -34,33 +38,32 @@
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="goBack()">← ISO管理に戻る</button>
-  <div><h1>委託先調査票の回答<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
-  <div class="sub">取引先(排出事業者さま)ごとの調査票・現地確認チェックシートへの当社の回答(社内の控え。環境への取り組みには表示しません)</div></div>
+  <button class="back" onclick="goBack()">← もどる</button>
+  <div><h1><span id="svTtl">委託先調査票の回答</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-1</span></h1></div>
 </header>
 <div class="wrap">
-  <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）</summary>
-    <div style="margin-top:6px;line-height:1.8;">
-    <b>① 会社を選ぶ</b>：調査票は会社ごとに様式が違うので、上の会社のボタンで切り替えます。新しい会社は「＋ 会社を追加」で作れます(同じ様式の会社をまねる・白紙から質問を貼り付ける)。<br>
-    <b>全社の一覧</b>：「📊 全社の一覧・印刷」で、会社ごとの回答の数・最終保存日・前回の提出日がまとめて見られ、印刷できます。今の回答は「今の回答を印刷」、提出した時の回答は「控えを見る・印刷」で印刷します。<br>
-    <b>② 答える</b>：質問ごとに答えを選び、補足(根拠・数値・名称)を入れて、画面下の「保存」。<br>
-    <span class="tag com">共通の答え</span>…ほかの会社の調査票で同じことを聞かれて答えた内容が、自動で入っています(保存で確定)。一度答えれば、全部の会社の調査票に入ります。<br>
-    <span class="tag ok">仮の回答</span>…アプリのデータから仮に入れた回答です(保存で確定)。<br>
-    <b>③ 現地確認の準備</b>：実地確認・立会いの様式は「準備する資料」に、当日見せる物・コピーを渡す物が並びます。<br>
-    <b>④ 提出したら</b>：「この内容で提出したことを記録」で、監査(現地確認)の日・提出先・回答者と、その時の回答の控えが残ります。日付はあとから入力・修正できます。控えは印刷・PDFにでき、次の年は「この控えの回答を写す」から始められます。<br><b>⑤ カレンダー(行政照会記録)</b>：記録するときに、カレンダーにある監査の予定とつなぐか、新しく登録できます(環境マニュアル7.4.3「行政照会記録」)。カレンダーの予定からも「調査票の控え」が開けます。</div></details>
-
-  <div class="tpls" id="tpls"></div>
-  <div id="tplInfo"></div>
-
-  <div class="card" style="border-left:4px solid var(--navy);">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);">📤 提出の記録</b><span class="note" id="lastSaved" style="margin:0;"></span>
-      <button class="btn pri sm" onclick="openSubmit()">この内容で提出したことを記録</button></div>
-    <div id="subList"></div>
+  <!-- ① 会社を選ぶ -->
+  <div id="vList">
+    <p class="sLead">お客様から「調査票に答えてください」と来たときに使います。<b>会社を押す</b>と、前の答えが入った調査票が出ます</p>
+    <div id="tpls"></div>
+    <div class="sBtns" style="margin-top:14px;"><button class="btn" onclick="openAddTpl()">＋ 新しい会社を足す</button><button class="btn" onclick="showOverview()">📊 全部の会社をまとめて見る・印刷</button></div>
+    <details class="sFold" style="margin-top:24px;"><summary>❓ 使い方</summary><div class="sIn"><ol class="sOl"><li>調査票が来た会社を押します</li><li>「答える」で、答えを確かめて保存します。前の答えや、ほかの会社で答えたことが、もう入っています</li><li>「印刷・PDF」で出して、お客様に送ります（書き写すときは、見ながら書きます）</li><li>送ったら「出したことを記録する」を押します。その時の答えが控えで残り、次の年に使えます</li></ol><p class="sSub">くわしい説明</p><div class="sTxt">会社ごとに質問がちがうので、会社ごとに分けてあります。「ほかの会社と同じ答え」は、一度答えると、同じことを聞くほかの会社の調査票にも自動で入ります。出したことを記録すると、カレンダーの予定（行政照会記録・環境マニュアル7.4.3）ともつなげられます。</div></div></details>
   </div>
-  <div id="prepBox"></div>
-  <div class="tabs" id="tabs"></div>
-  <div class="bar" style="margin-top:-4px;"><button class="btn sm" onclick="openQ()">＋ 質問を追加</button><span class="note" style="margin:0;align-self:center;">この会社の調査票にある質問で、ここにないものを足せます</span></div>
-  <div id="list"><div class="empty">読み込み中…</div></div>
+  <!-- ② この会社でやること -->
+  <div id="vHome" style="display:none;">
+    <div id="tplInfo"></div>
+    <div class="sHd"><h2>今までに出した記録</h2></div>
+    <div id="subList"></div>
+    <div id="prepBox"></div>
+    <details class="sFold" style="margin-top:12px;"><summary>⚙️ 会社の名前・質問を直す</summary><div class="sIn" id="tplMore"></div></details>
+  </div>
+  <!-- ③ 答える -->
+  <div id="vQa" style="display:none;">
+    <p class="sLead">質問を上から見て、答えがちがう所だけ直します。終わったら下の「保存」を押します</p>
+    <label class="sPick">どこを見る？ <select id="tabs" onchange="setFilter(this.value)"></select></label>
+    <div id="list"><div class="empty">読み込み中…</div></div>
+    <div class="sBtns" style="margin-top:14px;"><button class="btn" onclick="openQ()">＋ 質問を足す（調査票にあるのに、ここにないとき）</button></div>
+  </div>
 </div>
 
 <div class="bg" id="qBg" onclick="if(event.target===this)closeQ()"><div class="modal" style="max-width:520px;">
@@ -72,7 +75,7 @@
   <div class="mBtns"><button class="btn del" id="qDel" style="margin-right:auto;" onclick="delQ()">この質問を削除</button><button class="btn" onclick="closeQ()">キャンセル</button><button class="btn pri" onclick="saveQ()">保存</button></div>
 </div></div>
 <div class="bg" id="subBg" onclick="if(event.target===this)closeSubmit()"><div class="modal" style="max-width:560px;">
-  <h2 id="subTtl">提出したことを記録</h2>
+  <h2 id="subTtl">出したことを記録する</h2>
   <div class="note" style="margin-top:0;" id="subNote">いま保存されている回答が、この日付の控えとして残ります。</div>
   <label for="sDate">監査・現地確認の日(提出日)　<small style="font-weight:normal;color:var(--muted);">あとから入力するときは、その日の日付に直してください</small></label><input id="sDate" type="date" onchange="renderCalBox()">
   <label for="sTo">提出先(会社名・事業所など)</label><input id="sTo" placeholder="例: ○○株式会社 ○○工場">
@@ -100,10 +103,10 @@
 #subView table { border-collapse:collapse; width:100%; font-size:13px; } #subView th, #subView td { border:1px solid #cbd5e1; padding:5px 7px; text-align:left; vertical-align:top; }
 #subView th { background:#eef2f7; white-space:nowrap; }
 </style>
-<div class="saveBar"><span class="cnt" id="cnt"></span>
+<div class="saveBar" style="display:none;"><span class="cnt" id="cnt"></span>
   <label for="saveDate" style="margin:0;font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;">入力日</label><input id="saveDate" type="date" style="width:auto;padding:6px 6px;">
   <label for="saveBy" style="margin:0;font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;">保存する人</label><input id="saveBy" placeholder="例: 川村 理絵" style="width:130px;padding:7px 8px;">
-  <button class="btn" id="undoBtn" onclick="undoAll()">変更を取り消す</button>
+  <button class="btn" id="undoBtn" onclick="undoAll()">元にもどす</button>
   <button class="btn pri" id="saveBtn" onclick="saveAll()">保存</button></div>
 <div id="toast"></div>
 
@@ -142,6 +145,7 @@ function esc(t){ return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
 const fdj = s => { const m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Number(m[1])+"/"+Number(m[2])+"/"+Number(m[3]) : (s||""); };
 const todayYmd = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 
+const startHash = (location.hash || "").replace("#","").split("/")[0];
 let tpl = (location.hash || "").replace("#","").split("/")[0] || "astemo";
 const openSubId = (location.hash || "").split("/")[1] || "";   // カレンダーから「調査票の控え」で来たとき
 let added = [];   // 自分で追加した会社 isoSurveyTemplates/added
@@ -198,7 +202,7 @@ async function loadAll(){
   } catch(e){ console.error(e); }
   try { await seedOnce2(); } catch(e){ console.error(e); }
   try { await seedOnce3(); } catch(e){ console.error(e); }
-  await openTpl(tpl, true);
+  await openTpl(tpl, true); setView(startHash && TPLS().some(t => t.id === startHash) ? "home" : "list");
   db.collection(SUB_COL).onSnapshot(sn => { subs = sn.docs.map(d => ({ id:d.id, ...d.data() })).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")) || (b.createdMs||0) - (a.createdMs||0)); renderTpls(); renderSubs();
     if (openSubId && !window._openedSub && subs.some(x => x.id === openSubId)){ window._openedSub = true; const x = subs.find(y => y.id === openSubId); if ((x.tpl||"astemo") !== tpl) openTpl(x.tpl||"astemo", true).then(() => viewSub(openSubId)); else viewSub(openSubId); } }, e => console.error(e));
   loadCounts();
@@ -266,24 +270,32 @@ async function openTpl(id, first){
 }
 
 /* ===== 画面 ===== */
+let view = "list";
+function setView(v){
+  view = v; [["vList","list"],["vHome","home"],["vQa","qa"]].forEach(([id, k]) => document.getElementById(id).style.display = k === v ? "" : "none");
+  document.querySelector(".saveBar").style.display = v === "qa" ? "" : "none";
+  document.getElementById("svTtl").textContent = v === "list" ? "委託先調査票の回答" : tplName(tpl)+(v === "qa" ? "　答える" : "");
+  if (v === "list") { try { history.replaceState(null, "", location.pathname); } catch(e){} renderTpls(); } else try { history.replaceState(null, "", "#"+tpl); } catch(e){}
+  if (v === "home") { renderInfo(); renderSubs(); } if (v === "qa") render();
+  window.scrollTo(0, 0);
+}
+async function pickTpl(id){ if (id !== tpl || !ITEMS.length) await openTpl(id, true); setView("home"); }
+function startQa(f){ filter = f || "all"; setView("qa"); }
 function renderTpls(){
-  document.getElementById("tpls").innerHTML = TPLS().map(t => { const last = subs.find(s => (s.tpl || "astemo") === t.id);
-    return '<button class="tpl'+(t.id === tpl ? ' on' : '')+'" onclick="openTpl(\''+t.id+'\')"><b>'+(t.id === tpl ? '✓ ' : '')+esc(tplName(t.id))+'</b><small>'+esc(t.kind)+'</small>'+
-      '<small>回答 '+(counts[t.id] ?? "…")+'項目'+(last ? '・前回提出 '+esc(fdj(last.date)) : '')+'</small></button>'; }).join("")+
-    '<button class="tpl add" onclick="openAddTpl()"><b>＋ 会社を追加</b><small>新しい会社の調査票を作る</small></button>'+
-    '<button class="tpl add" onclick="showOverview()"><b>📊 全社の一覧・印刷</b><small>回答の数・提出日をまとめて見る</small></button>';
+  document.getElementById("tpls").innerHTML = TPLS().map(t => { const last = subs.find(s => (s.tpl || "astemo") === t.id), n = counts[t.id], all = totals[t.id], left = n == null || all == null ? null : Math.max(0, all - n);
+    return '<button class="coRow" onclick="pickTpl(\''+t.id+'\')"><span><b>'+esc(tplName(t.id))+'</b><small>'+esc(t.kind)+'</small></span>'+
+      '<span class="r">'+(left == null ? '…' : n === 0 ? '<em class="gray">まだ答えていません</em>' : left ? '<em class="wa">あと'+left+'問</em>' : '<em class="ok">✓ 答えずみ</em>')+'<small>'+(last ? '前に出した日 '+esc(fdj(last.date)) : 'まだ出していません')+'</small></span><i>›</i></button>'; }).join("");
 }
 function renderInfo(){
-  const t = T();
-  document.getElementById("tplInfo").innerHTML = '<div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;font-size:16px;color:var(--navy);">'+esc(tplName(tpl))+'</b><button class="btn sm" onclick="printCurrent()">今の回答を印刷</button><button class="btn sm" onclick="renameTpl()">会社名を直す</button>'+
-    (t.added ? '<button class="btn sm" onclick="openAddTpl(true)">様式名を直す</button><button class="btn sm del" onclick="delTpl()">この会社を削除</button>' : '')+'</div>'+
-    '<div class="note" style="margin-top:2px;">様式：'+esc(t.form)+(t.docNote ? '<br>'+esc(t.docNote) : '')+'</div></div>';
+  const t = T(), all = ITEMS.length, n = ITEMS.filter(it => answered(ans[it.id])).length, left = all - n, pre = ITEMS.filter(it => ans[it.id].isPre && answered(ans[it.id])).length, ok = saved && !left && !pre, l0 = subsOf()[0];
   const docs = ITEMS.filter(it => it.doc);
-  document.getElementById("prepBox").innerHTML = docs.length ? '<details class="card"><summary style="cursor:pointer;font-weight:700;color:var(--navy);">📋 現地確認で準備する資料・見せる物（'+docs.length+'件）</summary>'+
-    '<div style="margin-top:6px;">'+["資料のコピー","資料を見せる","現物を見せる","写真撮影"].map(k => { const l = docs.filter(it => (it.doc||"").includes(k)); if (!l.length) return "";
-      return '<div style="font-weight:700;margin:8px 0 2px;">'+esc(k === "資料のコピー" ? "コピーを渡す資料" : k === "資料を見せる" ? "見せる資料(記録・書類)" : k === "現物を見せる" ? "当日見せる現物・現場" : "写真を撮られる所")+'</div>'+
-        l.map(it => '<div style="font-size:13px;padding:2px 0;">・'+esc(it.label)+'　'+esc(it.q)+'</div>').join(""); }).join("")+
-    '<button class="btn sm" style="margin-top:8px;" onclick="printPrep()">この一覧を印刷</button></div></details>' : "";
+  document.getElementById("tplInfo").innerHTML = '<p class="sLead">'+esc(t.form)+'<br><small style="color:#64748b;">'+esc(t.kind)+'</small></p>'+
+    '<div class="sStep'+(ok ? ' ok' : '')+'"><i>1</i><div><h3>答える</h3><p>'+all+'問のうち <b>'+n+'問</b> 答えが入っています'+(left ? '。<b style="color:#b45309;">まだの質問が '+left+'問</b> あります' : '')+(pre ? '。<b style="color:#b45309;">自動で入れた答えが '+pre+'問</b> あるので、確かめて保存してください' : '')+(lastSavedAt ? '<br>前に保存した日：'+esc(lastSavedAt.getFullYear()+"/"+(lastSavedAt.getMonth()+1)+"/"+lastSavedAt.getDate())+(lastSavedBy ? "　"+esc(lastSavedBy) : "") : '')+'</p>'+
+      '<button class="btn pri" onclick="startQa()">✏️ 答えを見る・直す</button>'+(left && n ? ' <button class="btn" onclick="startQa(\'todo\')">まだの '+left+'問だけ</button>' : '')+'</div></div>'+
+    '<div class="sStep"><i>2</i><div><h3>お客様に出す</h3><p>'+(t.docNote ? esc(t.docNote) : '印刷するか、PDFにして送ります。お客様の用紙に書くときは、見ながら書き写します')+'</p><button class="btn pri" onclick="printCurrent()">🖨️ 答えを印刷・PDF</button>'+(docs.length ? ' <button class="btn" onclick="printPrep()">📋 用意する物の一覧（'+docs.length+'）</button>' : '')+'</div></div>'+
+    '<div class="sStep"><i>3</i><div><h3>出したら、記録する</h3><p>出した日と、その時の答えが残ります。次の年に見返せます'+(l0 ? '<br>前に出した日：<b>'+esc(fdj(l0.date))+'</b>' : '')+'</p><button class="btn pri" onclick="openSubmit()">✓ 出したことを記録する</button></div></div>';
+  document.getElementById("prepBox").innerHTML = "";
+  document.getElementById("tplMore").innerHTML = '<div class="sBtns"><button class="btn" onclick="renameTpl()">会社の名前を直す</button><button class="btn" onclick="openQ()">＋ 質問を足す</button>'+(t.added ? '<button class="btn" onclick="openAddTpl(true)">用紙の名前を直す</button><button class="btn del" onclick="delTpl()">この会社を消す</button>' : '')+'</div>';
 }
 function showLastSaved(){ const el = document.getElementById("lastSaved"); if (el) el.textContent = lastSavedAt ? "最終保存 "+lastSavedAt.getFullYear()+"/"+(lastSavedAt.getMonth()+1)+"/"+lastSavedAt.getDate()+" "+String(lastSavedAt.getHours()).padStart(2,"0")+":"+String(lastSavedAt.getMinutes()).padStart(2,"0")+(lastSavedDate ? "　入力日 "+lastSavedDate.replace(/-/g, "/") : "")+(lastSavedBy ? "　保存した人 "+lastSavedBy : "") : "まだ保存されていません"; }
 function setFilter(f){ filter = f; render(); }
@@ -301,29 +313,29 @@ function render(){
   const all = ITEMS, n = all.filter(it => answered(ans[it.id])).length;
   const grp = it => { const m = it.secLabel.match(/^〔[^〕]+〕/); return m ? m[0] : it.secLabel.split(" ― ")[0]; };
   const secs = [...new Set(all.map(grp))];
-  document.getElementById("tabs").innerHTML = [["all","すべて<small>"+all.length+"項目</small>"]].concat(secs.length > 1 && secs.length <= 12 ? secs.map(s => [s, esc(s)+"<small>"+all.filter(i => grp(i) === s).length+"項目</small>"]) : []).concat([["todo","未回答<small>"+(all.length-n)+"項目</small>"]])
-    .map(([k,l]) => '<button class="'+(filter===k?"on":"")+'" onclick="setFilter(\''+esc(k)+'\')">'+l+'</button>').join("");
+  document.getElementById("tabs").innerHTML = [["all","全部（"+all.length+"問）"],["todo","まだの質問だけ（"+(all.length-n)+"問）"]].concat(secs.length > 1 ? secs.map(s => [s, s+"（"+all.filter(i => grp(i) === s).length+"問）"]) : []).map(([k,l]) => '<option value="'+esc(k)+'"'+(filter === k ? " selected" : "")+'>'+esc(l)+'</option>').join("");
   const list = all.filter(it => filter === "all" || (filter === "todo" ? !answered(ans[it.id]) : grp(it) === filter));
   let h = "", last = "";
   list.forEach(it => {
     if (!ans[it.id]) ans[it.id] = { ans:"", num:"", on:true, isPre:false };
     const a = ans[it.id], head = it.secLabel;
     if (head !== last){ h += '<div class="secHead">'+esc(head)+'</div>'; last = head; }
-    const sel = it.text || !(it.opts||[]).length && !it.unit ? '<textarea aria-label="当社の回答" rows="2" style="grid-column:1/-1;" placeholder="回答を文章で" oninput="setA(\''+it.id+'\',\'ans\',this.value)">'+esc(a.ans)+'</textarea>'
-      : (it.opts||[]).length ? '<select aria-label="当社の回答" onchange="setA(\''+it.id+'\',\'ans\',this.value)"><option value="">-- 回答 --</option>'+it.opts.map(o => '<option'+(a.ans===o?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>'
-      : '<input aria-label="数値" inputmode="decimal" placeholder="数値('+esc(it.unit)+')" value="'+esc(a.ans)+'" oninput="setA(\''+it.id+'\',\'ans\',this.value)">';
+    const txt = it.text || !(it.opts||[]).length && !it.unit, op = (it.opts||[]).length && it.opts.length <= 6 && it.opts.join("").length <= 48;
+    const sel = txt ? '<textarea aria-label="当社の回答" rows="2" placeholder="答えを書く" oninput="setA(\''+it.id+'\',\'ans\',this.value)">'+esc(a.ans)+'</textarea>'
+      : op ? '<div class="opB">'+it.opts.map((o, i) => '<button class="'+(a.ans === o ? 'on' : '')+'" onclick="pickA(\''+it.id+'\','+i+')">'+esc(o)+'</button>').join("")+'</div>'
+      : (it.opts||[]).length ? '<select aria-label="当社の回答" onchange="setA(\''+it.id+'\',\'ans\',this.value)"><option value="">-- 選ぶ --</option>'+it.opts.map(o => '<option'+(a.ans===o?' selected':'')+'>'+esc(o)+'</option>').join("")+'</select>'
+      : '<input aria-label="数値" inputmode="decimal" placeholder="数字（'+esc(it.unit)+'）" value="'+esc(a.ans)+'" oninput="setA(\''+it.id+'\',\'ans\',this.value)">';
     h += '<div class="it'+(a.isPre ? ' pre' : answered(a) ? ' done' : '')+(a.on ? '' : ' off')+'" id="it_'+it.id+'">'+
-      '<div class="q"><span class="no">'+esc(it.label)+'</span>'+esc(it.q)+(it.imp ? ' <span class="tag sig">重点</span>' : '')+(it.doc ? '<span class="doc">'+esc(it.doc)+'</span>' : '')+
-        (a.isPre ? (a.com ? '<span class="tag com">共通の答え</span>' : '<span class="tag ok">仮の回答</span>') : '')+'</div>'+
-      (it.hint ? '<div class="hint">参考: '+esc(it.hint)+'</div>' : '')+vehPhotoHint(it)+
-      (it.custom ? '<div class="hint">'+(it.link ? '<button class="btn sm" onclick="goManual()">環境手順書を開く ›</button> ' : '')+'<button class="btn sm" onclick="openQ(\''+it.id+'\')">質問を修正</button></div>' : '')+
-      '<div class="ans">'+sel+'<input aria-label="補足" placeholder="補足(根拠・数値・名称など)" value="'+esc(a.num)+'" oninput="setA(\''+it.id+'\',\'num\',this.value)">'+
-      '<label class="onChk"><input type="checkbox"'+(a.on?' checked':'')+' onchange="setA(\''+it.id+'\',\'on\',this.checked,true)">見せる</label>'+
-      '<button class="btn sm del" onclick="clearA(\''+it.id+'\')"'+(answered(a) ? '' : ' disabled')+'>クリア</button></div></div>';
+      '<div class="q"><span class="no">'+esc(it.label)+'</span>'+esc(it.q)+(it.imp ? ' <span class="tag sig">大事</span>' : '')+(it.doc ? '<span class="doc">用意：'+esc(it.doc)+'</span>' : '')+
+        (a.isPre && answered(a) ? (a.com ? '<span class="tag com">ほかの会社と同じ答え</span>' : '<span class="tag ok">自動で入れた答え</span>') : '')+'</div>'+
+      (it.hint ? '<div class="hint">参考: '+esc(it.hint)+'</div>' : '')+vehPhotoHint(it)+(it.link ? '<div class="hint"><button class="btn sm" onclick="goManual()">環境手順書を開く ›</button></div>' : '')+
+      '<div class="ansB">'+sel+'<input aria-label="補足" placeholder="'+(txt ? "つけ足すこと（なくてもOK）" : "くわしく書くとき（なくてもOK）")+'" value="'+esc(a.num)+'" oninput="setA(\''+it.id+'\',\'num\',this.value)"></div>'+
+      '<details class="qMore"><summary>ほかの操作</summary><label class="onChk"><input type="checkbox"'+(a.on?' checked':'')+' onchange="setA(\''+it.id+'\',\'on\',this.checked,true)">見せる質問にする</label><button class="btn sm del" onclick="clearA(\''+it.id+'\')"'+(answered(a) ? '' : ' disabled')+'>答えを消す</button>'+(it.custom ? '<button class="btn sm" onclick="openQ(\''+it.id+'\')">質問を直す</button>' : '')+'</details></div>';
   });
   document.getElementById("list").innerHTML = h || '<div class="empty">この条件の項目はありません</div>';
   updCnt();
 }
+function pickA(id, i){ const it = ITEMS.find(x => x.id === id), o = it.opts[i]; setA(id, "ans", ans[id].ans === o ? "" : o); ans[id].isPre = false; const el = document.getElementById("it_"+id); if (el){ el.classList.remove("pre"); el.querySelectorAll(".opB button").forEach((b, j) => b.classList.toggle("on", ans[id].ans === it.opts[j])); } }
 function setA(id, k, v, rerender){
   ans[id][k] = v; dirty = true;
   const el = document.getElementById("it_"+id);
@@ -333,8 +345,8 @@ function setA(id, k, v, rerender){
 }
 function updCnt(){
   const n = ITEMS.filter(it => answered(ans[it.id])).length;
-  document.getElementById("cnt").textContent = tplName(tpl)+"：回答済み "+n+" / "+ITEMS.length;
-  const b = document.getElementById("saveBtn"); b.classList.toggle("dirty", dirty || !saved); b.textContent = (dirty || !saved) ? "保存(未保存の変更あり)" : "保存済み";
+  document.getElementById("cnt").textContent = ITEMS.length+"問のうち "+n+"問";
+  const b = document.getElementById("saveBtn"); b.classList.toggle("dirty", dirty || !saved); b.textContent = (dirty || !saved) ? "💾 保存する" : "✓ 保存ずみ";
   document.getElementById("undoBtn").disabled = !dirty;
 }
 async function saveAll(){
@@ -351,7 +363,8 @@ async function saveAll(){
     if (Object.keys(bankUpd).length){ bank = { ...bank, ...bankUpd }; await BANK_REF.set({ items: bank }, { merge:true }); }
     saved = items; dirty = false; ITEMS.forEach(it => { ans[it.id].isPre = false; ans[it.id].com = false; }); lastSavedAt = new Date(); lastSavedBy = by; lastSavedDate = recDate; showLastSaved();
     counts[tpl] = Object.values(items).filter(answered).length; renderTpls();
-    render(); toast("保存しました"+(Object.keys(bankUpd).length ? "(共通の答え "+Object.keys(bankUpd).length+"件をほかの会社にも反映)" : ""));
+    if (view === "qa" && !ITEMS.some(it => !answered(ans[it.id]))) setView("home"); else render();
+    toast("保存しました"+(Object.keys(bankUpd).length ? "(共通の答え "+Object.keys(bankUpd).length+"件は、ほかの会社にも入りました)" : ""));
   } catch(e){ toast("保存できませんでした: "+e.message); }
 }
 function clearA(id){
@@ -403,8 +416,8 @@ function renderSubs(){
   const l = subsOf();
   el.innerHTML = l.length ? l.map(x => { const n = Object.values(x.items||{}).filter(a => a.ans || a.num).length;
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--line2);"><span style="flex:1;min-width:220px;"><b>'+esc(fdj(x.date))+'</b>　'+esc(x.to||"(提出先なし)")+'<span class="tag gray" style="margin-left:6px;">回答者 '+esc(x.by||"-")+'</span><span class="tag gray">回答 '+n+'項目</span>'+(x.eventId ? '<span class="tag com">📅 カレンダー連動</span>' : '')+(x.memo ? '<span class="note" style="margin:0 0 0 4px;">'+esc(x.memo)+'</span>' : '')+'</span>'+
-      '<button class="btn sm" onclick="viewSub(\''+x.id+'\')">控えを見る・印刷</button><button class="btn sm" onclick="editSub(\''+x.id+'\')">修正</button><button class="btn sm del" onclick="delSub(\''+x.id+'\')">削除</button></div>'; }).join("")
-    : '<div class="note">'+esc(tplName(tpl))+'への提出の記録はまだありません。調査票を提出したら(現地確認が終わったら)、上のボタンで記録してください。</div>';
+      '<button class="btn sm pri" onclick="viewSub(\''+x.id+'\')">見る・印刷</button><button class="btn sm" onclick="editSub(\''+x.id+'\')">修正</button><button class="btn sm del" onclick="delSub(\''+x.id+'\')">削除</button></div>'; }).join("")
+    : '<div class="note">'+esc(tplName(tpl))+'への記録は、まだありません</div>';
 }
 let subEdit = null;
 /* ===== カレンダー(年間の活動記録＝行政照会記録 EMS-C-16)との連動 =====
@@ -462,8 +475,8 @@ function editSub(id){
 }
 function openSubmit(){
   subEdit = null; calChoice = "";
-  if (dirty || !saved){ toast("先に「保存」を押してから記録してください"); return; }
-  document.getElementById("subTtl").textContent = "提出したことを記録("+tplName(tpl)+")";
+  if (dirty || !saved){ toast("先に「①答える」を開いて、保存してください"); return; }
+  document.getElementById("subTtl").textContent = "出したことを記録する（"+tplName(tpl)+"）";
   document.getElementById("subNote").textContent = "いま保存されている回答が、この日付の控えとして残ります。";
   document.getElementById("sDate").value = todayYmd(); document.getElementById("sTo").value = tplName(tpl); document.getElementById("sMemo").value = "";
   document.getElementById("sBy").value = (subsOf()[0] && subsOf()[0].by) || (subs[0] && subs[0].by) || "";
@@ -528,7 +541,7 @@ function copyFromSub(id){
   const x = subs.find(s => s.id === id); if (!x) return;
   if (!confirm(fdj(x.date)+"の控えの回答を、今の回答に写します(画面下の「保存」で確定)。よろしいですか？")) return;
   Object.entries(x.items || {}).forEach(([k, a]) => { if (ans[k]) ans[k] = { ans:a.ans||"", num:a.num||"", on:a.on !== false, isPre:true, com:false }; });
-  dirty = true; document.getElementById("subView").style.display = "none"; render(); toast("写しました。直すところを直して「保存」してください");
+  dirty = true; document.getElementById("subView").style.display = "none"; setView("qa"); toast("写しました。直すところを直して「保存」してください");
 }
 function printPrep(){
   const docs = ITEMS.filter(it => it.doc);
@@ -569,7 +582,7 @@ async function saveAddTpl(){
     const cps = copyOf && CUSTOM_SEED[copyOf] ? CUSTOM_SEED[copyOf].map(c => ({ ...c, key: c.key || ({ "X-1":"emani-check", "X-2":"emani-delay" })[c.id] || "" })) : [];
     let n = cps.length; const all = cps.concat(qs.map(q => ({ ...q, id:"X-"+(++n) })));
     await customRef(id).set({ items: all });
-    closeAddTpl(); counts[id] = 0; await openTpl(id, true); loadCounts();
+    closeAddTpl(); counts[id] = 0; await openTpl(id, true); setView("home"); loadCounts();
     toast("「"+name+"」を追加しました"+(copyOf || qs.length ? "" : "。「＋ 質問を追加」で質問を入れてください"));
   } catch(e){ toast("保存できませんでした: "+e.message); }
 }
@@ -579,7 +592,7 @@ async function delTpl(){
   if (!confirm("「"+tplName(tpl)+"」の調査票を削除しますか？\n(回答も消えます。提出の記録 "+n+"件 は控えとして残ります)")) return;
   try { const a = added.find(x => x.id === tpl); a.deleted = true; a.deletedMs = Date.now();
     await ADDED_REF.set({ list: added }); await ansRef(tpl).delete().catch(() => {});
-    dirty = false; await openTpl("astemo", true); toast("削除しました"); } catch(e){ toast("削除できませんでした: "+e.message); }
+    dirty = false; await openTpl("astemo", true); setView("list"); toast("消しました"); } catch(e){ toast("削除できませんでした: "+e.message); }
 }
 /* 今の回答(保存前も含む画面の内容)を印刷 */
 function printCurrent(){
@@ -601,7 +614,7 @@ async function showOverview(){
   const rows = TPLS().map(t => { const l = subs.filter(s => (s.tpl || "astemo") === t.id), last = l[0];
     return '<tr><td><b>'+esc(tplName(t.id))+'</b></td><td>'+esc(t.form)+'<div style="color:#64748b;">'+esc(t.kind)+'</div></td><td style="text-align:right;white-space:nowrap;">'+(counts[t.id] ?? 0)+' / '+(totals[t.id] ?? "-")+'</td>'+
       '<td style="white-space:nowrap;">'+f(savedAt[t.id])+'</td><td>'+(last ? esc(fdj(last.date))+'<div style="color:#64748b;">'+esc(last.to||"")+(last.by ? '・'+esc(last.by) : '')+'</div>' : '<span style="color:#b91c1c;">まだ</span>')+'</td>'+
-      '<td style="text-align:right;">'+l.length+' 回</td><td class="noPrint"><button class="btn sm" onclick="document.getElementById(\'subView\').style.display=\'none\';openTpl(\''+t.id+'\')">開く</button></td></tr>'; }).join("");
+      '<td style="text-align:right;">'+l.length+' 回</td><td class="noPrint"><button class="btn sm" onclick="document.getElementById(\'subView\').style.display=\'none\';pickTpl(\''+t.id+'\')">開く</button></td></tr>'; }).join("");
   const hist = subs.slice().map(s => '<tr><td style="white-space:nowrap;">'+esc(fdj(s.date))+'</td><td>'+esc(s.tplName || tplName(s.tpl || "astemo"))+'</td><td>'+esc(s.to||"")+'</td><td>'+esc(s.by||"")+'</td><td>'+esc(s.memo||"")+'</td></tr>').join("");
   const v = document.getElementById("subView");
   v.innerHTML = '<div class="pv"><div class="noPrint" style="display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;background:#fff;padding:6px 0;"><button class="btn" onclick="document.getElementById(\'subView\').style.display=\'none\'">← 戻る</button><button class="btn pri" onclick="window.print()">印刷・PDF</button></div>'+
@@ -612,14 +625,14 @@ async function showOverview(){
   v.style.display = "block"; v.scrollTop = 0;
 }
 function goBack(){
-  if (dirty && !confirm("保存していない変更があります。保存せずにISO管理に戻りますか？")) return;
-  dirty = false; try { sessionStorage.setItem("isoRestore", "1"); } catch(e){} location.href = "index.html";
+  if (dirty && !confirm("まだ保存していません。保存しないで戻りますか？")) return;
+  if (dirty){ initAns(saved); dirty = false; }
+  if (view === "qa"){ setView("home"); return; } if (view === "home"){ setView("list"); return; } try { sessionStorage.setItem("isoRestore", "1"); } catch(e){} location.href = "index.html";
 }
 window.addEventListener("beforeunload", e => { if (dirty){ e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("error", e => { const l = document.getElementById("list"); if (l && /読み込み中/.test(l.textContent)) l.innerHTML = '<div class="empty" style="color:#b91c1c;">エラー: '+esc(e.message||"")+'<br>この画面を写真に撮ってClaudeに送ってください</div>'; });
 loadAll().catch(e => { document.getElementById("list").innerHTML = '<div class="empty" style="color:#b91c1c;">読み込みエラー: '+esc(e.message||e)+'<br>この画面を写真に撮ってClaudeに送ってください</div>'; });
 setTimeout(() => { const l = document.getElementById("list"); if (l && /読み込み中/.test(l.textContent)) l.innerHTML = '<div class="empty" style="color:#b91c1c;">データの読み込みに時間がかかっています。ネットの接続を確認して、Ctrl+Shift+R で再読み込みしてください。</div>'; }, 20000);
 </script>
-<script src="help-toggle.js"></script>
 </body>
 </html>

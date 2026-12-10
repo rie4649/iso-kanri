@@ -3,66 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>許可一覧</title>
+<title>許可一覧 | ISO管理</title>
+<link rel="stylesheet" href="biz.css?v=1211">
 <style>
-  * { box-sizing:border-box; margin:0; padding:0; font-family:"Hiragino Sans","Yu Gothic",sans-serif; }
-  body { background:#f4f4f5; padding-bottom:60px; }
-  header { background:#b91c1c; color:#fff; padding:14px 16px; }
-  header h1 { font-size:19px; }
-  header .sub { font-size:12px; opacity:.85; margin-top:2px; }
-  .wrap { padding:12px; max-width:760px; margin:0 auto; }
-  .backBtn { width:100%; padding:12px; border:none; border-radius:12px; background:#555; color:#fff; font-size:15px; font-weight:bold; margin-bottom:10px; }
-  .upCard { background:#fff; border-radius:14px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); margin-bottom:14px; }
-  .upCard h2 { font-size:16px; margin-bottom:6px; }
-  label { display:block; font-size:13px; font-weight:bold; color:#52525b; margin:10px 0 4px; }
-  input, select { width:100%; padding:11px; font-size:15px; border:1px solid #d4d4d8; border-radius:10px; background:#fff; }
-  .upBtn { width:100%; padding:14px; border:none; border-radius:12px; background:#b91c1c; color:#fff; font-size:16px; font-weight:bold; margin-top:12px; }
-  .upBtn:disabled { opacity:.5; }
-  .note { font-size:12px; color:#71717a; line-height:1.7; margin-top:8px; }
-  .yearHead { font-size:16px; font-weight:bold; color:#b91c1c; margin:16px 0 8px; border-bottom:2px solid #b91c1c; padding-bottom:4px; }
-  .card { background:#fff; border-radius:12px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; align-items:center; gap:10px; }
-  .card .info { flex:1; min-width:0; }
-  .card .ttl { font-size:15px; font-weight:bold; }
-  .card .sub { font-size:12px; color:#71717a; margin-top:2px; }
-  .openBtn { border:none; border-radius:10px; padding:12px 16px; font-size:14px; font-weight:bold; background:#b91c1c; color:#fff; white-space:nowrap; }
-  .delBtn { border:none; border-radius:10px; padding:12px; font-size:14px; background:#fee2e2; color:#b91c1c; }
-  .ex { background:#fff; border-radius:12px; padding:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); border-left:6px solid #16a34a; }
+  .ex { background:#fff; border:1px solid var(--line); border-left:6px solid #16a34a; border-radius:10px; padding:12px 14px; margin-bottom:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .ex.wa { border-left-color:#f59e0b; background:#fffbeb; } .ex.ng { border-left-color:#dc2626; background:#fef2f2; } .ex.gr { border-left-color:#a1a1aa; }
-  .ex .top { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .ex .nm { flex:1; min-width:200px; font-size:15px; font-weight:bold; } .ex .nm small { display:block; font-weight:normal; color:#71717a; font-size:12px; margin-top:2px; }
-  .ex .dt { text-align:right; font-size:13px; color:#52525b; } .ex .dt b { display:block; font-size:17px; color:#18181b; }
-  .st { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:bold; margin-top:3px; }
-  .st.ok { background:#dcfce7; color:#166534; } .st.wa { background:#fef3c7; color:#92400e; } .st.ng { background:#fee2e2; color:#b91c1c; } .st.gr { background:#f4f4f5; color:#52525b; }
-  .iss { margin-top:8px; font-size:13px; color:#92400e; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:6px 10px; line-height:1.6; }
-  .empty { text-align:center; color:#a1a1aa; padding:36px 10px; font-size:14px; line-height:1.9; }
-  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#333; color:#fff; padding:12px 22px; border-radius:999px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:200; white-space:nowrap; }
-  #toast.show { opacity:1; }
+  .ex .nm { flex:1; min-width:190px; font-size:16px; font-weight:700; line-height:1.5; } .ex .nm small { display:block; font-weight:normal; color:#64748b; font-size:12.5px; }
+  .ex .dt { text-align:right; font-size:12px; color:#52525b; } .ex .dt b { display:block; font-size:18px; color:#18181b; }
+  .st { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:bold; } .st.ok { background:#dcfce7; color:#166534; } .st.wa { background:#fef3c7; color:#92400e; } .st.ng { background:#fee2e2; color:#b91c1c; } .st.gr { background:#f4f4f5; color:#52525b; }
+  .ex .iss { flex-basis:100%; font-size:13px; color:#92400e; line-height:1.7; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .old { display:flex; gap:8px; align-items:center; padding:8px 0; border-top:1px dashed var(--line); font-size:13.5px; } .old span { flex:1; min-width:0; }
+  .pick { display:flex; gap:8px; } .pick label { flex:1; border:1px solid var(--line); border-radius:8px; padding:11px; margin:0; display:flex; gap:8px; align-items:center; cursor:pointer; } .pick input, .ck input { width:auto; }
+  .ck { display:flex; gap:8px; align-items:flex-start; background:#eff6ff; border-radius:8px; padding:10px; margin-top:12px; font-size:14px; cursor:pointer; }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
-
-<header>
-  <h1>📜 許可一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
-  <div class="sub">許可証(PDF)の閲覧ページ。登録・差し替えはマスタ管理アプリから</div>
+<header class="bz">
+  <button class="back" onclick="goBack()">← もどる</button>
+  <div><h1>許可一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-1</span></h1></div>
 </header>
-
 <div class="wrap">
-<button class="backBtn" onclick="location.href='index.html'">← ISO管理に戻る</button>
-
-<div class="upCard" style="font-size:14px;line-height:1.8;color:#52525b;">📤 許可証の登録・差し替え・削除は<b>マスタ管理アプリの「📜 許可証」</b>から行います。ここでは見るだけです。</div>
-
-<a href="https://www2.sanpainet.or.jp/index_u2.php?UserID=005150" target="_blank" style="display:block;background:#eff6ff;border:2px solid #1e3a8a;border-radius:12px;padding:12px;margin-bottom:12px;text-decoration:none;">
-  <div style="font-size:14px;font-weight:bold;color:#1e3a8a;">🔗 さんぱいくん(産廃情報ネット)</div>
-  <div style="font-size:12px;color:#52525b;margin-top:2px;">当社の公表項目セット・登録状況のページを開く</div>
-</a>
-<div class="yearHead">⏰ 許可の期限（業務管理から自動）</div>
-<div class="note" style="margin:-4px 0 8px;">有効期限は<b>業務管理の「許可証管理」</b>に入れたものがそのまま出ます（ここで入れ直す必要はありません）。期限の120日前から黄色、切れると赤。許可証PDFの日付と違うときは ⚠️ で知らせます。古物商など有効期限のない許可は「期限なし」と出ます。</div>
-<div id="expBox"><div class="empty">読み込み中...</div></div>
-<div class="yearHead" style="margin-top:22px;">📄 許可証PDF（すべての版）</div>
-<div id="docList"><div class="empty">読み込み中...</div></div>
+  <p class="sLead">会社の許可証と、大型はかりの検査証です。期限が近いものから並んでいます</p>
+  <button class="sBig" onclick="openAdd()">＋ 許可証・検査証を入れる</button>
+  <div class="sHd"><h2>いまの許可</h2></div>
+  <div id="expBox"><div class="sNone">読み込み中…</div></div>
+  <details class="sFold" style="margin-top:28px;"><summary>📁 前の許可証も全部見る・直す</summary><div class="sIn" id="docList"></div></details>
+  <details class="sFold"><summary>❓ 使い方</summary><div class="sIn">
+    <ol class="sOl"><li>新しい許可証が届いたら「＋ 許可証・検査証を入れる」を押します</li><li>どの許可証か選んで、いつまで有効かと、PDF（写真でもOK）を入れます</li><li>期限の120日前になると黄色になり、ISO管理の最初の画面「やること」にも出ます</li></ol>
+    <p class="sSub">くわしい説明</p><div class="sTxt">期限は、業務管理の「許可証管理」と、ここに入れた許可証の日付の、新しいほうを使います。業務管理に期限が入っていなくても、許可証に日付があれば出ます。大型はかり（台貫）は計量法で2年に1回の検査です。前の許可証は消えずに残ります。マスタ管理の「📜 許可証」と同じものなので、どちらで入れても両方に出ます。</div>
+    <div class="sBtns" style="margin-top:10px;"><a class="btn" style="text-decoration:none;" href="https://www2.sanpainet.or.jp/index_u2.php?UserID=005150" target="_blank" rel="noopener">🔗 さんぱいくん（当社の公表ページ）を開く</a></div>
+  </div></details>
 </div>
-
+<div class="bg" id="addBg" onclick="if(event.target===this)closeAdd()"><div class="modal" style="max-width:520px;">
+  <h2 id="addTtl">許可証・検査証を入れる</h2>
+  <label for="aType">どの許可証？</label><select id="aType" onchange="typeChanged()"></select>
+  <input id="aFree" placeholder="新しい許可証の名前" style="display:none;margin-top:6px;">
+  <label>期限は？</label>
+  <div class="pick"><label><input type="radio" name="aKind" value="許可期限" checked onchange="typeChanged()">期限がある</label><label><input type="radio" name="aKind" value="交付日" onchange="typeChanged()">期限はない</label></div>
+  <label for="aDate" id="aDateL">いつまで有効？</label><input type="date" id="aDate">
+  <div class="note" id="aHint"></div>
+  <div id="aFileBox"><label for="aFile">PDF・写真</label><input type="file" id="aFile" accept="application/pdf,image/*"></div>
+  <label class="ck" id="aGyBox"><input type="checkbox" id="aGy" checked><span>業務管理の「許可証管理」の期限も、同じ日に直す<small style="display:block;color:#64748b;">2回入れなくてすみます</small></span></label>
+  <div class="mBtns"><button class="btn del" id="aDel" style="margin-right:auto;" onclick="delDoc()">削除</button><button class="btn" onclick="closeAdd()">キャンセル</button><button class="btn pri" id="aSave" onclick="saveAdd()">保存</button></div>
+</div></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -186,84 +170,63 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-const DOC_COL = "isoKyokaDocs";     // 許可証の情報
+const DOC_COL = "isoKyokaDocs";     // 許可証の情報(マスタ管理の「📜許可証」と同じ場所)
 const CHUNK_COL = "isoKyokaChunks"; // 中身(分割base64)
-
-const CHUNK_SIZE = 700 * 1024;        // Firestoreの1MB制限より小さく分割
-const MAX_MB = 15;
-
-let docs = [];
-let groupOrder = [];
-db.collection("isoKyokaSettings").doc("groupOrder").onSnapshot(d=>{
-  groupOrder = (d.exists && Array.isArray(d.data().labels)) ? d.data().labels : [];
-  renderDocs();
-}, err=>console.error(err));
+const CHUNK_SIZE = 700 * 1024, MAX_MB = 15;
+let docs = null, permits = null, rowsNow = [], editId = "";
 let toastTimer;
-function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2800); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200); }
 function esc(t){ return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function fmtSize(b){ if(!b) return ""; if(b<1024*1024) return Math.round(b/1024)+"KB"; return (b/1024/1024).toFixed(1)+"MB"; }
-function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
-
-
-db.collection(DOC_COL).onSnapshot(snap=>{
-  docs = snap.docs.map(d=>({id:d.id, ...d.data()}));
-  docs.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  renderDocs(); renderExp();
-}, err=>{ console.error(err); toast("⚠️ 読み込みエラー: "+err.message); });
-
-/* 許可の期限(業務管理の許可証管理 kyokaShoumei を読むだけ) */
-let permits = null;
-db.collection("kyokaShoumei").onSnapshot(s=>{ permits = s.docs.map(d=>({id:d.id, ...d.data()})); renderExp(); }, err=>{ console.error(err); permits = []; renderExp(); });
-const fdj = s => s ? s.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1/$2/$3") : "";
-function renderExp(){
-  const box = document.getElementById("expBox"); if(!box || permits === null) return;
-  const rows = PermitSync.build(permits, docs);
-  if(!rows.length){ box.innerHTML = '<div class="empty">業務管理の「許可証管理」に許可がまだありません</div>'; return; }
-  const order = { ng:0, wa:1, gr:2, ok:3 };
-  rows.sort((a,b)=>(order[PermitSync.state(a)[1]]-order[PermitSync.state(b)[1]]) || ((a.left??99999)-(b.left??99999)));
-  box.innerHTML = rows.map(r=>{ const [t,c] = PermitSync.state(r);
-    return '<div class="ex '+c+'"><div class="top"><div class="nm">📜 '+esc([r.area, r.kind].filter(Boolean).join(" ") || r.label)+
-      '<small>'+(r.num ? '許可番号 '+esc(r.num) : '')+(r.src==="pdf" ? '許可証PDFだけにある許可' : '')+'</small></div>'+
-      '<div class="dt">有効期限<b>'+(r.exp ? esc(fdj(r.exp)) : '—')+'</b><span class="st '+c+'">'+esc(t)+'</span></div>'+
-      (r.pdf ? '<button class="openBtn" onclick="openDoc(\''+r.pdf.id+'\')">📄 許可証</button>' : '')+'</div>'+
-      (r.issue && PermitSync.ISSUE[r.issue] && r.issue !== "nogyomu" ? '<div class="iss">⚠️ '+esc(PermitSync.ISSUE[r.issue])+(r.issue==="oldpdf"||r.issue==="oldexp" ? '<br>（業務管理：'+esc(fdj(r.exp))+'／許可証PDF：'+esc(fdj(r.pdfDate))+'）' : '')+'</div>' : '')+
-      '</div>'; }).join("");
+const fdj = s => s ? String(s).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1/$2/$3") : "";
+function goBack(){
+  try { const u = new URL(document.referrer); if (u.origin === location.origin && !/\/iso-kanri\/(index\.html)?$/.test(u.pathname) && !/\/index\.html$/.test(u.pathname) && history.length > 1) { history.back(); return; } } catch(e){}
+  try { sessionStorage.setItem("isoRestore", "1"); } catch(e){} location.href = "index.html";
 }
-
-function renderDocs(){
-  const box = document.getElementById("docList");
-  if(!docs.length){ box.innerHTML = '<div class="empty">まだ許可証のPDFがありません。<br>マスタ管理アプリの「📜 許可証」から入れてください</div>'; return; }
-  const byLabel = {};
-  docs.forEach(d=>{
-    const k = d.type || "その他";
-    (byLabel[k] = byLabel[k] || []).push(d);
-  });
-  let labels = Object.keys(byLabel).sort((a,b)=>a.localeCompare(b,"ja"));
-  labels.sort((a,b)=>{
-    const ia = groupOrder.indexOf(a), ib = groupOrder.indexOf(b);
-    if(ia<0 && ib<0) return 0;
-    if(ia<0) return 1;
-    if(ib<0) return -1;
-    return ia-ib;
-  });
-  window._kyokaLabels = labels;
-  box.innerHTML = labels.map((y,li)=>`
-    <div class="yearHead" style="display:flex;align-items:center;gap:8px;">
-      <span style="flex:1;">📜 ${esc(y)}</span>
-      <button onclick="moveGroup(${li},-1)" ${li===0?"disabled":""} style="border:none;border-radius:8px;background:#e4e4e7;color:#3f3f46;padding:6px 12px;font-size:14px;font-weight:bold;">▲</button>
-      <button onclick="moveGroup(${li},1)" ${li===labels.length-1?"disabled":""} style="border:none;border-radius:8px;background:#e4e4e7;color:#3f3f46;padding:6px 12px;font-size:14px;font-weight:bold;">▼</button>
-    </div>
-    ${byLabel[y].map(d=>`
-      <div class="card">
-        <div class="info">
-          <div class="ttl">📄 ${esc(d.dateKind||"許可期限")} ${esc(d.date||"")}</div>
-          <div class="sub">${esc(d.fileName||"")} ・ ${fmtSize(d.size)}</div>
-        </div>
-        <button class="openBtn" onclick="openDoc('${d.id}')">開く</button>
-      </div>`).join("")}
-  `).join("");
+db.collection(DOC_COL).onSnapshot(s => { docs = s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))); render(); }, err=>{ console.error(err); toast("読み込みエラー: "+err.message); });
+/* 許可の期限(業務管理の許可証管理 kyokaShoumei)。書くのは、期限の日付(expiryDate)だけ */
+db.collection("kyokaShoumei").onSnapshot(s=>{ permits = s.docs.map(d=>({id:d.id, ...d.data()})); render(); }, err=>{ console.error(err); permits = []; render(); });
+const nameOf = r => [r.area, r.kind].filter(Boolean).join(" ") || r.label;
+function render(){
+  if (!docs || !permits) return;
+  const order = { ng:0, wa:1, ok:2, gr:3 }, st = r => PermitSync.state(r)[1];
+  rowsNow = PermitSync.build(permits, docs).sort((a,b)=>(order[st(a)]-order[st(b)]) || ((a.left??99999)-(b.left??99999)));
+  document.getElementById("expBox").innerHTML = rowsNow.length ? rowsNow.map((r, i) => { const [t,c] = PermitSync.state(r);
+    const fix = r.id && r.pdfDate && (!r.gExp || r.pdfDate > r.gExp) ? '<div class="iss"><span>業務管理の期限が'+(r.gExp ? fdj(r.gExp)+'のまま' : 'からっぽ')+'です</span><button class="btn sm" onclick="fixGyomu('+i+')">業務管理も '+esc(fdj(r.pdfDate))+' に直す</button></div>'
+      : r.issue === "oldpdf" ? '<div class="iss">新しい許可証が、まだ入っていません（入っているのは '+esc(fdj(r.pdfDate))+' まで）</div>' : r.est ? '<div class="iss">'+esc(r.est)+'しています</div>' : '';
+    return '<div class="ex '+c+'"><div class="nm">'+esc(nameOf(r))+(r.num ? '<small>許可番号 '+esc(r.num)+'</small>' : '')+'</div>'+
+      '<div class="dt">'+(r.exp ? '有効期限<b>'+esc(fdj(r.exp))+'</b>' : '')+'<span class="st '+c+'">'+esc(t)+'</span></div>'+
+      (r.pdf ? '<button class="btn pri" onclick="openDoc(\''+r.pdf.id+'\')">見る</button>' : '')+'<button class="btn" onclick="openAdd('+i+')">'+(r.pdf ? '新しいのを入れる' : 'PDFを入れる')+'</button>'+fix+'</div>'; }).join("") : '<div class="sNone">まだありません</div>';
+  const g = {}; docs.forEach(d => (g[d.type || "その他"] = g[d.type || "その他"] || []).push(d));
+  document.getElementById("docList").innerHTML = Object.keys(g).sort((a,b)=>a.localeCompare(b,"ja")).map(k => '<p class="sSub">'+esc(k)+'</p>'+g[k].map(d => '<div class="old"><span>'+(d.dateKind === "交付日" ? "交付日 " : "期限 ")+esc(fdj(d.date))+'<br><small style="color:#64748b;">'+esc(d.fileName||"")+'</small></span><button class="btn sm" onclick="openDoc(\''+d.id+'\')">見る</button><button class="btn sm" onclick="openEdit(\''+d.id+'\')">✏️ 直す</button></div>').join("")).join("") || '<div class="sNone">まだありません</div>';
+  if (location.hash === "#add=hakari"){ try { history.replaceState(null, "", location.pathname); } catch(e){} const i = rowsNow.findIndex(PermitSync.isHakari); openAdd(i >= 0 ? i : "hakari"); }
 }
-
+function fillTypes(sel){
+  document.getElementById("aType").innerHTML = '<option value="">選んでください</option>'+rowsNow.map((r, i) => '<option value="'+i+'">'+esc(r.group && !r.id ? r.group : nameOf(r)+(r.num ? "（"+r.num+"）" : ""))+'</option>').join("")+'<option value="free">＋ ここにない許可証</option>';
+  document.getElementById("aType").value = sel;
+}
+const rowSel = () => { const v = document.getElementById("aType").value; return v === "" || v === "free" ? null : rowsNow[Number(v)]; };
+function typeChanged(){
+  const v = document.getElementById("aType").value, r = rowSel(), lim = document.querySelector('input[name=aKind]:checked').value === "許可期限";
+  document.getElementById("aFree").style.display = v === "free" ? "block" : "none";
+  document.getElementById("aDateL").textContent = lim ? "いつまで有効？" : "許可証の日付（交付日）";
+  document.getElementById("aHint").textContent = lim && ((r && PermitSync.isHakari(r)) || /はかり/.test(document.getElementById("aFree").value)) ? "大型はかりは、検査した日から2年後の日付です。" : "";
+  document.getElementById("aGyBox").style.display = r && r.id && lim ? "" : "none";
+}
+function openAdd(i){
+  editId = ""; document.getElementById("addTtl").textContent = "許可証・検査証を入れる"; fillTypes(typeof i === "number" ? String(i) : i === "hakari" ? "free" : "");
+  document.getElementById("aFree").value = i === "hakari" ? "大型はかり検査" : ""; document.getElementById("aDate").value = ""; document.getElementById("aFile").value = "";
+  document.querySelector('input[name=aKind][value="許可期限"]').checked = true; document.getElementById("aGy").checked = true;
+  document.getElementById("aFileBox").style.display = ""; document.getElementById("aDel").style.display = "none";
+  typeChanged(); document.getElementById("addBg").classList.add("show");
+}
+function openEdit(id){
+  const d = docs.find(x => x.id === id); if (!d) return; editId = id; document.getElementById("addTtl").textContent = "名前と日付を直す";
+  const i = rowsNow.findIndex(r => r.group === d.type); fillTypes(i >= 0 ? String(i) : "free"); document.getElementById("aFree").value = i >= 0 ? "" : d.type || "";
+  document.querySelector('input[name=aKind][value="'+(d.dateKind === "交付日" ? "交付日" : "許可期限")+'"]').checked = true; document.getElementById("aDate").value = d.date || "";
+  document.getElementById("aFileBox").style.display = "none"; document.getElementById("aDel").style.display = ""; document.getElementById("aGy").checked = false;
+  typeChanged(); document.getElementById("addBg").classList.add("show");
+}
+function closeAdd(){ document.getElementById("addBg").classList.remove("show"); }
 function blobToBase64(blob){
   return new Promise((resolve, reject)=>{
     const r = new FileReader();
@@ -272,18 +235,35 @@ function blobToBase64(blob){
     r.readAsDataURL(blob);
   });
 }
-
-
-
-window.moveGroup = async function(i, dir){
-  const labels = (window._kyokaLabels||[]).slice();
-  const j = i + dir;
-  if(j < 0 || j >= labels.length) return;
-  const t = labels[i]; labels[i] = labels[j]; labels[j] = t;
-  try{
-    await db.collection("isoKyokaSettings").doc("groupOrder").set({ labels });
-  }catch(e){ toast("❌ 並べ替えを保存できませんでした: "+e.message); }
-};
+async function saveAdd(){
+  const v = document.getElementById("aType").value, r = rowSel(), type = v === "free" ? document.getElementById("aFree").value.trim() : r ? (r.group || r.label) : "";
+  const date = document.getElementById("aDate").value, dateKind = document.querySelector('input[name=aKind]:checked').value, f = document.getElementById("aFile").files[0];
+  if (!type) { toast("どの許可証か選んでください"); return; }
+  if (!date) { toast("日付を入れてください"); return; }
+  if (!editId && !f) { toast("PDFか写真を選んでください"); return; }
+  if (f && f.size > MAX_MB*1024*1024) { toast("ファイルが大きすぎます（"+MAX_MB+"MBまで）"); return; }
+  const gy = r && r.id && dateKind === "許可期限" && document.getElementById("aGy").checked && r.gExp !== date;
+  const btn = document.getElementById("aSave"); btn.disabled = true;
+  try {
+    if (editId) await db.collection(DOC_COL).doc(editId).update({ type, date, dateKind });
+    else {
+      const b = await blobToBase64(f), ref = db.collection(DOC_COL).doc(); let n = 0;
+      for (let i = 0; i < b.length; i += CHUNK_SIZE, n++) { btn.textContent = "入れています…"; await db.collection(CHUNK_COL).doc(ref.id+"_"+n).set({ fileId:ref.id, idx:n, data:b.slice(i, i+CHUNK_SIZE) }); }
+      await ref.set({ type, date, dateKind, fileName:f.name, fileType:f.type || "application/pdf", size:f.size, chunkCount:n, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    }
+    let m = "保存しました"; if (gy) { try { await db.collection("kyokaShoumei").doc(r.id).update({ expiryDate: date }); m += "（業務管理の期限も直しました）"; } catch(e){ m += "（業務管理の期限は直せませんでした）"; } }
+    closeAdd(); toast(m);
+  } catch(e){ toast("保存できませんでした: "+e.message); }
+  btn.disabled = false; btn.textContent = "保存";
+}
+async function fixGyomu(i){
+  const r = rowsNow[i]; if (!r || !confirm("業務管理の「"+nameOf(r)+"」の期限を "+fdj(r.pdfDate)+" に直します。よろしいですか？")) return;
+  try { await db.collection("kyokaShoumei").doc(r.id).update({ expiryDate: r.pdfDate }); toast("業務管理の期限を直しました"); } catch(e){ toast("直せませんでした: "+e.message); }
+}
+async function delDoc(){
+  const d = docs.find(x => x.id === editId); if (!d || !confirm("「"+(d.type||"")+" "+fdj(d.date)+"」の許可証を消しますか？")) return;
+  try { const s = await db.collection(CHUNK_COL).where("fileId","==",d.id).get(), b = db.batch(); s.docs.forEach(x => b.delete(x.ref)); b.delete(db.collection(DOC_COL).doc(d.id)); await b.commit(); closeAdd(); toast("消しました"); } catch(e){ toast("消せませんでした: "+e.message); }
+}
 window.openDoc = async function(id){
   const d = docs.find(x=>x.id===id);
   if(!d) return;
@@ -300,9 +280,6 @@ window.openDoc = async function(id){
     if(w) w.location.href = url; else window.open(url,"_blank");
   }catch(e){ if(w) w.close(); toast("❌ 開けませんでした: "+e.message); }
 };
-
-
 </script>
-<script src="help-toggle.js"></script>
 </body>
 </html>

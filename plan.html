@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-10</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-11</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -295,6 +295,7 @@
 <script src="ems-docs.js"></script>
 <script src="report-sheet.js"></script>
 <script src="contract-stats.js"></script>
+<script src="permit-sync.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -801,7 +802,7 @@ const PLAN_UI = {
   objectives:["会社の環境の目標と、そのためにやることの一覧です。年に1回、見直します","","いまの一覧"],
   trainPlan:["1年間に、だれに・何を・いつ教えるかの計画です","教育を書く",""],
   changes:["新しい設備・人・場所・法律など、何かが変わるときに書きます","変わることを書く","これまでの記録"],
-  vendors:["処分や運搬をお願いしている会社の一覧です。年に1回、確かめます","","いまの一覧"],
+  vendors:["処分や運搬をお願いしている会社が、ちゃんとしているか確かめる所です","","いまの一覧"],
   routes:["品目ごとに、どこへ運んで、最後にどこで処分するかの一覧です","行先を書く","いまの一覧"],
   comms:["苦情・問い合わせ・提案があったら、ここに1件書きます","苦情・問い合わせを書く","これまでの記録"],
   nearMiss:["「あぶなかった！」と思ったら、ここに1件書きます","ヒヤリハットを書く","これまでの記録"],
@@ -811,7 +812,7 @@ const PLAN_UI = {
   minutes:["会議をしたら、ここに1件書きます","議事録を書く","これまでの記録"],
   distrib:["新しい書類を配ったり貼ったりしたら、ここに1件書きます","配った記録を書く","これまでの記録"],
   monitoring:["何を・いつ・どうやって測るかの一覧です","測るものを書く","いまの一覧"],
-  calib:["はかりや騒音計などの、点検・検査の一覧です","測定機器を書く","いまの一覧"],
+  calib:["はかりなど、測る道具の検査です。検査証は「許可一覧」にまとめています","測定機器を書く","ほかの測定機器"],
   auditPlan:["内部監査を、いつ・だれが・どこをするかの計画です","監査の計画を書く","これまでの計画"],
   auditCheck:["内部監査の日に、確かめた結果を書きます","監査の結果を書く","これまでの記録"],
   auditSurvey:["内部監査のアンケートの答えです。1人分が1件です","1人分の答えを書く","これまでの答え"],
@@ -827,7 +828,7 @@ window.addEventListener("hashchange", () => { const k = location.hash.slice(1); 
 function goBack(){
   if (planFromMenu && cur !== "menu") { setTab("menu"); return; }
   let r = ""; try { const u = new URL(document.referrer); if (u.origin === location.origin && /\.html$/.test(u.pathname) && !/\/(index|plan)\.html$/.test(u.pathname)) r = u.href; } catch(e){}   // 内部監査のまとめなど、ほかの画面から来たときはそこへ戻る
-  if (r) { location.href = r; return; }
+  if (r) { if (history.length > 1) history.back(); else location.href = r; return; }
   try { sessionStorage.setItem("isoRestore", "1"); } catch(e){}
   location.href = "index.html";
 }
@@ -853,30 +854,62 @@ function reviewTop(){   // マネジメントレビューの資料を1年分の�
   return '<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
     sBig("📊 社長への報告資料を作る", "openMr()")+'<p class="sTip" style="margin-top:8px;">1年分の記録を、自動で集めて作ります</p>';
 }
-function vendorCards(){
-  let h = "";
-  { const reg = regOf("vendors");
-    const a26 = EMS.docs.find(d => d.id === "A-26"), a26f = EMS.filesOf("A-26")[0], fyS = ycFy()+"-08-01", a26ok = a26f && String(a26f.date || "") >= fyS;
-    if (a26Rv === null){ a26Rv = []; db.collection(EMS.REVIEWS).where("code", "==", "A-26").get().then(s => { a26Rv = s.docs.map(d => d.data()); render(); }).catch(() => {}); }
-    const a26by = a26f ? ((a26Rv || []).filter(v => v.date === a26f.date).sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0))[0] || {}).by || a26f.author || "" : "";
-    h += '<div class="card" style="border-left:4px solid '+(a26ok ? '#16a34a' : '#d97706')+';"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);">📄 委託契約状況集計表（EMS-A-26）　年1回・8月</b>'+
-      (a26f ? '<button class="btn sm" onclick="EMS.view(\''+a26f.id+'\')">最新の集計表を見る（'+esc(fdj(a26f.date))+'）</button>' : '')+
-      '<button class="btn pri sm" onclick="openA26()">今年の集計表を作る</button></div>'+
-      (a26ok ? '<div style="margin-top:4px;font-size:13px;color:#166534;font-weight:700;">✔ EMS-A-26 保存済み：確認日 '+esc(String(a26f.date).replace(/-/g, "/"))+'・確認者 '+esc(a26by || "-")+'</div>' : '<div style="margin-top:4px;font-size:13px;color:#b45309;font-weight:700;">'+ycFy()+'年度の集計表は まだです</div>')+
-      '<div class="note" style="margin:4px 0 0;">下の契約件数(共通マスタ管理)と、取引先チェック表(A-18)のランクをまとめた年1回の記録です。環境マニュアル 8.1(外部委託の管理)・6.1.5(取引先チェック、毎年8月)・9.1.1(監視・測定)と、廃棄物処理法の委託基準(書面での契約・5年保存)の確認に使います。'+(a26 ? '' : '<br>はじめて作ると、EMS文書管理に「EMS-A-26 委託契約状況集計表」が自動で登録されます。')+'</div></div>';
-    h += '<div class="card" style="border-left:4px solid var(--navy);"><b style="color:var(--navy);">📑 契約件数(共通マスタ管理と連動)</b><div id="cstats" style="margin-top:8px;">'+(cstats ? ContractStats.html(cstats, { tableClass:"cs" }) : '<div class="note">読み込み中…</div>')+'</div></div>';
-    if (!cstats && !cstatsLoading){ cstatsLoading = true; ContractStats.load().then(st => { cstats = st; render(); }).catch(e => { const el = document.getElementById("cstats"); if (el) el.textContent = "読み込めませんでした: "+e.message; }); }
-  }
-  return h;
+/* 版 12/10-11 外部委託先：何のために・何を見て・どうするかを書き、1社ずつ「確かめた」を押す形 */
+function vendorWhy(){
+  return '<div class="card" style="background:#eff6ff;border-color:#bfdbfe;font-size:15px;line-height:1.8;"><b style="color:var(--navy);">なぜ毎年見直すの？</b><br>処分や運搬を頼んだ会社が、許可切れや不法投棄をすると、<b>頼んだ側も責任を問われることがある</b>からです。去年は大丈夫でも変わることがあるので、年に1回（8月）確かめます。<br>'+
+    '<b style="color:var(--navy);">見るのは3つ</b><br>① 処分や運搬の<b>許可が切れていないか</b><br>② 事故や法律違反の<b>ニュースがないか</b>（ホームページや会社の名前の検索で）<br>③ 認証・環境方針・CO₂の目標などの<b>点数が、去年と変わっていないか</b></div>';
 }
+const vDone = r => ycOf({ rows:[r] }, ycFy());
+function vendorTop(list){
+  const L = list.filter(r => !r.draft), left = L.filter(r => !vDone(r)), sv = Object.values(shSaved).find(v => v.reg === "vendors" && v.year === ycFy());
+  if (!L.length) return "";
+  return left.length ? sBig("📋 1社ずつ確かめる（あと"+left.length+"社）", "vendorNext()")+'<p class="sState">'+L.length+'社のうち '+(L.length - left.length)+'社 確かめました</p>'
+    : !sv ? sBig("📄 今年の記録を残す（PDF）", "openSheet()")+'<p class="sState ok">✔ '+L.length+'社ぜんぶ確かめました。最後に、記録を残してください</p>'
+    : '<div class="card" style="border-left:6px solid #16a34a;background:#f0fdf4;"><b style="font-size:17px;color:#166534;">✔ 今年の見直しは終わっています</b><div style="font-size:14px;margin-top:2px;">'+esc(fdj(sv.date))+'　確かめた人：'+esc(sv.by || "")+'<br>次は <b>'+(ycFy()+1)+'年8月</b> です。それまでは、何もしなくて大丈夫です</div></div>';
+}
+function vendorNext(){ const d = [...document.querySelectorAll("#body details[data-v]")].find(x => x.dataset.v === "0"); if (d){ d.open = true; d.scrollIntoView({ behavior:"smooth", block:"center" }); } }
+async function vendorOk(id){
+  ycYear = ycFy(); try { await ycWrite([{ rows:[rows.find(r => r.id === id)] }], "OK"); const d = document.querySelector('#body details[data-k="r'+id+'"]'); if (d) d.open = false; render(); toast("確かめました"); setTimeout(vendorNext, 60); } catch(e){ toast("保存できませんでした: "+e.message); }
+}
+function vendorRow(reg, r){
+  const c = vDone(r), vc = vendorCheck(r), t = today(), fd1 = s => esc(String(s).replace(/-/g, "/")), ln = (k, v, ng) => '<dt>'+k+'</dt><dd'+(ng ? ' style="color:#b91c1c;font-weight:700;"' : '')+'>'+v+'</dd>';
+  return '<details data-k="r'+r.id+'" data-v="'+(c || r.draft ? 1 : 0)+'" class="card cardC"><summary class="top"><div class="ttl"><span class="tag '+(c ? "ok" : "sig")+'">'+(r.draft ? "下書き" : c ? "✓ 確かめた" : "今年はまだ")+'</span>'+esc(r.name)+(vc.done ? '<small class="sRow">'+vc.rank+'ランク（'+vc.total+'点）：'+({ A:"このまま続ける", B:"よくしてもらうようお願いする", C:"取引を続けるか考える" })[vc.rank]+'</small>' : '<small class="sRow">まだ点数がついていません</small>')+'</div></summary><dl>'+
+    ln("① 許可の期限", r.permitExp ? fd1(r.permitExp)+(r.permitExp < t ? "（切れています）" : "") : "まだ入っていません", r.permitExp && r.permitExp < t)+(r.contractExp ? ln("契約の期限", fd1(r.contractExp), r.contractExp < t) : "")+
+    ln("② 事故・違反", r.vcAccident === "" || r.vcAccident == null ? "まだ" : esc(r.vcAccident)+" 点／2点")+ln("③ ほかの点数", [["vcCert","認証"],["vcPolicy","環境方針"],["vcCo2","CO₂目標"],["vcLaw","法律を守る"]].map(([k, n]) => n+" "+(r[k] === "" || r[k] == null ? "－" : esc(r[k]))).join("・")+"（1つ2点まで）")+
+    (r.followup ? ln("したこと", esc(r.followup)) : vc.done && vc.rank !== "A" ? ln("したこと", "まだ書いていません。お願いしたことや、続ける理由を書いてください", true) : "")+(r.evalDate ? ln("前に点数をつけた日", fd1(r.evalDate)) : "")+(r.memo ? ln("メモ", esc(r.memo)) : "")+'</dl>'+
+    '<div class="rowActs"><button class="btn" onclick="openEdit(\''+r.id+'\')">✏️ 変わったところを直す</button>'+(c || r.draft ? '<span class="note" style="margin:0;">'+(c ? fd1(c.d || "")+' に確かめました' : '')+'</span>' : '<button class="btn pri" onclick="vendorOk(\''+r.id+'\')">✓ 確かめた（これでよい）</button>')+'<span class="sp"></span><button class="btn sm del" onclick="delRow(\''+r.id+'\')">削除</button></div></details>';
+}
+/* 契約の数：ふだんは最後に数えた記録だけを読む(契約を全部読むのは、ボタンを押したときだけ) */
+let cHist = null;
+function contractHtml(){
+  if (cHist === null){ cHist = []; db.collection("isoContractStats").get().then(s => { cHist = s.docs.map(d => d.data()).sort((a, b) => String(b.date||"").localeCompare(String(a.date||"")) || (b.createdMs||0) - (a.createdMs||0)); render(); }).catch(() => {}); }
+  const x = cstats ? { companies:cstats.companies, contracts:cstats.contracts } : cHist[0], f = EMS.filesOf("A-26")[0], fr = f && cHist.filter(y => String(y.date) <= String(f.date))[0];
+  const df = (a, b) => b == null || a === b ? "" : '<small style="font-size:14px;color:#1d4ed8;">（'+(a > b ? "+" : "")+(a - b)+'）</small>';
+  return '<div class="card"><div style="display:flex;gap:26px;flex-wrap:wrap;font-size:14px;">'+(x ? '<div>契約している会社<b style="display:block;font-size:26px;">'+x.companies+'社'+df(x.companies, fr && fr.companies)+'</b></div><div>契約の数<b style="display:block;font-size:26px;">'+x.contracts+'件'+df(x.contracts, fr && fr.contracts)+'</b></div>' : '<div>まだ数えていません</div>')+'</div>'+
+    '<div class="note" style="font-size:13.5px;">'+(cstats ? "いま数えた数です。" : x ? fdj(x.date)+" に数えた数です。" : "")+'マスタ管理の「契約」を数えています。契約を足したり直したりしたら、ここで数え直せます。<br>'+(f ? '集計表：<b>'+esc(fdj(f.date))+'</b> に作りました'+(A26_OK() ? '（今年の分はあります）' : '<b style="color:#b45309;">（今年の分がまだです）</b>') : '<b style="color:#b45309;">集計表はまだありません</b>')+'</div>'+
+    '<div class="sBtns" style="margin:10px 0 0;"><button class="btn" onclick="countContracts(this)">🔄 いまの数に更新</button><button class="btn pri" onclick="openA26()">📄 いまの数で集計表を作り直す</button>'+(f ? '<button class="btn" onclick="EMS.view(\''+f.id+'\')">前の集計表を見る</button>' : '')+'</div>'+
+    (cstats ? '<details data-k="cst" style="margin-top:10px;"><summary style="cursor:pointer;color:var(--navy);font-weight:700;font-size:14px;">品目・処分先ごとの数を見る</summary><div style="margin-top:8px;">'+ContractStats.html(cstats, { tableClass:"cs" })+'</div></details>' : '')+'</div>';
+}
+async function countContracts(b){ b.disabled = true; b.textContent = "数えています…"; try { cstats = await ContractStats.load(); toast("いまの数に更新しました"); } catch(e){ toast("読み込めませんでした: "+e.message); } render(); }
 const A26_OK = () => { const f = EMS.filesOf("A-26")[0]; return f && String(f.date || "") >= ycFy()+"-08-01"; };
+/* 大型はかり(台貫)の検査：許可一覧と同じもの(業務管理の期限＋検査証PDF)を出す。この画面を開いたときに1回だけ読む */
+let hkRows = null;
+function hakariHtml(){
+  if (hkRows === null){ hkRows = []; hkRows.loading = true; PermitSync.load(db).then(x => { hkRows = x.rows.filter(PermitSync.isHakari); render(); }).catch(e => { console.error(e); hkRows = []; render(); }); }
+  return (hkRows.length ? hkRows.map(r => { const [t, c] = PermitSync.state(r), col = { ok:"#16a34a", wa:"#f59e0b", ng:"#dc2626", gr:"#94a3b8" }[c];
+    return '<div class="card" style="border-left:6px solid '+col+';display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><div style="flex:1;min-width:190px;"><b style="font-size:17px;">⚖️ 大型はかり（台貫）の検査</b><div class="note" style="margin:2px 0 0;">2年に1回　'+esc([r.area, r.kind].filter(Boolean).join(" ") || r.label)+(r.est ? '<br>'+esc(r.est)+'しています' : '')+'</div></div>'+
+      '<div style="text-align:right;">'+(r.exp ? '<small>いつまで</small><b style="display:block;font-size:20px;">'+esc(fdj(r.exp))+'</b>' : '')+'<span class="tag '+(c === "ok" ? "ok" : c === "gr" ? "gray" : "sig")+'">'+esc(r.exp ? t : "期限の日がまだ入っていません")+'</span></div></div>'; }).join("")
+    : '<div class="sNone">'+(hkRows.loading ? "確認中…" : "大型はかりの検査証が、まだ入っていません")+'</div>')+
+    '<div style="height:10px;"></div>'+sBig("📤 新しい検査証（PDF）を入れる", "location.href='kyoka.html#add=hakari'")+'<div class="sBtns" style="margin-top:10px;"><button class="btn" onclick="location.href=\'kyoka.html\'">📜 許可一覧を開く（検査証を見る）</button></div>';
+}
 /* 使い方(1か所にまとめる) */
 function planHelp(reg){
-  const k = reg.key, rep = RepSheet.has(k), li = reg.yearCheck ? ["「今年の点検をする」を押すと、表が開きます","1件ずつ見て、右はしの「今年の点検」をつけます。文字もその場で直せます","終わったら、表の上のボタンで保存・PDFにします"]
+  const k = reg.key, rep = RepSheet.has(k), li = k === "vendors" ? ["会社の名前を押して、①許可 ②事故や違反 ③点数 を確かめます","変わっていたら「変わったところを直す」、変わっていなければ「✓ 確かめた」を押します","全部の会社が終わったら「今年の記録を残す」で、PDFにします","点数の合計で、A（8〜10点）はこのまま、B（5〜7点）はよくしてもらうようお願い、C（0〜4点）は取引を続けるか考えます。したことを「対応」に書きます"] : reg.yearCheck ? ["「今年の点検をする」を押すと、表が開きます","1件ずつ見て、右はしの「今年の点検」をつけます。文字もその場で直せます","終わったら、表の上のボタンで保存・PDFにします"]
     : k === "vehRepair" ? ["直したら、点検ラクラクの「不具合報告一覧」で「対応済」を押します。ここでは直しません","月に1回「月のまとめをPDFにして保存」を押します","印刷して整備の担当者に見せ、確認者の欄にサインをもらいます"]
     : k === "review" ? ["年度を選んで「社長への報告資料を作る」を押します","社長に報告して、話し合います","「結果を書く」から、社長の指示や決まったことを書きます"]
     : k === "emergency" ? ["「訓練・テストを記録する」を押すと、チェック式の画面が開きます","参加した人と、できたかどうかを○×でつけます","新しい記録は「安全災害対策」の教育訓練に入ります。下の一覧は、前に入れた記録です"]
     : k === "extAudit" ? ["「編集」で、会社がした対策と、対応した日を入れます","「📷 写真」で、直したあとの写真を残せます","「一覧を印刷」「PDFで見る」で、審査のときに見せられます"]
+    : k === "calib" ? ["大型はかりは2年に1回検査します。検査が終わったら「新しい検査証を入れる」を押して、PDFと次の期限を入れます","期限の120日前になると、ISO管理の最初の画面「やること」に出ます","騒音計など、ほかの道具は下の「＋ 1件足す」で書きます"]
     : k === "trainPlan" ? ["教育をしたら「記録する」を押して、記録を入れます","記録が入ると、自動で ✅ になります","月や中身を直すときは ✏️ を押します。「随時」は、新しい人が入ったときなど、必要なときにやります"]
     : ["上の大きいボタンを押して書きます","書いたものは、下の一覧に並びます。押すと、見る・直す"+(rep ? "・印刷・PDF" : "")+"ができます", rep ? "紙に手で書いたときは「紙で書く・書類」を開いて、写真やスキャンを入れます" : linkedDocs(k).length ? "会社の書類にするときは「印刷・PDF・書類」を開きます" : "いらないものは、開いて「削除」を押します"];
   return '<ol class="sOl">'+li.map(x => '<li>'+x+'</li>').join("")+'</ol><p class="sSub">くわしい説明（ISO14001 '+esc(reg.clause)+'）</p><div class="sTxt">'+esc(reg.help || "")+'</div>';
@@ -909,13 +942,18 @@ function render(){
     if (!window._tkSynced) { window._tkSynced = true; setTimeout(tkSync, 0); }
     put(h+vehMonthCard(list)+'<div class="sHd"><h2>不具合の一覧</h2><a class="btn sm" href="'+(window.TenkenStats ? TenkenStats.URL : "#")+'report-list.html" target="_blank" rel="noopener">点検ラクラクで直す ↗</a></div>'+(list.length ? cardsHtml(reg, list) : '<div class="sNone">不具合の報告はありません</div>')+paper+help); return;
   }
+  if (k === "vendors"){
+    const fin = /今年の見直しは終わっています/.test(vendorTop(list));
+    put(h+vendorTop(list)+(fin ? sFold("why", "💡 なぜ見直すの？ 何を見るの？", vendorWhy()) : vendorWhy())+'<div class="sHd"><h2>頼んでいる会社<small>'+list.length+'社</small></h2><button class="btn sm" onclick="openEdit()">＋ 会社を足す</button></div><p class="sTip">押すと、確かめることが出ます</p>'+
+      (list.length ? list.map(r => vendorRow(reg, r)).join("") : '<div class="sNone">まだありません</div>')+'<div class="sHd"><h2>契約の数</h2></div>'+contractHtml()+
+      sFold("paper", "🖨️ 印刷・PDF・書類", '<p class="sSub">全部の会社を1つの表で見る・直す</p><div class="sBtns"><button class="btn" onclick="openSheet()">📋 表で開く</button></div>'+planPaper(reg, list), '<small>EMS-A-18・EMS-A-26</small>')+help); return;
+  }
   if (k === "comms") { h += '<div id="phoneCand"></div>'; setTimeout(phoneCand, 0); }
-  h += reg.yearCheck ? yearTop(reg) : k === "review" ? reviewTop() : k === "emergency" ? sBig("＋ "+ui[1], "location.href='index.html#sec=ttest'") : sBig("＋ "+ui[1], "openEdit()");
+  h += reg.yearCheck ? yearTop(reg) : k === "review" ? reviewTop() : k === "calib" ? hakariHtml() : k === "emergency" ? sBig("＋ "+ui[1], "location.href='index.html#sec=ttest'") : sBig("＋ "+ui[1], "openEdit()");
   if (k === "objectives"){ const c = custStepsCard(); if (c) h += /全部終わりました/.test(c) ? sFold("cust", "✅ 顧客対応の計画を変えたあとの作業（全部終わりました）", c) : c; }
-  if (k === "vendors") h += sFold("a26", "📄 年1回の集計表・契約の数", vendorCards(), A26_OK() ? '<span class="tag ok">今年は作りました</span>' : '<span class="tag sig">今年の集計表がまだ</span>');
   if (k === "roles" && !list.length) h += '<div class="card" style="border:2px dashed #93c5fd;background:#eff6ff;"><b>📘 環境マニュアルの「責任と権限」の表から、自動で入れられます</b><div style="margin-top:8px;"><button class="btn pri" onclick="addRolesFromManual()">環境マニュアルから入れる</button></div></div>';
   const noPdf = RepSheet.has(k) ? list.filter(r => !r.draft && !r.fromDoc && !isDoneRow(r) && !(r.pdfs || []).length).length : 0, dr = list.filter(r => r.draft).length;
-  h += '<div class="sHd"><h2>'+esc(ui[2])+(list.length ? '<small>'+list.length+'件</small>' : '')+'</h2>'+(reg.yearCheck || k === "review" ? '<button class="btn sm" onclick="openEdit()">＋ '+(k === "review" ? "結果を書く" : "1件足す")+'</button>' : '')+'</div>'+
+  h += '<div class="sHd"><h2>'+esc(ui[2])+(list.length ? '<small>'+list.length+'件</small>' : '')+'</h2>'+(reg.yearCheck || k === "review" || k === "calib" ? '<button class="btn sm" onclick="openEdit()">＋ '+(k === "review" ? "結果を書く" : "1件足す")+'</button>' : '')+'</div>'+
     (list.length ? '<p class="sTip">押すと、中身が開きます'+(noPdf ? '。<b>PDFでまだ残していないもの '+noPdf+'件</b>' : '')+(dr ? '。下書き '+dr+'件' : '')+'</p>'+cardsHtml(reg, list) : '<div class="sNone">まだありません</div>');
   put(h+paper+help);
 }

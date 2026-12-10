@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新入社員研修 | ISO管理</title>
-<link rel="stylesheet" href="biz.css">
+<link rel="stylesheet" href="biz.css?v=1211">
 <style>
   .sec { font-size:17px; font-weight:800; color:var(--navy); margin:18px 2px 8px; border-bottom:2px solid var(--navy); padding-bottom:4px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .sec .btn:first-of-type { margin-left:auto; }
@@ -48,26 +48,21 @@
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🔰 新入社員研修<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1>
-  <div class="sub">入った人に、いつ・何を・どう教えるかの研修プログラムと、だれが何を受けたかの記録（教育訓練の記録にも自動で入ります）</div></div>
+  <button class="back" onclick="goBack()">← もどる</button>
+  <div><h1>新しい人が入った<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-1</span></h1></div>
 </header>
 <div class="wrap">
-  <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）<span class="cl">ISO 7.2 力量・7.3 自覚</span></summary>
-    <div style="margin-top:6px;line-height:1.8;">
-    <b>■ ① 研修プログラム</b>：<b>環境マニュアル（EMS-A-01）に書いてあることだけ</b>で作ってあります（7.3「新入社員教育（配属時）：環境方針・業務に関する環境側面・基本的な環境手順」が中心）。入社日・1週目・1か月以内に分けて、順番・時間・中身・確認の質問をまとめています。<br>
-    <b>■ 📘 環境マニュアル</b>：各研修の黄色いボタンで、環境マニュアルのその節がその場で開きます（関係するところが黄色）。「📄 原本を開く」でEMS文書管理に入れた原本も開けます。マニュアルを改訂したときは、写し（manual-text.js）も作り直します。<br>
-    <b>■ 研修テキストの印刷</b>：「🖨️ 研修テキスト」で、全部の中身と確認の質問（答えを書く欄つき）をA4で印刷できます。新入社員に渡して、確認の質問に答えてもらいます。<br>
-    <b>■ ② 記録</b>：「＋ 新しく入った人を記録」で名前と日付を入れ、終わった研修にチェックして保存。教育訓練の記録にも自動で1件入ります。「🖨️ 記録表」でサイン欄つきの控えを印刷できます。<br>
-    <b>■ 直すとき</b>：各研修の「編集」で中身・時間・確認の質問・教材（PDFや写真）を直せます。▲▼で順番も変えられます。<br>
-    <b>■ なぜ必要？</b>：ISO14001では、働く人みんなが「環境方針」「自分の仕事が環境にどう関わるか」「守らないとどうなるか」を知っていること（7.3）と、仕事に必要な力をつけること（7.2）が求められます。</div>
-  </details>
-
-  <div class="sec">① 研修プログラム <button class="btn sm" style="background:#fef3c7;border-color:#f59e0b;color:#92400e;" onclick="ManualText.open(db,['7.3'])">📘 環境マニュアルを開く</button><button class="btn sm" onclick="printText()">🖨️ 研修テキスト</button><button class="btn sm" onclick="openItem(-1)">＋ 研修を足す</button></div>
-  <div id="items"><div class="empty">読み込み中…</div></div>
-
-  <div class="sec">② 新入社員ごとの記録 <button class="btn pri" onclick="openRec('')">＋ 新しく入った人を記録</button></div>
-  <div id="recs"><div class="empty">読み込み中…</div></div>
+  <p class="sLead">新しい人が入ったら、①から順番にやれば終わりです</p>
+  <div class="sStep"><i>1</i><div><h3>名前を書く</h3><p>名前と入社日を入れます</p><button class="btn pri" onclick="openRec('')">＋ 新しく入った人を書く</button></div></div>
+  <div class="sStep"><i>2</i><div><h3>資料を渡す</h3><p>会社のしおり・車両の愛称・安全のきまりなどが、1つのPDFになります。印刷して渡します</p><button class="btn pri" onclick="location.href='show.html?kit=newhire'">📄 渡す資料を開く・印刷</button> <button class="btn" onclick="location.href='kit.html#newhire'">入れる資料を選ぶ</button></div></div>
+  <div class="sStep"><i>3</i><div><h3>研修をする</h3><p>研修テキストを印刷して、一緒に読みます。最後の「❓」に答えてもらいます</p><button class="btn pri" onclick="printText()">🖨️ 研修テキストを印刷</button></div></div>
+  <div class="sStep"><i>4</i><div><h3>終わった研修に ✓ をつける</h3><p>下の名前を押して、終わったものに ✓ をつけて保存します。教育訓練の記録にも自動で入ります</p></div></div>
+  <div class="sHd"><h2>入った人</h2></div>
+  <div id="recs"><div class="sNone">読み込み中…</div></div>
+  <details class="sFold" style="margin-top:28px;"><summary>📖 研修の中身を見る・直す</summary><div class="sIn">
+    <div class="sBtns"><button class="btn" onclick="openItem(-1)">＋ 研修を足す</button><button class="btn" onclick="ManualText.open(db,['7.3'])">📘 環境マニュアルを開く</button></div>
+    <div id="items"><div class="empty">読み込み中…</div></div></div></details>
+  <details class="sFold"><summary>❓ 使い方</summary><div class="sIn"><div class="sTxt">研修は、環境マニュアル（EMS-A-01）の7.3「新入社員教育（配属時）」に書いてあることで作ってあります。入社日・1週目・1か月以内に分かれています。<br>終わったら「🖨️ 記録表」を印刷して、本人と教えた人がサインします。審査のときは、この記録を見せます（ISO14001 7.2 力量・7.3 自覚）。<br>研修の中身や教材（PDF・写真）は「研修の中身を見る・直す」で直せます。</div></div></details>
 </div>
 
 <!-- 研修の編集 -->
@@ -166,6 +161,10 @@ const PROGRAM = [
 /* 前の版(第3版)の研修から引き継ぐもの：名前が変わったものは、記録のチェックが消えないよう同じIDを使う */
 const V3_MAP = { "環境方針とISO（自覚教育）":"環境方針", "会社の紹介と1日の流れ":"会社のISOのしくみと、だれに相談するか", "緊急のときの動き方（油漏れ・火災・けが）":"緊急事態のときの動き方" };
 const V3_NAMES = ["会社の紹介と1日の流れ","安全の基本ルール","構内を一緒に歩く（社内図）","環境方針とISO（自覚教育）","車両の愛称と車両番号","品物の呼び方と分別・置場のルール","緊急のときの動き方（油漏れ・火災・けが）","ヒヤリハットの出し方","運転する人：アルコールチェック・日常点検・安全運転","運転する人：収集運搬の決まり","作業する人：フォークリフト・重機・クレーン"];
+function goBack(){
+  try { const u = new URL(document.referrer); if (u.origin === location.origin && !/\/(index\.html)?$/.test(u.pathname) && history.length > 1) { history.back(); return; } } catch(e){}
+  try { sessionStorage.setItem("isoRestore", "1"); } catch(e){} location.href = "index.html";
+}
 let libs = [];
 if (window.Library) Library.list(db).then(L => { libs = L; renderItems(); }).catch(() => {});
 let items = [], recs = [], editItem = -1, itemFiles = [], newFiles = [], rmFiles = [], editRec = "";
@@ -298,8 +297,8 @@ function renderRecs(){
   document.getElementById("recs").innerHTML = recs.length ? recs.map(r => { const L = forJob(r.job), n = L.length, c = L.filter(x => (r.checks || {})[x.id]).length, pct = n ? Math.round(c / n * 100) : 0;
     return '<div class="rec"><div class="nm">'+esc(r.name)+'<div class="note" style="margin:2px 0 0;font-weight:normal;">入社 '+esc(fdj(r.joinDate)||"—")+'　'+esc(JOBS[r.job||"all"]||"")+'　教えた人 '+esc(r.recBy||"—")+'</div></div>'+
       '<div style="font-size:13px;font-weight:700;color:'+(n && c >= n ? "#15803d" : "#b45309")+';">'+(n && c >= n ? "✅ 研修 修了" : c+" / "+n+" 済み")+'</div><div class="bar2"><i style="width:'+pct+'%"></i></div>'+
-      '<button class="btn sm" onclick="printRec(\''+r.id+'\')">🖨️ 記録表</button><button class="btn sm pri" onclick="openRec(\''+r.id+'\')">開く・直す</button></div>'; }).join("")
-    : '<div class="empty">まだ記録がありません。人が入ったら「＋ 新しく入った人を記録」から入れてください</div>';
+      '<button class="btn sm" onclick="printRec(\''+r.id+'\')">🖨️ 記録表</button><button class="btn sm pri" onclick="openRec(\''+r.id+'\')">✓ をつける・直す</button></div>'; }).join("")
+    : '<div class="sNone">まだいません</div>';
 }
 let recChecks = {};
 function renderChecks(){
@@ -310,7 +309,7 @@ function renderChecks(){
 }
 function openRec(id){
   editRec = id; const r = id ? (recs.find(x => x.id === id) || {}) : {};
-  document.getElementById("recTtl").textContent = id ? "新入社員研修の記録（" + (r.name || "") + "）" : "新しく入った人を記録";
+  document.getElementById("recTtl").textContent = id ? "新入社員研修の記録（" + (r.name || "") + "）" : "新しく入った人を書く";
   document.getElementById("rName").value = r.name || ""; document.getElementById("rJoin").value = r.joinDate || todayYmd();
   document.getElementById("rDate").value = r.date || ""; document.getElementById("rMemo").value = r.memo || ""; document.getElementById("rJob").value = r.job || "all";
   let by = ""; try { by = localStorage.getItem("isoRecBy") || ""; } catch(e){}
@@ -364,6 +363,5 @@ function printRec(id){
   window.print();
 }
 </script>
-<script src="help-toggle.js"></script>
 </body>
 </html>

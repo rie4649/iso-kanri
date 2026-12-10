@@ -35,8 +35,8 @@
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📦 資料セット<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/3-1</span></h1>
+  <button class="back" onclick="goBack()">← もどる</button>
+  <div><h1>📦 資料セット<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-1</span></h1>
   <div class="sub">新入社員に渡す資料・会社案内の資料を、チェックで選んで1つのPDFにします。中身はデータから毎回自動で作ります</div></div>
 </header>
 <div class="wrap">
@@ -84,6 +84,11 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const REF = db.collection("isoSettings").doc("kit");
+function goBack(){
+  try { const u = new URL(document.referrer); if (u.origin === location.origin && !/\/(index\.html)?$/.test(u.pathname) && history.length > 1) { history.back(); return; } } catch(e){}
+  try { sessionStorage.setItem("isoRestore", "1"); } catch(e){} location.href = "index.html";
+}
+
 const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2400); }
 let setKey = (location.hash.slice(1) in KIT_SETS) ? location.hash.slice(1) : "newhire";

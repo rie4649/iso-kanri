@@ -52,3 +52,24 @@ textarea { min-height:72px; line-height:1.6; }
 .note { font-size:12px; color:var(--muted); line-height:1.7; margin-top:6px; }
 #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:11px 22px; border-radius:6px; font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:70; }
 #toast.show { opacity:1; }
+/* 版 12/10-11：どの画面も同じ並び(ひとこと・大きいボタン・一覧・下にたたんだもの)。使う画面: 許可一覧・新入社員・委託先調査票 */
+/* 版 12/10-10：どの画面も同じ並び */
+.sLead { font-size:16px; line-height:1.7; margin:6px 2px 12px; color:#334155; }
+.sBig { display:block; width:100%; background:#1d4ed8; color:#fff; border:none; border-radius:12px; padding:20px 12px; font-size:20px; font-weight:800; cursor:pointer; font-family:inherit; line-height:1.4; } .sBig:hover { background:#1e40af; }
+.sState { font-size:14px; font-weight:700; color:#b45309; margin:8px 2px 0; line-height:1.7; } .sState.ok { color:#15803d; }
+.sPick { display:block; font-size:15px; font-weight:700; margin:0 0 10px; } .sPick select { width:auto; font-size:15px; }
+.sHd { display:flex; align-items:center; gap:10px; margin:26px 2px 6px; } .sHd h2 { flex:1; margin:0; font-size:18px; color:var(--navy); } .sHd h2 small { font-size:13px; font-weight:normal; color:#64748b; margin-left:8px; } .sHd a { text-decoration:none; }
+.sTip { font-size:13px; color:#64748b; margin:0 2px 8px; } .sTip b { color:#b45309; }
+.sNone { border:1px dashed #cbd5e1; border-radius:10px; background:#fff; color:#64748b; text-align:center; padding:26px 10px; font-size:15px; }
+.sFold { margin-top:12px; border:1px solid var(--line); border-radius:10px; background:#fff; } .cardC + .sFold, .doneGrp + .sFold, .sNone + .sFold { margin-top:28px; }
+.sFold > summary { cursor:pointer; padding:14px; font-size:15px; font-weight:700; color:#475569; } .sFold > summary small { font-weight:normal; font-size:12px; color:#64748b; margin:0 8px; } .sFold > summary .tag { margin:0 0 0 8px; }
+.sIn { padding:2px 14px 14px; } .sIn .card { box-shadow:none; } .sSub { font-size:14px; font-weight:700; color:var(--navy); margin:14px 0 6px; } .sBtns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.sOl { margin:4px 0 0; padding-left:1.5em; font-size:15px; line-height:1.9; } .sTxt { font-size:13.5px; line-height:1.8; color:#475569; }
+.sMenu { margin-bottom:22px; } .sMenu h2 { font-size:17px; color:var(--navy); margin:0 2px 8px; } .sMenu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-bottom:none; padding:13px 14px; cursor:pointer; font-family:inherit; color:var(--ink); }
+.sMenu h2 + button { border-radius:10px 10px 0 0; } .sMenu button:last-child { border-bottom:1px solid var(--line); border-radius:0 0 10px 10px; } .sMenu button:hover { background:#eff6ff; } .sMenu span { flex:1; } .sMenu b { display:block; font-size:16px; } .sMenu small { font-size:13px; color:#64748b; line-height:1.6; } .sMenu i { font-style:normal; font-size:20px; color:#94a3b8; }
+details.cardC > summary { padding:14px; } details.cardC > summary .ttl { font-size:15.5px; } .rowActs { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:10px; margin-top:10px; border-top:1px dashed var(--line); } .rowActs .sp { flex:1; }
+.sFind { margin:0 0 4px; font-size:16px; padding:11px 12px; } .sRow { display:block; font-size:12.5px; font-weight:normal; color:#64748b; margin:2px 0 0 17px; }
+.sBig + .card, .sState + .card, .sBig + .sFold { margin-top:14px; } .vehTop { margin-bottom:4px; }
+.rsBar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0 2px; padding-top:8px; border-top:1px dashed var(--line); }
+.sStep { display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; } .sStep > i { flex:0 0 34px; height:34px; border-radius:50%; background:#1d4ed8; color:#fff; font-style:normal; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; } .sStep.ok > i { background:#16a34a; }
+.sStep > div { flex:1; min-width:0; } .sStep h3 { font-size:17px; margin:4px 0 2px; color:var(--ink); } .sStep p { font-size:13.5px; color:#475569; line-height:1.7; margin:0 0 8px; } .sStep .btn { padding:11px 16px; font-size:15px; } .sStep .btn.pri { background:#1d4ed8; border-color:#1d4ed8; }
