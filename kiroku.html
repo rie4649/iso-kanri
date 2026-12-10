@@ -45,7 +45,7 @@
 <body>
 
 <header>
-  <h1>📚 監査・是正の記録<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
+  <h1>📚 監査・是正の記録<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1>
   <div class="sub">内部監査・是正処置(苦情/事故/ヒヤリ)。教育訓練はISO管理の🦺安全災害対策→🎓教育訓練へ</div>
 </header>
 
@@ -243,6 +243,8 @@ function switchTab(k){
   ["audit","fix"].forEach(x=>document.getElementById("tab-"+x).classList.toggle("act", x===k));
   render();
 }
+
+if (location.hash === "#fix") setTimeout(() => switchTab("fix"), 0);   // 内部監査の画面から「是正処置」を直接開く
 
 function statusChip(st){
   return st==="done" ? '<span class="chip chipDone">完了</span>' : '<span class="chip chipOpen">対応中</span>';

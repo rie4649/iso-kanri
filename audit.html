@@ -3,78 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>内部監査</title>
-<link rel="stylesheet" href="biz.css">
+<title>内部監査 | ISO管理</title>
+<link rel="stylesheet" href="biz.css?v=1215">
 <style>
-  .step { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px; cursor:pointer; }
-  .step:hover { border-color:var(--navy2); }
-  .step .no { flex:0 0 40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-  .step .bd { flex:1; min-width:0; }
-  .step .ttl { font-size:16px; font-weight:700; color:var(--navy); }
-  .step .ds { font-size:13px; color:var(--muted); margin-top:2px; line-height:1.6; }
-  .step .st { font-size:13px; font-weight:700; margin-top:4px; }
-  .step .go { flex:0 0 auto; font-size:20px; color:var(--navy); }
-  .ok { color:var(--ok); } .ng { color:var(--warn); }
-  .arrow { text-align:center; color:var(--muted); margin:-6px 0 4px; font-size:14px; }
+  .st { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .st > button.h { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:none; border:none; padding:14px; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .st i { flex:0 0 36px; height:36px; border-radius:50%; background:#cbd5e1; color:#fff; font-style:normal; font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; }
+  .st .tx b { display:block; font-size:17px; } .st .tx small { font-size:13.5px; color:#64748b; line-height:1.6; display:block; } .st .tx { flex:1; min-width:0; }
+  .st.now { border:2px solid #1d4ed8; } .st.now i { background:#1d4ed8; } .st.done i { background:#16a34a; } .st.done .tx small { color:#15803d; } .st.none i { background:#94a3b8; } .st.none .tx small { color:#b45309; }
+  .st .bd { padding:0 14px 16px; } .st .bd > p { font-size:15px; line-height:1.8; margin:0 0 8px; color:#334155; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:0 14px; }
+  .bd label { font-size:14px; } .bd input, .bd textarea, .bd select { font-size:16px; }
+  .ask { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; } .ask.no { border-left:5px solid #cbd5e1; } .ask.ok { border-left:5px solid #16a34a; } .ask.ofi { border-left:5px solid #d97706; } .ask.ng { border-left:5px solid #dc2626; }
+  .ask .q { font-size:16px; font-weight:700; line-height:1.6; } .ask .w { font-size:13.5px; color:#475569; margin:3px 0 8px; line-height:1.7; } .ask .w a { color:#1d4ed8; font-weight:700; }
+  .ans3 { display:flex; gap:6px; flex-wrap:wrap; } .ans3 button { flex:1 1 90px; padding:11px 6px; font-size:15px; font-weight:700; border:1px solid #cbd5e1; border-radius:8px; background:#fff; cursor:pointer; font-family:inherit; color:#334155; }
+  .ans3 button.on.ok { background:#16a34a; border-color:#16a34a; color:#fff; } .ans3 button.on.ofi { background:#d97706; border-color:#d97706; color:#fff; } .ans3 button.on.ng { background:#dc2626; border-color:#dc2626; color:#fff; }
+  .ask textarea { margin-top:8px; min-height:60px; }
+  .gp { font-size:15px; font-weight:800; color:var(--navy); margin:18px 0 8px; }
+  .prog { height:10px; background:#e2e8f0; border-radius:6px; overflow:hidden; margin:6px 0 4px; } .prog div { height:100%; background:#16a34a; }
+  .sum { width:100%; border-collapse:collapse; font-size:15px; margin:6px 0 10px; } .sum th, .sum td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; line-height:1.7; } .sum th { background:#f1f5f9; width:34%; font-weight:700; } .sum td { white-space:pre-wrap; }
+  .fin { background:#f0fdf4; border:2px solid #86efac; border-radius:12px; padding:16px; font-size:17px; font-weight:800; color:#166534; margin-bottom:12px; } .fin small { display:block; font-weight:normal; font-size:14px; margin-top:4px; line-height:1.7; }
+  .warn { color:#b91c1c; font-weight:700; font-size:14px; margin-top:8px; }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-4</span></h1><div class="sub">9.2 内部監査・10.2 是正処置。毎年10月〜2月に、①〜④の順に進めます</div></div>
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← もどる</button>
+  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1></div>
 </header>
 <div class="wrap" style="max-width:760px;">
-  <div class="note" style="margin:0 0 12px;">内部監査に関係する画面をここにまとめました。番号の順に進めると、監査で聞かれる記録（EMS-C-01・C-02・C-03・C-06・C-07）がそろいます。</div>
-  <div id="steps"><div class="empty">読み込み中…</div></div>
+  <p class="sLead">会社の中の人が、「決めたとおりにできているか」を年に1回確かめます（10月〜2月）。<b>青いところを、上から順番に</b>やれば終わります。</p>
+  <div id="app"><div class="sNone">読み込み中…</div></div>
 </div>
+<div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="history.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
-  authDomain: "sekine-store.firebaseapp.com",
-  projectId: "sekine-store",
-  storageBucket: "sekine-store.firebasestorage.app",
-  messagingSenderId: "781856496751",
-  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-/* 内部監査のまとめページ。入力はそれぞれの画面(ISOの計画・リスクの台帳 isoRegisters ／ 監査・是正の記録 kiroku.html)で行い、ここは件数と最終日を見せて案内するだけ */
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", storageBucket:"sekine-store.firebasestorage.app", messagingSenderId:"781856496751", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
+const db = firebase.firestore(), REG = "isoRegisters";
+/* =====================================================================
+   内部監査を1つの画面で、順番に終わらせる(版 12/10-15 で作り直し)
+   ①日にちと人 → ②アンケート → ③監査の日に確かめる → ④まとめ → ⑤社長に報告 → ⑥2か月後(×があったときだけ)
+   1回入れれば、つぎの記録が自動で残る(同じことを2回書かない)
+     計画   isoRegisters/auditPlan_年度_番号 (C-01)     カレンダー isoEvents/audit_年度
+     結果   isoRegisters/auditCheck_年度     (C-02)     監査の記録 isoAudits/audit_年度(ホーム・年間サマリー・レビュー資料が見る)
+     ×の分 isoCorrectives/audit_年度_番号   (C-07)
+   監査のとちゅうは isoSettings/auditWork_年度 に答えを置く(終わるまで台帳には出さない)
+   読み取りを軽く：台帳は監査に使う種類だけ読む
+   ===================================================================== */
 const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const fd = s => { const m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Number(m[1])+"/"+Number(m[2])+"/"+Number(m[3]) : ""; };
-// 監査の年度：8月〜翌7月(ISO管理の年度と同じ)
-const fyOf = ds => { const m = String(ds||"").match(/^(\d{4})-(\d{2})/); if (!m) return null; return Number(m[2]) >= 8 ? Number(m[1]) : Number(m[1]) - 1; };
-const curFy = fyOf(new Date().toISOString().slice(0,10));
-const STEPS = [
-  { no:"①", ttl:"内部監査の計画（日程・分担）", ds:"どの部署・仕事を、誰が、いつ監査するかを決める（EMS-C-01）。9月ごろ。", go:"plan.html#auditPlan", reg:"auditPlan" },
-  { no:"②", ttl:"内部監査チェックシート", ds:"監査の日に、項目ごとに確認して記録する（EMS-C-02）。", go:"plan.html#auditCheck", reg:"auditCheck" },
-  { no:"③", ttl:"内部監査アンケート", ds:"質問を作る → 印刷して配る（スマホでもOK）→ 回答を入れる → 集計（EMS-C-03）。", go:"kansa-survey.html", reg:"auditSurvey" },
-  { no:"④", ttl:"監査の結果・是正処置", ds:"指摘と対応、事故・苦情・不適合の原因と対策を記録する（EMS-C-06・C-07）。", go:"kiroku.html", col:["isoAudits","isoCorrectives"] },
-  { no:"参考", ttl:"観察事項の取り組み", ds:"審査機関の審査で受けた観察事項（改善の機会など）と、その対策。", go:"plan.html#extAudit", reg:"extAudit" }
+const ymd = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"), today = () => ymd(new Date());
+const fd = s => { const m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1]+"年"+Number(m[2])+"月"+Number(m[3])+"日（"+"日月火水木金土"[new Date(+m[1], m[2]-1, +m[3]).getDay()]+"）" : ""; };
+const fyOf = ds => { const m = String(ds||"").match(/^(\d{4})-(\d{2})/); return m ? (Number(m[2]) >= 8 ? Number(m[1]) : Number(m[1]) - 1) : null; };
+const addM = (s, n) => { const [y, m, d] = s.split("-").map(Number), e = new Date(y, m - 1 + n, 1), l = new Date(e.getFullYear(), e.getMonth() + 1, 0).getDate(); e.setDate(Math.min(d, l)); return ymd(e); };
+const TS = () => firebase.firestore.FieldValue.serverTimestamp(), me = () => { try { return localStorage.getItem("isoRecBy") || ""; } catch(e){ return ""; } };
+const V = id => (document.getElementById(id) || {}).value?.trim() || "";
+function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3000); }
+const FY = fyOf(today());
+/* 監査の質問(EMS-C-02)。[番号, 台帳に残す文(registers.js と同じ), やさしい質問, どこを見る, 開く画面, ホームの状況を探す言葉] */
+const ASK = [
+ ["環境のこと", [
+  ["A-1","環境側面：EMS-A-06/07/08 が最新で整合している","環境側面の一覧は、今の会社に合っている？","もうない物がのっていないか、新しい機械や置き場がのっているか","plan.html#aspects","環境側面の見直し"],
+  ["A-2","環境側面：著しい環境側面の管理が適切に実施されている","◎（大事なもの）は、決めたとおりに管理できている？","◎のものを2〜3つ選んで、手順書や点検の記録を見せてもらう","plan.html#aspects"],
+  ["A-3","環境側面：判定基準が明文化され、運用されている","何を◎にするかの決め方が、書いてある？","環境マニュアルの6.1.2","index.html#sec=manualbook"]]],
+ ["法律のこと", [
+  ["B-1","順守義務：適用法令一覧が最新","守る法律の一覧は、新しい？","法律の表の、最後に直した日","plan.html#legal"],
+  ["B-2","順守義務：法令遵守評価が実施されている","法律を守れているか、今年確かめた？","法律の表の、今年のチェック","plan.html#legal","法令の順守評価"],
+  ["B-3","順守義務：法令に関わる手順書が整備されている","法律に関係する仕事の手順書がある？","環境手順書の一覧","index.html#sec=manual"]]],
+ ["目標のこと", [
+  ["C-1","目的・目標：目的・目標が設定されている","今年の環境目標が決まっている？","環境目標の画面","plan.html#objectives"],
+  ["C-2","目的・目標：進捗が記録されている","目標がどこまで進んだか、書いてある？","数字や、途中の評価","plan.html#objectives"],
+  ["C-3","目的・目標：必要に応じて見直しが行われている","うまくいかない目標は、やり方を見直している？","未達成の目標の、対策","plan.html#objectives"]]],
+ ["毎日の仕事のこと", [
+  ["D-1","運用管理：著しい環境側面に対応する手順書が整備されている","◎のものに、手順書がある？ 現場の人は知っている？","現場の人に「どうやっていますか」と聞く","index.html#sec=manual"],
+  ["D-2","運用管理：廃棄物の受入・運搬・保管・排出の管理が適切","廃棄物の置き場・マニフェスト・契約書は、きちんとしている？","置き場の表示を見る。マニフェストを2〜3枚見る","plan.html#vendors"],
+  ["D-3","運用管理：フロン・PCB・油水分離槽など法令系の点検記録がある","フロンや油水分離槽の、点検の記録がある？","フロン簡易点検（3か月ごと）、クリーン度の油水分離槽（月2回）。PCBは、今はないことを確かめる","index.html#sec=freon","フロン"]]],
+ ["もしものときのこと", [
+  ["E-1","緊急事態：緊急対応手順書(油漏れ・火災・地震など)が整備","油もれ・火事・地震のときの手順書がある？","環境手順書の「緊」の番号","index.html#sec=manual"],
+  ["E-2","緊急事態：年1回以上の訓練記録がある","今年、訓練をした？ 記録がある？","定期テストの記録","index.html#sec=ttest","緊急事態の手順書"],
+  ["E-3","緊急事態：緊急時連絡網が最新","緊急のときの連絡先は、今の人・今の番号になっている？","貼ってある連絡網","plan.html#emergency"]]],
+ ["人のこと", [
+  ["F-1","教育・力量：教育訓練記録がある","教育や訓練の記録がある？","教育訓練の記録","index.html#sec=safety","教育訓練の計画"],
+  ["F-2","教育・力量：必要資格(フォークリフト等)が有効","フォークリフトなどの資格は、そろっている？","力量（資格の一覧）","index.html#sec=skills"],
+  ["F-3","教育・力量：新人教育・環境教育が実施されている","新しい人への教育と、全員の自覚教育をした？","新入社員研修と、自覚教育の記録","index.html#sec=jikaku","自覚教育"]]],
+ ["測ること", [
+  ["G-1","監視・測定：台貫校正記録","大型はかりの検査証は、期限内？","許可一覧の検査証（2年に1回）","kyoka.html"],
+  ["G-2","監視・測定：油水分離槽点検記録","油水分離槽の点検と、水質検査をしている？","水質検査の計量証明書（年1回）","index.html#sec=waterTest","水質検査"],
+  ["G-3","監視・測定：フロン点検記録","フロンの点検は、全部の機械でしてある？","フロン簡易点検の表","index.html#sec=freon","フロン"]]],
+ ["見直しのこと", [
+  ["H-1","内部監査・MR：内部監査が計画通り実施されている","去年の内部監査は、計画どおりにできた？","下の「今までの内部監査」","", ""],
+  ["H-2","内部監査・MR：是正処置が適切に管理されている","前に見つかった問題は、直っている？","是正処置で「対応中」のままのものがないか","kiroku.html"],
+  ["H-3","内部監査・MR：マネジメントレビュー報告書がある","社長への1年の報告をした？ 記録がある？","マネジメントレビューの記録","plan.html#review","マネジメントレビュー"]]]
 ];
-(async () => {
-  let rg = [], au = [], co = [], sv = [];
+const ALLQ = ASK.flatMap(g => g[1]);
+const AREAS = [["事務所（書類・契約・記録）","6.1・7.5・9.1"],["現場（ヤードの置き場・選別・保管）","8.1・8.2"],["車両（収集運搬・軽油・点検）","8.1・9.1.1"]];
+let D = { rg:[], au:[], co:[], sv:[] }, W = { ans:{} }, openNo = 0, saveT = null;
+const G = k => D.rg.filter(r => r.reg === k && !r.draft), inFy = r => fyOf(r.date) === FY;
+const plans = () => G("auditPlan").filter(inFy).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+const result = () => G("auditCheck").find(r => r.id === "auditCheck_"+FY) || G("auditCheck").filter(inFy).sort((a, b) => String(b.date).localeCompare(a.date))[0];
+const cors = () => D.co.filter(c => String(c.id).startsWith("audit_"+FY+"_"));
+/* ホームが最後に調べた状況(この端末に置いてある)。余分な読み取りをしないで「今の記録」を見せる */
+let YS = []; try { YS = (JSON.parse(localStorage.getItem("isoYearState") || "{}").items || []); } catch(e){}
+const hint = w => { if (!w) return ""; const x = YS.find(i => String(i.name).includes(w)); return x ? '<br>アプリの記録：<b style="color:'+(x.st === "ok" ? "#15803d" : x.st === "ng" ? "#b91c1c" : "#475569")+'">'+esc(x.badge)+'</b>' : ""; };
+async function load(){
+  const L = s => s.docs.map(d => ({ id:d.id, ...d.data() }));
+  const [a, b, c, s, w] = await Promise.all([ db.collection(REG).where("reg", "in", ["auditPlan","auditCheck","extAudit","changes"]).get(), db.collection("isoAudits").get(), db.collection("isoCorrectives").get(),
+    db.collection("isoAuditSurveyAns").where("fy", "==", FY).get().catch(() => ({ docs:[] })), db.collection("isoSettings").doc("auditWork_"+FY).get().catch(() => null) ]);
+  D = { rg:L(a), au:L(b), co:L(c), sv:L(s) };
+  W = { ans:{}, ...(w && w.exists ? w.data() : {}) }; if (!W.ans) W.ans = {};
+}
+const answered = () => ALLQ.filter(q => W.ans[q[0]]).length;
+function steps(){
+  const p = plans(), r = result(), ngs = r && /不適合/.test(r.overall || "");
+  return [
+    { n:1, t:"日にちと、だれがやるかを決める", ok:p.length > 0, s:p.length ? fd(p[0].date)+"　監査する人："+(p[0].auditor || "未定") : "1分で終わります", f:fPlan },
+    { n:2, t:"全員にアンケートを配る", ok:D.sv.length > 0 || !!r, s:D.sv.length ? D.sv.length+"人分が入っています" : r ? "（今年は入っていません）" : "監査の日の、2週間くらい前に", f:fSurvey, skip:true, none:!D.sv.length && !!r },
+    { n:3, t:"監査の日：24の質問を確かめる", ok:!!r || !firstGap(), s:r || !firstGap() ? "確かめました" : answered() ? answered()+" / "+ALLQ.length+" まで進んでいます" : "ボタンを押すだけ。とちゅうでやめても残ります", f:fCheck },
+    { n:4, t:"まとめを見て、記録する", ok:!!r, s:r ? "結果："+(r.overall || "") : "まとめは自動でできます", f:fSum },
+    { n:5, t:"社長に報告する", ok:!!(r && r.reportDate && r.presInstr), s:r && r.reportDate ? fd(r.reportDate)+(r.presInstr ? "" : "　社長の言葉がまだです") : "社長の言葉を、ひとこと書きます", f:fBoss },
+    ...(ngs ? [{ n:6, t:"2か月後：直ったか確かめる", ok:r.check2mRes === "是正済み", s:r.check2mRes === "是正済み" ? "直りました" : fd(addM(r.date, 2))+"ごろ", f:fAfter }] : [])
+  ];
+}
+function nowStep(S){ const p = plans(), r = result(); const a = S.find(x => !x.ok && !(x.skip && p.length && p[0].date <= today())); return a ? a.n : 0; }
+function render(keep){
+  const S = steps(), cur = nowStep(S); if (!keep) openNo = cur;
+  const hist = D.au.concat(G("auditCheck").filter(c => !D.au.some(a => a.date === c.date))).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const oe = G("extAudit").filter(x => x.status !== "対応済み").length;
+  document.getElementById("app").innerHTML =
+    (cur === 0 ? '<div class="fin">🎉 今年度の内部監査は、ぜんぶ終わりました<small>記録は全部残っています。次は、来年の10月〜2月です。</small></div>' : '')+
+    S.map(x => '<div class="st'+(x.none ? ' none' : x.ok ? ' done' : x.n === cur ? ' now' : '')+'" id="st'+x.n+'"><button class="h" onclick="tog('+x.n+')"><i>'+(x.none ? '―' : x.ok ? '✓' : x.n)+'</i><span class="tx"><b>'+x.t+'</b><small>'+esc(x.s)+'</small></span><span style="color:#94a3b8;">'+(openNo === x.n ? '▲' : '▼')+'</span></button>'+(openNo === x.n ? '<div class="bd">'+x.f()+'</div>' : '')+'</div>').join("")+
+    '<details class="sFold"><summary>❓ どうしてやるの？ 記録はどこにつながるの？</summary><div class="sIn"><ul class="sOl"><li><b>どうして？</b> 外の審査の人に見られる前に、自分たちで気づいて直すためです</li><li><b>だれがやる？</b> <b>自分の仕事は、自分で監査できません</b>。事務所は現場の人、現場は事務所の人が見ると、うまくいきます</li><li><b>見つかったら？</b> 悪いことではありません。「もっとよくできる」が1つもない監査のほうが、審査で心配されます</li><li><b>つながり</b>：ここで1回入れると、計画（C-01）・チェックシート（C-02）・監査の記録・是正処置（C-07）・カレンダー・年間サマリー・社長への報告の資料に、自動で入ります</li></ul></div></details>'+
+    '<details class="sFold"><summary>📚 今までの内部監査<small>'+hist.length+'件</small></summary><div class="sIn">'+(hist.map(h => '<div class="card"><b>'+fd(h.date)+'</b>　監査した人：'+esc(h.auditor || "―")+'<div class="sTxt" style="white-space:pre-wrap;">'+esc(h.findings || [h.overall, h.nc, h.ofi].filter(Boolean).join("\n") || "指摘なし")+'</div></div>').join("") || '<p class="sTxt">まだアプリには入っていません。紙やPDFの記録は「EMS文書管理」にあります。</p>')+'</div></details>'+
+    '<details class="sFold"><summary>🖨️ 印刷・PDF・くわしい画面</summary><div class="sIn"><div class="sBtns"><button class="btn" onclick="location.href=\'plan.html#auditPlan\'">計画（C-01）</button><button class="btn" onclick="location.href=\'plan.html#auditCheck\'">チェックシート（C-02）</button><button class="btn" onclick="location.href=\'kansa-survey.html\'">アンケート（C-03）</button><button class="btn" onclick="location.href=\'kiroku.html\'">是正処置（C-07）</button><button class="btn" onclick="location.href=\'plan.html#extAudit\'">外の審査で言われたこと'+(oe ? '（残り'+oe+'件）' : '')+'</button></div></div></details>';
+}
+function tog(n){ openNo = openNo === n ? 0 : n; render(true); }
+function goStep(n){ openNo = n; render(true); document.getElementById("st"+n)?.scrollIntoView({ behavior:"smooth", block:"start" }); }
+window.tog = tog; window.goStep = goStep;
+/* ① 日にちと人 */
+function lastWed(){ const d = new Date(FY + 1, 1, 0); while (d.getDay() !== 3) d.setDate(d.getDate() - 1); return ymd(d); }   // 1月の最後の水曜日
+function fPlan(){
+  const p = plans(), prev = D.au.concat(G("auditCheck")).filter(x => x.auditor).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || {}, t = lastWed();
+  return '<p>'+(p.length ? "変えたいときは、直して保存してください。" : "日にちは仮に入れてあります。あとから変えられます。")+'</p><div class="two"><div><label>監査の日</label><input type="date" id="pDate" value="'+esc(p[0] ? p[0].date : t >= today() ? t : today())+'"></div><div><label>監査する人（たずねる人）</label><input id="pAud" value="'+esc(p[0] ? p[0].auditor : prev.auditor || "")+'" placeholder="名前"></div></div>'+
+    '<label>どこを見る？ だれに聞く？</label>'+AREAS.map((a, i) => { const x = p.find(r => r.area === a[0]); return '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;"><span style="flex:1 1 220px;font-size:15px;">'+a[0]+'</span><input id="pW'+i+'" style="flex:1 1 180px;" value="'+esc(x ? x.auditee : "")+'" placeholder="聞く相手の名前"></div>'; }).join("")+
+    '<div class="sTip" style="margin-top:6px;">書類だけでなく、<b>現場の人にも聞く</b>のが大事です。名前が決まっていないところは、空けておいてかまいません。</div>'+
+    '<button class="sBig" onclick="savePlan(this)">'+(p.length ? "直して保存する" : "この日に決める")+'</button><div class="sTip" style="margin-top:8px;">カレンダーにも自動で入ります</div>';
+}
+window.savePlan = async btn => {
+  const date = V("pDate"), auditor = V("pAud"), who = AREAS.map((a, i) => V("pW"+i));
+  if (!date || !auditor) return toast("日にちと、監査する人を入れてください");
+  if (fyOf(date) !== FY) return toast("今年度（"+FY+"年8月〜"+(FY+1)+"年7月）の日にちにしてください");
+  const nm = s => s.replace(/\s/g, ""); if (who.some(w => w && w.split(/[、,・]/).some(x => nm(x) === nm(auditor))) && !confirm("監査する人と、聞く相手が同じ名前です。\n自分の仕事は、自分で監査できないきまりです。\n\nこのまま保存しますか？")) return;
+  btn.disabled = true;
+  try { const b = db.batch(), old = plans();
+    AREAS.forEach((a, i) => { const id = "auditPlan_"+FY+"_"+i, o = old.find(r => r.id === id) || {}; b.set(db.collection(REG).doc(id), { reg:"auditPlan", draft:false, date, area:a[0], clause:a[1], auditor, auditee:who[i], decidedOn:o.decidedOn || today(), decidedBy:o.decidedBy || me(), done:o.done || "", status:o.status || "予定", createdMs:o.createdMs || Date.now() + i, recBy:me(), recDate:today(), updatedAt:TS() }); });
+    b.set(db.collection("isoEvents").doc("audit_"+FY), { date, title:"内部監査", notes:"監査する人："+auditor+"（ISO管理の「内部監査」から自動）", ...(old.length ? {} : { mark:"" }), updatedAt:TS() }, { merge:true });
+    await b.commit(); await load(); render(); toast("決まりました。カレンダーにも入れました"); } catch(e){ toast("保存できませんでした: "+e.message); btn.disabled = false; }
+};
+/* ② アンケート */
+function fSurvey(){ return '<p>困っていること・ヒヤッとしたことを、全員に聞きます。去年の質問をコピーできます。紙でもスマホでも答えられます。</p><button class="sBig" onclick="location.href=\'kansa-survey.html\'">アンケートを作る・入れる</button><div class="sTip" style="margin-top:8px;">まだ先でもだいじょうぶです。下の③は、アンケートがなくても進められます。</div>'; }
+/* ③ 24の質問 */
+function look(){
+  const a = D.co.filter(c => c.status === "open").map(c => "直しているとちゅう："+String(c.event || "").slice(0, 40)), b = G("extAudit").filter(x => x.status !== "対応済み").map(x => "外の審査で言われたこと："+String(x.topic || x.finding || "").slice(0, 40)), c = G("changes").filter(x => x.status === "対応中").map(x => "変わったこと："+String(x.content || "").slice(0, 40));
+  const L = a.concat(b, c); return L.length ? '<details class="sFold" style="margin:0 0 12px;"><summary>👀 今年、とくに見るところ<small>'+L.length+'件（自動）</small></summary><div class="sIn"><ul class="sOl">'+L.map(x => '<li>'+esc(x)+'</li>').join("")+'</ul></div></details>' : "";
+}
+function askHtml(q){ const a = W.ans[q[0]] || {}, B = (k, t) => '<button class="'+k+(a.v === k ? ' on' : '')+'" onclick="setA(\''+q[0]+'\',\''+k+'\')">'+t+'</button>';
+  return '<div class="ask '+(a.v || 'no')+'" id="q'+q[0]+'"><div class="q">'+esc(q[2])+'</div><div class="w">見るもの：'+esc(q[3])+(q[4] ? '　<a href="'+q[4]+'" target="_blank">開く ↗</a>' : '')+hint(q[5])+'</div><div class="ans3">'+B("ok","○ できている")+B("ofi","△ もっとよくできる")+B("ng","× できていない")+'</div>'+
+    (a.v === "ofi" || a.v === "ng" ? '<textarea oninput="setM(\''+q[0]+'\',this.value)" placeholder="'+(a.v === "ng" ? "何ができていなかった？（例：10月のフロン点検の記録がない）" : "どうすればもっとよくなる？（例：置き場の表示を大きくする）")+'">'+esc(a.m || "")+'</textarea>' : '')+'</div>'; }
+function fCheck(){
+  const n = answered(), t = ALLQ.length;
+  return (plans().length ? '' : '<p class="warn">先に①で日にちを決めてください。</p>')+look()+'<div id="pg">'+prog()+'</div>'+ASK.map(g => '<div class="gp">'+g[0]+'</div>'+g[1].map(askHtml).join("")).join("")+
+    '<button class="sBig" style="margin-top:14px;" onclick="toSum()">まとめを見る</button>';
+}
+const prog = () => '<div class="prog"><div style="width:'+Math.round(answered() / ALLQ.length * 100)+'%"></div></div><div class="sTip">'+answered()+' / '+ALLQ.length+' 答えました（自動で保存されます）</div>';
+function saveW(){ clearTimeout(saveT); saveT = setTimeout(flushW, 1500); }
+async function flushW(){ clearTimeout(saveT); saveT = null; try { await db.collection("isoSettings").doc("auditWork_"+FY).set({ ans:W.ans, updatedMs:Date.now() }); } catch(e){ toast("保存できませんでした。電波を確かめてください"); } }
+window.addEventListener("pagehide", () => { if (saveT) flushW(); }); document.addEventListener("visibilitychange", () => { if (document.hidden && saveT) flushW(); });
+window.setA = (id, v) => { W.ans[id] = { ...(W.ans[id] || {}), v }; document.getElementById("q"+id).outerHTML = askHtml(ALLQ.find(q => q[0] === id)); document.getElementById("pg").innerHTML = prog(); saveW(); if (v !== "ok") document.querySelector("#q"+id+" textarea").focus(); };
+window.setM = (id, m) => { W.ans[id].m = m; saveW(); };
+const firstGap = () => ALLQ.find(q => !W.ans[q[0]]) || ALLQ.find(q => W.ans[q[0]].v !== "ok" && !String(W.ans[q[0]].m || "").trim());
+window.toSum = () => { const g = firstGap(); if (g) { if (openNo !== 3) { openNo = 3; render(true); } toast(W.ans[g[0]] ? "ここに、ひとこと書いてください" : "まだ答えていない質問があります"); const e = document.getElementById("q"+g[0]); e.scrollIntoView({ behavior:"smooth", block:"center" }); return; } goStep(4); };
+/* ④ まとめ(自動) */
+const pick = v => ALLQ.filter(q => (W.ans[q[0]] || {}).v === v);
+const line = L => L.map((q, i) => (i + 1)+". "+q[0]+" "+q[2]+"\n　→ "+String(W.ans[q[0]].m || "").trim()).join("\n");
+function fSum(){
+  const r = result(); if (!r && firstGap()) return '<p>③の質問に全部答えると、ここにまとめが出ます。</p><button class="btn" style="padding:12px 18px;font-size:15px;" onclick="toSum()">③のつづきへ</button>';
+  if (r && !Object.keys(W.ans).length) return '<table class="sum"><tr><th>日にち</th><td>'+fd(r.date)+'</td></tr><tr><th>結果</th><td>'+esc(r.overall)+'</td></tr><tr><th>できていなかったこと</th><td>'+esc(r.nc || "なし")+'</td></tr><tr><th>もっとよくできること</th><td>'+esc(r.ofi || "なし")+'</td></tr></table>';
+  const ng = pick("ng"), of = pick("ofi"), p = plans();
+  return '<table class="sum"><tr><th>○ できている</th><td>'+pick("ok").length+'こ</td></tr><tr><th>△ もっとよくできる</th><td>'+esc(line(of) || "なし")+'</td></tr><tr><th>× できていない</th><td>'+esc(line(ng) || "なし")+'</td></tr></table>'+
+    (!of.length && !ng.length ? '<p class="warn" style="color:#b45309;">全部「○」です。△が1つもないと、審査で「本当に見た？」と聞かれることがあります。小さいことでも、あれば△にしてください。</p>' : '')+
+    '<div class="two"><div><label>監査をした日</label><input type="date" id="rDate" value="'+esc(r ? r.date : p[0] && p[0].date <= today() ? p[0].date : today())+'"></div>'+
+    (ng.length ? '<div><label>×は、いつまでに直す？</label><input type="date" id="rDue" value="'+esc(r && r.due || addM(today(), 1))+'"></div><div><label>×の重さ</label><select id="rLv"><option>軽微な不適合</option><option'+(r && r.overall === "不適合" ? ' selected' : '')+'>不適合</option></select></div>' : '')+'</div>'+
+    '<button class="sBig" style="margin-top:14px;" onclick="saveSum(this)">'+(r ? "直して記録する" : "これで記録する")+'</button><div class="sTip" style="margin-top:8px;">チェックシート・監査の記録'+(ng.length ? '・是正処置（'+ng.length+'件）' : '')+'が、自動でできます</div>';
+}
+window.saveSum = async btn => {
+  const date = V("rDate"), p = plans(), r = result() || {}, ng = pick("ng"), of = pick("ofi"); if (!date) return toast("監査をした日を入れてください"); if (date > today()) return toast("監査をした日が、先の日にちになっています"); if (fyOf(date) !== FY) return toast("今年度の日にちにしてください");
+  if (!p.length) { toast("先に①で、日にちと人を決めてください"); return goStep(1); }
+  btn.disabled = true; if (saveT) await flushW();
+  const overall = ng.length ? V("rLv") : of.length ? "改善の機会あり" : "適合", auditor = p[0].auditor, scope = p.map(x => x.area.replace(/（.*/, "")+(x.auditee ? "（"+x.auditee+"）" : "")).join("・"), nc = line(ng), ofi = line(of), due = ng.length ? V("rDue") : "";
+  const rec = { recBy:me(), recDate:today(), updatedAt:TS() }, rid = r.id || "auditCheck_"+FY, b = db.batch();
   try {
-    const [a, b, c] = await Promise.all([db.collection("isoRegisters").get(), db.collection("isoAudits").get(), db.collection("isoCorrectives").get()]);
-    rg = a.docs.map(d => d.data()).filter(r => !r.draft); au = b.docs.map(d => d.data()); co = c.docs.map(d => d.data());
-    try { sv = (await db.collection("isoAuditSurveyAns").get()).docs.map(d => d.data()); } catch (e) {}
-  } catch (e) { console.error(e); }
-  const box = document.getElementById("steps");
-  box.innerHTML = STEPS.map((s, i) => {
-    let list = s.reg ? rg.filter(r => r.reg === s.reg).concat(s.reg === "auditSurvey" ? sv : []) : au.concat(co);
-    const ds = list.map(r => r.date).filter(Boolean).sort(), last = ds[ds.length - 1] || "";
-    const thisFy = list.filter(r => fyOf(r.date) === curFy).length;
-    const open = s.col ? au.concat(co).filter(x => x.status === "open").length : 0;
-    const st = !list.length ? '<span class="ng">まだ記録がありません</span>' :
-      '<span class="'+(thisFy ? 'ok' : 'ng')+'">今年度 '+thisFy+'件</span>　全部で '+list.length+'件'+(last ? '・最新 '+fd(last) : '')+(open ? '　<span class="ng">対応中 '+open+'件</span>' : '');
-    return (i > 0 && i < 4 ? '<div class="arrow">▼</div>' : i === 4 ? '<div style="height:10px;"></div>' : '')+
-      '<div class="step" onclick="location.href=\''+s.go+'\'"><div class="no" style="'+(s.no === "参考" ? 'font-size:12px;background:#6b7280;' : '')+'">'+s.no+'</div><div class="bd"><div class="ttl">'+esc(s.ttl)+'</div><div class="ds">'+esc(s.ds)+'</div><div class="st">'+st+'</div></div><div class="go">›</div></div>';
-  }).join("");
-})();
+    b.set(db.collection(REG).doc(rid), { createdMs:Date.now(), ...Object.fromEntries(Object.entries(r).filter(([k]) => k !== "id")), reg:"auditCheck", draft:false, date, auditor, dept:scope, scope:"環境側面、順守義務、目的・目標、運用管理、緊急対応、教育、監視測定、記録管理", ok:ALLQ.filter(q => W.ans[q[0]].v !== "ng").map(q => q[0]+" "+q[1]).join("、"), overall, nc, ofi, due, ...rec });
+    const oldA = D.au.find(a => a.id === "audit_"+FY) || {};
+    b.set(db.collection("isoAudits").doc("audit_"+FY), { date, auditor, scope, findings:[nc && "【できていないこと】\n"+nc, ofi && "【もっとよくできること】\n"+ofi].filter(Boolean).join("\n") || "指摘なし", action:oldA.action || "", status:ng.length && r.check2mRes !== "是正済み" ? "open" : "done", recBy:me(), recDate:today() });
+    const have = cors(); ng.forEach(q => { const id = "audit_"+FY+"_"+q[0], o = have.find(c => c.id === id); if (o) b.update(db.collection("isoCorrectives").doc(id), { event:q[2]+" → "+W.ans[q[0]].m, recDate:today() }); else b.set(db.collection("isoCorrectives").doc(id), { date, kind:"内部監査における指摘事項", event:q[2]+" → "+W.ans[q[0]].m, cause:"", action:"", spread:"", manualRev:"", verify:"", status:"open", recBy:me(), recDate:today() }); });
+    have.filter(c => !ng.some(q => c.id === "audit_"+FY+"_"+q[0]) && !c.cause && !c.action).forEach(c => b.delete(db.collection("isoCorrectives").doc(c.id)));
+    p.forEach(x => b.update(db.collection(REG).doc(x.id), { done:date, status:"実施済み", updatedAt:TS() }));
+    await b.commit(); await load(); render(); toast("記録しました。次は、社長に報告です"); scrollTo(0, 0);
+  } catch(e){ toast("保存できませんでした: "+e.message); btn.disabled = false; }
+};
+/* ⑤ 社長に報告 */
+function fBoss(){ const r = result(); if (!r) return '<p>④まで終わると、ここに書けます。</p>';
+  return '<p>④のまとめを社長に見せて、言われたことを書きます。</p><table class="sum"><tr><th>結果</th><td>'+esc(r.overall)+'</td></tr><tr><th>できていなかったこと</th><td>'+esc(r.nc || "なし")+'</td></tr><tr><th>もっとよくできること</th><td>'+esc(r.ofi || "なし")+'</td></tr></table><label>報告した日</label><input type="date" id="bDate" value="'+esc(r.reportDate || today())+'"><label>社長の言葉</label><textarea id="bTx" placeholder="例：置き場の表示は、来月中に直すこと">'+esc(r.presInstr || "")+'</textarea><button class="sBig" style="margin-top:12px;" onclick="saveBoss(this)">保存する</button>'; }
+window.saveBoss = async btn => { const r = result(), reportDate = V("bDate"), presInstr = V("bTx"); if (!reportDate || !presInstr) return toast("日にちと、社長の言葉を書いてください"); btn.disabled = true;
+  try { await db.collection(REG).doc(r.id).update({ reportDate, presInstr, updatedAt:TS() }); await load(); render(); toast("保存しました"); scrollTo(0, 0); } catch(e){ toast("保存できませんでした: "+e.message); btn.disabled = false; } };
+/* ⑥ 2か月後 */
+function fAfter(){ const r = result(), c = cors(), left = c.filter(x => x.status === "open");
+  return '<p>×だったことが直ったか、もう一度見ます。</p>'+c.map(x => '<div class="card"><span class="tag '+(x.status === "open" ? 'sig">直しているとちゅう' : 'ok">直した')+'</span>'+esc(x.event)+'</div>').join("")+(left.length ? '<p><b>まず、どうして起きたか・どう直したかを書いて「完了」にします。</b></p><button class="sBig" onclick="location.href=\'kiroku.html#fix\'">原因と直し方を書く（'+left.length+'件）</button>' : '<label>確かめた日</label><input type="date" id="aDate" value="'+esc(r.check2m || today())+'"><button class="sBig" style="margin-top:12px;" onclick="saveAfter(this)">直ったことを確かめた</button>'); }
+window.saveAfter = async btn => { const r = result(), d = V("aDate"); if (!d) return toast("確かめた日を入れてください"); btn.disabled = true;
+  try { const b = db.batch(); b.update(db.collection(REG).doc(r.id), { check2m:d, check2mRes:"是正済み", updatedAt:TS() }); if (D.au.some(a => a.id === "audit_"+FY)) b.update(db.collection("isoAudits").doc("audit_"+FY), { status:"done", action:"是正処置 "+cors().length+"件。"+fd(d)+"に直ったことを確認" }); await b.commit(); await load(); render(); scrollTo(0, 0); } catch(e){ toast("保存できませんでした: "+e.message); btn.disabled = false; } };
+load().then(() => render()).catch(e => { console.error(e); document.getElementById("app").innerHTML = '<div class="sNone">読み込めませんでした。画面を開き直してください。</div>'; });
 </script>
-<script src="help-toggle.js"></script>
 </body>
 </html>

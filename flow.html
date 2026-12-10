@@ -3,51 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ISOの流れ | ISO管理</title>
-<link rel="stylesheet" href="biz.css">
+<title>迷ったらここ | ISO管理</title>
+<link rel="stylesheet" href="biz.css?v=1215">
 <style>
-  /* 版 12/2-1: ISO14001の流れ(①〜⑦の輪)。押すとそのページへ。今月やることを色で出す */
-  .now { background:#fff7ed; border:2px solid #fdba74; border-radius:12px; padding:12px 14px; margin-bottom:14px; }
-  .now h2 { margin:0 0 6px; font-size:17px; color:#9a3412; }
-  .now ul { margin:0; padding-left:1.2em; line-height:1.9; font-size:15px; }
-  .now a { color:#9a3412; font-weight:700; }
-  .ring { display:flex; flex-direction:column; align-items:stretch; gap:0; }
-  .step { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 14px; position:relative; }
-  .step.on { border-color:#f97316; box-shadow:0 0 0 3px #fed7aa; }
-  .step .n { display:inline-flex; width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; align-items:center; justify-content:center; font-weight:900; font-size:17px; margin-right:8px; flex:none; }
-  .step.on .n { background:#f97316; }
-  .step .hd { display:flex; align-items:center; flex-wrap:wrap; gap:4px 0; }
-  .step .ttl { font-size:18px; font-weight:900; color:var(--navy); }
-  .step .when { margin-left:auto; font-size:12px; color:#64748b; background:#f1f5f9; border-radius:999px; padding:3px 10px; }
-  .step.on .when { background:#ffedd5; color:#9a3412; font-weight:700; }
-  .step .what { font-size:14px; color:#334155; margin:6px 0 8px 42px; line-height:1.7; }
-  .step .ex { font-size:13px; color:#0f766e; background:#f0fdfa; border-left:3px solid #14b8a6; padding:4px 8px; margin:0 0 8px 42px; border-radius:0 6px 6px 0; }
-  .links { display:flex; flex-wrap:wrap; gap:6px; margin-left:42px; }
-  .links button { border:1px solid var(--line); background:#f8fafc; border-radius:8px; padding:8px 10px; font-size:14px; cursor:pointer; text-align:left; }
-  .links button:hover { border-color:var(--navy); background:#eef3fb; }
-  .links button small { display:block; font-size:11px; color:#64748b; }
-  .arrow { text-align:center; color:#94a3b8; font-size:22px; line-height:1; margin:4px 0; }
-  .loop { text-align:center; margin:8px 0 4px; font-size:14px; color:var(--navy); font-weight:700; background:#eef3fb; border-radius:10px; padding:8px; }
-  .pdca { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; font-size:13px; }
-  .pdca span { border-radius:999px; padding:4px 10px; background:#e2e8f0; color:#1e3a5f; font-weight:700; }
-  @media (max-width:600px){ .step .what, .step .ex, .links { margin-left:0; } .step .when { margin-left:42px; } }
+  .next { background:#fff; border:3px solid #1d4ed8; border-radius:14px; padding:16px; margin-bottom:10px; }
+  .next .k { font-size:14px; font-weight:700; color:#1d4ed8; } .next h2 { font-size:22px; margin:4px 0; color:var(--ink); line-height:1.5; } .next p { font-size:14.5px; color:#475569; line-height:1.7; margin:0 0 12px; }
+  .ln { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:6px; cursor:pointer; font-family:inherit; color:var(--ink); } .ln:hover { background:#eff6ff; }
+  .ln .m { flex:0 0 74px; font-size:14px; font-weight:800; color:var(--navy); } .ln .n { flex:1; min-width:0; font-size:16px; font-weight:700; } .ln .n small { display:block; font-size:13px; font-weight:normal; color:#64748b; line-height:1.6; }
+  .bdg { flex:0 0 auto; font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 10px; background:#f1f5f9; color:#475569; } .bdg.ng { background:#fee2e2; color:#b91c1c; } .bdg.wa { background:#fef3c7; color:#92400e; } .bdg.ok { background:#dcfce7; color:#166534; }
+  .wh { display:grid; grid-template-columns:1fr 1fr; gap:26px; position:relative; } .bx { background:#fff; border:2px solid var(--line); border-radius:14px; padding:14px; position:relative; } .bx.now { border-color:#f97316; background:#fff7ed; }
+  .bx h3 { font-size:18px; margin:0 0 2px; color:var(--navy); } .bx h3 small { font-size:13px; font-weight:normal; color:#64748b; margin-left:6px; } .bx p { font-size:14.5px; line-height:1.75; margin:0 0 8px; color:#334155; } .bx .ex { font-size:13.5px; color:#0f766e; background:#f0fdfa; border-left:3px solid #14b8a6; padding:6px 9px; line-height:1.7; margin:0 0 10px; }
+  .bx .btn { margin:0 6px 6px 0; } .here { display:inline-block; background:#f97316; color:#fff; font-size:12px; font-weight:800; border-radius:999px; padding:2px 10px; margin-left:8px; }
+  .ar { position:absolute; font-size:22px; font-weight:900; color:#94a3b8; line-height:1; } .b1 .ar { right:-25px; top:45%; } .b2 .ar { bottom:-25px; left:48%; } .b3 .ar { left:-25px; top:45%; } .b4 .ar { top:-25px; left:48%; } .b3 { order:4; } .b4 { order:3; }
+  .grp { font-size:15px; font-weight:800; color:var(--navy); margin:14px 0 6px; } .links { display:flex; flex-wrap:wrap; gap:6px; }
+  @media (max-width:640px){ .wh { grid-template-columns:1fr; } .bx { order:0 !important; } .bx .ar { left:48% !important; right:auto !important; top:auto !important; bottom:-25px !important; } .bx .ar i { display:none; } .bx .ar:after { content:"▼"; } .b4 .ar:after { content:"↻ 1へ"; font-size:13px; } .wh { margin-bottom:36px; } .ln { gap:8px; } .ln .m { flex:0 0 56px; } }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
 <header class="bz">
-  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🔄 ISOの流れ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/6-10</span></h1>
-  <div class="sub">ISO14001は ①〜⑦ を1年かけて1周して、また①にもどる輪です。迷ったら、ここから入ってください</div></div>
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← もどる</button>
+  <div><h1>🧭 迷ったらここ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1></div>
 </header>
-<div class="wrap">
-  <div class="now" id="now"></div>
-  <div class="pdca"><span>計画（①〜③）</span><span>実行（④）</span><span>点検（⑤⑥）</span><span>改善（⑦）</span></div>
-  <div class="ring" id="ring"></div>
-  <div class="note" style="margin-top:14px;">年度は 8月〜翌7月です。オレンジ色の段が、今月やることのある段です。ボタンを押すと、ISO管理のそのページが開きます。<br>アプリどうしのつながりは <a href="https://rie4649.github.io/sekine-store/connections.html">🔗 つながりマップ</a> で見られます。</div>
+<div class="wrap" style="max-width:860px;">
+  <div id="next"></div>
+  <div class="sHd"><h2>📅 これからの予定<small>来年7月まで</small></h2></div>
+  <div id="plan"></div>
+  <div class="sHd"><h2>🔄 ISOは、この4つをぐるぐる回すだけ</h2></div>
+  <p class="sTip">1年（8月〜7月）で1周します。どの書類も、このどこかに入っています。</p>
+  <div class="wh" id="wh"></div>
+  <details class="sFold" style="margin-top:22px;"><summary>😌 自動でできるので、気にしなくていいこと</summary><div class="sIn"><ul class="sOl"><li>年間サマリー（1年分の記録のまとめ）</li><li>社長への報告（マネジメントレビュー）の資料</li><li>車両点検の実績（点検ラクラクの数）</li><li>ブリケット化率（取扱量の数字から計算）</li><li>文書の配布記録（新しいPDFを入れたとき）</li><li>変更管理記録（環境側面の「会社にもうない」を押したとき）</li><li>内部監査の記録・是正処置・カレンダー（内部監査の画面で1回入れたとき）</li></ul></div></details>
+  <details class="sFold"><summary>🗂 全部の画面を見る</summary><div class="sIn" id="ring"></div></details>
 </div>
 <script>
-/* months: その段の仕事がある月(1〜12)。"毎月" はいつも */
+/* 版 12/10-15 で作り直し：「何がつながって、つぎに何をするか」を1枚で。
+   状況は、ホームが最後に調べたもの(localStorage isoYearState)を見るだけ。ここでは Firestore を読まない */
 const STEPS = [
   { n:"①", ttl:"調べる・洗い出す", when:"8月", m:[8],
     what:"仕事が環境にどんな影響を与えるか（環境側面）、守る法律、まわりの人の期待、リスクと機会を洗い出す。",
@@ -79,8 +69,7 @@ const STEPS = [
     links:[["plan:review","マネジメントレビュー（資料を自動で作る）","年1回"],["summary","年間サマリー",""],["docs","文書・活動計画の見直し","7月"],["plan:minutes","環境管理会議の議事録","年7〜8回"]] }
 ];
 const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-const mon = new Date().getMonth() + 1;
-const isOn = s => s.m === "all" ? false : s.m.includes(mon);   // 毎月の段は色をつけない(いつもなので)
+const mon = new Date().getMonth() + 1, idx = m => (m + 4) % 12;   // 8月=0 … 7月=11
 function go(k){
   if (/^https?:/.test(k)) { window.open(k, "_blank"); return; }
   // 別のページになっているものは直接開く(ISO管理のトップを通らないので速い・読み取りも少ない)
@@ -90,22 +79,30 @@ function go(k){
   if (PAGES[k]) { location.href = PAGES[k]; return; }
   location.href = "index.html#sec=" + encodeURIComponent(k);
 }
-document.getElementById("ring").innerHTML = STEPS.map((s, i) =>
-  '<div class="step'+(isOn(s) ? ' on' : '')+'"><div class="hd"><span class="n">'+s.n.replace(/[①-⑦]/, c => "①②③④⑤⑥⑦".indexOf(c) + 1)+'</span><span class="ttl">'+esc(s.ttl)+'</span><span class="when">'+esc(s.when)+(isOn(s) ? '　← 今月' : '')+'</span></div>'+
-  '<div class="what">'+esc(s.what)+'</div><div class="ex">'+esc(s.ex)+'</div>'+
-  '<div class="links">'+s.links.map(([k, n, w]) => '<button onclick="go(\''+esc(k)+'\')">'+esc(n)+(/^https?:/.test(k) ? ' ↗' : '')+(w ? '<small>'+esc(w)+'</small>' : '')+'</button>').join("")+'</div></div>'+
-  (i < STEPS.length - 1 ? '<div class="arrow">▼</div>' : '<div class="loop">🔄 ⑦で決めたことを持って、また ① へ（次の年度）</div>')).join("");
-/* 今月やること */
-const nowItems = [];
-STEPS.forEach(s => s.links.forEach(([k, n, w]) => {
-  const ms = [];
-  if (/毎月|毎日/.test(w)) ms.push(mon);
-  (w.match(/(\d+)月/g) || []).forEach(x => ms.push(Number(x)));
-  const r = w.match(/(\d+)〜(\d+)月/); if (r){ let a = +r[1], b = +r[2]; for (let x = a; ; x = x % 12 + 1){ ms.push(x); if (x === b) break; } }
-  if (ms.includes(mon) && !nowItems.some(x => x[0] === k)) nowItems.push([k, n, w, s.n]);
-}));
-document.getElementById("now").innerHTML = '<h2>📅 '+mon+'月にやること</h2>'+(nowItems.length ? '<ul>'+nowItems.map(([k, n, w, sn]) =>
-  '<li><a href="javascript:void(0)" onclick="go(\''+esc(k)+'\')">'+esc(n)+'</a>　<span style="color:#64748b;font-size:13px;">'+esc(sn)+'・'+esc(w)+'</span></li>').join("")+'</ul>' : '<div>決まった仕事はありません。毎月の記録だけ続けてください。</div>');
+let Y = null; try { Y = JSON.parse(localStorage.getItem("isoYearState") || "null"); } catch(e){}
+const IT = Y ? Y.items : [], by = (g, f) => IT.filter(x => x.g === g && (!f || f(x)));
+const go1 = to => "go('"+esc(to)+"')", bdg = x => '<span class="bdg '+x.st+'">'+esc(x.badge)+'</span>';
+const row = (x, m) => '<button class="ln" onclick="'+go1(x.to)+'">'+(m ? '<span class="m">'+esc(m)+'</span>' : '')+'<span class="n">'+esc(x.name)+(x.sub ? '<small>'+esc(x.sub.length > 60 ? x.sub.slice(0, 58)+"…" : x.sub)+'</small>' : '')+'</span>'+bdg(x)+'</button>';
+/* つぎにやること：期限切れ → 毎月のまだ → 3か月ごと → 年1回のおくれ(これからの予定には出さない) → そのほか */
+const todo = [...by("open", x => /期限切れ/.test(x.badge)), ...by("m", x => x.st === "ng"), ...by("q", x => x.st === "ng"), ...by("y", x => x.st === "ng"), ...by("open", x => !/期限切れ/.test(x.badge))];
+document.getElementById("next").innerHTML = !Y ? '<div class="next"><div class="k">はじめに</div><h2>ホームを1回開いてください</h2><p>ホームが調べた「まだのこと」が、ここに出るようになります。</p><button class="sBig" onclick="location.href=\'index.html\'">ホームを開く</button></div>'
+  : !todo.length ? '<div class="next" style="border-color:#16a34a;"><h2>🎉 今やることは、ありません</h2><p style="margin:0;">次は、下の「これからの予定」を見てください。</p></div>'
+  : '<div class="next"><div class="k">👉 つぎにやるのは、これ1つ</div><h2>'+esc(todo[0].name)+'</h2><p>'+esc(todo[0].sub)+'　'+bdg(todo[0])+'</p><button class="sBig" onclick="'+go1(todo[0].to)+'">これをやる</button></div>'+
+    (todo.length > 1 ? '<details class="sFold"><summary>そのあとにやること<small>'+(todo.length - 1)+'件</small></summary><div class="sIn">'+todo.slice(1).map(x => row(x)).join("")+'</div></details>' : '')+
+    '<div class="sTip" style="margin-top:8px;">ホームが '+(d => (d.getMonth() + 1)+"/"+d.getDate()+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2, "0"))(new Date(Y.ms))+' に調べたものです。終わったら、ホームを開くと新しくなります。</div>';
+/* これからの予定(年1回のもの)：終わりの月が早い順 */
+const endOf = w => { const r = w.match(/(\d+)〜(\d+)月/), o = w.match(/^(\d+)月/); return /^年/.test(w) ? 99 : r ? idx(+r[2]) : o ? idx(+o[1]) : 99; };
+const left = by("y", x => x.st !== "ok" && x.st !== "ng").sort((a, b) => endOf(a.when) - endOf(b.when)), fin = by("y", x => x.st === "ok");
+document.getElementById("plan").innerHTML = (left.length ? left.map(x => row(x, endOf(x.when) === 99 ? "7月まで" : /〜(\d+)月/.test(x.when) ? x.when.replace(/^.*〜/, "")+"まで" : x.when)).join("") : '<div class="sNone">'+(Y ? "このあとの予定は、ありません" : "ホームを開くと、ここに出ます")+'</div>')+
+  (fin.length ? '<details class="sFold"><summary>✅ 今年度、もう終わったこと<small>'+fin.length+'件</small></summary><div class="sIn">'+fin.map(x => row(x, x.when)).join("")+'</div></details>' : '');
+/* 4つの輪 */
+const BX = [
+ ["1. 決める","7〜8月",[7,8],"会社の仕事で、環境に関係することを書き出します。その中から<b>大事なもの（◎）</b>を選んで、<b>目標</b>を決めます。","センダライ粉がたくさん出る → ブリケットにして、資源にもどす。目標は80％",[["plan:aspects","環境側面"],["plan:legal","守る法律"],["plan:objectives","環境目標"]],"▶"],
+ ["2. やる","毎月",[3,4,5,6,9],"決めたとおりに仕事をして、<b>記録</b>を残します。事故や苦情があったら、すぐ書きます。","ブリケットを作って、量を記録する",[["trends","毎月の記録"],["jikaku","みんなの教育"],["plan:nearMiss","ヒヤリハット"]],"▼"],
+ ["3. 確かめる","10〜2月",[10,11,12,1,2],"決めたとおりにできているか、<b>会社の中の人</b>が見ます。できていなければ直します。","記録はある？ 目標の80％に近づいている？",[["audit","内部監査"],["plan:legal","法律のチェック"],["kiroku","直したこと（是正処置）"]],"◀"],
+ ["4. 社長と見直す","7月",[7],"1年の結果を社長に見せて、<b>来年どうするか</b>を決めます。決まったことが、来年の「1. 決める」になります。","「80％に届かない。機械の動かし方を変えよう」",[["plan:review","社長への報告（資料は自動）"],["summary","年間サマリー"]],"▲"]];
+document.getElementById("wh").innerHTML = BX.map((b, i) => { const on = b[2].includes(mon); return '<div class="bx b'+(i + 1)+(on ? ' now' : '')+'"><h3>'+b[0]+'<small>'+b[1]+'</small>'+(on ? '<span class="here">いまここ</span>' : '')+'</h3><p>'+b[3]+'</p><div class="ex">例：'+b[4]+'</div>'+b[5].map(l => '<button class="btn" onclick="'+go1(l[0])+'">'+l[1]+'</button>').join("")+'<span class="ar"><i style="font-style:normal;">'+b[6]+'</i></span></div>'; }).join("");
+document.getElementById("ring").innerHTML = STEPS.map(s => '<div class="grp">'+esc(s.ttl)+'</div><div class="links">'+s.links.map(([k, n]) => '<button class="btn" onclick="'+go1(k)+'">'+esc(n)+(/^https?:/.test(k) ? ' ↗' : '')+'</button>').join("")+'</div>').join("")+'<div class="sTip" style="margin-top:14px;">アプリどうしのつながりは <a href="https://rie4649.github.io/sekine-store/connections.html">🔗 つながりマップ</a></div>';
 </script>
 </body>
 </html>

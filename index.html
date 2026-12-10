@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-14</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6037,7 +6037,7 @@ async function renderHomeOpen(rg, cor, tr, ev) {
   R("zoneReport").filter(x => x.status !== "完了").forEach(x => add(3, "ゾーン報告：" + (x.zone ? x.zone + "ゾーン" : ""), (x.content || "").slice(0, 40), "plan:zoneReport", "対応中", "ng"));
   R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "直す書類：" + (x.update || "").slice(0, 34), "plan:changes", "対応中", "ng"));
   R("extAudit").filter(x => x.status !== "対応済み").forEach(x => add(4, "観察事項：" + (x.no || ""), (x.topic || x.finding || "").slice(0, 40), "plan:extAudit", x.status || "未対応", "ng"));
-  R("auditCheck").filter(x => /不適合/.test(x.overall || "") && x.check2mRes !== "是正済み").forEach(x => add(1, "内部監査の不適合：" + (x.dept || ""), x.due ? "是正の期限 " + fd(x.due) : "是正の期限を決めてください", "plan:auditCheck", x.due && x.due < today ? "期限切れ" : "是正待ち", "ng"));
+  R("auditCheck").filter(x => /不適合/.test(x.overall || "") && x.check2mRes !== "是正済み").forEach(x => add(1, "内部監査の不適合：" + (x.dept || ""), x.due ? "是正の期限 " + fd(x.due) : "是正の期限を決めてください", "audit", x.due && x.due < today ? "期限切れ" : "是正待ち", "ng"));
   // 講習会・研修(カレンダー)のあと、教育訓練の記録がまだのもの(この60日)
   const ago = ymd(new Date(t.getTime() - 60 * 86400000));
   (ev || []).filter(x => isTrainingEv(x) && !x.trainingId && x.date && x.date <= today && x.date >= ago && !(tr || []).some(r => r.eventId === x._id || (r.date === x.date && String(r.theme || "").includes(String(x.title || "").slice(0, 6)))))
@@ -6137,8 +6137,8 @@ function homeYearPlan(o) {
     Y("8月", "環境側面の見直し", "仕事が環境に与える影響の一覧（A-06〜A-08）を見直す。ISOの計画のチェックシートで点検（6.1.2）", "plan:aspects", done(aspRev, " 見直し") || (aspects.length ? notYet(8) : st(false, "未登録"))) +
     Y("8月", "取引先チェック表", "処分先・委託先を5項目（0〜2点）で採点してA/B/Cを付ける。B・Cは対応を記録（6.1.5）", "plan:vendors", vendors.length ? st(vEval.length >= vendors.length ? true : due(8) ? false : null, `${vEval.length} / ${vendors.length}社`) : st(null, "未登録")) +
     Y("8月", "委託契約状況集計表", "契約件数・処分先ごとの件数を集計して記録する。外部委託先の管理から作る（8.1・EMS-A-26）", "plan:vendors", done(docRev.filter(x => x.code === "A-26")) || notYet(8)) +
-    Y("9月", "内部監査の計画", "どの部署・仕事を、誰が、いつ監査するか決める（監査日程決定記録 C-01・9.2）", "plan:auditPlan", aPlan.length ? st(true, `${aPlan.length}件 計画済み`) : notYet(9)) +
-    Y("10〜2月", "内部監査", "社内の監査員が、ルールどおりにできているかを確認する（9.2）", "kiroku", done(audit) || st(auditDue ? false : null, auditDue ? "まだ" : "10月〜2月に実施")) +
+    Y("9月", "内部監査の計画", "どの部署・仕事を、誰が、いつ監査するか決める（監査日程決定記録 C-01・9.2）", "audit", aPlan.length ? st(true, `${aPlan.length}件 計画済み`) : notYet(9)) +
+    Y("10〜2月", "内部監査", "社内の監査員が、ルールどおりにできているかを確認する（9.2）", "audit", done(audit) || st(auditDue ? false : null, auditDue ? "まだ" : "10月〜2月に実施")) +
     Y("11月", "緊急事態の手順書の見直し・定期テスト", "油漏れ・火災・地震などの訓練をして、緊急時の手順書を見直す（8.2）", "safety", done(test) || notYet(11)) +
     Y("1月末", "半期末の目標の評価", "環境目標が半分まで進んでいるか確認。足りなければ是正処置（6.2）", "plan:objectives", st(null, "1月末")) +
     Y("年7〜8回", "環境管理会議", "環境管理責任者とISO推進委員の会議。「会議の議事録」に記録（7.4.2・C-19）", "plan:minutes", st(meet.length >= 7 ? true : null, `${meet.length}回`)) +
@@ -6238,7 +6238,7 @@ const FIND_TOPICS = [
     ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"], ["survey", "委託先調査票の回答", "取引先から届いたとき"],
     ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
   ["iso", "📘", "ISOのしくみ", "マニュアル・計画・監査・レビュー", [
-    ["flow", "🔄 ISOの流れ（迷ったらここ）", "①〜⑦の輪・今月やること"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
+    ["flow", "🧭 迷ったらここ", "つぎにやること・これからの予定・ISOのつながり"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
     ["plan", "ISOの計画・記録を全部見る", "26の画面の一覧"], ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
     ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "番号・区分・内容・対策の一覧、印刷・PDF"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
     ["plan:changes", "変更管理", "何かが変わったとき"], ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残ります。紙で配ったときだけ書く"], ["summary", "📊 年間サマリー", ""]]],
@@ -6267,7 +6267,7 @@ function renderHomeMenu() {
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["flow", "🔄 ISOの流れ（迷ったらここ）", 1], ["library", "📥 写真・書類を入れる", 1], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
+  const quick = [["flow", "🧭 迷ったらここ（つぎにやること）", 1], ["library", "📥 写真・書類を入れる", 1], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
   document.getElementById("homeMenu").innerHTML =
     `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
       `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
@@ -6284,6 +6284,16 @@ function renderHomeMenu() {
 }
 /* 📋やること：毎月・3か月ごと・年1回・今やること・終わっていないこと をタブで切りかえる(中身は renderHomeTasks / renderHomeOpen が作ったもの) */
 let hmTab = "now";
+/* 版 12/10-15：ホームが調べた状況を、この端末に置いておく。「迷ったらここ」(flow.html)と内部監査(audit.html)は、これを見る(Firestoreを読み直さない) */
+function saveYearState(box, open){
+  try { let g = "m"; const items = [];
+    const one = (n, g) => { const nm = n.querySelector(".nm"), sub = nm.querySelector(".sub"), bd = n.querySelector(".hm-st"), wh = g === "y" ? nm.querySelector("span") : null;
+      let name = nm.textContent; if (sub) name = name.slice(0, name.length - sub.textContent.length); const when = wh && wh !== sub ? wh.textContent : ""; if (when) name = name.slice(when.length);
+      items.push({ g, when, name: name.trim(), sub: sub ? sub.textContent : "", to: ((n.getAttribute("onclick") || "").match(/openSection\('([^']+)'/) || [])[1] || "", badge: bd ? bd.textContent : "", st: bd ? (bd.classList.contains("ok") ? "ok" : bd.classList.contains("ng") ? "ng" : bd.classList.contains("wa") ? "wa" : "na") : "na" }); };
+    [...box.children].forEach(n => { if (n.classList.contains("hm-per")) { const t = n.textContent; g = /3か月/.test(t) ? "q" : /年度/.test(t) ? "y" : "m"; } else if (n.classList.contains("hm-task")) one(n, g); });
+    open.forEach(n => one(n, "open"));
+    if (items.length) localStorage.setItem("isoYearState", JSON.stringify({ ms: Date.now(), items })); } catch (e) {}
+}
 function renderTodoTabs(){
   const box = document.getElementById("hmTasks"), el = document.getElementById("hmTodo"), tabs = document.getElementById("hmTabs"); if (!box || !el || !tabs) return;
   const groups = { m: [], q: [], y: [] }; let g = "m";
@@ -6292,6 +6302,7 @@ function renderTodoTabs(){
   const open = [...document.querySelectorAll("#hmOpen .hm-task")];
   const T = [["now", "⚠️ 今やること", ng], ["m", "毎月", groups.m], ["q", "3か月ごと", groups.q], ["y", "年1回", groups.y], ["open", "📌 終わっていないこと", open]];
   tabs.innerHTML = T.map(([k, l, L]) => `<button class="${hmTab === k ? "on" : ""}" onclick="hmTab='${k}';renderTodoTabs()">${l}<b class="${(k === "now" || k === "open") && L.length ? "red" : ""}">${L.length}</b></button>`).join("");
+  saveYearState(box, open);
   const cur = T.find(x => x[0] === hmTab) || T[0];
   el.innerHTML = "";
   if (!cur[2].length) { el.innerHTML = `<div style="font-size:15px;color:#15803d;font-weight:700;padding:12px 4px;">${hmTab === "now" ? "今やることはありません。おつかれさまです 🎉" : hmTab === "open" ? "終わっていないことはありません 👍" : "ありません"}</div>`; return; }

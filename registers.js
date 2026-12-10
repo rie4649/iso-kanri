@@ -32,7 +32,7 @@ const ASPECT_CATS = ["大気汚染","水質汚濁","土壌汚染","資源・森�
 const ASPECT_CONTRIB = ["直接的環境改善効果","環境意識の高揚","収益(コストダウン)","企業イメージアップ","業務の効率化","地域貢献","行政・地域・顧客の要望"];
 // 年度(8月〜翌7月)。年度の点検の記録は 行.checks["2026"] = { r:結果, d:日付, memo }
 const ycFy = (d) => { d = d ? new Date(d) : new Date(); return d.getMonth() + 1 >= 8 ? d.getFullYear() : d.getFullYear() - 1; };
-const hasCheck = (v, name) => String(v || "").split("、").includes(name);
+const hasCheck = (v, name) => ("、"+String(v || "")+"、").includes("、"+name+"、");   // 版 12/10-15: 項目の文の中に「、」があっても見つける
 // リスクの優先度(環境マニュアル 6.1.4)
 const RISK_LEVELS = [["", "未評価"], ["低", "低(監視のみ)"], ["中", "中(改善計画に反映)"], ["高", "高(重点管理・マネジメントレビューで必ず確認)"]];
 
