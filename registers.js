@@ -115,7 +115,7 @@ const ISO_REGS = [
       { k:"lawName", label:"法規制名", type:"text", list:true },
       { k:"emergency", label:"緊急事態の特定", type:"text" },
       { k:"control", label:"管理の方法(手順書・記録など)", type:"textarea", list:true },
-      { k:"sigMark", label:"著しい環境側面", type:"select", options:[["","(点数で判断)"],["◎","◎ 著しい環境側面"],["—","— 該当しない"]], list:true },
+      { k:"sigMark", label:"著しい環境側面", type:"select", options:[["","まだ決めていない"],["◎","◎ 大事（著しい環境側面）"],["—","ふつう（◎ではない）"]], list:true },
       { k:"dirKind", label:"影響区分", type:"checks", options:["直接影響","間接影響"] },
       { k:"cats", label:"環境影響(有害 EMS-A-06 の○)", type:"checks", options:ASPECT_CATS, only:"bad" },
       { k:"biz", label:"ビジネス", type:"checks", options:["ビジネスチャンス","ビジネスリスク"] },

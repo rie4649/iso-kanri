@@ -1063,7 +1063,7 @@ async function renderReg(p){
   if (R.key === "aspects"){
     const sig = list.filter(r => aspectScore(r).sig);
     top = '<div class="kpis"><div class="kpi"><div class="k">環境側面</div><div class="v">'+list.length+'<small>件</small></div></div><div class="kpi"><div class="k">著しい環境側面</div><div class="v" style="color:#b91c1c">'+sig.length+'<small>件</small></div></div></div>'+
-      '<div class="note" style="margin-bottom:8px;">評価：規模・頻度・法規制を1〜3で評価し、合計'+ASPECT_SIGNIFICANT_TOTAL+'点以上、または法規制が3のもの、環境影響評価表(EMS-A-06 有害・A-07 有益)で◎を付けたものを「著しい環境側面」として重点的に管理しています。</div>';
+      '<div class="note" style="margin-bottom:8px;">環境マニュアル6.1.2の基準（法令に関わる・重大な汚染のおそれ・気候変動への影響・利害関係者の要求・緊急事態など）に照らして、環境影響評価表(EMS-A-06 有害・A-07 有益)で◎を付けたものを「著しい環境側面」として重点的に管理しています。</div>';
   }
   if (R.key === "comms"){
     const yr = t.slice(0,4), ty = list.filter(r => String(r.date).startsWith(yr));
