@@ -532,7 +532,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/11-5</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/11-6</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -558,13 +558,16 @@ async function renderDocsLib(p){
 /* ---------- ひと目で分かるまとめ ---------- */
 function curFy(){ return fyOf(todayYmd().slice(0,7)); }
 function elapsedFyMonths(fy){ const t = todayYmd().slice(0,7); return FY_MONTHS.filter(m => fyMonthYm(fy, m) <= t).length; }
+/* 版 12/11-6：年度を切りかえて見られる(今年度・前の年度・その前)。前の年度は「その年度にやったこと」だけを出し、今の状態(期限・予定など)は出さない */
+let dashFy = "";
+function setDashFy(v){ dashFy = v; show(cur); }
 async function renderDash(p){
   // 2026/11/3：このページで読む記録を、最初に全部いっぺんに読み始める(順番待ちをしないので携帯でも速い)
   ["isoKyokaDocs","isoCorrectives","isoAudits","safetyPatrols","freonRecords","freonEquipments","waterTests","noiseChecks","trainingRecords","dieselRecords","dieselTargets","isoEvents","cleanlinessChecks",
    "sdgsGoals","sdgsProgress","compressorInspections","lifelineRecords","metalRecords","eventMarks","activityTypes",ISO_REG_COL,"tire_records","tire_trucks","isoHoreiEval",
    "employees","master_vehicles","compressorMachines","master_contracts","isoRoster","isoPermitScopes","isoPhotos"].forEach(c => col(c));
   ["companyInfo/profile","companyInfo/history","isoSettings/cleanItems","isoPhotoSettings/recordCats"].forEach(k => { const [a, b] = k.split("/"); docGet(a, b); });
-  const fy = curFy(), y = todayYmd().slice(0,4), el = elapsedFyMonths(fy);
+  const nowFy = curFy(), fy = dashFy || nowFy, past = fy !== nowFy, y = todayYmd().slice(0,4), el = elapsedFyMonths(fy);
   const [kd, co, au, sp, fr, fe, wt, nc, tr, dr, dt, hv, ev, pf, cl, cs] = await Promise.all([col("isoKyokaDocs"), col("isoCorrectives"), col("isoAudits"), col("safetyPatrols"), col("freonRecords"),
     col("freonEquipments"), col("waterTests"), col("noiseChecks"), col("trainingRecords"), col("dieselRecords"), col("dieselTargets"), horeiEvals(), col("isoEvents"), profile(), col("cleanlinessChecks"), docGet("isoSettings","cleanItems")]);
   const cards = [];
@@ -573,17 +576,18 @@ async function renderDash(p){
   const g = {}; kd.forEach(d => { const k = d.type||""; if (!g[k] || String(d.date) > String(g[k].date)) g[k] = d; });
   const lim = Object.values(g).filter(d => (d.dateKind||"許可期限") === "許可期限" && d.date);
   const exp = lim.filter(d => daysLeft(d.date) < 0), soon = lim.filter(d => daysLeft(d.date) >= 0 && daysLeft(d.date) <= 90);
-  card(exp.length ? "r" : soon.length ? "y" : "g", "📜 許可の期限", exp.length ? "期限切れ "+exp.length+"件" : soon.length ? "90日以内 "+soon.length+"件" : "すべて有効",
+  if (!past) card(exp.length ? "r" : soon.length ? "y" : "g", "📜 許可の期限", exp.length ? "期限切れ "+exp.length+"件" : soon.length ? "90日以内 "+soon.length+"件" : "すべて有効",
     (exp.concat(soon).slice(0,3).map(d => esc(d.type)+"("+fd(d.date)+")").join("<br>")) || "許可 "+lim.length+"件を管理", "kyoka");
   // 認証
-  if (pf.certExpiry){ const dl = daysLeft(pf.certExpiry); card(dl < 0 ? "r" : dl <= 120 ? "y" : "g", "🏅 ISO認証の有効期限", dl < 0 ? "期限切れ" : "あと"+dl+"日", fd(pf.certExpiry)+(pf.nextAudit ? "<br>"+esc(pf.nextAudit) : ""), "history"); }
+  if (pf.certExpiry && !past){ const dl = daysLeft(pf.certExpiry); card(dl < 0 ? "r" : dl <= 120 ? "y" : "g", "🏅 ISO認証の有効期限", dl < 0 ? "期限切れ" : "あと"+dl+"日", fd(pf.certExpiry)+(pf.nextAudit ? "<br>"+esc(pf.nextAudit) : ""), "history"); }
   // 是正・監査
   const coOpen = co.filter(x => x.status !== "done").length, auOpen = au.filter(x => x.status !== "done").length;
-  card(coOpen + auOpen ? "y" : "g", "🛠 対応中の是正・指摘", (coOpen + auOpen)+"件", "是正処置 "+coOpen+"件 / 内部監査の指摘 "+auOpen+"件", coOpen ? "corrective" : "audit");
+  if (past){ const n = l => l.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length; card("n", "🛠 是正処置・内部監査", n(co)+"件・"+n(au)+"回", fyLabel(fy)+"の是正処置の件数・内部監査の回数", "audit"); }
+  else card(coOpen + auOpen ? "y" : "g", "🛠 対応中の是正・指摘", (coOpen + auOpen)+"件", "是正処置 "+coOpen+"件 / 内部監査の指摘 "+auOpen+"件", coOpen ? "corrective" : "audit");
   // 法令の順守評価
-  const hl = hv.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
+  const hl = hv.filter(x => !past || (x.date && fyOf(String(x.date).slice(0,7)) === fy)).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
   const ng = hl ? Object.values(hl.results||{}).filter(v => v === "×").length : 0;
-  card(!hl ? "y" : ng ? "r" : "g", "⚖️ 法令の順守評価", !hl ? "未実施" : ng ? "× "+ng+"件" : "すべて ○", hl ? "最新の評価 "+fd(hl.date) : "評価を記録してください", "horei");
+  card(!hl ? "y" : ng ? "r" : "g", "⚖️ 法令の順守評価", !hl ? "未実施" : ng ? "× "+ng+"件" : "すべて ○", hl ? "最新の評価 "+fd(hl.date) : past ? "この年度の記録なし" : "評価を記録してください", "horei");
   // 安全パトロール(月1回)
   const spM = new Set(sp.filter(x => fyOf(x.date) === fy).map(x => String(x.date).slice(0,7))).size;
   card(spM >= el ? "g" : spM >= el - 1 ? "y" : "r", "🦺 安全衛生パトロール", spM+" / "+el+"か月", fyLabel(fy)+"の実施月数(毎月)", "safety");
@@ -607,7 +611,7 @@ async function renderDash(p){
     else card("y", "🎯 SDGsの目標", "未設定", "目標がまだありません", "sdgs"); }
   { const m = new Set(cpi.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).map(x => String(x.date).slice(0,7))).size;
     card(m >= el ? "g" : m >= el - 1 ? "y" : "r", "🛠️ 圧縮機定期点検", m+" / "+el+"か月", "今年度の実施月数（月1回）", "comp"); }
-  { const need = Math.max(0, el - 1), m = new Set(llr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).map(x => x.yearMonth)).size;
+  { const need = past ? 12 : Math.max(0, el - 1), m = new Set(llr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).map(x => x.yearMonth)).size;
     card(!need ? "n" : m >= need ? "g" : m >= need - 1 ? "y" : "r", "⚡ ライフライン", m+" / "+need+"か月", "電気・ガス・水道（前の月の分を毎月入力）", "lifeline"); }
   { const ml = mtl.filter(x => { const ym = x.date ? String(x.date).slice(0,7) : x.yearMonth; return ym && fyOf(ym) === fy; });
     card("n", "🔩 金属拾い上げ", ml.length+"回", "今年度・"+num(ml.reduce((a, x) => a + (Number(x.total)||0), 0), 0)+"円分", "metal"); }
@@ -615,12 +619,12 @@ async function renderDash(p){
     const dn = ev.filter(e => (tn.includes(String(e.title||"").trim()) || am.includes(e.mark)) && e.date && fyOf(String(e.date).slice(0,7)) === fy && e.date <= todayYmd());
     card("n", "🤝 地域貢献", dn.length+"回", "今年度の活動（草刈り・美化活動など）", "donation"); }
   { const vr = rgs.filter(x => x.reg === "vehRepair" && !x.draft), op = vr.filter(x => x.status !== "直した");
-    card(op.length ? "y" : "g", "🔧 車両の不具合", op.length ? op.length+"件" : "すべて直した", "点検ラクラクの不具合報告から（今年度の報告 "+vr.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length+"件）", "vehRepair"); }
+    if (past) card("n", "🔧 車両の不具合", vr.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length+"件", fyLabel(fy)+"の不具合報告（点検ラクラクから）", "vehRepair"); else card(op.length ? "y" : "g", "🔧 車両の不具合", op.length ? op.length+"件" : "すべて直した", "点検ラクラクの不具合報告から（今年度の報告 "+vr.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length+"件）", "vehRepair"); }
   // 2026/11/2 追加：車検(ISO管理のカレンダーの「車検」)・タイヤ管理(タイヤ管理アプリの記録)
   { const sk = ev.filter(x => /車検/.test(x.mark || "") && x.date), done = sk.filter(x => fyOf(String(x.date).slice(0,7)) === fy && x.date <= todayYmd());
     const t0 = todayYmd(), t60 = (() => { const d = new Date(); d.setDate(d.getDate()+60); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); })();
     const nx = sk.filter(x => x.date > t0 && x.date <= t60).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    card("n", "🚗 車検", done.length+"台", "今年度に車検に出した台数"+(nx.length ? "<br>これから60日："+nx.slice(0, 3).map(x => fd(x.date)+" "+esc(x.vehicle || x.title || "")).join("、")+(nx.length > 3 ? " ほか" : "") : "<br>これから60日の車検はなし"), "calendar"); }
+    card("n", "🚗 車検", done.length+"台", (past ? fyLabel(fy) : "今年度")+"に車検に出した台数"+(past ? "" : nx.length ? "<br>これから60日："+nx.slice(0, 3).map(x => fd(x.date)+" "+esc(x.vehicle || x.title || "")).join("、")+(nx.length > 3 ? " ほか" : "") : "<br>これから60日の車検はなし"), "calendar"); }
   try { const [tr2, tt] = await Promise.all([col("tire_records"), col("tire_trucks")]);
     const tf = tr2.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy), k = r => r.kind || "swap", c = n => tf.filter(r => k(r) === n).length;
     if (tr2.length || tt.length) card("n", "🛞 タイヤ管理", tf.length+"件", "今年度の記録（履き替え "+c("swap")+"・新品 "+c("new")+"・1本交換 "+c("one")+"・点検 "+c("check")+"）／車両 "+tt.length+"台<br>押すとタイヤ管理アプリへ", "https://rie4649.github.io/sekine-tire/"); } catch(e){}
@@ -634,15 +638,18 @@ async function renderDash(p){
   const dTot = dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).reduce((a,x) => a + lit(x), 0);
   const tg = dt.find(x => String(x.year) === fy.split("-")[0]);
   const months = new Set(dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).map(x => x.yearMonth)).size;
-  const pace = tg && months ? dTot / months * 12 : null;
-  card(!tg || !months ? "n" : pace <= tg.targetLiters ? "g" : "y", "⛽ 軽油使用量(今年度)", num(dTot, 0)+" L", (tg ? "目標 "+num(tg.targetLiters,0)+" L" : "目標未設定")+(pace ? "<br>このままだと年間 約"+num(pace,0)+" L" : ""), "diesel");
+  const pace = tg && months && !past ? dTot / months * 12 : null;
+  card(!tg || !months ? "n" : (pace ?? dTot) <= tg.targetLiters ? "g" : "y", "⛽ 軽油使用量(今年度)", num(dTot, 0)+" L", (tg ? "目標 "+num(tg.targetLiters,0)+" L" : "目標未設定")+(pace ? "<br>このままだと年間 約"+num(pace,0)+" L" : ""), "diesel");
   // これからの予定
   const t0 = todayYmd(), t30 = (() => { const d = new Date(); d.setDate(d.getDate()+30); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); })();
   const up = ev.filter(x => x.date >= t0 && x.date <= t30).sort((a,b) => String(a.date).localeCompare(String(b.date)));
-  card("n", "📅 これから30日の予定", up.length+"件", up.slice(0,3).map(x => fd(x.date)+" "+esc(x.title)).join("<br>") || "予定はありません", "calendar");
-  card("n", "🚚 車両点検アプリ", "点検ラクラク", "QRで日常点検・不具合報告・緊急連絡先・環境手順書（押すと画面の紹介へ）", "tenken");
+  if (!past) card("n", "📅 これから30日の予定", up.length+"件", up.slice(0,3).map(x => fd(x.date)+" "+esc(x.title)).join("<br>") || "予定はありません", "calendar");
+  if (!past) card("n", "🚚 車両点検アプリ", "点検ラクラク", "QRで日常点検・不具合報告・緊急連絡先・環境手順書（押すと画面の紹介へ）", "tenken");
   const fa = String(fy).split("-"), fyDots = fa.length === 2 ? fa[0]+".08〜"+fa[1]+".07" : "";
-  return await head(p, "押すとそのページへ") + await dashFacts(lim.length, dr) + '<div class="factHead" style="margin-top:14px;">記録の状況<small>'+fyLabel(fy)+'（'+fyDots+'）</small></div><div class="dash">'+cards.join("")+'</div>';
+  if (past) for (let i = 0; i < cards.length; i++) cards[i] = cards[i].replace(/今年度/g, fyLabel(fy));
+  const fyList = [0, 1, 2].map(i => { const a = String(nowFy).split("-").map(Number); return (a[0]-i)+"-"+(a[1]-i); });
+  const tabs = '<div class="noPrintBar" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;">'+fyList.map(f => '<button class="openBtn" style="font-size:16px;padding:9px 18px;'+(f === fy ? 'background:#1e3a5f;color:#fff;border-color:#1e3a5f;' : 'background:#fff;color:#1e3a5f;')+'" onclick="setDashFy(\''+f+'\')">'+fyLabel(f)+(f === nowFy ? '（今年度）' : '')+'</button>').join("")+'</div>';
+  return await head(p, "押すとそのページへ") + tabs + (past ? '' : await dashFacts(lim.length, dr)) + '<div class="factHead" style="margin-top:14px;">'+(past ? fyLabel(fy)+'にやったこと' : '記録の状況')+'<small>'+fyLabel(fy)+'（'+fyDots+'）'+(past ? '・1年分' : '')+'</small></div><div class="dash">'+cards.join("")+'</div>';
 }
 /* 従業員数：ISO管理「会社情報 → 従業員名簿」で保存するたびに companyInfo/profile に書かれる人数と日付を使う。
    名簿がまだ空のときだけ、マスタ管理の従業員の人数を代わりに出す */
