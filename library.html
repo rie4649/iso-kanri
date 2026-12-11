@@ -47,7 +47,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📥 写真・書類<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1><div class="sub">写真もPDFも、入れるのはここだけ。あとで「どこに使う？」を選ぶと、その画面に出ます</div></div>
+  <div><h1>📥 写真・書類<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-4</span></h1><div class="sub">写真もPDFも、入れるのはここだけ。あとで「どこに使う？」を選ぶと、その画面に出ます</div></div>
 </header>
 <div class="wrap" style="max-width:1000px;">
   <div id="toBanner" class="toBanner" style="display:none;"></div>
@@ -74,7 +74,7 @@
 <script src="history.js"></script>
 <script src="pdf-view.js"></script>
 <script src="library.js"></script>
-<script src="notice-seed.js"></script>
+<script src="notice-seed.js?v=1211"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
@@ -133,9 +133,11 @@ db.collection(Library.COL).onSnapshot(s => { docs = s.docs.map(d => ({ id: d.id,
       let i = 0; for (const [name, link, type, memo, thumb] of NOTICE_SEED) { if (docs.some(d => d.link === link)) continue;
         await db.collection(Library.COL).add({ name, link, type, memo, thumb, chunks: 0, uses: ["show"], folder: "notice", links: [], recDate: today(), createdMs: Date.now() + (i++), updatedMs: Date.now() }); }
       toast("行政・業界からのお知らせを入れました（" + NOTICE_SEED.length + "つ）"); }
-    // GitHubで「(1)」つきの名前になった画像に合わせる(先に入れた分も直す)
-    const all = (await db.collection(Library.COL).get()).docs;
-    for (const d of all) { const L = d.data().link || "", hit = NOTICE_SEED.find(x => x[1] !== L && x[1].replace(" (1)", "") === L); if (hit) await d.ref.update({ link: hit[1] }); } } } catch (e) { console.error(e); }
+    // 版 12/11-4：お知らせのファイルを oshirase フォルダに移したので、前の名前のリンクを1回だけ直す(毎回は読まない)
+    const f2 = await fr.get();
+    if (window.NOTICE_OLD && !(f2.exists && f2.data().noticeDir1)) { await fr.set({ noticeDir1: true }, { merge: true });
+      const all = (await db.collection(Library.COL).where("folder", "==", "notice").get()).docs;
+      for (const d of all) { const to = NOTICE_OLD[d.data().link || ""]; if (to) await d.ref.update({ link: to }); } } } } catch (e) { console.error(e); }
   if (TO) { const b = document.getElementById("toBanner"); b.style.display = ""; b.innerHTML = "ここで入れた写真・書類は、そのまま <b>" + esc(toLabel(TO)) + "</b> に入ります。"; }
 })();
 if (window.EMS) { EMS.subscribe(() => {}); }
