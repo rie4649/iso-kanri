@@ -30,7 +30,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← もどる</button>
-  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1></div>
+  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1></div>
 </header>
 <div class="wrap" style="max-width:760px;">
   <p class="sLead">会社の中の人が、「決めたとおりにできているか」を年に1回確かめます（10月〜2月）。<b>青いところを、上から順番に</b>やれば終わります。</p>
@@ -224,7 +224,23 @@ function fAfter(){ const r = result(), c = cors(), left = c.filter(x => x.status
   return '<p>×だったことが直ったか、もう一度見ます。</p>'+c.map(x => '<div class="card"><span class="tag '+(x.status === "open" ? 'sig">直しているとちゅう' : 'ok">直した')+'</span>'+esc(x.event)+'</div>').join("")+(left.length ? '<p><b>まず、どうして起きたか・どう直したかを書いて「完了」にします。</b></p><button class="sBig" onclick="location.href=\'kiroku.html#fix\'">原因と直し方を書く（'+left.length+'件）</button>' : '<label>確かめた日</label><input type="date" id="aDate" value="'+esc(r.check2m || today())+'"><button class="sBig" style="margin-top:12px;" onclick="saveAfter(this)">直ったことを確かめた</button>'); }
 window.saveAfter = async btn => { const r = result(), d = V("aDate"); if (!d) return toast("確かめた日を入れてください"); btn.disabled = true;
   try { const b = db.batch(); b.update(db.collection(REG).doc(r.id), { check2m:d, check2mRes:"是正済み", updatedAt:TS() }); if (D.au.some(a => a.id === "audit_"+FY)) b.update(db.collection("isoAudits").doc("audit_"+FY), { status:"done", action:"是正処置 "+cors().length+"件。"+fd(d)+"に直ったことを確認" }); await b.commit(); await load(); render(); scrollTo(0, 0); } catch(e){ toast("保存できませんでした: "+e.message); btn.disabled = false; } };
-load().then(() => render()).catch(e => { console.error(e); document.getElementById("app").innerHTML = '<div class="sNone">読み込めませんでした。画面を開き直してください。</div>'; });
+/* 版 12/11-1：去年(2025年度)の内部監査を、紙の記録(EMS-C-02・2026/1/27)から1回だけ入れる。「今までの内部監査」に出て、比べられる */
+async function pastOnce(){
+  try { if (localStorage.getItem("auditPast2025")) return; } catch(e){}
+  try { const ref = db.collection("isoSettings").doc("seeds"), sd = await ref.get();
+    if (!(sd.exists && sd.data().auditPast2025)){
+      await ref.set({ auditPast2025:true }, { merge:true });
+      if (!D.au.some(a => a.date === "2026-01-27") && !G("auditCheck").some(c => c.date === "2026-01-27")){
+        const b = db.batch(), by = "（紙の記録 EMS-C-02 から）";
+        b.set(db.collection("isoAudits").doc("audit_2025"), { date:"2026-01-27", auditor:"西澤", scope:"環境管理責任者", findings:"指摘なし（24項目すべて ✓・総評 適合）", action:"", status:"done", recBy:by, recDate:today() });
+        b.set(db.collection(REG).doc("auditCheck_2025"), { reg:"auditCheck", draft:false, date:"2026-01-27", auditor:"西澤", dept:"環境管理責任者", scope:"環境側面、順守義務、目的・目標、運用管理、緊急対応、記録管理", ok:ALLQ.map(q => q[0]+" "+q[1]).join("、"), overall:"適合", nc:"", ofi:"", recBy:by, recDate:today(), createdMs:Date.now(), updatedAt:TS() });
+        await b.commit(); await load();
+      }
+    }
+    try { localStorage.setItem("auditPast2025", "1"); } catch(e){}
+  } catch(e){ console.error(e); }
+}
+load().then(pastOnce).then(() => render()).catch(e => { console.error(e); document.getElementById("app").innerHTML = '<div class="sNone">読み込めませんでした。画面を開き直してください。</div>'; });
 </script>
 </body>
 </html>

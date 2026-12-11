@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6116,7 +6116,7 @@ function homeYearPlan(o) {
   const Y = (when, name, sub, to, badge) => `<div class="hm-task" onclick="openSection('${to}')"><span class="nm"><span style="display:inline-block;min-width:64px;color:#1e3a5f;font-weight:700;">${when}</span>${name}<span class="sub">${escapeHtml(sub)}</span></span>${badge}</div>`;
   // データ
   const aware = inFy(o.tr, "date").filter(x => /自覚|環境方針|全社員|全員/.test((x.theme || "") + " " + (x.participants || "")) && x.kind !== "test");
-  const vendors = o.rg.filter(x => x.reg === "vendors" && !x.draft), vEval = inFy(vendors, "evalDate");
+  const vendors = o.rg.filter(x => x.reg === "vendors" && !x.draft), vEval = vendors.filter(x => inFy([x], "evalDate").length || ((x.checks || {})[String(fy)] || {}).r);   // 版 12/11-1：委託先の画面で「確かめた」を押したものも数える
   const aspects = o.rg.filter(x => x.reg === "aspects"), aspRev = inFy(o.rv, "date").filter(x => /A-0[678]|A-17|C-20/.test(x.code || ""));
   const docRev = inFy(o.rv, "date"), planRev = docRev.filter(x => /A-1[023]|A-22/.test(x.code || ""));
   const test = inFy(o.tr, "date").filter(x => x.kind === "test").concat(inFy(o.rg.filter(x => x.reg === "emergency"), "date"));
@@ -6148,7 +6148,7 @@ function homeYearPlan(o) {
       return Y("年間", "教育訓練の計画", "今年度の教育の計画と実施（7.2）。計画は「ISOの計画」の年間の教育訓練計画、実施は教育訓練に記録", "plan:trainPlan", tp.length ? st(n >= tp.length ? true : null, `${n} / ${tp.length}件 実施`) : st(false, "計画なし")); })() +
     Y("年1回", "法令の順守評価", "法律や条例を守れているかを確認する。法的要求事項特定書（A-05）のチェックシートで点検（9.1.2）", "plan:legal", done(hv) || st(null, "まだ")) +
     Y("年1回", "水質検査", "油水分離槽の水を検査し、計量証明書を添付する（9.1.1）", "waterTest", done(water) || st(null, "まだ")) +
-    Y("年1回", "マネジメントレビュー", "社長に1年の結果を報告して、指示をもらう。「資料を作る」で1年分の記録から報告書が自動でできる（9.3）" + (highRisk ? `。優先度「高」のリスク ${highRisk}件も確認` : ""), "plan:review", done(mrv) || notYet(7)) +
+    Y("8〜9月", "マネジメントレビュー（前の年度の分）", "年度が終わったら早めに、社長に1年の結果を報告して指示をもらう。「資料を作る」で前回の指示のその後まで自動でできる（9.3）" + (highRisk ? `。優先度「高」のリスク ${highRisk}件も確認` : ""), "plan:review", done(mrv) || st(false, (fy - 1) + "年度分 まだ")) +
     Y("7月", "文書の見直し・環境活動計画の見直し", "書類が今のやり方に合っているか見直し、来年度の環境目標・活動計画を決める（7.5.3・6.2）", "docs", done(planRev.length ? planRev : docRev, docRev.length ? ` ほか${docRev.length}件` : "") || notYet(7)));
 }
 /* ===== ホーム(2026/10 作り直し) =====

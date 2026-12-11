@@ -184,6 +184,26 @@ const EMS = (function(){
       const ex = await db.collection(DOCS).doc("C-14").get();
       if (ex.exists && ["", "plan:nearMiss", "clean"].includes(ex.data().link || "")) await db.collection(DOCS).doc("C-14").update({ link:"plan:zoneReport" });
     }
+    if (!flag.recVer1){   // 版 12/11-1：記録(EMS-C)は、作るたびに版を上げない。アプリで作った記録の番号を、用紙の版にもどす。見直しの記録も「改訂」→「記録」に
+      await flagRef.set({ recVer1:true }, { merge:true });
+      try {
+        const fs = (await db.collection(FILES).where("code", ">=", "C-").where("code", "<", "C.").get()).docs.map(d => ({ id:d.id, ...d.data() })).filter(f => /^C-/.test(f.code || "")), fix = {};
+        [...new Set(fs.map(f => f.code))].forEach(code => { const base = recBaseOf(fs.filter(f => f.code === code));
+          fs.filter(f => f.code === code && isAppRec(f) && f.ver !== base).forEach(f => { fix[f.docNo] = "EMS-"+code+"-"+base; });
+          fs.filter(f => f.code === code && isAppRec(f)).forEach(f => { if (f.ver !== base) db.collection(FILES).doc(f.id).update({ ver:base, docNo:"EMS-"+code+"-"+base }); }); });
+        const rv = await db.collection(REVIEWS).where("kind", "==", "改訂").get();
+        for (const d of rv.docs){ const x = d.data(); if (!/^C-/.test(x.code || "") || !/表から|月分/.test(x.detail || "")) continue;
+          let detail = String(x.detail).replace("表から新しい版を作成", "アプリの表から記録を作成"); Object.entries(fix).forEach(([a, b]) => { detail = detail.split("("+a+")").join("("+b+")"); });
+          await d.ref.update({ kind:"記録", detail }); }
+      } catch(e){ console.error(e); }
+    }
+    if (!flag.c17add1){   // 版 12/11-1：文書見直し記録(EMS-C-17)の2026/2/16の手書きの分のうち、まだ入っていないものを足す
+      await flagRef.set({ c17add1:true }, { merge:true });
+      try { const have = new Set((await db.collection(REVIEWS).where("src", "==", "EMS-C-17").get()).docs.map(d => d.data().date+"|"+d.data().title));
+        const L = [["2025-11-01","環境方針","改定"],["2025-04-01","安全衛生パトロール","油水分離槽の油膜点検を追加"],["2025-04-01","EMS-A-24 環境関連法","管理文書一覧に作成"]];
+        let i = 0; for (const [date, title, detail] of L) if (!have.has(date+"|"+title)) await db.collection(REVIEWS).add({ code:"", title, ref:"", date, kind:"その他の見直し", by:"", detail, src:"EMS-C-17", createdMs:Date.now() + (i++) });
+      } catch(e){ console.error(e); }
+    }
     if (!flag.emsMigrate1){ await migrateLegacy(); await flagRef.set({ emsMigrate1:true }, { merge:true }); }
     return did;
   }
@@ -289,6 +309,11 @@ const EMS = (function(){
     if (!confirm((f.docNo||"")+" "+(f.title||"")+"("+fdj(f.date)+")を削除しますか？")) return;
     try { await remove(id); toast("削除しました"); } catch(e){ toast("削除できませんでした: "+e.message); }
   }
+  /* 版 12/11-1：記録(EMS-C)の番号。アプリの表から作った記録は版を上げず、用紙の版(はじめに入れた紙の記録の版。なければ01)のまま */
+  function isAppRec(f){ return /表から|^\d{4}年\d{2}月分|^\d{4}年\d{1,2}月\d{1,2}日の記録/.test(String(f.memo || "")); }
+  function recBaseOf(l){ const o = l.filter(f => !isAppRec(f) && f.ver).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))[0]; return o ? o.ver : "01"; }
+  function recBase(code){ return recBaseOf(files.filter(f => f.code === code)); }
+  const isRec = code => /^C-/.test(String(code || ""));
   /* 1つの文書の「最新の版＋改訂履歴」の行 */
   function versionsHtml(code){
     const l = filesOf(code);
@@ -296,8 +321,8 @@ const EMS = (function(){
       '<span style="flex:1;min-width:180px;">'+(cur ? '<b>最新</b> ' : '')+esc(f.docNo||"")+'　<span class="tag gray">'+esc(fdj(f.date))+'</span>'+(f.author ? '<span class="tag gray">作成 '+esc(f.author)+'</span>' : '')+(f.memo ? '<span style="font-size:12px;color:#6b7280;">'+esc(f.memo)+'</span>' : '')+'</span>'+
       '<button class="btn sm" onclick="EMS.view(\''+f.id+'\')">開く</button><button class="btn sm" onclick="EMS.openForm({editId:\''+f.id+'\'})">修正</button><button class="btn sm del" onclick="EMS.askRemove(\''+f.id+'\')">削除</button></div>';
     if (!l.length) return '<div class="note" style="margin:2px 0;">原本(PDF)はまだありません</div>';
-    return row(l[0], true) + (l.length > 1 ? '<details style="margin:0 0 4px 10px;"><summary style="font-size:12px;color:#6b7280;cursor:pointer;">改訂履歴('+(l.length-1)+'件)</summary>'+l.slice(1).map(f => row(f, false)).join("")+'</details>' : '');
+    return row(l[0], true) + (l.length > 1 ? '<details style="margin:0 0 4px 10px;"><summary style="font-size:12px;color:#6b7280;cursor:pointer;">'+(isRec(code) ? '今までの記録' : '改訂履歴')+'('+(l.length-1)+'件)</summary>'+l.slice(1).map(f => row(f, false)).join("")+'</details>' : '');
   }
-  return { parseNo, dateIn, subscribe, ensureSeed, migrateLegacy, upload, edit, remove, view, openForm, askRemove, versionsHtml, filesOf, label, fdj,
+  return { recBase, isRec, isAppRec, parseNo, dateIn, subscribe, ensureSeed, migrateLegacy, upload, edit, remove, view, openForm, askRemove, versionsHtml, filesOf, label, fdj,
     get docs(){ return docs; }, get files(){ return files; }, DOCS, FILES, CHUNKS, REVIEWS };
 })();

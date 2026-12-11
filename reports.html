@@ -33,7 +33,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📮 届出・報告の期限一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 11/19-2</span></h1>
+  <div><h1>📮 届出・報告の期限一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1>
   <div class="sub">毎年・決まった周期で役所などに出すもの。期限が近づくとホームの「終わっていないこと・期限」に出ます</div></div>
 </header>
 <div class="wrap">
@@ -105,21 +105,13 @@ const NAGANO = "https://www.pref.nagano.lg.jp/haikibut/kurashi/recycling/haikibu
 const SEED = [
   { cat:"環境・廃棄物", name:"産業廃棄物処理実績報告（長野県・収集運搬と処分）", to:"長野県", law:"廃棄物処理法・長野県", every:12, due:"2027-06-30", lead:60, applies:"yes", url:NAGANO,
     note:"前年度（4/1〜3/31）の実績。収集運搬は様式第23号、処分は様式第24号。実績がなくても「実績なし」で報告が必要。" },
-  { cat:"環境・廃棄物", name:"産業廃棄物処理実績報告（群馬県・収集運搬）", to:"群馬県", law:"廃棄物処理法・群馬県", every:12, due:"2027-06-30", lead:60, applies:"check", note:"許可のある県ごとに出す。期限と様式は群馬県の案内で確認。" },
-  { cat:"環境・廃棄物", name:"産業廃棄物処理実績報告（埼玉県・収集運搬）", to:"埼玉県", law:"廃棄物処理法・埼玉県", every:12, due:"2027-06-30", lead:60, applies:"check", note:"期限と様式は埼玉県の案内で確認。" },
-  { cat:"環境・廃棄物", name:"産業廃棄物処理実績報告（新潟県・収集運搬）", to:"新潟県", law:"廃棄物処理法・新潟県", every:12, due:"2027-06-30", lead:60, applies:"check", note:"期限と様式は新潟県の案内で確認。" },
-  { cat:"環境・廃棄物", name:"産業廃棄物処理実績報告（山梨県・収集運搬）", to:"山梨県", law:"廃棄物処理法・山梨県", every:12, due:"2027-06-30", lead:60, applies:"check", note:"期限と様式は山梨県の案内で確認。" },
   { cat:"環境・廃棄物", name:"産業廃棄物管理票（マニフェスト）交付等状況報告", to:"長野県（地域振興局）", law:"廃棄物処理法 第12条の3", every:12, due:"2027-06-30", lead:45, applies:"check",
     note:"会社が排出事業者として、紙のマニフェストを交付した分だけ（前年度分）。電子マニフェスト（JWNET）の分はJWNETが報告するので不要。紙を使っていなければ「当てはまらない」に。" },
   { cat:"設備・安全", name:"はかり（トラックスケール）の定期検査", to:"上田市 商工課（0268-23-5395）", law:"計量法（取引・証明に使うはかりは2年に1回）", every:24, due:"", lead:60, applies:"check", url:"https://www.pref.nagano.lg.jp/keiryo/gyomu/hakari/index.html",
     note:"上田市は市が検査をする。地域ごとに奇数年・偶数年が決まっていて例年5〜10月。持ち込めないときは計量士の代検査（検査日の1年以内）＋届出。受ける年と時期を市に確認して期限の日を入れる。" },
   { cat:"設備・安全", name:"天井クレーンの性能検査（クレーン検査証の有効期限）", to:"登録性能検査機関", law:"クレーン等安全規則（つり上げ荷重3t以上）", every:24, due:"", lead:90, applies:"check", note:"クレーン検査証の有効期限を期限の日に入れる（4.66t・4.95tの2基）。" },
   { cat:"設備・安全", name:"天井クレーンの定期自主検査（年次）", to:"社内・点検業者", law:"クレーン等安全規則", every:12, due:"", lead:45, applies:"check", note:"年1回。月次の自主検査も別にある。記録は3年保存。" },
-  { cat:"設備・安全", name:"フォークリフトの特定自主検査（年1回）", to:"検査業者", law:"労働安全衛生法", every:12, due:"", lead:45, applies:"check", note:"検査標章の年月を確認して期限の日を入れる。台数分。" },
-  { cat:"設備・安全", name:"消防用設備等の点検（6か月ごと）", to:"点検業者", law:"消防法", every:6, due:"", lead:30, applies:"yes", note:"消火器などの機器点検。消火器・防火管理の画面とあわせて記録。" },
-  { cat:"設備・安全", name:"消防用設備等の点検結果報告", to:"上田地域広域連合 消防本部", law:"消防法", every:36, due:"", lead:60, applies:"check", note:"工場・倉庫など（非特定防火対象物）は3年に1回。前回出した日を消防署か点検業者に確認。" },
   { cat:"設備・安全", name:"安全運転管理者の法定講習（年1回）", to:"長野県公安委員会（警察署）", law:"道路交通法", every:12, due:"", lead:45, applies:"check", note:"案内のはがきが来たら期限の日を入れる。アルコールチェックの記録は1年保存。" },
-  { cat:"その他", name:"健康経営優良法人の申請", to:"経済産業省（ACTION!健康経営）", law:"任意", every:12, due:"", lead:45, applies:"check", note:"2025・2026年に取得。続けるなら申請の時期（例年8〜10月ごろ）を入れる。" },
   { cat:"その他", name:"長野県SDGs推進企業の更新・報告", to:"長野県", law:"任意", every:12, due:"", lead:45, applies:"check", note:"更新や報告の時期を県の案内で確認。" }
 ];
 let items = [], editId = "", doneId = "";
@@ -135,6 +127,17 @@ function toast(m){ const t = document.getElementById("toast"); t.textContent = m
     if (f.exists && f.data().reportsSeed1) return;
     await fr.set({ reportsSeed1: true }, { merge: true });
     for (const x of SEED) await db.collection(COL).add({ ...x, done: [], createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+  } catch(e){ console.error(e); }
+})();
+/* 版 12/11-1：会社でやっていないもの・業者さんがやるものを、1回だけ一覧から外す(2026/12/11 川村さんの確認)。出した記録があるものは消さずに「当てはまらない」にする */
+const DROP2 = [/実績報告（(山梨|新潟|群馬|埼玉)県/, /フォークリフトの特定自主検査/, /消防用設備等の点検/, /健康経営優良法人/];
+(async function dropNotOurs(){
+  try { const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+    if (f.exists && f.data().reportsDrop2) return;
+    await fr.set({ reportsDrop2: true }, { merge: true });
+    const sn = await db.collection(COL).get();
+    for (const d of sn.docs) { const x = d.data(); if (!DROP2.some(r => r.test(x.name || ""))) continue;
+      if ((x.done || []).length) await d.ref.update({ applies:"no" }); else await d.ref.delete(); }
   } catch(e){ console.error(e); }
 })();
 /* 2026/10：会社・労務(建設業・労働保険・社会保険)はここでは扱わないことにしたので、1回だけ消す(出した記録があるものは残す) */

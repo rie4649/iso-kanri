@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-14</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -292,7 +292,7 @@
 <script src="ems-seed.js"></script>
 <script src="plan-seed.js"></script>
 <script src="pdf-view.js"></script>
-<script src="ems-docs.js"></script>
+<script src="ems-docs.js?v=1211"></script>
 <script src="report-sheet.js"></script>
 <script src="contract-stats.js"></script>
 <script src="permit-sync.js"></script>
@@ -681,11 +681,26 @@ async function custPlanOnce(){
 /* 顧客対応の計画変更(2026/10)の残りの作業。①環境目的の書き換え ②令和8〜11年の目標をそろえる ③A-22・A-13を新しい版にする
    全部終わると緑になり「閉じる」で消える(isoSettings/seeds.custSteps1) */
 const CUST_GOAL = "お客様のニーズ(依頼・要望)に早く確実に応え、信頼される関係と業務の改善につなげる";
-const CUST_TARGET = "①電話依頼の対応完了率100%(24時間以上の放置ゼロ)\n②調査票・現地確認の期限内回答100%";
+const CUST_TARGET = "電話依頼の対応完了率100%(月末に未対応を残さない)";   // 版 12/11-1 で見直し
 const CUST_MEMO = "顧客対応の環境目的・目標を、電話依頼の対応完了率・調査票の期限内回答に変更";
 const CUST_FROM = "2026-10-01";   // この日以降に作った版なら「作成済み」
 let custSeeds = null;
 db.collection("isoSettings").doc("seeds").onSnapshot(s => { custSeeds = s.exists ? s.data() : {}; if (cur === "objectives") render(); }, () => { custSeeds = {}; });
+/* 版 12/11-1：前回(2026/2/25)のマネジメントレビューを、紙の記録(EMS-C-05・報告書C-04)から1回だけ入れる */
+let mrPastBusy = false;
+async function mrPastOnce(){
+  if (mrPastBusy || !custSeeds || custSeeds.mrPast2024) return; mrPastBusy = true;
+  try { await db.collection("isoSettings").doc("seeds").set({ mrPast2024:true }, { merge:true });
+    if (!rows.some(x => x.reg === "review" && x.date === "2026-02-25"))
+      await db.collection(ISO_REG_COL).doc("review_2024").set({ reg:"review", draft:false, mrFy:2024, date:"2026-02-25", members:"代表取締役、環境管理責任者",
+        prev:"（紙の記録 EMS-C-05 から入れました）",
+        report:"・環境目的・目標：前期はすべて達成。ISOが新しい体制になったので、気持ちも新たに維持管理に努めていきたい\n・内部監査・外部審査：前回の観察事項は別紙。是正なし。改善の機会があるものは、すべて対応済み\n・外部からの情報：健康経営優良法人の認定（3月）予定。会社のイメージアップにつながることに期待\n・環境パフォーマンス：社員全員で取り組み、良い結果が出ている。社員からの提案が増え、ゾーン内の直しなどに積極的\n・周りの状況：法規制の大きな変化なし\n・その他：SDGsの取り組みとISOの取り組みが共存できた。仕事につながる結果を残していきたい",
+        highRisk:"", climate:"気候変動への配慮を環境方針に取り入れた（改善の機会：新しい要素を取り入れる体制が必要）", supplier:"新たな受け入れ先の整備・リサイクル等の変動（変更の必要性）", evaluation:"有効",
+        decision:"・環境方針：気候変動への対応を反映する\n・環境目標：センダライ粉のブリケット化の作業時間の確保・工程の見直し\n・環境目標：油の回収の手配\n・環境目標：ライフライン使用量の削減の見直し\n・その他：新たな受け入れ先の整備、リサイクル等の変動への対応",
+        srcDoc:"EMS-C-05", recBy:"（紙の記録 EMS-C-05 から）", recDate:today(), createdMs:Date.now(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+  } catch(e){ console.error(e); }
+}
+setInterval(() => { if (custSeeds && !custSeeds.mrPast2024 && rows.length) mrPastOnce(); }, 1500);
 function custRow(){ return rows.find(x => x.reg === "objectives" && x.kubun === "顧客対応"); }
 function custSteps(){
   const r = custRow() || {}, okGoal = String(r.goal || "").startsWith("お客様のニーズ");
@@ -850,8 +865,10 @@ function yearPast(reg){
   return ys.length ? '<p class="sSub">前の年の点検を見る</p><div class="sBtns">'+ys.map(x => '<button class="btn" onclick="openSheet(null,'+x+')">'+x+'年度</button>').join("")+'</div>' : "";
 }
 function reviewTop(){   // マネジメントレビューの資料を1年分の記録から自動で集める(mr-report.js)
-  const fyNow = ycFy(), m = new Date().getMonth() + 1, def = m >= 8 && m <= 9 ? fyNow - 1 : fyNow;
-  return '<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
+  /* 版 12/11-1：年度(8月〜7月)が終わったら、その年度の分をすぐに行う(2026/2の審査の観察事項№2「時期が遅い」への対応)。
+     今の年度(8月〜)にまだレビューがなければ、前の年度の分が「まだ」 */
+  const fyNow = ycFy(), done = rows.some(x => x.reg === "review" && !x.draft && String(x.date || "") >= fyNow+"-08-01"), def = done ? fyNow : fyNow - 1;
+  return (done ? '' : '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;"><b style="font-size:17px;color:#b91c1c;">'+(fyNow - 1)+'年度（'+(fyNow - 1)+'年8月〜'+fyNow+'年7月）のレビューが、まだです</b><div style="font-size:14.5px;line-height:1.8;margin-top:4px;">年度が終わったら、なるべく早く（8〜9月に）行います。前回は2月で「遅い」と審査で言われました（観察事項№2）。<br>下のボタンで資料を作ると、<b>前回の社長の指示が、その後どうなったか</b>も自動で入ります。</div></div>')+'<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
     sBig("📊 社長への報告資料を作る", "openMr()")+'<p class="sTip" style="margin-top:8px;">1年分の記録を、自動で集めて作ります</p>';
 }
 /* 版 12/10-11 外部委託先：何のために・何を見て・どうするかを書き、1社ずつ「確かめた」を押す形 */
@@ -1291,7 +1308,7 @@ async function makeA26(){
 function openMakeVer(code, memo){
   const lds = linkedDocs(cur); if (!lds.length) return;
   document.getElementById("mvCode").innerHTML = lds.map(d => '<option value="'+esc(d.id)+'">EMS-'+esc(d.id)+' '+esc(d.name)+'</option>').join("");
-  const setVer = () => { const last = EMS.filesOf(document.getElementById("mvCode").value)[0]; document.getElementById("mvVer").value = last && last.ver ? String(Number(last.ver)+1).padStart(2,"0") : "02";
+  const setVer = () => { const c = document.getElementById("mvCode").value, last = EMS.filesOf(c)[0]; document.getElementById("mvVer").value = EMS.isRec(c) ? EMS.recBase(c) : last && last.ver ? String(Number(last.ver)+1).padStart(2,"0") : "02";   // 版 12/11-1：記録(C)は版を上げない
     if (last && last.author) document.getElementById("mvAuthor").value = last.author; };
   if (code && lds.some(d => d.id === code)) document.getElementById("mvCode").value = code;
   document.getElementById("mvCode").onchange = setVer; setVer();
@@ -1331,9 +1348,10 @@ async function makeVer(){
     const blob = pdf.output("blob");
     const file = new File([blob], meta.docNo+"_"+meta.title+".pdf", { type:"application/pdf" });
     btn.textContent = "登録中…";
-    await EMS.upload(meta.code, file, { ver:meta.ver, date:meta.date, author:meta.author, memo:meta.memo || "表から作成" });
-    await db.collection(EMS.REVIEWS).add({ code:meta.code, title:"", date:meta.date, kind:"改訂", by:meta.checker || meta.author, detail:(meta.memo || "表から新しい版を作成")+"("+meta.docNo+")", createdMs:Date.now() });
-    closeMakeVer(); toast(meta.docNo+" を作って登録しました(見直し・確認の記録にも残しました)");
+    const rec = EMS.isRec(meta.code), dj = meta.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, d) => y+"年"+Number(m)+"月"+Number(d)+"日");
+    await EMS.upload(meta.code, file, { ver:meta.ver, date:meta.date, author:meta.author, memo:meta.memo || (rec ? dj+"の記録（表から作成）" : "表から作成") });
+    await db.collection(EMS.REVIEWS).add({ code:meta.code, title:"", date:meta.date, kind: rec ? "記録" : "改訂", by:meta.checker || meta.author, detail:(meta.memo || (rec ? "アプリの表から記録を作成" : "表から新しい版を作成"))+"("+meta.docNo+")", createdMs:Date.now() });
+    closeMakeVer(); toast(meta.docNo+(rec ? " の記録を作って登録しました" : " を作って登録しました(見直し・確認の記録にも残しました)"));
   } catch(e){ console.error(e); toast("作れませんでした: "+e.message); }
   btn.disabled = false; btn.textContent = "PDFを作って登録";
 }
@@ -1910,6 +1928,6 @@ async function addExamples(){
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit(); });
 render();
 </script>
-<script src="mr-report.js"></script>
+<script src="mr-report.js?v=1211"></script>
 </body>
 </html>

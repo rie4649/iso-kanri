@@ -11,7 +11,7 @@ function mrFyRange(fy){ return { from: fy+"-08-01", to: (fy+1)+"-07-31", fromM: 
 async function mrCollect(fy){
   const R = mrFyRange(fy), P = mrFyRange(fy - 1);
   const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ id:d.id, ...d.data() }))).catch(() => []);
-  const names = ["isoAudits","isoCorrectives","waterTests","noiseChecks","freonRecords","dieselRecords","cleanlinessChecks","metalRecords","trainingRecords","safetyPatrols","phoneRequestLog","isoSurveySubmits","isoHoreiEval","emsDocReviews","lifelineRecords"];
+  const names = ["isoAudits","isoCorrectives","waterTests","noiseChecks","freonRecords","dieselRecords","cleanlinessChecks","metalRecords","trainingRecords","safetyPatrols","phoneRequestLog","isoSurveySubmits","isoHoreiEval","emsDocReviews","lifelineRecords","isoVolumes"];
   const L = {}; (await Promise.all(names.map(get))).forEach((v, i) => L[names[i]] = v);
   const inR = (v, r) => { const s = String(v || ""); return s.length >= 10 ? s.slice(0,10) >= r.from && s.slice(0,10) <= r.to : s.length === 7 ? s >= r.fromM && s <= r.toM : false; };
   const fyOf = (l, k, r) => l.filter(x => inR(x[k], r || R));
@@ -19,7 +19,8 @@ async function mrCollect(fy){
   const regFy = (k, f) => fyOf(reg(k), f || "date");
   const msYm = ms => { const d = new Date(ms); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
   // 前回のマネジメントレビュー(この年度の終わりより前で、いちばん新しいもの)
-  const reviews = reg("review").filter(x => x.date && x.date < R.from).sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  // 版 12/11-1：年度が終わってから行うので、「この年度の次の8月1日より前」でいちばん新しいもの(例：2025年度の資料なら、2026/2/25のレビュー)
+  const reviews = reg("review").filter(x => x.date && x.date < (fy + 1)+"-08-01" && x.mrFy !== fy).sort((a,b) => String(b.date).localeCompare(String(a.date)));
   // 軽油
   const dsl = fyOf(L.dieselRecords, "yearMonth"), dslP = fyOf(L.dieselRecords, "yearMonth", P);
   const liters = dsl.reduce((a, x) => a + (Number(x.totalLiters) || 0), 0), litersP = dslP.reduce((a, x) => a + (Number(x.totalLiters) || 0), 0);
@@ -62,6 +63,19 @@ async function mrCollect(fy){
     vendorsBC: reg("vendors").filter(x => { const c = vendorCheck(x); return c.done && c.rank !== "A"; }).map(x => ({ name:x.name, rank:vendorCheck(x).rank, followup:x.followup || "" })),
     changes: regFy("changes"), emergency: regFy("emergency"), training: fyOf(L.trainingRecords, "date"), docRev: fyOf(L.emsDocReviews, "date")
   };
+  // 版 12/11-1：前回の指示の実施状況を、記録から自動で書く(書けないものは「ここに書く」)
+  const volY = (name, y) => { const it = L.isoVolumes.find(i => i.cat === "非鉄・金属" && String(i.item || "").normalize("NFKC").replace(/\s/g, "") === name); const v = it && it.y && it.y[String(y)]; return v == null || v === "" ? null : Number(v); };
+  const briq = y => { const b = volY("ブリケット", y), s = volY("センダライ粉", y); return b != null && s ? Math.round(b / s * 1000) / 10 : null; };
+  const lifeSum = r => { const o = {}; fyOf(L.lifelineRecords, "yearMonth", r).forEach(x => (x.types || []).forEach(t => { o[t.name] = (o[t.name] || 0) + (Number(t.usage) || 0); })); return o; };
+  const lifeNow = lifeSum(R), lifePrev = lifeSum(P);
+  const follow = (reviews[0] ? String(reviews[0].decision || "").split(/\n/) : []).map(t => t.replace(/^[・\s]+/, "").trim()).filter(Boolean).map(t => {
+    let s = "（ここに書く）";
+    if (/ブリケット|センダライ/.test(t)) { const a = briq(fy), b = briq(fy - 1); s = a != null ? "ブリケット化率 "+a.toFixed(1)+"%"+(b != null ? "（前年度 "+b.toFixed(1)+"%、"+(a >= b ? "+" : "")+(a - b).toFixed(1)+"ポイント）" : "")+"。取扱量の推移（環境側面調査記録）より" : "（取扱量の推移に、この年度のブリケット・センダライ粉の数字を入れると自動で出ます）"; }
+    else if (/ライフライン|電気|水道|ガス/.test(t)) { const k = Object.keys(lifeNow); s = k.length ? k.map(n => n+" "+Math.round(lifeNow[n]).toLocaleString()+(lifePrev[n] ? "（前年度 "+Math.round(lifePrev[n]).toLocaleString()+"、"+(lifeNow[n] <= lifePrev[n] ? "" : "+")+((lifeNow[n] - lifePrev[n]) / lifePrev[n] * 100).toFixed(1)+"%）" : "")).join("、")+"。ライフラインの記録より" : "（ライフラインの記録がありません）"; }
+    else if (/気候変動/.test(t)) { const r = L.emsDocReviews.find(x => /気候|10版/.test((x.title || "")+(x.detail || ""))); s = r ? "環境マニュアルを改訂し（"+String(r.date || "").replace(/-/g, "/")+"・"+(r.detail || r.title || "")+"）、反映しました" : "（ここに書く）"; }
+    return { inst:t, status:s };
+  });
+  d.follow = follow;
   // 改善が必要なこと(自動の気づき)
   const todo = [];
   if (!d.audits.length) todo.push("内部監査の記録がありません(9.2)");
@@ -90,7 +104,7 @@ function mrPages(d, meta){
   const H = (n, t) => '<div style="font-weight:bold;font-size:13px;margin:10px 0 4px;border-bottom:1.5px solid #1e3a5f;color:#1e3a5f;">'+n+'. '+e(t)+'</div>';
   const P = t => '<div style="font-size:11.5px;line-height:1.6;white-space:pre-wrap;margin-bottom:4px;">'+e(t)+'</div>';
   const blocks = [];
-  blocks.push(H(1, "前回の指示の実施状況") + (d.prev ? P("前回("+fdx(d.prev.date)+")の指示：\n"+(d.prev.decision || "(記録なし)")) + P("実施状況：") + '<div style="border:1px solid #999;min-height:40px;margin-bottom:6px;"></div>' : P("前回のマネジメントレビューの記録はありません。")));
+  blocks.push(H(1, "前回の指示の実施状況") + (d.prev ? P("前回（"+fdx(d.prev.date)+"）の社長の指示と、その後（記録から自動）") + tbl([["前回の指示","45%"],["実施状況","55%"]], d.follow.map(f => [f.inst, f.status]), "(前回の指示の記録なし)") : P("前回のマネジメントレビューの記録はありません。")));
   blocks.push(H(2, "環境目標の達成状況(6.2)") + tbl([["区分","16%"],["環境目標","40%"],["実績(記録から自動)","30%"],["状況","14%","center"]], d.objectives.map(o => [o.kubun, o.target, o.auto || "—", o.status]), "環境目標の登録がありません"));
   blocks.push(H(3, "順守義務の評価(6.1.3・9.1.2)") + P("法的要求事項特定書(A-05)の年度の点検："+(d.legal.n ? "全 "+d.legal.n+" 法令のうち 順守 "+d.legal.ok+"・非該当 "+d.legal.na+"・要改善 "+d.legal.ng.length+"・未点検 "+(d.legal.n - d.legal.ok - d.legal.na - d.legal.ng.length) : "記録なし")) + (d.legal.ng.length ? P("要改善："+d.legal.ng.join("／")) : ""));
   blocks.push(H(4, "内部監査の結果(9.2)") + tbl([["実施日","13%","center"],["範囲・対象","27%"],["指摘事項","35%"],["対応","25%"]], d.audits.map(a => [fdx(a.date), a.scope || "", a.findings || "", (a.action || "") + (a.status === "open" ? "\n(対応中)" : "")]), "この年度の内部監査の記録はありません"));
@@ -187,7 +201,7 @@ function mrToRecord(){
     openEdit();
     const set = (k, v) => { const el = document.getElementById("f_"+k); if (el && !el.value) el.value = v; };
     set("date", today());
-    set("prev", d.prev ? "前回("+String(d.prev.date).replace(/-/g, "/")+")の指示：" + (d.prev.decision || "") + "\n→ 実施状況：" : "前回の記録なし");
+    set("prev", d.prev ? "前回("+String(d.prev.date).replace(/-/g, "/")+")の指示と実施状況：\n" + d.follow.map(f => "・"+f.inst+"\n　→ "+f.status).join("\n") : "前回の記録なし");
     set("report", [
       "・環境目標：" + d.objectives.map(o => o.kubun + (o.status ? "(" + o.status + ")" : "") + (o.auto ? " " + o.auto : "")).join("／"),
       "・順守評価：" + (d.legal.n ? "順守 " + d.legal.ok + "・非該当 " + d.legal.na + "・要改善 " + d.legal.ng.length : "記録なし"),
