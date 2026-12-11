@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-3</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -700,7 +700,27 @@ async function mrPastOnce(){
         srcDoc:"EMS-C-05", recBy:"（紙の記録 EMS-C-05 から）", recDate:today(), createdMs:Date.now(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
   } catch(e){ console.error(e); }
 }
-setInterval(() => { if (custSeeds && !custSeeds.mrPast2024 && rows.length) mrPastOnce(); }, 1500);
+setInterval(() => { if (custSeeds && !custSeeds.mrPast2024 && rows.length) mrPastOnce(); else if (custSeeds && custSeeds.mrPast2024 && !custSeeds.mrPast2024b && rows.length) mrPastPaper(); }, 1500);
+/* 版 12/11-3：前回のレビューを、紙(C-04・C-05)と同じ欄にも入れる(社名・人の名前は入れない) */
+let mrPaperBusy = false;
+async function mrPastPaper(){
+  if (mrPaperBusy) return; mrPaperBusy = true;
+  try { await db.collection("isoSettings").doc("seeds").set({ mrPast2024b:true }, { merge:true });
+    await db.collection(ISO_REG_COL).doc("review_2024").set({ reg:"review", draft:false, mrFy:2024, date:"2026-02-25", c4date:"2025-02-28", c4by:"環境管理責任者",
+      c4obj:"前期はすべて達成です。ISOが新体制になったので、気持ちも新たに維持管理に努めていきたい。",
+      c4audit:"前回の観察事項は別紙添付。是正なし。\n改善の機会があるものは、すべて対応済み。",
+      c4ext:"取引先の提案で、健康経営優良法人の認定予定（3/9）。会社のイメージアップにつながることに期待します。",
+      c4perf:"社員全員で取り組んで、良い結果を出しています。社員からの提案が増え、ゾーン内の直しなどに積極的に取り組んでいます。",
+      c4env:"改めて、法規制の大きな変化なし。いつも情報を提供してもらい、大変助かっています。",
+      c4other:"今回から、SDGsの取り組みとISOの取り組みが共存できました。仕事につながる結果を残していきたいです。",
+      kaiPol:"無", kaiPolTx:"気候変動への配慮を取り入れたことは、非常にタイムリーで良いことであると考えるが、新しい要素も取り入れる準備が不可欠と思われる。",
+      kaiObj:"無", kaiObjTx:"適正なリサイクルとしてセンダライ粉のブリケットがあるが、4月からセンダライ粉の発生元と直接やりとりができるため、理想の循環型リサイクルに近づけると考える。",
+      kaiOth:"", kaiOthTx:"樹脂のマテリアルリサイクルの受け入れ先が、樹脂の買取ができなくなってくる感じです。リサーチが必要と思います。",
+      chgPol:"無", chgPolTx:"", chgObj:"有", chgObjTx:"", chgOth:"有", chgOthTx:"・新たな受け入れ先の整備\n・リサイクル等の変動",
+      c5so:"1", c5cmt:"", resPol:"気候変動の対応を反映した。", resObj:"・センダライ粉のブリケットの作業時間の確保、工程の見直し\n・油の回収の手配\n・ライフライン使用量の削減の見直し予定", resOth:"", c5rep:"2026-02-25",
+      srcDoc:"EMS-C-04・C-05" }, { merge:true });
+  } catch(e){ console.error(e); }
+}
 function custRow(){ return rows.find(x => x.reg === "objectives" && x.kubun === "顧客対応"); }
 function custSteps(){
   const r = custRow() || {}, okGoal = String(r.goal || "").startsWith("お客様のニーズ");
@@ -869,7 +889,9 @@ function reviewTop(){   // マネジメントレビューの資料を1年分の�
      今の年度(8月〜)にまだレビューがなければ、前の年度の分が「まだ」 */
   const fyNow = ycFy(), done = rows.some(x => x.reg === "review" && !x.draft && String(x.date || "") >= fyNow+"-08-01"), def = done ? fyNow : fyNow - 1;
   return (done ? '' : '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;"><b style="font-size:17px;color:#b91c1c;">'+(fyNow - 1)+'年度（'+(fyNow - 1)+'年8月〜'+fyNow+'年7月）のレビューが、まだです</b><div style="font-size:14.5px;line-height:1.8;margin-top:4px;">年度が終わったら、なるべく早く（8〜9月に）行います。前回は2月で「遅い」と審査で言われました（観察事項№2）。<br>下のボタンで資料を作ると、<b>前回の社長の指示が、その後どうなったか</b>も自動で入ります。</div></div>')+'<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
-    sBig("📊 社長への報告資料を作る", "openMr()")+'<p class="sTip" style="margin-top:8px;">1年分の記録を、自動で集めて作ります</p>';
+    sBig("📝 この年度のレビューを書く（紙と同じ形）", "openMrEd(Number(document.getElementById('mrFy').value))")+'<p class="sTip" style="margin-top:8px;">報告書（C-04）の「まとめ」は、1年分の記録から下書きが自動で入ります。社長と話したら、記録（C-05）を書きます</p>'+
+    (() => { const L = rows.filter(x => x.reg === "review" && !x.draft).sort((a, b) => String(b.date).localeCompare(String(a.date))); return L.length ? '<div class="sHd"><h2>これまでのレビュー<small>紙と同じ形で開く・印刷</small></h2></div>'+L.map(x => '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:180px;"><b style="font-size:16px;">'+esc(fdj(x.date))+' 実施</b>'+(x.mrFy ? '<span class="sTip" style="margin-left:6px;">'+x.mrFy+'年度の分</span>' : '')+'</span><button class="btn pri" onclick="openMrEd('+(x.mrFy || 0)+',\''+x.id+'\')">開く</button></div>').join("") : ""; })()+
+    '<details class="sFold"><summary>前のつくりの資料（細かい表）</summary><div class="sIn">'+sBig("📊 細かい報告資料を作る", "openMr()")+'</div></details>';
 }
 /* 版 12/10-11 外部委託先：何のために・何を見て・どうするかを書き、1社ずつ「確かめた」を押す形 */
 function vendorWhy(){
@@ -1036,6 +1058,7 @@ function render(){
   if (k === "objectives"){ const c = custStepsCard(); if (c) h += /全部終わりました/.test(c) ? sFold("cust", "✅ 顧客対応の計画を変えたあとの作業（全部終わりました）", c) : c; }
   if (k === "roles" && !list.length) h += '<div class="card" style="border:2px dashed #93c5fd;background:#eff6ff;"><b>📘 環境マニュアルの「責任と権限」の表から、自動で入れられます</b><div style="margin-top:8px;"><button class="btn pri" onclick="addRolesFromManual()">環境マニュアルから入れる</button></div></div>';
   const noPdf = RepSheet.has(k) ? list.filter(r => !r.draft && !r.fromDoc && !isDoneRow(r) && !(r.pdfs || []).length).length : 0, dr = list.filter(r => r.draft).length;
+  if (k === "review") return put(h+paper+help);   // 版 12/11-3：レビューは上の「これまでのレビュー」(紙と同じ形)だけにする
   h += '<div class="sHd"><h2>'+esc(ui[2])+(list.length ? '<small>'+list.length+'件</small>' : '')+'</h2>'+(reg.yearCheck || k === "review" || k === "calib" ? '<button class="btn sm" onclick="openEdit()">＋ '+(k === "review" ? "結果を書く" : "1件足す")+'</button>' : '')+'</div>'+
     (list.length ? '<p class="sTip">押すと、中身が開きます'+(noPdf ? '。<b>PDFでまだ残していないもの '+noPdf+'件</b>' : '')+(dr ? '。下書き '+dr+'件' : '')+'</p>'+cardsHtml(reg, list) : '<div class="sNone">まだありません</div>');
   put(h+paper+help);
@@ -1929,5 +1952,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit();
 render();
 </script>
 <script src="mr-report.js?v=1211"></script>
+<script src="mr-form.js?v=1211"></script>
 </body>
 </html>

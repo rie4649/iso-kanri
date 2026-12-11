@@ -30,7 +30,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← もどる</button>
-  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1></div>
+  <div><h1>内部監査<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-3</span></h1></div>
 </header>
 <div class="wrap" style="max-width:760px;">
   <p class="sLead">会社の中の人が、「決めたとおりにできているか」を年に1回確かめます（10月〜2月）。<b>青いところを、上から順番に</b>やれば終わります。</p>
@@ -232,8 +232,8 @@ async function pastOnce(){
       await ref.set({ auditPast2025:true }, { merge:true });
       if (!D.au.some(a => a.date === "2026-01-27") && !G("auditCheck").some(c => c.date === "2026-01-27")){
         const b = db.batch(), by = "（紙の記録 EMS-C-02 から）";
-        b.set(db.collection("isoAudits").doc("audit_2025"), { date:"2026-01-27", auditor:"西澤", scope:"環境管理責任者", findings:"指摘なし（24項目すべて ✓・総評 適合）", action:"", status:"done", recBy:by, recDate:today() });
-        b.set(db.collection(REG).doc("auditCheck_2025"), { reg:"auditCheck", draft:false, date:"2026-01-27", auditor:"西澤", dept:"環境管理責任者", scope:"環境側面、順守義務、目的・目標、運用管理、緊急対応、記録管理", ok:ALLQ.map(q => q[0]+" "+q[1]).join("、"), overall:"適合", nc:"", ofi:"", recBy:by, recDate:today(), createdMs:Date.now(), updatedAt:TS() });
+        b.set(db.collection("isoAudits").doc("audit_2025"), { date:"2026-01-27", auditor:"（紙の記録のとおり）", scope:"環境管理責任者", findings:"指摘なし（24項目すべて ✓・総評 適合）", action:"", status:"done", recBy:by, recDate:today() });
+        b.set(db.collection(REG).doc("auditCheck_2025"), { reg:"auditCheck", draft:false, date:"2026-01-27", auditor:"（紙の記録のとおり）", dept:"環境管理責任者", scope:"環境側面、順守義務、目的・目標、運用管理、緊急対応、記録管理", ok:ALLQ.map(q => q[0]+" "+q[1]).join("、"), overall:"適合", nc:"", ofi:"", recBy:by, recDate:today(), createdMs:Date.now(), updatedAt:TS() });
         await b.commit(); await load();
       }
     }

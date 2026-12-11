@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EMS文書管理</title>
-<link rel="stylesheet" href="biz.css">
+<link rel="stylesheet" href="biz.css?v=1215">
 <style>
   .grpH { font-size:15px; font-weight:700; color:var(--navy); margin:16px 0 6px; border-bottom:2px solid var(--navy); padding-bottom:4px; }
   .doc { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:6px; }
@@ -51,7 +51,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
+  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-3</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
 </header>
 <div class="wrap">
   <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方(ここを押すと開きます)<span class="cl">7.5 文書化した情報</span></summary>
@@ -140,7 +140,7 @@ function goLink(k){
   location.href = "index.html#sec=" + encodeURIComponent(k);
 }
 
-let tab = (location.hash || "#list").slice(1), q = "", reviews = [], openCodes = new Set(), showAbo = false;
+let tab = (location.hash || "#home").slice(1), q = "", reviews = [], openCodes = new Set(), showAbo = false;
 /* 保存したPDF(原本)を全部、文書番号の順に1つの一覧で(監査で「この書類は？」と聞かれたとき用) */
 let pq = "", pLatest = false;
 function renderPdfs(b){
@@ -169,9 +169,152 @@ db.collection(EMS.REVIEWS).onSnapshot(s => { reviews = s.docs.map(d => ({ id:d.i
 EMS.subscribe(() => render());
 EMS.ensureSeed().then(did => { if (did) toast("文書の一覧と、受け取った書類の中身を最初に登録しました"); }).catch(e => toast("初期登録でエラー: "+e.message));
 
+/* ===================================================================
+   版 12/11-3：書類の整理(入口を作り直し)。「何をするか」で棚に分ける
+     record … 毎月・毎回書く記録(書くだけ。見直さない。番号も上げない)
+     decide … 決めたこと(方針・マニュアル・計画・評価表)。年1回見直す
+     map    … 図・一覧(会社の形が変わったら直す)
+     print  … 紙の様式で印刷するもの(C-22 一覧・C-17 見直し記録・C-01 日程決定記録)
+     outside… 外から来る書類(マニフェスト・校正の記録)。保管するだけ
+   見直し(年1回)は、決めたこと・図・一覧を1冊ずつ「変わりなし／直した／使っていない」→ 見直しの記録(C-17・C-01)に自動で入る
+   =================================================================== */
+const RECORD_A = ["A-14","A-15","A-16","A-17","A-19","A-20","A-21","A-25","A-27"];
+function kindOf(d){ const c = d.id;
+  if (["C-22","C-17","C-01"].includes(c)) return "print";
+  if (/^Z-/.test(c)) return "outside";
+  if (/^C-/.test(c) || RECORD_A.includes(c)) return "record";
+  if (/^B-/.test(c)) return "map";
+  return "decide"; }
+const SHELF = [
+  ["audit","審査で見せる","ISOの順番に、書類と記録の場所", "ti-clipboard-check"],
+  ["record","毎月・毎回書く記録","書くだけ。見直さない"],
+  ["decide","年1回見直すもの","方針・マニュアル・計画・評価表"],
+  ["map","図・一覧","会社の形が変わったら直す"],
+  ["print","紙で印刷","書類の一覧・見直し記録"],
+  ["outside","外から来た書類","マニフェストなど。保管するだけ"]];
+const fyStart = () => { const d = new Date(), y = d.getMonth() + 1 >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y+"-08-01"; };
+const live = () => EMS.docs.filter(d => !d.abolished);
+const needReview = () => live().filter(d => kindOf(d) === "decide" || kindOf(d) === "map").sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.id).localeCompare(String(b.id)));
+const reviewedThisYear = d => reviews.some(r => r.code === d.id && r.kind !== "廃止" && String(r.date || "") >= fyStart());
+let shelf = "", hq = "", rvIdx = 0;
+function openDoc(d){   // いちばんよく使う入口を1つだけ
+  if (d.link) return goLink(d.link);
+  if (SELF_LINK[d.id] === "reviews") { shelf = "print"; return render(); }
+  const f = EMS.filesOf(d.id)[0]; if (f) return EMS.view(f.id);
+  openCodes.add(d.id); setTab("list");
+}
+function docRow(d){
+  const f = EMS.filesOf(d.id)[0], k = kindOf(d), lr = lastReview(d.id);
+  const sub = k === "record" ? (d.link ? "アプリで書く" : f ? "原本PDF "+fdj(f.date) : "原本なし") : k === "outside" ? (f ? "保管 "+fdj(f.date) : "保管場所：" + (d.place || "")) :
+    (lr ? "前の見直し "+fdj(lr.date) : "見直しの記録なし") + (reviewedThisYear(d) ? "　✓ 今年度は見直し済み" : (k === "decide" || k === "map") ? "　今年度はまだ" : "");
+  return '<div class="sRow" style="display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;flex-wrap:wrap;">'+
+    '<span style="flex:1;min-width:200px;"><b style="font-size:16px;">'+esc(d.name)+'</b><span style="font-size:12px;color:#64748b;margin-left:6px;">'+(/^Z-/.test(d.id) ? '' : 'EMS-'+esc(d.id))+'</span><div style="font-size:13px;color:'+(/まだ|なし/.test(sub) && k !== "record" ? '#b45309' : '#64748b')+';">'+esc(sub)+'</div></span>'+
+    '<button class="btn pri" style="padding:9px 16px;font-size:14.5px;" onclick="openDoc(EMS.docs.find(x=>x.id===\''+d.id+'\'))">開く</button>'+
+    '<button class="btn sm" onclick="openCodes.add(\''+d.id+'\');setTab(\'list\');setTimeout(()=>document.querySelector(\'.doc.open\')?.scrollIntoView({block:\'center\'}),200)">くわしく</button></div>';
+}
+function renderHome(b){
+  const L = live(), ask = L.filter(d => stateOf(d) === "ask").length, left = needReview().filter(d => !reviewedThisYear(d));
+  const m = new Date().getMonth() + 1, season = m >= 7 && m <= 9;
+  const next = ask ? ['「使っているか分からない書類」が '+ask+'冊あります', '1冊ずつ「使っている／使っていない」を決めると、一覧がすっきりします', "flt='ask';setTab('list')", "片づける"]
+    : left.length && season ? ['今年度の見直し あと '+left.length+'冊', '1冊ずつ見て、ボタンを押すだけ。見直し記録（C-17）に自動で入ります', "startReview()", "見直しを始める"]
+    : null;
+  const cnt = k => k === "audit" ? PROCESS_MAP.length+"項目" : L.filter(d => kindOf(d) === k).length+"冊";
+  b.innerHTML = (next ? '<div class="card" style="border:3px solid #1d4ed8;padding:16px;"><div style="font-size:14px;color:#1d4ed8;font-weight:700;">👉 つぎにやること</div><div style="font-size:21px;font-weight:800;margin:4px 0;">'+esc(next[0])+'</div><div style="font-size:14.5px;color:#475569;margin-bottom:10px;">'+esc(next[1])+'</div>'+sBigBtn(next[3], next[2])+'</div>'
+      : '<div class="card" style="border-left:6px solid #16a34a;background:#f0fdf4;"><b style="font-size:17px;color:#166534;">✔ 今、書類でやることはありません</b><div style="font-size:14px;margin-top:2px;">見直しは年1回（7〜9月）。今年度は '+(needReview().length - left.length)+' / '+needReview().length+'冊 見直し済みです。'+(left.length ? ' <a href="#" onclick="startReview();return false;">今やる</a>' : '')+'</div></div>')+
+    '<input class="sFind" style="width:100%;font-size:17px;padding:12px 14px;border:2px solid #cbd5e1;border-radius:10px;margin:6px 0 12px;box-sizing:border-box;" placeholder="🔍 さがす（例：マネジメントレビュー、C-17、手順書）" value="'+esc(hq)+'" oninput="hq=this.value;homeFind()"><div id="hFind"></div>'+
+    '<div id="hShelf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;">'+SHELF.map(([k, n, sub]) => '<button onclick="shelf=\''+k+'\';render();scrollTo(0,0)" style="width:100%;box-sizing:border-box;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;font-family:inherit;'+(k === "audit" ? 'border:2px solid #1e3a5f;' : '')+'"><div style="font-size:18px;font-weight:800;color:var(--navy);">'+n+'</div><div style="font-size:13.5px;color:#64748b;margin-top:2px;">'+sub+'</div><div style="font-size:14px;margin-top:6px;font-weight:700;">'+cnt(k)+' ›</div></button>').join("")+'</div>'+
+    '<div class="sBtns" style="margin-top:12px;"><button class="btn" onclick="location.href=\'index.html#sec=manual\'">環境手順書（50冊）</button></div>'+
+    '<details class="sFold" style="margin-top:14px;"><summary>🗂 くわしい画面（今までの画面）</summary><div class="sIn"><div class="sBtns">'+
+      [["list","文書の一覧（全部）"],["pdfs","保存したPDF"],["process","ISOの要求と書類（B-02）"],["reviews","見直し・確認の記録"],["bulk","PDFの一括登録"]].map(([k, n]) => '<button class="btn" onclick="setTab(\''+k+'\')">'+n+'</button>').join("")+
+      '</div><p class="sTip">使っていない書類（廃止 '+(EMS.docs.length - L.length)+'冊）は「文書の一覧」の下にあります。</p></div></details>';
+  homeFind();
+}
+const sBigBtn = (t, fn) => '<button class="sBig" onclick="'+fn+'">'+esc(t)+'</button>';
+function homeFind(){
+  const el = document.getElementById("hFind"), sh = document.getElementById("hShelf"); if (!el) return;
+  const kw = hq.trim().toLowerCase().normalize("NFKC"); if (!kw){ el.innerHTML = ""; if (sh) sh.style.display = ""; return; }
+  const hit = live().filter(d => (d.id+" ems-"+d.id+" "+d.name).toLowerCase().normalize("NFKC").includes(kw));
+  if (sh) sh.style.display = "none";
+  el.innerHTML = hit.length ? hit.map(docRow).join("") : '<div class="sNone">見つかりません。ほかの言葉でさがしてください。</div>';
+}
+function renderShelf(b){
+  const S = SHELF.find(x => x[0] === shelf) || SHELF[0];
+  let h = '<button class="btn" style="margin-bottom:10px;" onclick="shelf=\'\';render()">← 書類の整理にもどる</button><div class="sHd"><h2>'+S[1]+'<small>'+S[2]+'</small></h2></div>';
+  if (shelf === "audit"){
+    h += '<p class="sLead">審査では、ISOの番号の順に聞かれます。聞かれた番号を押すと、見せる書類と記録が出ます。</p>'+PROCESS_MAP.map(([cl, what, codes, links], i) => {
+      const ds = codes.map(c => EMS.docs.find(d => d.id === c)).filter(d => d && !d.abolished);
+      return '<details class="sFold"><summary><b style="color:var(--navy);min-width:62px;display:inline-block;">'+cl+'</b>'+esc(what)+'</summary><div class="sIn">'+(ds.length ? ds.map(docRow).join("") : '')+
+        '<div class="sBtns">'+links.map(k => '<button class="btn" onclick="goLink(\''+k+'\')">'+esc(linkName(k) || k)+' ›</button>').join("")+'</div></div></details>'; }).join("")+
+      '<div class="sBtns" style="margin-top:12px;"><button class="btn" onclick="setTab(\'process\')">🖨️ 対応表を印刷（B-02）</button><button class="btn" onclick="printC22()">🖨️ 書類の一覧を印刷（C-22）</button></div>';
+  } else if (shelf === "print"){
+    h += '<div class="card"><b style="font-size:17px;">書類の一覧（EMS-C-22）</b><p class="sTip">審査の前に印刷します。今使っている書類が全部並びます。</p><div class="sBtns"><button class="btn pri" onclick="printC22()">🖨️ 紙の様式で印刷</button><button class="btn" onclick="checkC22()">✅ 一覧を確認した</button></div></div>'+
+      '<div class="card"><b style="font-size:17px;">文書見直し記録（EMS-C-17）</b><p class="sTip">年1回の見直しや、書類を直したときの記録です。見直しの画面でボタンを押すと、自動で入ります。</p><label class="sPick">どの年度？ <select id="c17fy">'+[0,1,2,3].map(i => { const y = Number(fyStart().slice(0,4)) - i; return '<option value="'+y+'">'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>'; }).join("")+'</select></label><div class="sBtns"><button class="btn pri" onclick="printC17(Number(document.getElementById(\'c17fy\').value))">🖨️ 紙の様式で印刷</button><button class="btn" onclick="startReview()">見直しを始める</button><button class="btn" onclick="setTab(\'reviews\')">記録を直す</button></div></div>'+
+      '<div class="card"><b style="font-size:17px;">監査日程決定記録（EMS-C-01）</b><p class="sTip">内部監査の日にちは「内部監査」の画面で決めると、自動で入ります。</p><div class="sBtns"><button class="btn" onclick="location.href=\'audit.html\'">内部監査を開く ›</button></div></div>';
+  } else {
+    const L = live().filter(d => kindOf(d) === shelf).sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.id).localeCompare(String(b.id)));
+    if (shelf === "decide" || shelf === "map"){ const left = L.filter(d => !reviewedThisYear(d)).length;
+      h += '<div class="card" style="background:#eff6ff;border-color:#bfdbfe;">'+(left ? '今年度、まだ見直していない書類が <b>'+left+'冊</b> あります。' : '✔ 今年度の見直しは、全部終わっています。')+'<div class="sBtns" style="margin-top:8px;"><button class="btn pri" onclick="startReview()">見直しを始める</button></div></div>'; }
+    if (shelf === "record") h += '<p class="sLead">ここの書類は、<b>書くだけ</b>です。見直しも、番号を上げることもいりません。「開く」で書く画面に行きます。</p>';
+    h += L.map(docRow).join("") || '<div class="sNone">ありません</div>';
+  }
+  b.innerHTML = h;
+}
+/* 年1回の見直し：1冊ずつ */
+function startReview(){ shelf = "review"; rvIdx = 0; render(); scrollTo(0, 0); }
+function renderReviewFlow(b){
+  const all = needReview(), left = all.filter(d => !reviewedThisYear(d)), d = left[Math.min(rvIdx, left.length - 1)];
+  const top = '<button class="btn" style="margin-bottom:10px;" onclick="shelf=\'\';render()">← 書類の整理にもどる</button>';
+  if (!d){ b.innerHTML = top+'<div class="card" style="border-left:6px solid #16a34a;background:#f0fdf4;padding:18px;"><b style="font-size:19px;color:#166534;">🎉 今年度の見直しは、全部終わりました</b><p style="font-size:15px;line-height:1.8;">見直し記録（C-17）に入っています。書類の一覧（C-22）の確認日も、自動で今日になりました。</p><div class="sBtns"><button class="btn pri" onclick="printC17(Number(fyStart().slice(0,4)))">🖨️ 見直し記録（C-17）を印刷</button><button class="btn" onclick="printC22()">🖨️ 書類の一覧（C-22）を印刷</button></div></div>'; c22AutoCheck(); return; }
+  const done = all.length - left.length, f = EMS.filesOf(d.id)[0], lr = lastReview(d.id);
+  b.innerHTML = top+'<div class="sTip">'+(done + 1)+' / '+all.length+'冊目</div><div style="height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:4px 0 12px;"><div style="height:100%;width:'+Math.round(done / all.length * 100)+'%;background:#16a34a;"></div></div>'+
+    '<div class="card" style="padding:18px;"><div style="font-size:13px;color:#64748b;">EMS-'+esc(d.id)+'</div><div style="font-size:22px;font-weight:800;margin:2px 0 6px;">'+esc(d.name)+'</div>'+
+    '<div style="font-size:14.5px;color:#475569;line-height:1.8;">'+(f ? '今の版：'+esc(f.docNo || "")+'（'+esc(fdj(f.date))+'）' : '原本（PDF）はまだありません')+'<br>前の見直し：'+(lr ? esc(fdj(lr.date))+'　'+esc(lr.detail || lr.kind || "") : 'なし')+'</div>'+
+    '<div class="sBtns" style="margin:10px 0 14px;">'+(d.link ? '<button class="btn" onclick="window.open(\'index.html#sec='+esc(d.link)+'\',\'_blank\')">中身を見る ↗</button>' : '')+(f ? '<button class="btn" onclick="EMS.view(\''+f.id+'\')">原本を見る</button>' : '')+'</div>'+
+    '<p style="font-size:15px;margin:0 0 8px;"><b>今の会社のやり方と合っていますか？</b></p>'+
+    '<button class="sBig" style="background:#16a34a;margin-bottom:8px;" onclick="rvMark(\''+d.id+'\',\'same\')">✓ 見た。変わりなし</button>'+
+    '<button class="sBig" style="background:#fff;color:#1d4ed8;border:2px solid #1d4ed8;margin-bottom:8px;" onclick="rvMark(\''+d.id+'\',\'fix\')">✏️ 直した（新しい版にする）</button>'+
+    '<button class="sBig" style="background:#fff;color:#b91c1c;border:2px solid #fca5a5;margin-bottom:8px;" onclick="openAbo(\''+d.id+'\')">🗑 もう使っていない</button>'+
+    '<div style="text-align:right;"><button class="btn sm" onclick="rvIdx++;render()">あとで（次へ）</button></div></div>';
+}
+async function rvMark(code, how){
+  let detail = "変更なし", kind = "定期見直し";
+  if (how === "fix"){ const v = prompt("どこを直しましたか？（ひとことで）\n例：担当者の名前を変えた", ""); if (v == null) return; detail = v.trim() || "内容を見直して改訂"; kind = "改訂"; }
+  try { await db.collection(EMS.REVIEWS).add({ code, title:"", date:today(), kind, by:"環境管理責任者", detail, src:"見直し", createdMs:Date.now() });
+    toast(how === "fix" ? "記録しました。新しい版のPDFを入れてください" : "記録しました");
+    if (how === "fix") EMS.openForm({ code });
+  } catch(e){ toast("保存できませんでした: "+e.message); }
+}
+let c22Done = false;
+async function c22AutoCheck(){   // 見直しが全部終わったら、書類の一覧(C-22)の確認日も今日にする(1日1回まで)
+  if (c22Done) return; c22Done = true; const r = c22CheckRev(); if (r && r.date === today()) return;
+  try { await db.collection(EMS.REVIEWS).add({ code:"C-22", title:"", date:today(), kind:"確認", by:c22Author(), detail:"年1回の見直しを終え、EMS文書管理一覧を確認", src:"見直し", createdMs:Date.now() }); } catch(e){ console.error(e); }
+}
+/* 文書見直し記録(EMS-C-17)を紙と同じ形で印刷。見直区分：定期的見直し＝1、その他＝2 */
+function printC17(fy){
+  const from = fy+"-08-01", to = (fy+1)+"-07-31", K1 = ["定期見直し","確認","見直し・確認","見直し"];
+  const L = reviews.filter(r => String(r.date || "") >= from && String(r.date || "") <= to && r.code !== "C-22").sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const nm = r => r.code ? (EMS.docs.find(d => d.id === r.code) || {}).name || "" : r.title || "";
+  const rows = L.map(r => '<tr><td style="white-space:nowrap;width:6.5em;">'+esc(r.code ? "EMS-"+r.code : (r.ref || ""))+'</td><td>'+esc(nm(r))+'</td><td class="c">'+(K1.includes(r.kind) ? "1" : "2")+'</td><td class="c">'+esc(dotDate(r.date))+'</td><td>'+esc(r.kind === "廃止" ? "廃止："+(r.detail || "") : r.detail || r.kind || "")+'</td></tr>').join("");
+  const blank = Math.max(0, 22 - L.length), el = document.getElementById("c22print") || document.body.appendChild(Object.assign(document.createElement("div"), { id:"c22print" }));
+  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-end;font-family:serif;margin-bottom:10px;"><div style="font-size:18pt;font-weight:bold;letter-spacing:.15em;">文書見直し記録</div><div>EMS-C-17<br><span style="font-size:10pt;">'+fy+'年度（'+fy+'年8月〜'+(fy+1)+'年7月）</span></div></div>'+
+    '<table style="width:auto;margin-left:auto;margin-bottom:10px;"><tr><th style="width:9em;">環境管理責任者</th><th style="width:9em;">作成者</th></tr><tr><td style="height:2.2em;"></td><td style="text-align:center;">'+esc(c22Author())+'</td></tr></table>'+
+    '<table><thead><tr><th colspan="2">表題・文書名</th><th style="width:4em;">見直区分※</th><th style="width:7em;">改訂日</th><th>詳細内容</th></tr></thead><tbody>'+rows+'<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'.repeat(blank)+'</tbody></table>'+
+    '<div style="margin-top:8px;font-size:10pt;font-family:serif;">※見直し区分に関して　定期的見直しの場合は「1」、その他見直しは「2」を記入する事とする。</div>';
+  document.body.classList.add("pC22");
+  const done = () => { document.body.classList.remove("pC22"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done); setTimeout(() => window.print(), 50);
+}
 function render(){
   const docs = EMS.docs;
-  document.getElementById("tabs").innerHTML = [["list","文書の一覧<small>"+docs.length+"文書</small>"],["pdfs","📚 保存したPDF<small>"+EMS.files.length+"件・監査で見せる</small>"],["process","ISOの要求と書類<small>監査の準備・B-02</small>"],["reviews","見直し・確認の記録<small>"+reviews.length+"件</small>"],["bulk","一括登録<small>今までのPDF</small>"]]
+  const tb = document.getElementById("tabs");
+  if (tab === "home"){ tb.style.display = "none"; const b = document.getElementById("body");
+    if (!docs.length){ b.innerHTML = '<div class="empty">読み込み中…</div>'; return; }
+    if (shelf === "review") return renderReviewFlow(b);
+    if (shelf) return renderShelf(b);
+    if (!linkStats && !window._lsLoading){ window._lsLoading = true; loadLinkStats().catch(e => console.error(e)); }
+    return renderHome(b); }
+  tb.style.display = "";
+  document.getElementById("tabs").innerHTML = '<button onclick="shelf=\'\';setTab(\'home\')">← 書類の整理</button>'+ [["list","文書の一覧<small>"+docs.length+"文書</small>"],["pdfs","📚 保存したPDF<small>"+EMS.files.length+"件・監査で見せる</small>"],["process","ISOの要求と書類<small>監査の準備・B-02</small>"],["reviews","見直し・確認の記録<small>"+reviews.length+"件</small>"],["bulk","一括登録<small>今までのPDF</small>"]]
     .map(([k,l]) => '<button class="'+(tab===k?"on":"")+'" onclick="setTab(\''+k+'\')">'+l+'</button>').join("");
   const b = document.getElementById("body");
   if (tab === "reviews") return renderReviews(b);
@@ -303,7 +446,7 @@ const FLT = [["all","すべて","" ],["ask","使っているか確認","原本�
   ["need","原本を登録","使っている書類です。PDFを「原本を登録」か「一括登録」で入れます"],["file","原本あり・アプリ入力なし","この書類もアプリで記録したいときは、原本のPDFをClaudeに送ると入力画面を作れます"],
   ["app","アプリで記録","毎回の記録はアプリの入力画面に入っています。原本PDFはなくても大丈夫です"]];
 function renderSummary(){
-  const el = document.getElementById("sumBox"); if (!el) return;
+  if (tab === "home") return; const el = document.getElementById("sumBox"); if (!el) return;
   const live = EMS.docs.filter(d => !d.abolished), cnt = k => k === "all" ? live.length : live.filter(d => stateOf(d) === k).length;
   const cur = FLT.find(f => f[0] === flt) || FLT[0];
   el.innerHTML = '<div class="card" style="border-left:4px solid var(--navy);padding:10px 14px;"><b style="color:var(--navy);">文書の状態</b>'+
@@ -312,7 +455,7 @@ function renderSummary(){
     (cur[2] ? '<div class="note" style="margin:2px 0 0;">'+esc(cur[2])+'</div>' : '')+'</div>';
 }
 function renderListOnly(){
-  const el = document.getElementById("list"); if (!el) return;
+  if (tab === "home") return; const el = document.getElementById("list"); if (!el) return;
   const kw = q.trim().toLowerCase();
   const hit = d => !kw || (d.id+" "+d.name).toLowerCase().includes(kw) || ("ems-"+d.id).toLowerCase().includes(kw);
   const docs = EMS.docs.filter(d => hit(d) && !d.abolished && (flt === "all" || stateOf(d) === flt)).concat(flt !== "all" ? [] : showAbo || kw ? EMS.docs.filter(d => hit(d) && d.abolished).sort((a,b) => String(b.abolishedDate||"").localeCompare(String(a.abolishedDate||""))) : []);
