@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-4</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-5</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -1720,7 +1720,7 @@ const EXT_LINK = { review:["👔 マネジメントレビュー","plan.html#revi
   diesel:["⛽ 軽油使用量・CO₂","index.html#sec=diesel"], lifeline:["💡 ライフライン","index.html#sec=lifeline"], mfE:LK.mfE, water:LK.water, library:["📁 書類・資料の置き場","library.html"],
   trends:["📊 軽油・CO₂の年間まとめ","trends.html#b-diesel"], mfK:["💻📄 会社ごとの電子・紙（点検ラクラク）","https://rie4649.github.io/tenken-rakuraku/clients.html#contracts"], map:["🗺️ 社内図（赤い線＝溝・ピット）","clean.html#zones"] };
 /* 最初から付いている写真(リポジトリの画像。Firestoreは読まない)。隣の建物はぼかしてある */
-const EXT_PICS = { "ext2602-MDF-03": ["zu/ext-mdf03-1.jpg", "zu/ext-mdf03-2.jpg"], "ext2602-MDF-01": ["zu/ext-mdf01-1.png"] };
+const EXT_PICS = { "ext2602-MDF-03": ["ext-mdf03-1.jpg", "ext-mdf03-2.jpg"], "ext2602-MDF-01": ["ext-mdf01-1.png"] };
 function extLinkHtml(r, cls){ const l = EXT_LINK[r.linkTo]; return l ? '<a class="'+cls+'" href="'+esc(l[1])+'"'+(/^https?:/.test(l[1]) ? ' target="_blank" rel="noopener"' : r.linkTo === "review" ? ' onclick="event.preventDefault();setTab(\'review\')"' : '')+'>'+esc(l[0])+' を開く ›</a>' : ''; }
 const extOpen = new Set(), extPh = {};   // 写真を開いている行・一度読んだ写真
 const extAct = r => { const a = String(r.action || "").trim(); return a === "検討中" ? "" : a; };
