@@ -1,24 +1,24 @@
-/* 版 12/12-15：アプリのつながり（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
+/* 版 12/12-16：アプリのつながり（紺と白に）（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
    TSG.render(要素, db, { show:true })  … show:true は見せる側。ISO管理の中の画面へは飛ばず、機械作業の件数は出さない(まだ紹介に出せる段階ではないため)
    件数は1日1回だけ数えて、この端末に覚える(localStorage tsunagariN_日付) */
 (function(){
 const G = "https://rie4649.github.io/";
 const CSS = `
 .tsg .grid { display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,0.9fr); column-gap:0; row-gap:8px; align-items:stretch; }
-.tsg .hd { font-size:15px; font-weight:800; color:#1e3a5f; text-align:center; padding-bottom:2px; }
+.tsg .hd { font-size:15px; font-weight:900; color:#1e3a5f; text-align:center; padding-bottom:2px; }
 .tsg .box { border-radius:12px; padding:8px 10px; border:1.5px solid; display:flex; flex-direction:column; justify-content:center; text-align:center; min-height:58px; }
 .tsg .box.ck { cursor:pointer; } .tsg .box.ck:hover { filter:brightness(.96); }
 .tsg .box b { font-size:15px; line-height:1.3; } .tsg .box small { font-size:12px; opacity:.85; margin-top:1px; line-height:1.35; }
-.tsg .app { background:#e1f5ee; border-color:#0f6e56; color:#04342c; }
-.tsg .iso { background:#fff; border-color:#a5a1e6; color:#26215c; }
-.tsg .out { background:#faece7; border-color:#993c1d; color:#4a1b0c; }
+.tsg .app { background:#fff; border:2px solid #1e3a5f; color:#1e3a5f; }
+.tsg .iso { background:#fff; border-color:#fff; color:#1e3a5f; }
+.tsg .out { background:#fff; border:2px solid #1e3a5f; color:#1e3a5f; }
 .tsg .gray { background:#f1f5f9; border-color:#94a3b8; color:#334155; }
-.tsg .arw { display:flex; align-items:center; justify-content:center; font-size:18px; color:#64748b; font-weight:800; }
-.tsg .num { display:inline-block; margin:4px auto 0; font-size:12px; font-weight:800; background:#fff; border-radius:999px; padding:1px 9px; color:#1e3a5f; border:1px solid #9fd8c4; }
-.tsg .num.wait { color:#94a3b8; font-weight:600; }
-.tsg .isoCol { background:#eeedfe; border:2px solid #534ab7; border-radius:18px; }
+.tsg .arw { display:flex; align-items:center; justify-content:center; font-size:20px; color:#1e3a5f; font-weight:800; }
+.tsg .num { display:inline-block; margin:4px auto 0; font-size:12px; font-weight:800; background:#fff; border-radius:999px; padding:1px 9px; color:#fff; background:#1e3a5f; border:none; }
+.tsg .num.wait { color:#fff; background:#94a3b8; font-weight:600; }
+.tsg .isoCol { background:#1e3a5f; border:2px solid #1e3a5f; border-radius:18px; }
 .tsg .outCol { display:flex; flex-direction:column; justify-content:space-around; gap:8px; }
-.tsg .hub { background:#534ab7; color:#fff; border-color:#534ab7; }
+.tsg .hub { background:#fff; color:#1e3a5f; border:3px solid #f2c94c; }
 .tsg .note { font-size:12.5px; color:#64748b; margin:10px 0 0; line-height:1.6; }
 @media (max-width:700px){ .tsg .grid { grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,0.9fr); } .tsg .box b { font-size:12.5px; } .tsg .box small { font-size:10.5px; } .tsg .num { font-size:10.5px; padding:1px 5px; } .tsg .hd { font-size:12px; } }`;
 /* 受け取るもの：[キー, アプリ名, アプリでやること, アプリのURL, ⇄か, ISOで受け取るもの, その説明, ISOの画面] */
@@ -63,7 +63,7 @@ function html(N, show){
   h += '<div class="arw" style="grid-column:4;grid-row:2 / '+(n + 3)+';">→</div>'+
     '<div class="outCol" style="grid-column:5;grid-row:2 / '+(n + 3)+';">'+
     OUT.map(([who, when, items], j) => { const u = items[0][1], go = (show && !/^https?:/.test(u)) ? "" : u;
-      return '<div class="box out'+ck(go)+'><b>'+esc(who)+'</b><small>'+esc(items.slice(0, 3).map(x => x[0]).join("・"))+'</small>'+(j === 0 && N.note ? '<span class="num" style="border-color:#e3b7a6;">'+esc(N.note)+'</span>' : '')+'</div>'; }).join("")+
+      return '<div class="box out'+ck(go)+'><b>'+esc(who)+'</b><small>'+esc(items.slice(0, 3).map(x => x[0]).join("・"))+'</small>'+(j === 0 && N.note ? '<span class="num">'+esc(N.note)+'</span>' : '')+'</div>'; }).join("")+
     '</div></div>'+
     '<p class="note">点検ラクラクだけは両方向です（記録を受け取り、「確認しました・ひとこと問題・今週のひとこと」を出す）。'+(show ? '' : '箱を押すと、そのアプリや画面が開きます。')+'</p>';
   return h;
