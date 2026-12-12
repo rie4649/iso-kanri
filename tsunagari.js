@@ -1,29 +1,26 @@
-/* 版 12/12-14：アプリのつながり（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
+/* 版 12/12-15：アプリのつながり（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
    TSG.render(要素, db, { show:true })  … show:true は見せる側。ISO管理の中の画面へは飛ばず、機械作業の件数は出さない(まだ紹介に出せる段階ではないため)
    件数は1日1回だけ数えて、この端末に覚える(localStorage tsunagariN_日付) */
 (function(){
 const G = "https://rie4649.github.io/";
 const CSS = `
-.tsg .sec { font-size:17px; font-weight:800; color:#1e3a5f; margin:18px 0 8px; display:flex; align-items:center; gap:8px; }
-.tsg .sec .dot { width:12px; height:12px; border-radius:50%; display:inline-block; }
-.tsg .row { display:grid; grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr); align-items:stretch; margin:0 0 10px; }
-.tsg .box { border-radius:12px; padding:10px 12px; border:1.5px solid; display:flex; flex-direction:column; justify-content:center; min-height:64px; }
-.tsg .box.ck { cursor:pointer; } .tsg .box.ck:hover { filter:brightness(.97); }
-.tsg .box b { font-size:15.5px; } .tsg .box small { font-size:12.5px; opacity:.85; margin-top:2px; }
+.tsg .grid { display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,0.9fr); column-gap:0; row-gap:8px; align-items:stretch; }
+.tsg .hd { font-size:15px; font-weight:800; color:#1e3a5f; text-align:center; padding-bottom:2px; }
+.tsg .box { border-radius:12px; padding:8px 10px; border:1.5px solid; display:flex; flex-direction:column; justify-content:center; text-align:center; min-height:58px; }
+.tsg .box.ck { cursor:pointer; } .tsg .box.ck:hover { filter:brightness(.96); }
+.tsg .box b { font-size:15px; line-height:1.3; } .tsg .box small { font-size:12px; opacity:.85; margin-top:1px; line-height:1.35; }
 .tsg .app { background:#e1f5ee; border-color:#0f6e56; color:#04342c; }
-.tsg .iso { background:#eeedfe; border-color:#534ab7; color:#26215c; }
+.tsg .iso { background:#fff; border-color:#a5a1e6; color:#26215c; }
 .tsg .out { background:#faece7; border-color:#993c1d; color:#4a1b0c; }
 .tsg .gray { background:#f1f5f9; border-color:#94a3b8; color:#334155; }
-.tsg .arw { display:flex; align-items:center; justify-content:center; font-size:22px; color:#64748b; font-weight:800; }
-.tsg .num { display:inline-block; margin-top:6px; font-size:13px; font-weight:800; background:#fff; border-radius:999px; padding:2px 10px; align-self:flex-start; color:#1e3a5f; border:1px solid #cbd5e1; }
+.tsg .arw { display:flex; align-items:center; justify-content:center; font-size:18px; color:#64748b; font-weight:800; }
+.tsg .num { display:inline-block; margin:4px auto 0; font-size:12px; font-weight:800; background:#fff; border-radius:999px; padding:1px 9px; color:#1e3a5f; border:1px solid #9fd8c4; }
 .tsg .num.wait { color:#94a3b8; font-weight:600; }
-.tsg .out-row { display:grid; grid-template-columns:150px 46px minmax(0,1fr); margin:0 0 10px; align-items:stretch; }
-.tsg .items { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
-.tsg .items span, .tsg .items a { font-size:13px; background:#fff; border:1px solid #e3b7a6; color:#712b13; border-radius:8px; padding:4px 9px; text-decoration:none; }
-.tsg .items a:hover { background:#fff3ee; }
-.tsg .hub { text-align:center; margin:4px 0 0; } .tsg .hub .box { display:inline-flex; min-width:260px; align-items:center; }
-.tsg .note { font-size:12.5px; color:#64748b; margin:4px 0 0; line-height:1.6; }
-@media (max-width:640px){ .tsg .out-row { grid-template-columns:minmax(0,1fr); } .tsg .out-row .arw { display:none; } .tsg .row { grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr); } }`;
+.tsg .isoCol { background:#eeedfe; border:2px solid #534ab7; border-radius:18px; }
+.tsg .outCol { display:flex; flex-direction:column; justify-content:space-around; gap:8px; }
+.tsg .hub { background:#534ab7; color:#fff; border-color:#534ab7; }
+.tsg .note { font-size:12.5px; color:#64748b; margin:10px 0 0; line-height:1.6; }
+@media (max-width:700px){ .tsg .grid { grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,0.9fr); } .tsg .box b { font-size:12.5px; } .tsg .box small { font-size:10.5px; } .tsg .num { font-size:10.5px; padding:1px 5px; } .tsg .hd { font-size:12px; } }`;
 /* 受け取るもの：[キー, アプリ名, アプリでやること, アプリのURL, ⇄か, ISOで受け取るもの, その説明, ISOの画面] */
 const IN = [
   ["tenken", "点検ラクラク", "毎朝の車両点検・不具合報告", G+"tenken-rakuraku/", 1, "点検の記録・ひとこと周知", "点検の実績・車両の不具合と修理", "show.html#tenkenNum"],
@@ -51,20 +48,25 @@ window.tsgGo = function(u){ if (!u) return; if (/^https?:/.test(u)) window.open(
 function html(N, show){
   N = N || {};
   const num = k => (show && k === "kikai") ? '' : N[k] == null ? '<span class="num wait">数えています…</span>' : N[k] === "" ? '' : '<span class="num">'+esc(N[k])+'</span>';
-  const ck = u => u ? ' ck" onclick="tsgGo(\''+u+'\')' : '"';
-  return '<div class="sec"><span class="dot" style="background:#0f6e56"></span>現場のアプリ → ISO管理が受け取るもの</div>'+
-    IN.map(([k, a, ad, au, both, i, idesc, iu]) =>
-      '<div class="row"><div class="box app'+ck(au)+'><b>'+esc(a)+'</b><small>'+esc(ad)+'</small>'+num(k)+'</div>'+
-      '<div class="arw">'+(both ? '⇄' : '→')+'</div>'+
-      '<div class="box iso'+ck(show ? "" : iu)+'><b>'+esc(i)+'</b><small>'+esc(idesc)+'</small></div></div>').join("")+
-    (show ? '' : '<div class="row"><div class="box gray ck" onclick="tsgGo(\''+G+'hikitorisaki-kanri/\')"><b>開くだけのアプリ</b><small>引取先管理・社内掲示板（データは受け取っていない）</small></div><div class="arw"></div><div></div></div>')+
-    '<div class="hub"><div class="box iso" style="border-width:2px;"><b>規格マップ・やること</b><small>集まった記録で、ISOのどこが回っているかを自動で判定</small></div></div>'+
-    '<div class="sec"><span class="dot" style="background:#993c1d"></span>ISO管理 → 伝える相手</div>'+
-    OUT.map(([who, when, items], j) =>
-      '<div class="out-row"><div class="box iso" style="min-height:0;"><b>ISO管理</b><small>'+esc(when)+'</small></div><div class="arw">→</div>'+
-      '<div class="box out"><b>'+esc(who)+'</b>'+(j === 0 && N.note ? '<span class="num">'+esc(N.note)+'</span>' : '')+
-      '<div class="items">'+items.map(([n, u]) => (show && !/^https?:/.test(u)) ? '<span>'+esc(n)+'</span>' : '<a href="#" onclick="tsgGo(\''+u+'\');return false;">'+esc(n)+'</a>').join("")+'</div></div></div>').join("")+
-    '<p class="note">点検ラクラクだけは両方向です（記録を受け取り、「確認しました・ひとこと問題・今週のひとこと」を出す）。</p>';
+  const ck = u => u ? ' ck" onclick="tsgGo(\''+u+'\')"' : '"';
+  const n = IN.length, r = i => 'grid-row:'+(i + 2)+';';
+  let h = '<div class="grid">'+
+    '<div class="hd" style="grid-column:1;grid-row:1;">現場のアプリ（動線）</div><div class="hd" style="grid-column:3;grid-row:1;">ISO管理（形にする）</div><div class="hd" style="grid-column:5;grid-row:1;">伝える</div>'+
+    '<div class="isoCol" style="grid-column:3;grid-row:2 / '+(n + 4)+';margin:-6px -6px 0;"></div>';
+  IN.forEach(([k, a, ad, au, both, i, idesc, iu], j) => {
+    h += '<div class="box app'+ck(au)+' style="grid-column:1;'+r(j)+'"><b>'+esc(a)+'</b><small>'+esc(ad)+'</small>'+num(k)+'</div>'+
+      '<div class="arw" style="grid-column:2;'+r(j)+'">'+(both ? '⇄' : '→')+'</div>'+
+      '<div class="box iso'+ck(show ? "" : iu)+' style="grid-column:3;'+r(j)+'position:relative;"><b>'+esc(i)+'</b></div>';
+  });
+  h += '<div class="box hub'+ck(show ? "" : "show.html#isoMap")+' style="grid-column:3;grid-row:'+(n + 2)+';position:relative;"><b>規格マップ・やること</b><small>集まった記録で、自動で判定</small></div>';
+  if (!show) h += '<div class="box gray ck" onclick="tsgGo(\''+G+'hikitorisaki-kanri/\')" style="grid-column:1;grid-row:'+(n + 2)+';"><b>開くだけのアプリ</b><small>引取先管理・社内掲示板</small></div>';
+  h += '<div class="arw" style="grid-column:4;grid-row:2 / '+(n + 3)+';">→</div>'+
+    '<div class="outCol" style="grid-column:5;grid-row:2 / '+(n + 3)+';">'+
+    OUT.map(([who, when, items], j) => { const u = items[0][1], go = (show && !/^https?:/.test(u)) ? "" : u;
+      return '<div class="box out'+ck(go)+'><b>'+esc(who)+'</b><small>'+esc(items.slice(0, 3).map(x => x[0]).join("・"))+'</small>'+(j === 0 && N.note ? '<span class="num" style="border-color:#e3b7a6;">'+esc(N.note)+'</span>' : '')+'</div>'; }).join("")+
+    '</div></div>'+
+    '<p class="note">点検ラクラクだけは両方向です（記録を受け取り、「確認しました・ひとこと問題・今週のひとこと」を出す）。'+(show ? '' : '箱を押すと、そのアプリや画面が開きます。')+'</p>';
+  return h;
 }
 async function count(db){
   const t = new Date(), day = t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()), ck = "tsunagariN_" + day;
