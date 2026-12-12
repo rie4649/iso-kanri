@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-18</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5279,14 +5279,14 @@ function renderActivityList() {
   container.innerHTML = fys.map(fy => {
     const records = groups[fy];
     return `
-      <div class="year-group-label">${fy}年度（${records.length}件）</div>
+      <div class="year-group-label">${fy}年度（${records.reduce((a, e) => a + evTimes(e), 0)}回）</div>
       ${records.map(ev => {
         const mark = findMark(ev.mark);
         return `
         <div class="event-card" style="border-left-color:${mark?escapeHtml(mark.color):'#059669'};">
           <div class="event-date">${ev.date || "-"}</div>
           ${mark ? `<span class="mark-badge" style="background:${escapeHtml(mark.color)};">${escapeHtml(mark.name)}</span>` : ""}
-          <div class="event-title">${escapeHtml(ev.title)}</div>
+          <div class="event-title">${escapeHtml(ev.title)}${evTimes(ev) > 1 ? `（${evTimes(ev)}回）` : ""}</div>
           ${ev.notes ? `<div class="event-notes">${escapeHtml(ev.notes)}</div>` : ""}
           ${activityDocsHtml(ev)}
           <div class="event-actions">
@@ -5340,14 +5340,14 @@ function renderActivitySummary() {
 
   container.innerHTML = keys.map(key => {
     const records = groups[key];
-    const totalCount = records.length;
+    const totalCount = records.reduce((a, e) => a + evTimes(e), 0);
     const mark = findMark(records[0].mark);
     const color = mark ? mark.color : "#059669";
 
     const byYear = {};
     records.forEach(ev => {
       const fy = metalFiscalYear((ev.date || "").slice(0, 7));
-      byYear[fy] = (byYear[fy] || 0) + 1;
+      byYear[fy] = (byYear[fy] || 0) + evTimes(ev);
     });
     const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
     const yearRowsHtml = years.map(y =>
@@ -5385,7 +5385,7 @@ document.getElementById("jpegBtnActivitySummary").addEventListener("click", () =
     const byYear = {};
     groups[key].forEach(ev => {
       const fy = metalFiscalYear((ev.date || "").slice(0, 7));
-      byYear[fy] = (byYear[fy] || 0) + 1;
+      byYear[fy] = (byYear[fy] || 0) + evTimes(ev);
     });
     Object.keys(byYear).sort((a, b) => b.localeCompare(a)).forEach(y =>
       rows.push([escapeHtml(key), y + "年度", String(byYear[y])])
@@ -5506,6 +5506,34 @@ async function moveEvPhotosOnce() {
 }
 // 出来事を読み込んでから動かす(読み込み前に動くと移せないので、出来事が来るまで待つ)
 (function waitMove(n) { if (allEvents.length || n > 20) moveEvPhotosOnce().catch(e => console.error(e)); else setTimeout(() => waitMove(n + 1), 1000); })(0);
+/* 版 12/11-8：1回だけ：紙の「進捗記録 地域貢献 2024-2025」の活動を、地域貢献の記録(年間記録)に入れる。
+   週1回の会社まわり清掃は、月ごとに1件(times＝その月の回数)。同じ月に同じ活動がもう入っていたら入れない */
+const ACT_PAST = [
+  ["2024-08-31","会社周辺の環境美化活動",3],["2024-09-30","会社周辺の環境美化活動",4],["2024-10-31","会社周辺の環境美化活動",5],["2024-11-30","会社周辺の環境美化活動",4],
+  ["2024-12-31","会社周辺の環境美化活動",4],["2025-01-31","会社周辺の環境美化活動",4],["2025-02-28","会社周辺の環境美化活動",4],["2025-03-31","会社周辺の環境美化活動",4],
+  ["2025-04-30","会社周辺の環境美化活動",5],["2025-05-31","会社周辺の環境美化活動",4],["2025-06-30","会社周辺の環境美化活動",4],["2025-07-31","会社周辺の環境美化活動",5],
+  ["2024-09-01","地域清掃活動",1,"しなの木通りの掃除（9月。日にちは紙の記録になし）","しなの木"],
+  ["2024-11-01","地域清掃活動",1,"環境美化ボランティア（11月。日にちは紙の記録になし）","ボランティア"],
+  ["2025-06-01","地域清掃活動",1,"しなの木通りの掃除（6月。日にちは紙の記録になし）","しなの木"],
+  ["2022-01-14","福祉協会寄付",1,"社会福祉寄付：使用済み切手133g","寄付|切手"],
+  ["2023-01-18","福祉協会寄付",1,"社会福祉寄付：使用済み切手340g・タオル30枚・マスク200枚・ボディーソープ11本・甘酒15本","寄付|切手"],
+  ["2024-03-04","福祉協会寄付",1,"社会福祉寄付：使用済み切手408g・タオル79本・甘酒10本","寄付|切手"],
+  ["2025-02-28","福祉協会寄付",1,"社会福祉寄付：使用済み切手414g・洗剤2箱・石鹸45個・タオル51本・日本手ぬぐい1本・シャンメリー4本","寄付|切手"],
+  ["2026-01-28","福祉協会寄付",1,"社会福祉寄付：使用済み切手360g・タオル77枚・甘酒15本・ジュース12本","寄付|切手"]
+];
+async function seedActPastOnce() {
+  const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+  if (f.exists && f.data().actPast2024) return;
+  await fr.set({ actPast2024: true }, { merge: true });
+  const have = matchingActivityEvents();
+  for (const [date, title, times, note, kw] of ACT_PAST) {
+    const ym = date.slice(0, 7), re = new RegExp(kw || "会社|周辺|まわり|週");
+    if (have.some(e => String(e.date || "").slice(0, 7) === ym && ((!kw && String(e.title || "").trim() === title) || re.test((e.title || "") + " " + (e.notes || ""))))) continue;
+    await db.collection(EVENT_COLLECTION).add({ date, mark: "", title, times, notes: note || ("週1回の会社まわり清掃（この月 " + times + "回）"), from: "紙の進捗記録", createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+  }
+}
+(function waitAct(n) { if ((allEvents.length && allActivityTypes.length) || n > 25) seedActPastOnce().catch(e => console.error(e)); else setTimeout(() => waitAct(n + 1), 1000); })(0);
+const evTimes = ev => Math.max(1, Number(ev && ev.times) || 1);
 /* もとの記録の写真・資料(見るだけ)：もとの記録の添付 ＋ 写真の記録で表示先がそのページの写真(撮影日が前後7日以内) */
 const EV_SRC_PAGE = { waterTest: "water", safety: "safety", noiseCheck: "comp" };
 async function evRelated(ev, src) {
@@ -5801,6 +5829,8 @@ const SECTION_DEFS = [
   { key: "donation", grp: "plan", cl: "6.2", name: "地域貢献（進捗記録・美化活動/草刈りもここ）" },
   // 支援(7章)
   { key: "skills", grp: "sup", cl: "7.2", name: "力量（資格の一覧）" },
+  { key: "quiz", grp: "sup", cl: "7.3", name: "現場のひとこと問題（みんなが分かっているか）" },
+  { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "safety", grp: "sup", cl: "7.2 / 8.2", name: "安全災害対策（安全衛生パトロール・教育訓練）" },
   { key: "plan:comms", grp: "sup", cl: "7.4", name: "コミュニケーション・苦情" },
   { key: "plan:minutes", grp: "sup", cl: "7.4.2", name: "会議の議事録（環境管理会議など）" },
@@ -5921,6 +5951,8 @@ const FIND_INDEX = [
   ["環境への取り組み 監査 視察 プロジェクター 見せる", "環境への取り組み（監査・視察で見せる画面）", "show"],
   ["委託先調査票 調査票 アンケート 取引先", "委託先調査票の回答", "survey"],
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
+  ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
+  ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
   ["ヒヤリハット ヒヤリ ハッと 事故 けが EMS-C-12", "ヒヤリハット報告", "plan:nearMiss"],
@@ -6021,16 +6053,31 @@ async function renderHomeTasks() {
     '';
     homeYearPlan({ now, fyStart, wt, nc, hv, mr, au, tr, rg, rv, ev, st, fdy });
     window._phoneData = { plog, plive };
-    renderHomeOpen(rg, cor, tr, ev).catch(e => console.error(e));
+    /* 版 12/11-15：毎日が内部監査。今年度の、もう終わった月で「証拠が切れている月」をさがす(もう読んだデータだけで数える。読み込みは増えない) */
+    const gaps = (() => {
+      const past = []; for (let d = new Date(Number(fyStart.slice(0, 4)), 7, 1); ym(d) < thisM; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) past.push(ym(d));
+      const miss = (l, k, need) => past.filter(m => l.filter(x => String(x[k] || "").startsWith(m)).length < (need || 1));
+      const g = [["安全衛生パトロール", miss(sp, "date"), "safety", "9.1.1"], ["クリーン度チェック（月2回）", miss(cl, "date", 2), "clean", "9.1.1"], ["騒音チェック", miss(nc, "date"), "noiseCheck", "9.1.1"],
+        ["圧縮機定期点検", miss(cp, "date"), "comp", "9.1.1"], ["軽油使用量", miss(dr, "yearMonth"), "diesel", "9.1.1"], ["ライフライン", miss(ll, "yearMonth"), "lifeline", "9.1.1"]];
+      return g.filter(x => x[1].length).map(([n, ms, to, cl2]) => ({ n, ms, to, cl: cl2 }));
+    })();
+    /* 文書の見直し：前の見直しから1年たつ30日前から知らせる(emsDocReviews はもう読んである) */
+    const due = (() => { const lastBy = {}; rv.forEach(x => { if (x.code && x.date && !/^C-/.test(x.code) && (!lastBy[x.code] || x.date > lastBy[x.code])) lastBy[x.code] = x.date; });
+      const lim = new Date(now.getTime() + 30 * 86400000);
+      return Object.keys(lastBy).filter(c => { const d = new Date(lastBy[c]); d.setFullYear(d.getFullYear() + 1); return d <= lim; }).sort(); })();
+    renderHomeOpen(rg, cor, tr, ev, gaps, due).catch(e => console.error(e));
 }
 /* 環境管理責任者が毎日見るもの: 終わっていないこと(対応中)と、期限が近いもの・過ぎたもの */
-async function renderHomeOpen(rg, cor, tr, ev) {
+async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   const el = document.getElementById("hmOpen"); if (!el) return;
   const t = new Date(), ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const today = ymd(t), soon = ymd(new Date(t.getTime() + 45 * 86400000));
   const R = k => rg.filter(x => x.reg === k && !x.draft), fd = s => String(s || "").slice(5, 10).replace("-", "/").replace(/^0/, "");
   const items = [];   // [並び順, 見出し, 説明, 開く場所, バッジ文字, 色]
   const add = (o, ttl, sub, to, badge, cls) => items.push([o, ttl, sub, to, badge, cls]);
+  // 版 12/11-15：証拠の切れ目(毎日が内部監査)と、文書の見直しの30日前
+  (gaps || []).forEach(g => add(1, "証拠が切れています：" + g.n, g.ms.map(m => Number(m.slice(5)) + "月").join("・") + " の記録がありません。やったのに入れていないなら、あとから入れる（規格 " + g.cl + "）", g.to, g.ms.length + "か月ぬけ", "ng"));
+  if ((due || []).length) add(0, "文書の見直し：" + due.length + "冊", "前の見直しから1年。" + due.slice(0, 6).map(c => "EMS-" + c).join("・") + (due.length > 6 ? " ほか" : "") + " を見直す（書類の整理 → 年1回見直すもの）", "url:docs.html", "30日以内", "wa");
   R("comms").filter(x => x.status === "対応中").forEach(x => add(2, "苦情・問い合わせ：" + (x.party || ""), (x.content || "").slice(0, 40), "plan:comms", "対応中", "ng"));
   cor.filter(x => x.status === "open").forEach(x => add(1, "是正処置：" + (x.event || "").slice(0, 24), (x.action || "対策をまだ書いていません").slice(0, 40), "kiroku", "対応中", "ng"));
   R("nearMiss").filter(x => x.status !== "完了").forEach(x => add(3, "ヒヤリハット：" + (x.who || ""), (x.what || "").slice(0, 40), "plan:nearMiss", "対応中", "ng"));
@@ -6334,6 +6381,7 @@ async function homeLibrary() {
 function renderHomeNow() { renderTodoTabs(); }
 
 window.openSection = function(sec) {
+  if (String(sec).startsWith("url:")) { location.href = sec.slice(4); return; }   // 版 12/11-15
   if (sec === "show") { location.href = "show.html"; return; }
   if (sec === "flow") { location.href = "flow.html"; return; }
   if (sec === "shokaki") { location.href = "shokaki.html"; return; }
@@ -6341,6 +6389,8 @@ window.openSection = function(sec) {
   if (sec === "plan") { location.href = "plan.html"; return; }
   if (String(sec).startsWith("plan:")) { location.href = "plan.html#" + sec.slice(5); return; }
   if (sec === "survey") { location.href = "survey.html"; return; }
+  if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
+  if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
   if (sec === "custlog") { location.href = "custlog.html"; return; }
   if (sec === "volumes") { location.href = "volumes.html"; return; }
   if (sec === "trends") { location.href = "trends.html"; return; }
@@ -8206,10 +8256,53 @@ window.openManualInline = async function(fileId){
     if (window.PdfView) PdfView.open(url, (typeof f !== "undefined" && f && (f.name || f.fileName)) || (typeof d !== "undefined" && d && (d.title || d.fileName)) || "資料"); else if (w) w.location.href = url; else window.open(url, "_blank");
   } catch (e) { if (w) w.close(); alert("開けませんでした: " + e.message); }
 };
+/* 版 12/11-11：現場の「確認しました」(ISO 7.3 認識・周知の記録)
+   isoAcks/{手順書ID_版}：{ refId, no, name, version, cat, createdMs, open, acks:{ 名前:{ ms, how } } }
+   手順書の版を上げて保存すると自動で作る。点検ラクラクのQR点検で、担当者を選んだときに「確認しました」を押してもらう */
+const ACK_COL = "isoAcks"; let acksCache = null;
+async function loadAcks(){ if (acksCache) return acksCache; const s = await db.collection(ACK_COL).get(); acksCache = s.docs.map(d => ({ id: d.id, ...d.data() })); return acksCache; }
+const ackIdOf = m => (m.id + "_" + (m.version || "v")).replace(/[\/.#\[\]\s]/g, "-");
+async function askAck(m){
+  const nid = ackIdOf(m), olds = (await loadAcks().catch(() => [])).filter(a => a.refId === m.id && a.id !== nid && a.open !== false);
+  await db.collection(ACK_COL).doc(nid).set({ refId: m.id, no: String(m.no || ""), name: m.name || "", version: m.version || "", cat: m.category || "normal", createdMs: Date.now(), open: true }, { merge: true });
+  for (const o of olds) await db.collection(ACK_COL).doc(o.id).update({ open: false, closedReason: "新しい版になったため" });   // 前の版の受付はしめる(現場には新しい版だけ出す)
+  acksCache = null;
+}
+const ackOf = m => (acksCache || []).find(a => a.id === ackIdOf(m));
+window.askAckBtn = async function(id){
+  const m = manualsCache.find(x => x.id === id); if (!m) return;
+  if (!confirm("「" + (m.no || "") + " " + (m.name || "") + "」を、現場のみんなに確認してもらいますか？\n点検ラクラクで担当者を選んだときに「確認しました」ボタンが出ます。")) return;
+  try { await askAck(m); await loadAcks(); drawManualList(); openAckStatus(ackIdOf(m)); } catch (e) { alert("できませんでした: " + e.message); }
+};
+let ackStaff = null;
+window.openAckStatus = async function(aid){
+  let bg = document.getElementById("ackBg");
+  if (!bg){ bg = document.createElement("div"); bg.id = "ackBg"; bg.style.cssText = "position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px;"; bg.onclick = e => { if (e.target === bg) bg.remove(); }; document.body.appendChild(bg); }
+  bg.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:560px;width:100%;padding:16px;">読み込み中...</div>';
+  try {
+    if (!ackStaff){ const s = await db.collection("employees").get(); ackStaff = s.docs.map(d => d.data()).filter(v => v.name && v.name !== "未選択" && !v.retired && !v.leftDate).sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999)).map(v => v.name); }
+    await loadAcks(); const a = acksCache.find(x => x.id === aid); if (!a){ bg.remove(); return; }
+    const ac = a.acks || {}, done = Object.keys(ac).sort((x, y) => ac[x].ms - ac[y].ms), yet = ackStaff.filter(n => !ac[n]);
+    const fdt = ms => { const d = new Date(ms); return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    bg.firstChild.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><b style="flex:1;font-size:17px;">📢 確認の状況</b><button onclick="document.getElementById('ackBg').remove()" style="border:none;background:#f1f5f9;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer;">✕</button></div>
+      <div style="margin:6px 0 10px;color:#334155;">${escapeHtml(a.no)}　${escapeHtml(a.name)}　<b>${escapeHtml(a.version)}</b><br><small style="color:#64748b;">${fdt(a.createdMs)} から${a.open === false ? "（受付をしめました）" : "受付中（点検ラクラクで出ています）"}</small></div>
+      <div style="display:flex;gap:10px;margin-bottom:10px;"><div style="flex:1;background:#dcfce7;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:12px;">確認した</div><b style="font-size:24px;color:#15803d;">${done.length}</b>人</div><div style="flex:1;background:#fef3c7;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:12px;">まだ</div><b style="font-size:24px;color:#b45309;">${yet.length}</b>人</div></div>
+      <div style="font-weight:700;margin:6px 0 4px;">✅ 確認した人</div>${done.length ? done.map(n => `<div style="padding:4px 0;border-bottom:1px solid #eef2f7;">${escapeHtml(n)}　<small style="color:#64748b;">${fdt(ac[n].ms)}・${escapeHtml(ac[n].how || "")}</small></div>`).join("") : '<div style="color:#94a3b8;">まだいません</div>'}
+      <div style="font-weight:700;margin:12px 0 4px;">⏳ まだの人 <small style="font-weight:normal;color:#64748b;">朝礼などで口で伝えた人は「伝えた」を押す</small></div>${yet.map(n => `<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #eef2f7;"><span style="flex:1;">${escapeHtml(n)}</span><button onclick="ackByHand('${a.id}','${escapeHtml(n).replace(/'/g, "")}')" style="border:1px solid #94a3b8;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;">伝えた</button></div>`).join("") || '<div style="color:#15803d;">全員確認しました 🎉</div>'}
+      <button onclick="ackClose('${a.id}', ${a.open === false ? "true" : "false"})" style="margin-top:14px;width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;">${a.open === false ? "もう一度、受付を開く" : "受付をしめる（点検ラクラクに出さない）"}</button>`;
+  } catch (e) { bg.firstChild.innerHTML = "読み込めませんでした: " + escapeHtml(e.message); }
+};
+window.ackByHand = async function(aid, name){
+  const by = (localStorage.getItem("isoRecBy") || "").trim();
+  try { await db.collection(ACK_COL).doc(aid).update(new firebase.firestore.FieldPath("acks", name), { ms: Date.now(), how: "朝礼など口頭で伝えた" + (by ? "（記録 " + by + "）" : "") }); acksCache = null; openAckStatus(aid); drawManualListSafe(); } catch (e) { alert("記録できませんでした: " + e.message); }
+};
+window.ackClose = async function(aid, reopen){ try { await db.collection(ACK_COL).doc(aid).update({ open: !!reopen }); acksCache = null; openAckStatus(aid); drawManualListSafe(); } catch (e) { alert("できませんでした: " + e.message); } };
+async function drawManualListSafe(){ try { await loadAcks(); } catch (e) {} drawManualList(); }
 async function renderManualList(){
   const box = document.getElementById("manualListContainer");
   box.innerHTML = '<div class="loading">読み込み中...</div>';
   try { await loadManuals(); } catch (e) { box.innerHTML = '<div class="loading">読み込みに失敗しました</div>'; return; }
+  try { await loadAcks(); } catch (e) {}
   drawManualList();
 }
 function drawManualList(){
@@ -8232,6 +8325,8 @@ function drawManualList(){
             <div style="font-size:12px;color:#8b8b9e;font-weight:700;">${escapeHtml(String(m.no))}　${escapeHtml(m.version || "")}　改定日 ${escapeHtml(m.revDate || "")}</div>
             <div style="font-size:14.5px;font-weight:700;margin-top:2px;">${escapeHtml(m.name || "")}</div>
             ${att ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${att}</div>` : `<div style="font-size:12px;color:#c0c0cc;margin-top:4px;">PDF未登録</div>`}
+            ${(() => { const a = ackOf(m); if (!a) return `<button onclick="askAckBtn('${m.id}')" style="margin-top:8px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;">📢 みんなに確認してもらう</button>`;
+              const n = Object.keys(a.acks || {}).length; return `<button onclick="openAckStatus('${a.id}')" style="margin-top:8px;border:none;background:${a.open === false ? "#e2e8f0" : "#dcfce7"};color:#14532d;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer;">📢 確認 ${n}人${a.open === false ? "（しめた）" : "・受付中"} ›</button>`; })()}
           </div>
           <button onclick="openManualModal('${m.id}')" style="border:none;background:#f1f5f9;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:15px;">✏️</button>
         </div>
@@ -8356,6 +8451,7 @@ document.getElementById("manualSaveBtn").addEventListener("click", async () => {
         data.history = (old.history || []).concat([{ version: old.version || "", revDate: old.revDate || "", changedOn }]);
       }
       await db.collection(MANUAL_COLLECTION).doc(id).set(data, { merge: true });
+      if (old && data.version && old.version !== data.version) { try { await askAck({ ...old, ...data, id }); } catch (e) { console.error(e); } }   // 版 12/11-11：版を上げたら、自動で現場に確認してもらう
     } else {
       data.history = []; data.attachments = [];
       data.createdAt = firebase.firestore.FieldValue.serverTimestamp();

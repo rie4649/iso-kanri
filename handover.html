@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISOの引き継ぎ手帳</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .hb h2 { color:#1e3a5f; border-bottom:3px solid #1e3a5f; padding-bottom:4px; margin:22px 0 10px; font-size:19px; }
+  .hb .lead { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:10px 14px; line-height:1.8; }
+  .mo { display:grid; grid-template-columns:86px 1fr; gap:0; border:1px solid #dbe3ee; border-radius:10px; overflow:hidden; background:#fff; margin-bottom:8px; }
+  .mo .m { background:#1e3a5f; color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; font-size:15px; text-align:center; padding:6px; }
+  .mo .b { padding:8px 12px; }
+  .it { padding:5px 0; border-bottom:1px dashed #e2e8f0; } .it:last-child { border-bottom:none; }
+  .it b { color:#0f172a; } .it .d { font-size:13.5px; color:#475569; line-height:1.6; }
+  .go { display:inline-block; margin-top:3px; font-size:13px; padding:3px 10px; border-radius:8px; border:1px solid #94a3b8; background:#f8fafc; color:#1e3a5f; text-decoration:none; }
+  table.ct { border-collapse:collapse; width:100%; font-size:14px; background:#fff; } table.ct th, table.ct td { border:1px solid #cbd5e1; padding:6px 8px; vertical-align:top; } table.ct th { background:#eef2f7; font-size:12.5px; }
+  .memo textarea { width:100%; box-sizing:border-box; font-size:15px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; margin:3px 0 10px; min-height:70px; }
+  .memo label { font-weight:800; color:#1e3a5f; }
+  .btn { padding:9px 16px; border-radius:8px; border:1px solid #94a3b8; background:#f8fafc; cursor:pointer; font-size:15px; } .btn.pri { background:#1e3a5f; color:#fff; border-color:#1e3a5f; font-weight:700; }
+  .auto { display:inline-block; font-size:11px; color:#fff; background:#0f766e; border-radius:6px; padding:1px 6px; margin-left:4px; }
+  @media print { header, .noPrint, details.help { display:none !important; } body { background:#fff; } .wrap { padding:0; } .hb h2 { break-after:avoid; } .mo, .it { break-inside:avoid; } .memo textarea { border:1px solid #000; min-height:0; } }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>ISOの引き継ぎ手帳<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-18</span></h1>
+  <div class="sub">担当者が休んだり代わったりしても、ISOが止まらないための1冊。アプリの中身から自動で作ります（いつも最新）</div></div>
+</header>
+<div class="wrap hb">
+  <div class="noPrint" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;"><button class="btn pri" onclick="window.print()">🖨️ 印刷・PDFにする</button></div>
+  <div id="body"><div class="empty">作っています…</div></div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:200;"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="history.js"></script>
+<script src="iso-map.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+/* 版 12/11-18：ISOの引き継ぎ手帳
+   ・1年の流れ・毎月やることは、ISO管理のホーム(index.html)の「やること」の決まりを、そのまま読んで作る(アプリを直すと手帳も自動で変わる)
+   ・規格の項目と画面・現場のアプリとのつながりは、規格マップ(iso-map.js)から
+   ・人が書くところ(相談先・紙の置き場所・引き継ぎメモ)だけ isoSettings/handover に1件(読むのは1回)
+   ・パスワードはここに書かない */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); };
+const link = to => !to ? "" : to.startsWith("plan:") ? "plan.html#" + to.slice(5) : to === "docs" ? "docs.html" : to === "custlog" ? "custlog.html" : to === "quiz" ? "quiz.html" : "index.html#sec=" + to;
+const MORDER = ["8月","8〜9月","9月","10〜2月","11月","1月末","7月","年7〜8回","年間","年1回"];
+let MEMO = {};
+async function build(){
+  const src = await (await fetch("index.html", { cache: "no-store" })).text();
+  const Y = [...src.matchAll(/Y\("([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)"/g)].map(m => ({ when: m[1], name: m[2], desc: m[3], to: m[4] }));
+  const T = [...src.matchAll(/T\("([^"]*)", (?:"([^"]*)"|[^,]+), "([^"]*)"/g)].map(m => ({ name: m[1], desc: m[2] || "3か月ごと（四半期）", to: m[3] }));
+  const uniq = (l, k) => l.filter((x, i) => l.findIndex(y => k(y) === k(x)) === i);
+  const ys = uniq(Y, x => x.when + x.name), ts = uniq(T, x => x.name);
+  try { const d = await db.collection("isoSettings").doc("handover").get(); MEMO = d.exists ? d.data() : {}; } catch(e) {}
+  const M = window.ISO_MAP || [];
+  const groups = {}; ys.forEach(y => (groups[y.when] = groups[y.when] || []).push(y));
+  const months = Object.keys(groups).sort((a, b) => (MORDER.indexOf(a) + 1 || 99) - (MORDER.indexOf(b) + 1 || 99));
+  const apps = {}; M.forEach(x => (x.src || []).forEach(s => { const a = s.split("（")[0]; (apps[a] = apps[a] || []).push(x.no + " " + x.name + "：" + s.replace(a, "").replace(/[（）]/g, "")); }));
+  const it = x => '<div class="it"><b>'+esc(x.name)+'</b><div class="d">'+esc(x.desc)+'</div>'+(x.to ? '<a class="go noPrint" href="'+esc(link(x.to))+'">→ この画面を開く</a>' : '')+'</div>';
+  const memo = (k, label, ph) => '<label>'+label+'</label><textarea data-k="'+k+'" placeholder="'+esc(ph)+'">'+esc(MEMO[k] || "")+'</textarea>';
+  const now = new Date();
+  document.getElementById("body").innerHTML =
+    '<div class="lead"><b>この手帳の使い方</b><br>ISOの担当者が休んだときや、代わるときに読む1冊です。<b>アプリの中身から自動で作っている</b>ので、いつも最新です（作った日：'+now.getFullYear()+'年'+(now.getMonth() + 1)+'月'+now.getDate()+'日）。<br>'+
+    '<b>まず大事なこと</b>：①ISO管理のホームの「📋 やること」を毎週見る　②記録は「記録した人」の名前を入れて保存する　③迷ったら「迷ったらここ」を押す　④ほとんどの記録は、現場のアプリから<b>自動で</b>集まる</div>'+
+    '<h2>1. 1年の流れ（年度は8月はじまり）</h2>'+months.map(m => '<div class="mo"><div class="m">'+esc(m)+'</div><div class="b">'+groups[m].map(it).join("")+'</div></div>').join("")+
+    '<h2>2. 毎月やること</h2><div class="mo"><div class="m">毎月</div><div class="b">'+ts.map(it).join("")+'</div></div>'+
+    '<h2>3. 自動で集まるもの（人は入力しなくていい）</h2><table class="ct"><tr><th style="width:28%;">現場のアプリ</th><th>ISOのどの証拠になるか</th></tr>'+
+      Object.keys(apps).map(a => '<tr><td><b>'+esc(a)+'</b><span class="auto">自動</span></td><td>'+apps[a].map(esc).join("<br>")+'</td></tr>').join("")+'</table>'+
+    '<h2>4. 審査で「○○を見せて」と言われたら</h2><div class="lead">環境への取り組み → まとめ → 「🔎 審査モード」で言葉を入れる。または「🗺️ 規格マップ」で項目の番号を押す。</div>'+
+    '<table class="ct" style="margin-top:8px;"><tr><th style="width:16%;">規格</th><th>何を求めているか</th></tr>'+M.map(x => '<tr><td><b>'+esc(x.no)+'</b><br><small>'+esc(x.name)+'</small></td><td>'+esc(x.easy)+'</td></tr>').join("")+'</table>'+
+    '<h2>5. 書いておくこと（担当者が書く）</h2><div class="memo">'+
+      memo("contact", "☎ 相談先（審査の会社・社長・前の担当者など）", "例：審査の会社の担当窓口、社長、前の担当者") +
+      memo("paper", "🗄️ 紙の書類の置き場所", "例：事務所の○番の棚に、許可証の原本・審査の報告書") +
+      memo("audit", "📅 外部審査（定期審査・更新審査）の時期", "例：毎年○月ごろ。次は更新審査") +
+      memo("note", "📝 引き継ぎメモ（気をつけること・続いていること）", "例：今年度のマネジメントレビューがまだ") +
+      '<div class="noPrint" style="color:#b91c1c;font-size:13px;margin:-4px 0 8px;">※パスワードは、ここに書かないでください</div>'+
+      '<button class="btn pri noPrint" onclick="saveMemo()">💾 書いたところを保存</button></div>';
+}
+async function saveMemo(){
+  const v = {}; document.querySelectorAll(".memo textarea").forEach(t => v[t.dataset.k] = t.value.trim());
+  v.updatedAt = Date.now(); v.by = (localStorage.getItem("isoRecBy") || "").trim();
+  try { await db.collection("isoSettings").doc("handover").set(v, { merge: true }); toast("保存しました"); } catch(e) { alert("保存できませんでした: " + e.message); }
+}
+build().catch(e => { console.error(e); document.getElementById("body").innerHTML = '<div class="empty">作れませんでした：'+esc(e.message)+'</div>'; });
+</script>
+</body>
+</html>

@@ -264,11 +264,13 @@ const EMS = (function(){
       const parts = s.docs.map(x => x.data()).sort((a,b) => a.idx - b.idx); if (!parts.length) throw new Error("中身が見つかりません");
       const bin = atob(parts.map(x => x.data).join("")), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       const url = URL.createObjectURL(new Blob([arr], { type:f.fileType || "application/pdf" }));
-      if (window.PdfView){ PdfView.open(url, (f.docNo||"")+" "+(f.title||"")+"("+fdj(f.date)+")"); return; }   // 2026/11/3：Androidでも開けるように
+      const old = isOldVer(f), warn = old ? "【旧版・無効】この文書は過去の履歴です。業務には使用しないでください（最新は "+(filesOf(f.code)[0].docNo || "最新の版")+"）" : "";
+      if (window.PdfView){ PdfView.open(url, (old ? "【旧版】" : "")+(f.docNo||"")+" "+(f.title||"")+"("+fdj(f.date)+")", warn); return; }   // 2026/11/3：Androidでも開けるように
       const v = document.createElement("div"); v.id = "emsViewer"; v.style.cssText = "position:fixed;inset:0;z-index:90;background:#1f2937;display:flex;flex-direction:column;";
       v.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1e3a5f;color:#fff;"><button class="btn" onclick="document.getElementById(\'emsViewer\').remove()">← 戻る</button>'+
-        '<b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc((f.docNo||"")+" "+(f.title||"")+"("+fdj(f.date)+")")+'</b><a class="btn" href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none;">別のタブで開く</a></div>'+
+        '<b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc((old ? "【旧版】" : "")+(f.docNo||"")+" "+(f.title||"")+"("+fdj(f.date)+")")+'</b><a class="btn" href="'+url+'" target="_blank" rel="noopener" style="text-decoration:none;">別のタブで開く</a></div>'+
         (String(f.fileType).startsWith("image/") ? '<div style="flex:1;overflow:auto;text-align:center;background:#fff;"><img src="'+url+'" style="max-width:100%;"></div>' : '<iframe src="'+url+'" title="原本" style="flex:1;border:none;background:#fff;width:100%;"></iframe>');
+      if (warn) v.children[0].insertAdjacentHTML("afterend", '<div role="alert" style="background:#dc2626;color:#fff;font-weight:900;font-size:17px;padding:12px 14px;text-align:center;">⚠️ '+esc(warn)+'</div>');
       document.body.appendChild(v);
     } catch(e){ alert("開けませんでした: "+e.message); }
   }
@@ -314,15 +316,17 @@ const EMS = (function(){
   function recBaseOf(l){ const o = l.filter(f => !isAppRec(f) && f.ver).sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))[0]; return o ? o.ver : "01"; }
   function recBase(code){ return recBaseOf(files.filter(f => f.code === code)); }
   const isRec = code => /^C-/.test(String(code || ""));
+  /* 版 12/11-9：旧版＝同じ文書のいちばん新しい版ではないもの。記録(C-)は1枚ずつが本物なので旧版にしない */
+  function isOldVer(f){ if (!f || isRec(f.code)) return false; const l = filesOf(f.code); return !!l.length && l[0].id !== f.id; }
   /* 1つの文書の「最新の版＋改訂履歴」の行 */
   function versionsHtml(code){
     const l = filesOf(code);
     const row = (f, cur) => '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 0;'+(cur ? '' : 'font-size:13px;color:#6b7280;')+'">'+
-      '<span style="flex:1;min-width:180px;">'+(cur ? '<b>最新</b> ' : '')+esc(f.docNo||"")+'　<span class="tag gray">'+esc(fdj(f.date))+'</span>'+(f.author ? '<span class="tag gray">作成 '+esc(f.author)+'</span>' : '')+(f.memo ? '<span style="font-size:12px;color:#6b7280;">'+esc(f.memo)+'</span>' : '')+'</span>'+
+      '<span style="flex:1;min-width:180px;">'+(cur ? '<b>最新</b> ' : (isRec(code) ? '' : '<span style="background:#dc2626;color:#fff;font-weight:700;border-radius:4px;padding:0 6px;font-size:12px;">旧版・無効</span> '))+esc(f.docNo||"")+'　<span class="tag gray">'+esc(fdj(f.date))+'</span>'+(f.author ? '<span class="tag gray">作成 '+esc(f.author)+'</span>' : '')+(f.memo ? '<span style="font-size:12px;color:#6b7280;">'+esc(f.memo)+'</span>' : '')+'</span>'+
       '<button class="btn sm" onclick="EMS.view(\''+f.id+'\')">開く</button><button class="btn sm" onclick="EMS.openForm({editId:\''+f.id+'\'})">修正</button><button class="btn sm del" onclick="EMS.askRemove(\''+f.id+'\')">削除</button></div>';
     if (!l.length) return '<div class="note" style="margin:2px 0;">原本(PDF)はまだありません</div>';
     return row(l[0], true) + (l.length > 1 ? '<details style="margin:0 0 4px 10px;"><summary style="font-size:12px;color:#6b7280;cursor:pointer;">'+(isRec(code) ? '今までの記録' : '改訂履歴')+'('+(l.length-1)+'件)</summary>'+l.slice(1).map(f => row(f, false)).join("")+'</details>' : '');
   }
-  return { recBase, isRec, isAppRec, parseNo, dateIn, subscribe, ensureSeed, migrateLegacy, upload, edit, remove, view, openForm, askRemove, versionsHtml, filesOf, label, fdj,
+  return { isOldVer, recBase, isRec, isAppRec, parseNo, dateIn, subscribe, ensureSeed, migrateLegacy, upload, edit, remove, view, openForm, askRemove, versionsHtml, filesOf, label, fdj,
     get docs(){ return docs; }, get files(){ return files; }, DOCS, FILES, CHUNKS, REVIEWS };
 })();

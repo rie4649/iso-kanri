@@ -298,6 +298,7 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 <script src="trends-core.js"></script>
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
+<script src="iso-map.js"></script>
 <script>
 /* =====================================================================
    環境への取り組み(旧 見せるモード。監査・視察・プロジェクター用)
@@ -506,6 +507,10 @@ const PAGES = [
   { key:"review", ch:4, icon:"📊", name:"マネジメントレビュー", render: renderReview },
   { key:"corrective", ch:5, icon:"🛠", name:"是正処置", render: renderCorrective },
   { key:"donation", ch:6, icon:"🤝", name:"地域貢献", purpose:"donation", render: renderDonation },
+  { key:"seika", ch:7, icon:"🏆", name:"できたこと（数字で見る）", render: renderSeika },
+  { key:"renshu", ch:7, icon:"🎤", name:"審査の練習（よく聞かれること）", render: renderRenshu },
+  { key:"shinsa", ch:7, icon:"🔎", name:"審査モード（すぐさがす）", render: renderShinsa },
+  { key:"isoMap", ch:7, icon:"🗺️", name:"規格マップ（ISO14001の項目と証拠）", render: renderIsoMap },
   { key:"docsLib", ch:7, icon:"📚", name:"資料", render: renderDocsLib },
   { key:"dash", ch:7, icon:"📋", name:"ひと目で分かるまとめ", render: renderDash },
   { key:"annai", ch:7, icon:"🏢", name:"会社案内", render: renderAnnai }
@@ -532,7 +537,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/11-6</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/11-20</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -548,6 +553,195 @@ async function libBlock(use, title){
     '<b>'+esc(d.name)+'</b>'+(d.memo ? '<small>'+esc(d.memo)+'</small>' : '')+'</div>').join("")+'</div>';
 }
 /* ---------- 資料：書類の置き場(library.html)で「環境への取り組み」を選んだ書類 ---------- */
+/* 版 12/11-10：規格マップ。ISO14001の項目ごとに、証拠になるページへ1回で飛べる。Firestoreは読まない(iso-map.js の決まった表) */
+let mapGap = false;
+function setMapGap(v){ mapGap = v; show(cur); }
+/* 版 12/11-14：審査モード。「種類」＋「年度」＋「言葉」を1つの画面で。規格の項目・ページ・文書と記録をいっしょにさがす。
+   読むのは emsDocs・emsDocFiles(文書の一覧だけ。中身は開いたときだけ) と、決まった表(規格マップ・ページの一覧) */
+const SN_KIND = [["","すべて"],["iso","規格の項目"],["pol","方針・マニュアル"],["man","手順書"],["rec","記録"],["aud","内部監査"],["fix","是正処置"],["law","法令・許可"]];
+const SN_PAGE_KIND = { policy:"pol", issues:"pol", parties:"pol", roles:"pol", org:"pol", manual:"man", audit:"aud", review:"aud", corrective:"fix", horei:"law", legal:"law", kyoka:"law", permit:"law" };
+let sn = { q:"", k:"", fy:"" }, snData = null;
+function snKindOfDoc(d){ const t = (d.id || "")+" "+(d.name || "");
+  if (/是正/.test(t)) return "fix"; if (/監査/.test(t)) return "aud"; if (/法|許可|届出/.test(t)) return "law";
+  if (/手順/.test(t)) return "man"; if (/方針|マニュアル/.test(t)) return "pol"; if (/^C-/.test(d.id || "")) return "rec"; return "pol"; }
+/* 版 12/11-19：審査の練習モード。審査員がよく聞くことを1問ずつ出して、答え方と証拠のページを見せる。
+   「言えた」はこの端末にだけ残す(Firestoreは使わない) */
+let rs = { ch:"", only:false, i:0, open:false };
+const RS_KEY = "isoQaOk";
+const rsOk = () => { try { return JSON.parse(localStorage.getItem(RS_KEY) || "{}"); } catch(e){ return {}; } };
+function rsList(){
+  const M = window.ISO_MAP || [], QA = window.ISO_QA || {}, ok = rsOk(), l = [];
+  M.forEach(x => (QA[x.no] || []).forEach(([q, a], j) => l.push({ id: x.no+"-"+j, x, q, a })));
+  return l.filter(v => (!rs.ch || v.x.no.split(".")[0] === rs.ch) && (!rs.only || !ok[v.id]));
+}
+/* 版 12/11-20：できたことを数字で見る。記録から数えられる数字だけを出す(推測の数字は出さない)。読み込みは col のキャッシュ(1日1回) */
+async function renderSeika(p){
+  const nowFy = curFy(), y0 = Number(nowFy.slice(0, 4)), prevFy = (y0 - 1)+"-"+y0;
+  const inFy = (v, fy) => { const t = typeof v === "number" ? tsOf(v) : String(v || ""); return t.length >= 7 && fyOf(t.slice(0, 7)) === fy; };
+  const D = [["安全衛生パトロール","safetyPatrols","date"],["クリーン度チェック","cleanlinessChecks","date"],["騒音チェック","noiseChecks","date"],["水質検査","waterTests","date"],["教育訓練・定期テスト","trainingRecords","date"],
+    ["圧縮機の点検","compressorInspections","date"],["フロンの点検","freonRecords","date"],["軽油の記録","dieselRecords","yearMonth"],["ライフライン","lifelineRecords","yearMonth"],["是正処置","isoCorrectives","date"],["内部監査","isoAudits","date"],["地域貢献・行事","isoEvents","date"],["金属拾い上げ","metalRecords","date"]];
+  const data = await Promise.all(D.map(d => col(d[1]).catch(() => [])));
+  const [acks, quiz, regs, cust] = await Promise.all([col("isoAcks").catch(() => []), col("isoQuizLog").catch(() => []), col(ISO_REG_COL).catch(() => []), col("isoCustMonthly").catch(() => [])]);
+  const cnt = fy => D.map((d, i) => ({ n: d[0], c: data[i].filter(x => inFy(x[d[2]] || x.date, fy)).length }));
+  const now = cnt(nowFy), prev = cnt(prevFy), regN = fy => regs.filter(x => !x.draft && inFy(x.date || x.recDate, fy)).length;
+  const totN = now.reduce((a, x) => a + x.c, 0) + regN(nowFy), totP = prev.reduce((a, x) => a + x.c, 0) + regN(prevFy);
+  const ackN = acks.reduce((a, x) => a + Object.values(x.acks || {}).filter(v => inFy(v.ms, nowFy)).length, 0), ackP = new Set(acks.flatMap(x => Object.keys(x.acks || {}))).size;
+  const qz = quiz.filter(x => inFy(x.ms, nowFy) && x.choice != null), qzOk = qz.filter(x => x.ok).length, qzP = new Set(qz.map(x => x.staff)).size;
+  const custN = cust.filter(x => inFy(x.id, nowFy)).length;
+  let live = []; try { live = await isoMapLive(window.ISO_MAP || []); } catch(e){}
+  const sc = live.filter(v => ["ok","wa","ng"].includes(v.lv)), health = sc.length ? Math.round(sc.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / sc.length * 100) : null;
+  const M = window.ISO_MAP || [], ev = M.filter(x => x.st === "◎").length, auto = M.filter(x => (x.src || []).length).length;
+  // 毎月の記録がそろった月(今年度の終わった月)
+  const months = []; for (let d = new Date(y0, 7, 1); d < new Date(new Date().getFullYear(), new Date().getMonth(), 1); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d.getFullYear()+"-"+String(d.getMonth() + 1).padStart(2, "0"));
+  const mon = [[0, "date", 1], [1, "date", 2], [2, "date", 1], [7, "yearMonth", 1], [8, "yearMonth", 1]];
+  const full = months.filter(m => mon.every(([i, f, need]) => data[i].filter(x => String(x[f] || "").startsWith(m)).length >= need)).length;
+  const big = (icon, t, v, sub, col2) => '<div style="background:#fff;border:2px solid #dbe3ee;border-radius:16px;padding:14px 16px;"><div style="font-weight:800;color:#1e3a5f;">'+icon+' '+t+'</div><div style="font-size:40px;font-weight:900;color:'+(col2 || "#1e3a5f")+';line-height:1.2;">'+v+'</div><div style="font-size:13.5px;color:#475569;line-height:1.6;">'+sub+'</div></div>';
+  return await head(p, fyLabel(nowFy)+"・記録から自動で数えています") +
+    '<div class="purpose">ISO管理アプリで<b>できたこと</b>を、記録から<b>自動で数えた数字</b>です。会社の中でも外でも、このまま見せて説明できます。（数えられないものは出していません）</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 14px;">'+
+      big("🩺", "ISOの健康", health != null ? health+'<small style="font-size:18px;">点</small>' : "—", "規格の項目ごとに、最後の証拠の日を見た点数", health >= 80 ? "#15803d" : health >= 60 ? "#b45309" : "#b91c1c")+
+      big("📝", "アプリで残した記録", totN+'<small style="font-size:18px;">件</small>', "今年度。紙で書けば約"+totN+"枚分"+(totP ? "<br>前の年度 1年で "+totP+"件" : ""))+
+      big("🔎", "審査ですぐ出せる証拠", ev+'<small style="font-size:18px;"> / '+M.length+'項目</small>', "規格マップで、押すだけで証拠が開く項目", "#15803d")+
+      big("🔗", "仕事から自動で来る証拠", auto+'<small style="font-size:18px;">項目</small>', "現場のアプリ（点検ラクラク・電話依頼など）から、入力なしで集まる")+
+      big("✅", "記録がそろった月", months.length ? full+'<small style="font-size:18px;"> / '+months.length+'か月</small>' : "—", "パトロール・クリーン度（月2回）・騒音・軽油・ライフラインが全部そろった月", months.length && full === months.length ? "#15803d" : "#b45309")+
+      big("👷", "現場の参加", (ackP + qzP)+'<small style="font-size:18px;">人</small>', "「確認しました」"+ackN+"回・ひとこと問題"+qz.length+"回"+(qz.length ? "（正解 "+Math.round(qzOk / qz.length * 100)+"%）" : ""))+
+    '</div>'+
+    '<div class="tw"><table class="t"><tr><th>記録</th><th>'+esc(fyLabel(nowFy))+'</th><th>'+esc(fyLabel(prevFy))+'（1年）</th></tr>'+
+      now.map((x, i) => '<tr><td>'+esc(x.n)+'</td><td class="c"><b>'+x.c+'</b></td><td class="c">'+prev[i].c+'</td></tr>').join("")+
+      '<tr><td>ISOの計画・台帳の記録</td><td class="c"><b>'+regN(nowFy)+'</b></td><td class="c">'+regN(prevFy)+'</td></tr>'+
+      '<tr><td>顧客対応（電話依頼から自動で数えた月）</td><td class="c"><b>'+custN+'</b></td><td class="c">—</td></tr></table></div>'+
+    '<div class="note" style="margin-top:6px;">「紙で書けば約○枚分」は、記録1件を紙1枚として数えています。今年度はまだ途中なので、前の年度より少なく見えることがあります。</div>';
+}
+async function renderRenshu(p){
+  setTimeout(rsDraw, 0);
+  const chs = ["","4","5","6","7","8","9","10"];
+  return await head(p, "審査の前に、1問ずつ練習") +
+    '<style>.rsC{padding:9px 14px;border-radius:999px;border:2px solid #1e3a5f;background:#fff;color:#1e3a5f;font-weight:800;font-size:15px;cursor:pointer;margin:0 6px 6px 0}.rsC.on{background:#1e3a5f;color:#fff}.rsCard{border:3px solid #1e3a5f;border-radius:16px;padding:18px;background:#fff;margin:8px 0}.rsQ{font-size:21px;font-weight:900;color:#0f172a;line-height:1.5;margin:6px 0 12px}.rsA{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;font-size:16px;line-height:1.7;margin:10px 0}.rsBtn{padding:12px 18px;border-radius:12px;border:2px solid #1e3a5f;background:#fff;color:#1e3a5f;font-weight:800;font-size:16px;cursor:pointer;margin:4px 6px 0 0}.rsBtn.pri{background:#1e3a5f;color:#fff}.rsB{margin:4px 6px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;font-size:14px;cursor:pointer}</style>'+
+    '<div class="purpose">審査員が<b>よく聞くこと</b>を1問ずつ出します。自分で答えてみてから「答え方を見る」を押すと、<b>どの画面を見せて、何を言えばいいか</b>が出ます。審査の当日は、そのまま証拠のボタンを押して見せられます。</div>'+
+    '<div class="noPrint">'+chs.map(c => '<button class="rsC" data-c="'+c+'" onclick="rs.ch=\''+c+'\';rs.i=0;rs.open=false;rsDraw()">'+(c ? c+"章" : "すべて")+'</button>').join("")+
+    '<label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;margin-left:6px;"><input type="checkbox" id="rsOnly" onchange="rs.only=this.checked;rs.i=0;rs.open=false;rsDraw()" style="width:20px;height:20px;">まだ言えない問題だけ</label></div>'+
+    '<div id="rsBox"></div>'+
+    '<details style="margin-top:16px;"><summary style="cursor:pointer;font-weight:800;color:#1e3a5f;">📄 全部の問題と答え方の一覧（印刷用）</summary><div id="rsAll"></div></details>';
+}
+function rsDraw(){
+  const box = document.getElementById("rsBox"); if (!box) return;
+  document.querySelectorAll(".rsC").forEach(b => b.classList.toggle("on", b.dataset.c === rs.ch));
+  const l = rsList(), ok = rsOk(), all = (() => { const o = rs.only; rs.only = false; const a = rsList(); rs.only = o; return a; })(), done = all.filter(v => ok[v.id]).length;
+  const nm = k => (PAGES.find(x => x.key === k) || {}).name || k;
+  const head2 = '<div style="display:flex;align-items:center;gap:10px;margin:8px 0;"><div style="flex:1;height:14px;background:#e2e8f0;border-radius:7px;overflow:hidden;"><span style="display:block;height:100%;width:'+(all.length ? Math.round(done / all.length * 100) : 0)+'%;background:#16a34a;"></span></div><b style="color:#15803d;">言えた '+done+' / '+all.length+'問</b></div>';
+  if (!l.length){ box.innerHTML = head2+'<div class="rsCard" style="text-align:center;font-size:20px;font-weight:900;color:#15803d;">🎉 ここの問題は、全部言えました！</div><button class="rsBtn" onclick="rsReset()">はじめからやりなおす</button>'; rsAllDraw(); return; }
+  if (rs.i >= l.length) rs.i = 0;
+  const v = l[rs.i];
+  box.innerHTML = head2+'<div class="rsCard"><div style="display:flex;justify-content:space-between;color:#64748b;font-weight:700;"><span>規格 '+esc(v.x.no)+'　'+esc(v.x.name)+'</span><span>'+(rs.i + 1)+' / '+l.length+(ok[v.id] ? '　⭕' : '')+'</span></div>'+
+    '<div class="rsQ">🎤 「'+esc(v.q)+'」</div>'+
+    (rs.open ? '<div class="rsA">💡 '+esc(v.a)+'</div><div><b style="font-size:14px;color:#1e3a5f;">見せる画面：</b>'+(v.x.p || []).map(k => '<button class="rsB" onclick="goKey(\''+k+'\')">'+esc(nm(k))+'</button>').join("")+(v.x.u || []).map(u => '<button class="rsB" onclick="window.open(\''+u[1]+'\',\'_blank\')">↗ '+esc(u[0])+'</button>').join("")+'</div>'+
+      '<div style="margin-top:12px;"><button class="rsBtn pri" onclick="rsMark(\''+v.id+'\',1)">⭕ 言えた → 次へ</button><button class="rsBtn" onclick="rsMark(\''+v.id+'\',0)">もう一度あとで → 次へ</button></div>'
+      : '<button class="rsBtn pri" onclick="rs.open=true;rsDraw()">💡 答え方を見る</button><button class="rsBtn" onclick="rs.i++;rs.open=false;rsDraw()">とばす</button><button class="rsBtn" onclick="rs.i=Math.floor(Math.random()*'+l.length+');rs.open=false;rsDraw()">🔀 バラバラに出す</button>')+'</div>';
+  rsAllDraw();
+}
+function rsMark(id, v){ const o = rsOk(); if (v) o[id] = Date.now(); else delete o[id]; try { localStorage.setItem(RS_KEY, JSON.stringify(o)); } catch(e){} if (!(rs.only && v)) rs.i++; rs.open = false; rsDraw(); }
+function rsReset(){ if (!confirm("「言えた」の印を、全部消してはじめからにしますか？")) return; try { localStorage.removeItem(RS_KEY); } catch(e){} rs.i = 0; rs.open = false; rsDraw(); }
+function rsAllDraw(){
+  const el = document.getElementById("rsAll"); if (!el || el.dataset.done) return; el.dataset.done = 1;
+  const M = window.ISO_MAP || [], QA = window.ISO_QA || {};
+  el.innerHTML = '<table class="t" style="margin-top:6px;"><tr><th>項目</th><th>よく聞かれること</th><th>答え方</th></tr>'+M.flatMap(x => (QA[x.no] || []).map(([q, a]) => '<tr><td class="nw"><b>'+esc(x.no)+'</b><br><small>'+esc(x.name)+'</small></td><td>'+esc(q)+'</td><td>'+esc(a)+'</td></tr>')).join("")+'</table>';
+}
+async function renderShinsa(p){
+  const [docs, files] = await Promise.all([col("emsDocs"), col("emsDocFiles")]); snData = { docs: docs.filter(d => !d.abolished), files };
+  const nowFy = curFy(), fys = ["", nowFy].concat([1, 2].map(i => fyOf((Number(nowFy.slice(0, 4)) - i)+"-08")));
+  const chip = (grp, v, t) => '<button class="snC" data-g="'+grp+'" data-v="'+v+'" onclick="snSet(\''+grp+'\',\''+v+'\')">'+t+'</button>';
+  setTimeout(() => { const i = document.getElementById("snQ"); if (i){ i.value = sn.q; i.focus(); } snRun(); }, 0);
+  return await head(p, "種類＋年度＋言葉で、すぐ出す") +
+    '<style>.snC{padding:9px 14px;border-radius:999px;border:2px solid #1e3a5f;background:#fff;color:#1e3a5f;font-weight:800;font-size:15px;cursor:pointer;margin:0 6px 6px 0}.snC.on{background:#1e3a5f;color:#fff}.snR{border:1px solid #dbe3ee;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#fff}.snH{font-weight:900;color:#1e3a5f;margin:14px 0 6px;font-size:16px}.snB{margin:4px 6px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;font-size:14px;cursor:pointer}</style>'+
+    '<div class="purpose">審査員に「<b>○○を見せてください</b>」と言われたら、ここに<b>言葉を入れるだけ</b>。規格の項目・ページ・書類と記録が、いっしょに出ます。</div>'+
+    '<input id="snQ" class="noPrint" placeholder="🔎 言葉を入れる（例：是正、手順書20、水質、8.2、監査）" oninput="sn.q=this.value;snRun()" style="width:100%;box-sizing:border-box;font-size:20px;padding:14px;border-radius:12px;border:3px solid #1e3a5f;margin:4px 0 10px;">'+
+    '<div class="noPrint"><div style="font-weight:700;margin:2px 0 4px;">種類</div>'+SN_KIND.map(([v, t]) => chip("k", v, t)).join("")+
+    '<div style="font-weight:700;margin:6px 0 4px;">年度</div>'+fys.map(v => chip("fy", v, v ? fyLabel(v)+(v === nowFy ? "（今年度）" : "") : "すべて")).join("")+'</div>'+
+    '<div id="snRes"></div>';
+}
+function snSet(g, v){ sn[g] = v; snRun(); }
+function snRun(){
+  const box = document.getElementById("snRes"); if (!box || !snData) return;
+  document.querySelectorAll(".snC").forEach(b => b.classList.toggle("on", sn[b.dataset.g] === b.dataset.v));
+  const q = sn.q.trim().normalize("NFKC").toLowerCase(), hit = t => !q || String(t || "").normalize("NFKC").toLowerCase().includes(q);
+  const M = window.ISO_MAP || [], nm = k => (PAGES.find(x => x.key === k) || {}).name || k, out = [];
+  const btn = (t, on) => '<button class="snB" onclick="'+on+'">'+t+'</button>';
+  if (!sn.k || sn.k === "iso"){
+    const l = M.filter(x => hit(x.no+" "+x.name+" "+x.easy+" "+(x.p || []).map(nm).join(" ")));
+    if (l.length) out.push('<div class="snH">📘 規格の項目（'+l.length+'）</div>'+l.slice(0, q ? 30 : 8).map(x => '<div class="snR"><b>'+esc(x.no)+'　'+esc(x.name)+'</b> <span style="color:'+(x.st === "◎" ? "#15803d" : "#b45309")+';font-weight:900;">'+esc(x.st)+'</span><div class="note" style="margin:2px 0;">'+esc(x.easy)+'</div>'+
+      (x.p || []).map(k => btn(esc(nm(k)), "goKey('"+k+"')")).join("")+(x.u || []).map(u => btn("↗ "+esc(u[0]), "window.open('"+u[1]+"','_blank')")).join("")+'</div>').join("")+(!q && l.length > 8 ? '<div class="note">ほかは言葉を入れると出ます</div>' : ''));
+  }
+  if (sn.k !== "iso"){
+    const pg = PAGES.filter(x => x.ch && x.key !== "shinsa" && (!sn.k || SN_PAGE_KIND[x.key] === sn.k || (sn.k === "rec" && x.ch === 4)) && hit(x.name));
+    if (pg.length && (q || sn.k)) out.push('<div class="snH">📄 環境への取り組みのページ（'+pg.length+'）</div><div>'+pg.map(x => btn(esc(x.icon || "")+" "+esc(x.name), "goKey('"+x.key+"')")).join("")+'</div>');
+    const fyHit = f => !sn.fy || fyOf(String(f.date || "").slice(0, 7)) === sn.fy;
+    const ds = snData.docs.filter(d => (!sn.k || snKindOfDoc(d) === sn.k)).map(d => {
+      const fl = snData.files.filter(f => f.code === d.id).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.ver || "").localeCompare(String(a.ver || "")));
+      const inFy = fl.filter(fyHit), txt = "EMS-"+d.id+" "+(d.name || "")+" "+fl.map(f => (f.docNo || "")+" "+(f.title || "")+" "+(f.memo || "")).join(" ");
+      return { d, fl, inFy, ok: hit(txt) && (!sn.fy || inFy.length) };
+    }).filter(x => x.ok);
+    if (ds.length && (q || sn.k || sn.fy)){
+      const open = f => "openChunked('"+esc(f.chunkCol || "emsDocChunks")+"','"+esc(f.chunkId || f.id)+"','"+esc(f.fileType || "application/pdf")+"','"+esc(((f.docNo || "")+" "+(f.title || "")).replace(/'/g, ""))+"')";
+      out.push('<div class="snH">🗂️ 書類と記録（'+ds.length+'）</div>'+ds.slice(0, 40).map(({ d, fl, inFy }) => { const isRec = /^C-/.test(d.id), cur = fl[0], show = (sn.fy ? inFy : fl).slice(0, isRec ? 6 : 1);
+        return '<div class="snR"><b>EMS-'+esc(d.id)+'　'+esc(d.name || "")+'</b>'+(d.keep ? ' <span class="note">保管 '+esc(d.keep)+'</span>' : '')+(d.approver ? ' <span class="note">承認 '+esc(d.approver)+'</span>' : '')+
+          (cur ? '<div>'+show.map(f => btn((isRec ? "📄 " : "📕 最新 ")+esc(f.docNo || "")+"（"+esc(fd(f.date))+"）", open(f))).join("")+(fl.length > show.length ? '<span class="note">　ほか '+(fl.length - show.length)+'件（書類の整理で見られます）</span>' : '')+'</div>'+
+            (!isRec && fl.length > 1 ? '<div class="note" style="margin-top:4px;">改訂の記録：'+fl.slice(0, 4).map(f => esc(f.docNo || "")+"（"+esc(fd(f.date))+"）").join(" ← ")+'</div>' : '') : '<div class="note">原本はまだ登録されていません</div>')+
+          (d.link ? '<div>'+btn("↗ 中身の画面", "window.open('"+(String(d.link).startsWith("plan:") ? "plan.html#"+esc(String(d.link).slice(5)) : "index.html#sec="+esc(d.link))+"','_blank')")+'</div>' : '')+'</div>'; }).join(""));
+    }
+  }
+  box.innerHTML = out.join("") || '<div class="empty" style="padding:20px;text-align:center;color:#64748b;">'+(q ? "「"+esc(sn.q)+"」は見つかりませんでした。ほかの言葉でためしてください" : "言葉を入れるか、種類・年度を選んでください")+'</div>';
+}
+/* 版 12/11-16：生きている規格マップ。項目ごとに「最後の証拠の日」を記録から出す(読み込みは1日1回の使い回し＝col のキャッシュ) */
+async function isoMapLive(M){
+  const cols = [...new Set(M.flatMap(x => (x.ev || []).map(e => e.r ? ISO_REG_COL : e.c)))];
+  const data = {}; (await Promise.all(cols.map(c => col(c).catch(() => [])))).forEach((v, i) => data[cols[i]] = v);
+  const ymd = v => { if (!v) return ""; if (typeof v === "number") return tsOf(v); if (typeof v.toDate === "function") return tsOf(v); const t = String(v); return /^\d{4}-\d{2}$/.test(t) ? t+"-28" : /^\d{4}-\d{2}-\d{2}/.test(t) ? t.slice(0, 10) : ""; };
+  const today = todayYmd(), days = d => Math.round((new Date(today) - new Date(d)) / 86400000);
+  return M.map(x => {
+    let last = "", from = "";
+    (x.ev || []).forEach(e => {
+      let l = [];
+      if (e.r) l = (data[ISO_REG_COL] || []).filter(y => y.reg === e.r && !y.draft).flatMap(y => [ymd(y.date) || ymd(y.recDate) || ymd(y.updatedAt)].concat(Object.values(y.checks || {}).map(c => c && typeof c === "object" ? ymd(c.d) : "")));   // 年度の点検(checks[年度].d)も見直しの証拠
+      else if (e.id) l = (data[e.c] || []).map(y => ymd(y.id));
+      else if (e.ack) l = (data[e.c] || []).flatMap(y => [ymd(y.createdMs)].concat(Object.values(y.acks || {}).map(a => ymd(a.ms))));
+      else l = (data[e.c] || []).filter(y => !e.k || y.kind === e.k).map(y => ymd(y[e.f]));
+      const m = l.filter(d => d && d <= today).sort().pop() || "";
+      if (m > last){ last = m; from = e.r ? ((ISO_REGS.find(g => g.key === e.r) || {}).name || e.r) : e.c; }
+    });
+    const d = last ? days(last) : null, cyc = x.cyc || 0;
+    const lv = !x.ev ? "" : !last ? (cyc ? "ng" : "na") : !cyc ? "na" : d <= cyc * 1.15 ? "ok" : d <= cyc * 2 ? "wa" : "ng";
+    return { no: x.no, last, d, lv, from };
+  });
+}
+async function renderIsoMap(p){
+  const M = window.ISO_MAP || [], nm = k => (PAGES.find(x => x.key === k) || {}).name || k, ic = k => (PAGES.find(x => x.key === k) || {}).icon || "📄";
+  const ok = M.filter(x => x.st === "◎").length, l = mapGap ? M.filter(x => x.st !== "◎") : M;
+  const tab = (v, t) => '<button class="noPrint" onclick="setMapGap('+v+')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1e3a5f;font-weight:800;font-size:15px;cursor:pointer;background:'+(mapGap === v ? '#1e3a5f;color:#fff' : '#fff;color:#1e3a5f')+';">'+t+'</button>';
+  const btn = (t, on) => '<button onclick="'+on+'" style="margin:2px 4px 2px 0;padding:5px 10px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;font-size:13.5px;cursor:pointer;">'+t+'</button>';
+  const auto = M.filter(x => (x.src || []).length).length;
+  let live = []; try { live = await isoMapLive(M); } catch(e){ console.error(e); }
+  const LV = {}; live.forEach(v => LV[v.no] = v);
+  const scored = live.filter(v => v.lv === "ok" || v.lv === "wa" || v.lv === "ng"), health = scored.length ? Math.round(scored.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / scored.length * 100) : null;
+  const ago = d => d == null ? "" : d === 0 ? "今日" : d < 31 ? d+"日前" : d < 365 ? Math.round(d / 30)+"か月前" : (d / 365).toFixed(1).replace(/\.0$/, "")+"年前";
+  const lvCol = { ok:"#15803d", wa:"#b45309", ng:"#b91c1c", na:"#475569" };
+  return await head(p, "ISO14001:2015 → 2026年版にも対応") +
+    '<div class="purpose">審査員に「<b>○○の項目の証拠を見せて</b>」と言われたら、ここで番号をさがして<b>ボタンを押すだけ</b>。その項目の証拠のページが開きます。<br>🔗＝<b>現場がふだんの仕事をするだけで、証拠が自動で来る</b>ところ（動線）。🆕＝<b>2026年版</b>で強まる・新しくなるところ。</div>'+
+    (health != null ? '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:'+(health >= 80 ? '#ecfdf5' : health >= 60 ? '#fffbeb' : '#fef2f2')+';border:2px solid '+(health >= 80 ? '#86efac' : health >= 60 ? '#fcd34d' : '#fca5a5')+';border-radius:14px;padding:12px 16px;margin:0 0 10px;">'+
+      '<div style="font-size:15px;font-weight:800;color:#1e3a5f;">🩺 ISOの健康<br><small style="font-weight:400;color:#475569;">いま、しくみが回っているか</small></div><div style="font-size:44px;font-weight:900;color:'+(health >= 80 ? '#15803d' : health >= 60 ? '#b45309' : '#b91c1c')+';">'+health+'<small style="font-size:18px;">点</small></div>'+
+      '<div style="font-size:13.5px;color:#334155;line-height:1.7;">🟢 回っている '+scored.filter(v => v.lv === "ok").length+'　🟡 少し間があいた '+scored.filter(v => v.lv === "wa").length+'　🔴 止まっている '+scored.filter(v => v.lv === "ng").length+'<br><small>項目ごとの「最後の証拠の日」を、記録から自動で見ています</small></div></div>' : '')+
+    '<div class="kpis"><div class="kpi"><div class="k">証拠がそろっている</div><div class="v">'+ok+'<small> / '+M.length+'項目</small></div></div>'+
+    '<div class="kpi"><div class="k">🔗 仕事から自動で来る</div><div class="v">'+auto+'<small>項目</small></div></div>'+
+    '<div class="kpi"><div class="k">これから足すところ</div><div class="v" style="color:'+(M.length - ok ? '#b45309' : '#15803d')+'">'+(M.length - ok)+'<small>項目</small></div></div></div>'+
+    '<div style="display:flex;gap:8px;margin:8px 0 10px;">'+tab(false, "全部の項目")+tab(true, "これから足すところだけ")+'</div>'+
+    '<div class="tw"><table class="t"><tr><th>項目</th><th>何を求めているか</th><th>証拠（押すと開く）</th><th>最後の証拠</th><th>状態</th></tr>'+
+    l.map(x => '<tr><td class="nw"><b style="font-size:16px;">'+esc(x.no)+'</b><br><small>'+esc(x.name)+'</small></td><td>'+esc(x.easy)+(x.v26 ? '<div style="color:#7c3aed;font-size:13px;margin-top:4px;">🆕 2026年版：'+esc(x.v26)+'</div>' : '')+(x.gap ? '<div style="color:#b45309;font-size:13px;margin-top:4px;">⚠ '+esc(x.gap)+'</div>' : '')+'</td>'+
+      '<td>'+(x.p || []).map(k => btn(ic(k)+' '+esc(nm(k)), "goKey('"+k+"')")).join("")+(x.u || []).map(u => btn('↗ '+esc(u[0]), "window.open('"+u[1]+"','_blank')")).join("")+
+        ((x.src || []).length ? '<div style="margin-top:4px;font-size:12.5px;color:#0f766e;">🔗 '+x.src.map(esc).join("・")+'</div>' : '')+'</td>'+
+      (() => { const v = LV[x.no]; if (!v || !v.lv) return '<td class="c note">—</td>';
+        return '<td class="c nw" style="color:'+lvCol[v.lv]+';font-weight:700;">'+(v.last ? ({ ok:"🟢", wa:"🟡", ng:"🔴", na:"⚪" }[v.lv])+' '+esc(ago(v.d))+'<div class="note" style="font-weight:400;">'+esc(fd(v.last))+'</div>' : '🔴 記録なし')+'</td>'; })()+
+      '<td class="c" style="font-size:20px;font-weight:900;color:'+(x.st === "◎" ? '#15803d' : '#b45309')+'">'+esc(x.st)+'</td></tr>').join("")+'</table></div>'+
+    '<div class="note" style="margin-top:6px;">◎＝証拠がそろっている　△＝一部ある・これから足す　🔗＝現場のアプリから自動で来る　🆕＝'+esc(window.ISO_MAP_NOTE || "2026年版")+'<br>最後の証拠：🟢 決まった間かくの中　🟡 少し間があいた　🔴 止まっている・記録なし　⚪ 起きたときだけ記録するもの</div>';
+}
 async function renderDocsLib(p){
   const L = window.Library ? (await Library.list(db)).filter(d => (d.uses || []).includes("show")) : [];
   if (!L.length) return await head(p, "") + empty("ISO管理の「📥 写真・書類」で「🔗 どこに使う？」→「審査・視察で見せる資料」を選んだものが、ここに並びます");
@@ -617,7 +811,7 @@ async function renderDash(p){
     card("n", "🔩 金属拾い上げ", ml.length+"回", "今年度・"+num(ml.reduce((a, x) => a + (Number(x.total)||0), 0), 0)+"円分", "metal"); }
   { const tn = acts.map(t => String(t.name||"").trim()).filter(Boolean), am = evm.filter(m => m.countsAsActivity).map(m => m.name);
     const dn = ev.filter(e => (tn.includes(String(e.title||"").trim()) || am.includes(e.mark)) && e.date && fyOf(String(e.date).slice(0,7)) === fy && e.date <= todayYmd());
-    card("n", "🤝 地域貢献", dn.length+"回", "今年度の活動（草刈り・美化活動など）", "donation"); }
+    card("n", "🤝 地域貢献", dn.reduce((a, e) => a + Math.max(1, Number(e.times)||1), 0)+"回", "今年度の活動（草刈り・美化活動など）", "donation"); }
   { const vr = rgs.filter(x => x.reg === "vehRepair" && !x.draft), op = vr.filter(x => x.status !== "直した");
     if (past) card("n", "🔧 車両の不具合", vr.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length+"件", fyLabel(fy)+"の不具合報告（点検ラクラクから）", "vehRepair"); else card(op.length ? "y" : "g", "🔧 車両の不具合", op.length ? op.length+"件" : "すべて直した", "点検ラクラクの不具合報告から（今年度の報告 "+vr.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length+"件）", "vehRepair"); }
   // 2026/11/2 追加：車検(ISO管理のカレンダーの「車検」)・タイヤ管理(タイヤ管理アプリの記録)
@@ -649,7 +843,7 @@ async function renderDash(p){
   if (past) for (let i = 0; i < cards.length; i++) cards[i] = cards[i].replace(/今年度/g, fyLabel(fy));
   const fyList = [0, 1, 2].map(i => { const a = String(nowFy).split("-").map(Number); return (a[0]-i)+"-"+(a[1]-i); });
   const tabs = '<div class="noPrintBar" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;">'+fyList.map(f => '<button class="openBtn" style="font-size:16px;padding:9px 18px;'+(f === fy ? 'background:#1e3a5f;color:#fff;border-color:#1e3a5f;' : 'background:#fff;color:#1e3a5f;')+'" onclick="setDashFy(\''+f+'\')">'+fyLabel(f)+(f === nowFy ? '（今年度）' : '')+'</button>').join("")+'</div>';
-  return await head(p, "押すとそのページへ") + tabs + (past ? '' : await dashFacts(lim.length, dr)) + '<div class="factHead" style="margin-top:14px;">'+(past ? fyLabel(fy)+'にやったこと' : '記録の状況')+'<small>'+fyLabel(fy)+'（'+fyDots+'）'+(past ? '・1年分' : '')+'</small></div><div class="dash">'+cards.join("")+'</div>';
+  return await head(p, "押すとそのページへ") + tabs + await dashFacts(lim.length, dr, past ? fy : "") + '<div class="factHead" style="margin-top:14px;">'+(past ? fyLabel(fy)+'にやったこと' : '記録の状況')+'<small>'+fyLabel(fy)+'（'+fyDots+'）'+(past ? '・1年分' : '')+'</small></div><div class="dash">'+cards.join("")+'</div>';
 }
 /* 従業員数：ISO管理「会社情報 → 従業員名簿」で保存するたびに companyInfo/profile に書かれる人数と日付を使う。
    名簿がまだ空のときだけ、マスタ管理の従業員の人数を代わりに出す */
@@ -696,7 +890,7 @@ function dashRecOpen(){
         ((x.memo || x.shotDate) ? '<div class="recm">'+esc(x.memo || "")+(x.shotDate ? '<div class="note" style="margin:2px 0 0;">'+esc(fd(x.shotDate))+' 撮影</div>' : '')+'</div>' : '')+'</div>').join("")+'</div>' : '<div class="note">写真なし</div>'); }).join("")+'</div>';
 }
 /* 会社のいま(数字)：マスタ管理の従業員・車両、沿革、許可、委託先、設備から自動で数える。入力はそれぞれの画面で */
-async function dashFacts(permits, dr){
+async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見ている年度(前の年度のときは、CO₂とブリケット化率をその年度の数字にする)
   const [h, emps, vs, cm, fe, rg, ct, pf, ros, pm, sg, sp2] = await Promise.all([docGet("companyInfo","history"), col("employees"), col("master_vehicles"), col("compressorMachines"), col("freonEquipments"), col(ISO_REG_COL), col("master_contracts"), profile(),
     col("isoRoster"), col("isoPermitScopes"), col("sdgsGoals"), col("sdgsProgress")]);
   const f = [], srcs = [];
@@ -732,11 +926,12 @@ async function dashFacts(permits, dr){
   const bq = sg.filter(g => g.calc === "avg3" && /ブリケット/.test(g.name||"")).sort((a,b) => String(b.fy).localeCompare(String(a.fy)))[0];
   if (bq){ const by = {}; sp2.filter(x => x.goalId === bq.id && x.year != null).forEach(x => by[x.year] = Number(x.value));
     const ys = Object.keys(by).map(Number).sort().filter(y => by[y-1] != null && by[y-2] != null);
-    if (ys.length){ const yy = ys[ys.length-1]; fact("♻️ ブリケット化率", num((by[yy]+by[yy-1]+by[yy-2])/3), "%", "3年平均"+(bq.targetValue ? "・目標 "+num(bq.targetValue)+"%" : ""), "sdgs", "ISO管理 → SDGs（ブリケット化の目標の、直近3年の平均）"); } }
+    const sy = selFy ? Number(String(selFy).split("-")[0]) : null, ys2 = sy ? ys.filter(y => y <= sy) : ys;
+    if (ys2.length){ const yy = ys2[ys2.length-1]; fact("♻️ ブリケット化率"+(sy ? "（"+yy+"年度）" : ""), num((by[yy]+by[yy-1]+by[yy-2])/3), "%", "3年平均"+(bq.targetValue ? "・目標 "+num(bq.targetValue)+"%" : ""), "sdgs", "ISO管理 → SDGs（ブリケット化の目標の、直近3年の平均）"); } }
   // CO₂排出量(前の年度・軽油)：軽油の使用量 × 2.58 kg-CO₂/L(ISO管理の軽油使用量と同じ計算)
-  if (dr && dr.length){ const pfy = fyOf(todayYmd().slice(0,7)).split("-").map(Number).map(v => v - 1).join("-");
+  if (dr && dr.length){ const pfy = selFy || fyOf(todayYmd().slice(0,7)).split("-").map(Number).map(v => v - 1).join("-");
     const L = dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === pfy).reduce((a, x) => a + (Number(x.totalLiters) || (x.vehicles||[]).reduce((b, v) => b + (Number(v.liters)||0), 0)), 0);
-    if (L) fact("🌍 CO₂（前年度）", num(L * 2.58 / 1000, 0), "t", "軽油 "+num(L, 0)+" L・"+fyLabel(pfy), "diesel", "ISO管理 → 軽油使用量（前の年度の合計 × 2.58 kg-CO₂/L）"); }
+    if (L) fact(selFy ? "🌍 CO₂（"+fyLabel(pfy)+"）" : "🌍 CO₂（前年度）", num(L * 2.58 / 1000, 0), "t", "軽油 "+num(L, 0)+" L・"+fyLabel(pfy), "diesel", "ISO管理 → 軽油使用量（前の年度の合計 × 2.58 kg-CO₂/L）"); }
   // 保管・掲示の状況(写真)。押すと写真が大きく出る
   const rl = await dashRecList(); window._dashRec = rl;
   if (rl && rl.names.length){ f.push('<div class="fc" onclick="dashRecOpen()"><div class="k">📁 保管・掲示</div><div class="v">'+rl.recs.length+'<small>枚</small></div><div class="s">写真あり '+rl.ok.length+' / '+rl.names.length+' 項目・押すと写真が出ます</div></div>');
@@ -1841,10 +2036,11 @@ async function renderDonation(p){
   const acts = ev.filter(e => tn.includes(String(e.title||"").trim()) || am.includes(e.mark));
   const P = regPer(p.key, pickPeriods(acts.map(x => fyOf(x.date)), p.key));
   const l = acts.filter(x => fyOf(x.date) === P.cur).sort((a,b) => String(a.date).localeCompare(String(b.date)));
-  const cnt = {}; l.forEach(e => { const k = tn.includes(String(e.title||"").trim()) ? String(e.title).trim() : (e.mark || "未分類"); cnt[k] = (cnt[k]||0) + 1; });
-  return await head(p, P.cur ? fySub(P.cur)+"・"+l.length+"件" : "", perHtml(p.key, P, fyLabel)) +
+  const tms = e => Math.max(1, Number(e.times)||1);   // 版 12/11-8：月まとめ(週1回の清掃など)は回数で数える
+  const cnt = {}; l.forEach(e => { const k = tn.includes(String(e.title||"").trim()) ? String(e.title).trim() : (e.mark || "未分類"); cnt[k] = (cnt[k]||0) + tms(e); });
+  return await head(p, P.cur ? fySub(P.cur)+"・"+l.reduce((a, e) => a + tms(e), 0)+"回" : "", perHtml(p.key, P, fyLabel)) +
     (l.length ? '<div class="kpis">'+Object.keys(cnt).sort((a,b) => cnt[b]-cnt[a]).map(k => '<div class="kpi" style="min-width:180px;"><div class="k">'+esc(k)+'</div><div class="v">'+cnt[k]+'<small>回</small></div></div>').join("")+'</div>'+
-      '<div class="tw"><table class="t"><tr><th>日付</th><th>活動</th><th>内容</th></tr>'+l.map(x => '<tr><td class="c nw">'+fdw(x.date)+'</td><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.notes)+'</td></tr>').join("")+'</table></div>' : empty()) + await libBlock("donation", "🤝 地域貢献の写真・感謝状");
+      '<div class="tw"><table class="t"><tr><th>日付</th><th>活動</th><th>内容</th></tr>'+l.map(x => '<tr><td class="c nw">'+fdw(x.date)+'</td><td><b>'+esc(x.title)+(tms(x) > 1 ? '（'+tms(x)+'回）' : '')+'</b></td><td>'+esc(x.notes)+'</td></tr>').join("")+'</table></div>' : empty()) + await libBlock("donation", "🤝 地域貢献の写真・感謝状");
 }
 
 /* ---------- 軽油使用量 ---------- */

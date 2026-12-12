@@ -51,7 +51,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-3</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
+  <div><h1>EMS文書管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-9</span></h1><div class="sub">文書の一覧(EMS-C-22)・原本PDF・見直しの記録(EMS-C-01/C-17)。入力はそれぞれの画面、原本と見直しはここ</div></div>
 </header>
 <div class="wrap">
   <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方(ここを押すと開きます)<span class="cl">7.5 文書化した情報</span></summary>
@@ -142,7 +142,7 @@ function goLink(k){
 
 let tab = (location.hash || "#home").slice(1), q = "", reviews = [], openCodes = new Set(), showAbo = false;
 /* 保存したPDF(原本)を全部、文書番号の順に1つの一覧で(監査で「この書類は？」と聞かれたとき用) */
-let pq = "", pLatest = false;
+let pq = "", pLatest = true;   // 版 12/11-9：ふだんは最新の版だけ(旧版はかくす)
 function renderPdfs(b){
   const ord = c => { const d = EMS.docs.find(x => x.id === c); return d ? (d.order || 999) : 999; };
   const kw = pq.trim().toLowerCase();
@@ -152,13 +152,13 @@ function renderPdfs(b){
   const nm = c => (EMS.docs.find(x => x.id === c) || {}).name || "";
   if (kw) fl = fl.filter(f => (f.code + " " + nm(f.code) + " " + (f.docNo || "") + " " + (f.title || "") + " " + (f.memo || "")).toLowerCase().includes(kw));
   let last = "", h = '<div class="search noPrint"><input placeholder="文書番号・名前で探す（例：A-18、議事録）" value="'+esc(pq)+'" oninput="pq=this.value;renderPdfs(document.getElementById(\'body\'))">'+
-    '<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:normal;white-space:nowrap;"><input type="checkbox" style="width:auto;"'+(pLatest ? ' checked' : '')+' onchange="pLatest=this.checked;renderPdfs(document.getElementById(\'body\'))"> 最新の版だけ</label><button class="btn" onclick="window.print()">一覧を印刷</button></div>'+
+    '<label style="display:flex;gap:4px;align-items:center;margin:0;font-weight:normal;white-space:nowrap;"><input type="checkbox" style="width:auto;"'+(pLatest ? ' checked' : '')+' onchange="pLatest=this.checked;renderPdfs(document.getElementById(\'body\'))"> 最新の版だけ（はずすと旧版も出ます）</label><button class="btn" onclick="window.print()">一覧を印刷</button></div>'+
     '<div class="note" style="margin:-4px 0 8px;">アプリで作ったPDF・登録した原本が全部ここに並びます（'+fl.length+'件）。押すと開きます。</div>';
   if (!fl.length) h += '<div class="empty">まだ保存したPDFはありません</div>';
   else h += '<table class="pl" style="width:100%;border-collapse:collapse;background:#fff;font-size:14px;"><tr style="background:#e2e8f0;"><th style="padding:6px;text-align:left;">文書</th><th style="padding:6px;">版</th><th style="padding:6px;">日付</th><th style="padding:6px;text-align:left;">作成者・メモ</th><th class="noPrint"></th></tr>'+
     fl.map(f => { const g = f.code !== last; last = f.code;
       return '<tr style="border-top:'+(g ? '2px solid #94a3b8' : '1px solid #e5e7eb')+';"><td style="padding:6px;">'+(g ? '<b>EMS-'+esc(f.code)+'</b>　'+esc(nm(f.code)) : '')+'</td>'+
-        '<td style="padding:6px;text-align:center;white-space:nowrap;">'+esc(f.docNo || ("EMS-"+f.code))+(latestId[f.code] === f.id ? ' <span class="st ok">最新</span>' : '')+'</td>'+
+        '<td style="padding:6px;text-align:center;white-space:nowrap;">'+esc(f.docNo || ("EMS-"+f.code))+(latestId[f.code] === f.id ? ' <span class="st ok">最新</span>' : (EMS.isRec(f.code) ? '' : ' <span style="background:#dc2626;color:#fff;font-weight:700;border-radius:4px;padding:0 6px;font-size:12px;">旧版・無効</span>'))+'</td>'+
         '<td style="padding:6px;text-align:center;white-space:nowrap;">'+esc(fdj(f.date))+'</td><td style="padding:6px;font-size:13px;color:#475569;">'+esc([f.author, f.memo].filter(Boolean).join("　"))+'</td>'+
         '<td class="noPrint" style="padding:6px;text-align:right;"><button class="btn sm pri" onclick="EMS.view(\''+f.id+'\')">開く</button></td></tr>'; }).join("")+'</table>';
   b.innerHTML = h;

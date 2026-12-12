@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>現場のひとこと問題</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:8px 0; }
+  .kpi { background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy); border-radius:8px; padding:8px 12px; } .kpi .k { font-size:12px; color:#64748b; } .kpi .v { font-size:24px; font-weight:800; color:#1e3a5f; }
+  .qz { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:10px 12px; margin:0 0 8px; }
+  .qz.off { opacity:.5; }
+  .qz .t { font-weight:800; font-size:16px; color:#1e3a5f; }
+  .qz .o { margin:4px 0 0 4px; font-size:14px; } .qz .o.ok { color:#15803d; font-weight:800; }
+  .qz .w { font-size:13px; color:#475569; margin-top:4px; }
+  .btn { padding:7px 12px; border-radius:8px; border:1px solid #94a3b8; background:#f8fafc; cursor:pointer; font-size:14px; }
+  .btn.pri { background:#1e3a5f; color:#fff; border-color:#1e3a5f; font-weight:700; }
+  .tabs { display:flex; gap:8px; margin:10px 0; } .tabs button { flex:1; padding:12px; border-radius:10px; border:2px solid #1e3a5f; background:#fff; color:#1e3a5f; font-weight:800; font-size:16px; cursor:pointer; } .tabs button.on { background:#1e3a5f; color:#fff; }
+  table.ct { border-collapse:collapse; width:100%; font-size:14px; background:#fff; } table.ct th, table.ct td { border:1px solid #cbd5e1; padding:6px 8px; } table.ct th { background:#eef2f7; font-size:12.5px; }
+  .bar { height:12px; background:#f1f5f9; border-radius:6px; overflow:hidden; min-width:80px; } .bar span { display:block; height:100%; }
+  .ed input, .ed textarea, .ed select { width:100%; box-sizing:border-box; font-size:15px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; margin:3px 0 8px; }
+  .modalBg { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:20px 10px; z-index:100; }
+  .modal { background:#fff; border-radius:14px; max-width:560px; width:100%; padding:16px; }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>現場のひとこと問題<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-17</span></h1>
+  <div class="sub">点検ラクラクで、1人に週1回だけ、3つから選ぶ問題を1問出します。答えがそのまま「みんなが分かっているか（規格 7.3 認識）」の証拠になります</div></div>
+</header>
+<div class="wrap">
+  <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）<span class="cl">7.2 力量・7.3 認識</span></summary>
+    <div style="margin-top:6px;line-height:1.8;">
+    <b>■ 現場の人</b>：点検ラクラクのQR点検で名前を選ぶと、<b>その週の最初の1回だけ</b>問題が出ます。押すとすぐ「正解／正しくは…」が出ます。「とばす」も押せます。<br>
+    <b>■ 理絵さん（人がやること）</b>：月に1回、「結果」を見て、<b>まちがいが多い問題を朝礼で話す</b>。それだけです。<br>
+    <b>■ 問題</b>：環境マニュアル 7.3「自覚教育」の中身（環境方針・環境側面・決まりを守る意味・緊急のとき・気候変動）から作りました。会社の決まりに合わせて、直す・足す・やめるができます。<br>
+    <b>■ 1人ずつの結果</b>：だれかを責めるためのものではありません。教え方を考えるために使います。
+    </div>
+  </details>
+  <div class="tabs"><button id="tabR" onclick="setTab('r')">📊 結果</button><button id="tabQ" onclick="setTab('q')">📝 問題</button></div>
+  <div id="body"><div class="empty">読み込み中…</div></div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:200;"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="history.js"></script>
+<script src="quiz-seed.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+/* 保存場所
+   isoSettings/quiz … { qs:[{ id, q, o:[3つ], a, w, c, off }] }  問題(点検ラクラクもここを読む)
+   isoQuizLog/{週_名前} … { staff, week, qid, choice, ok, ms, vehicle }  答えの記録(1人・1週に1件) */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); };
+let QS = [], LOG = [], tab = "r";
+const fyStartMs = () => { const d = new Date(), y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return new Date(y, 7, 1).getTime(); };
+async function load(){
+  const ref = db.collection("isoSettings").doc("quiz"), s = await ref.get();
+  if (!s.exists || !Array.isArray(s.data().qs)){ QS = (window.QUIZ_SEED || []).map(x => ({ ...x })); await ref.set({ qs: QS, seededAt: Date.now() }); }
+  else QS = s.data().qs;
+  const l = await db.collection("isoQuizLog").where("ms", ">=", fyStartMs()).get();
+  LOG = l.docs.map(d => ({ id: d.id, ...d.data() }));
+  draw();
+}
+function setTab(t){ tab = t; draw(); }
+async function saveQs(){ await db.collection("isoSettings").doc("quiz").set({ qs: QS, updatedAt: Date.now() }, { merge: true }); toast("保存しました"); draw(); }
+function draw(){
+  document.getElementById("tabR").classList.toggle("on", tab === "r"); document.getElementById("tabQ").classList.toggle("on", tab === "q");
+  document.getElementById("body").innerHTML = tab === "r" ? drawR() : drawQ();
+}
+function drawR(){
+  const ans = LOG.filter(x => x.qid && x.choice != null), ok = ans.filter(x => x.ok).length, ppl = [...new Set(ans.map(x => x.staff))];
+  const byQ = {}; ans.forEach(x => { (byQ[x.qid] = byQ[x.qid] || { n:0, ok:0 }); byQ[x.qid].n++; if (x.ok) byQ[x.qid].ok++; });
+  const hard = Object.keys(byQ).map(k => ({ k, ...byQ[k], r: byQ[k].ok / byQ[k].n })).filter(x => x.n >= 2 && x.r < 0.7).sort((a, b) => a.r - b.r);
+  const qOf = id => QS.find(q => q.id === id) || { q: "（消した問題）", o: [], a: 0 };
+  const byP = {}; ans.forEach(x => { (byP[x.staff] = byP[x.staff] || { n:0, ok:0, last:0 }); byP[x.staff].n++; if (x.ok) byP[x.staff].ok++; byP[x.staff].last = Math.max(byP[x.staff].last, x.ms || 0); });
+  const pc = v => Math.round(v * 100), col = r => r >= 0.8 ? "#16a34a" : r >= 0.6 ? "#f59e0b" : "#dc2626", fdt = ms => { const d = new Date(ms); return (d.getMonth() + 1)+"/"+d.getDate(); };
+  return '<div class="kpis"><div class="kpi"><div class="k">今年度の答え</div><div class="v">'+ans.length+'<small>回</small></div></div><div class="kpi"><div class="k">正解の割合</div><div class="v" style="color:'+(ans.length ? col(ok / ans.length) : "#1e3a5f")+'">'+(ans.length ? pc(ok / ans.length) : "—")+'<small>%</small></div></div><div class="kpi"><div class="k">答えた人</div><div class="v">'+ppl.length+'<small>人</small></div></div><div class="kpi"><div class="k">とばした</div><div class="v">'+LOG.filter(x => x.skip).length+'<small>回</small></div></div></div>'+
+    '<h3 style="color:#b91c1c;margin:14px 0 6px;">📢 朝礼で話したい問題（まちがいが多い）</h3>'+
+    (hard.length ? hard.map(h => { const q = qOf(h.k); return '<div class="qz"><div class="t">'+esc(q.q)+'</div><div class="o ok">正しい答え：'+esc(q.o[q.a] || "")+'</div><div class="w">'+esc(q.w || "")+'</div><div class="note" style="color:#b91c1c;font-weight:700;">正解 '+pc(h.r)+'%（'+h.n+'人中 '+h.ok+'人）</div></div>'; }).join("") : '<div class="note">今はありません 👍（2人以上が答えて、正解が7割より少ない問題がここに出ます）</div>')+
+    '<h3 style="margin:16px 0 6px;">問題ごとの正解</h3><table class="ct"><tr><th>問題</th><th>答えた</th><th>正解</th><th style="width:30%;"></th></tr>'+
+    QS.filter(q => byQ[q.id]).map(q => { const b = byQ[q.id], r = b.ok / b.n; return '<tr><td>'+esc(q.q)+' <span class="note">（'+esc(q.c || "")+'）</span></td><td style="text-align:center;">'+b.n+'</td><td style="text-align:center;font-weight:800;color:'+col(r)+'">'+pc(r)+'%</td><td><div class="bar"><span style="width:'+pc(r)+'%;background:'+col(r)+'"></span></div></td></tr>'; }).join("")+'</table>'+
+    (QS.some(q => byQ[q.id]) ? '' : '<div class="note">まだ答えがありません。点検ラクラクで答えると、ここに出ます。</div>')+
+    '<details style="margin-top:16px;"><summary style="cursor:pointer;font-weight:800;color:#1e3a5f;">👤 1人ずつ（理絵さんだけが見る）</summary><table class="ct" style="margin-top:6px;"><tr><th>名前</th><th>答えた</th><th>正解</th><th>最後</th></tr>'+
+    Object.keys(byP).sort().map(n => { const b = byP[n], r = b.ok / b.n; return '<tr><td>'+esc(n)+'</td><td style="text-align:center;">'+b.n+'</td><td style="text-align:center;font-weight:700;color:'+col(r)+'">'+pc(r)+'%</td><td style="text-align:center;">'+fdt(b.last)+'</td></tr>'; }).join("")+'</table></details>';
+}
+function drawQ(){
+  return '<div style="display:flex;gap:8px;margin:0 0 10px;"><button class="btn pri" onclick="editQ(-1)">＋ 問題を足す</button><span class="note" style="align-self:center;">出している問題 '+QS.filter(q => !q.off).length+' / '+QS.length+'</span></div>'+
+    QS.map((q, i) => '<div class="qz'+(q.off ? ' off' : '')+'"><div class="t">'+(i + 1)+'. '+esc(q.q)+' <span class="note">（規格 '+esc(q.c || "")+'）</span></div>'+
+      (q.o || []).map((o, j) => '<div class="o'+(j === q.a ? ' ok' : '')+'">'+(j === q.a ? "⭕ " : "・")+esc(o)+'</div>').join("")+'<div class="w">💡 '+esc(q.w || "")+'</div>'+
+      '<div style="margin-top:6px;display:flex;gap:6px;"><button class="btn" onclick="editQ('+i+')">✏️ 直す</button><button class="btn" onclick="offQ('+i+')">'+(q.off ? "▶ また出す" : "⏸ 出さない")+'</button></div></div>').join("");
+}
+async function offQ(i){ QS[i].off = !QS[i].off; await saveQs(); }
+function editQ(i){
+  const q = i >= 0 ? QS[i] : { id: "q" + Date.now().toString(36), q:"", o:["","",""], a:0, w:"", c:"7.3" };
+  const bg = document.createElement("div"); bg.className = "modalBg"; bg.onclick = e => { if (e.target === bg) bg.remove(); };
+  bg.innerHTML = '<div class="modal ed"><b style="font-size:17px;">'+(i >= 0 ? "問題を直す" : "問題を足す")+'</b>'+
+    '<label>問題</label><textarea id="eQ" rows="2">'+esc(q.q)+'</textarea>'+
+    [0, 1, 2].map(j => '<label><input type="radio" name="eA" value="'+j+'" style="width:auto;margin-right:6px;"'+(q.a === j ? " checked" : "")+'>答え '+(j + 1)+'（正しい答えに●）</label><input id="eO'+j+'" value="'+esc(q.o[j] || "")+'">').join("")+
+    '<label>💡 なぜ（答えたあとに出る短い説明）</label><textarea id="eW" rows="2">'+esc(q.w)+'</textarea>'+
+    '<label>規格の項目</label><select id="eC">'+["4.1","5.2","6.1.2","6.1.3","7.3","7.4","8.1","8.2","10.2"].map(c => '<option'+(c === q.c ? " selected" : "")+'>'+c+'</option>').join("")+'</select>'+
+    '<div style="display:flex;gap:8px;"><button class="btn pri" style="flex:1;padding:12px;" id="eSave">保存</button><button class="btn" style="flex:1;" onclick="this.closest(\'.modalBg\').remove()">やめる</button></div></div>';
+  document.body.appendChild(bg);
+  document.getElementById("eSave").onclick = async () => {
+    const n = { ...q, q: document.getElementById("eQ").value.trim(), o: [0, 1, 2].map(j => document.getElementById("eO" + j).value.trim()), a: Number((document.querySelector('input[name=eA]:checked') || { value: 0 }).value), w: document.getElementById("eW").value.trim(), c: document.getElementById("eC").value };
+    if (!n.q || n.o.some(x => !x)){ alert("問題と、答え3つを入れてください"); return; }
+    if (i >= 0) QS[i] = n; else QS.push(n);
+    bg.remove(); await saveQs();
+  };
+}
+load().catch(e => { console.error(e); document.getElementById("body").innerHTML = '<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>'; });
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ function mrFyRange(fy){ return { from: fy+"-08-01", to: (fy+1)+"-07-31", fromM: 
 async function mrCollect(fy){
   const R = mrFyRange(fy), P = mrFyRange(fy - 1);
   const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ id:d.id, ...d.data() }))).catch(() => []);
-  const names = ["isoAudits","isoCorrectives","waterTests","noiseChecks","freonRecords","dieselRecords","cleanlinessChecks","metalRecords","trainingRecords","safetyPatrols","phoneRequestLog","isoSurveySubmits","isoHoreiEval","emsDocReviews","lifelineRecords","isoVolumes"];
+  const names = ["isoAudits","isoCorrectives","waterTests","noiseChecks","freonRecords","dieselRecords","cleanlinessChecks","metalRecords","trainingRecords","safetyPatrols","phoneRequestLog","isoSurveySubmits","isoHoreiEval","emsDocReviews","lifelineRecords","isoVolumes","isoEvents","activityTypes","eventMarks"];   // 版 12/11-12：地域貢献・行政照会のため3つ足す(レビューを書くときだけ読む)
   const L = {}; (await Promise.all(names.map(get))).forEach((v, i) => L[names[i]] = v);
   const inR = (v, r) => { const s = String(v || ""); return s.length >= 10 ? s.slice(0,10) >= r.from && s.slice(0,10) <= r.to : s.length === 7 ? s >= r.fromM && s <= r.toM : false; };
   const fyOf = (l, k, r) => l.filter(x => inR(x[k], r || R));
@@ -93,6 +93,22 @@ async function mrCollect(fy){
   if (d.late) todo.push("電話依頼で24時間以上かかったものが "+d.late+"件");
   d.vendorsBC.forEach(v => todo.push("取引先チェック "+v.rank+"ランク："+v.name+(v.followup ? "(対応："+v.followup+")" : "")));
   d.todo = todo;
+  /* 版 12/11-12：前回(2024-2025)の報告書と同じ形(①〜⑯)で書くための数字 */
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  d.briqNow = briq(fy); d.briqPrev = briq(fy - 1); d.briq3 = avg([briq(fy - 2), briq(fy - 1), briq(fy)].filter(v => v != null));
+  d.lifeNow = lifeNow; d.lifePrev = lifePrev; d.co2 = liters * 2.58 / 1000; d.co2P = litersP * 2.58 / 1000;
+  d.dbAvg = avg(d.dbs);
+  const pt = fyOf(L.safetyPatrols, "date"); d.patrolMonths = new Set(pt.map(x => String(x.date).slice(0, 7))).size; d.patrolNg = pt.reduce((a, x) => a + (x.items || []).filter(i => i.ok === false).length, 0);
+  d.trainEdu = d.training.filter(x => x.kind !== "test").map(x => x.theme).filter(Boolean); d.trainTest = d.training.filter(x => x.kind === "test").map(x => x.theme).filter(Boolean).concat(d.emergency.map(x => x.scenario).filter(Boolean));
+  d.metal = fyOf(L.metalRecords, "date").concat(L.metalRecords.filter(x => !x.date && inR(x.yearMonth, R))); d.metalYen = d.metal.reduce((a, x) => a + (Number(x.total) || 0), 0);
+  const tn = L.activityTypes.map(t => String(t.name || "").trim()).filter(Boolean), am = L.eventMarks.filter(m => m.countsAsActivity).map(m => m.name);
+  const dn = fyOf(L.isoEvents, "date").filter(e => tn.includes(String(e.title || "").trim()) || am.includes(e.mark)), dc = {};
+  dn.forEach(e => { const k = tn.includes(String(e.title || "").trim()) ? String(e.title).trim() : e.mark; dc[k] = (dc[k] || 0) + Math.max(1, Number(e.times) || 1); });
+  d.donation = dc; d.donationN = Object.values(dc).reduce((a, b) => a + b, 0);
+  const inq = fyOf(L.isoEvents, "date").filter(e => /照会|視察|立入|行政/.test((e.mark || "")+" "+(e.title || ""))).map(e => ({ date:e.date, party:"", content:e.title || "", result:e.notes || "" }))
+    .concat(comms.filter(x => x.dir !== "社内" && /行政|法令/.test(x.kind || "")).map(x => ({ date:x.date, party:x.party || "", content:x.content || "", result:x.status === "完了" ? "完了" : (x.status || "") })));
+  d.inquiries = inq.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  d.vendorsAll = reg("vendors").map(x => ({ name:x.name || "", c:vendorCheck(x) })).filter(v => v.c.done);
   return d;
 }
 /* 報告書のページ(A4縦) */

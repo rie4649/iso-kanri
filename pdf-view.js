@@ -20,7 +20,8 @@
     return libP;
   }
   const btn = "border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:8px 14px;font-size:15px;font-weight:bold;cursor:pointer;background:transparent;color:#fff;white-space:nowrap;";
-  function shell(title){
+  /* 版 12/11-9：warn に文字を入れると、上に大きな赤い警告を出す(旧版を開いたとき) */
+  function shell(title, warn){
     if (document.getElementById("fileViewer")) close(true);
     const bg = document.createElement("div"); bg.id = "fileViewer";
     bg.style.cssText = "position:fixed;inset:0;z-index:95;background:#334155;display:flex;flex-direction:column;";
@@ -30,6 +31,7 @@
       '<span id="pvZoom" style="display:none;gap:6px;"><button style="'+btn+'" onclick="PdfView.zoom(-1)" aria-label="小さく">－</button><button style="'+btn+'" onclick="PdfView.zoom(1)" aria-label="大きく">＋</button></span>'+
       '<a id="pvSave" style="'+btn+'text-decoration:none;" download>⬇ 保存</a>'+
       '<button style="'+btn+'" onclick="PdfView.close()" aria-label="閉じる">✕</button></div>'+
+      (warn ? '<div role="alert" style="flex:0 0 auto;background:#dc2626;color:#fff;font-weight:900;font-size:17px;line-height:1.5;padding:12px 14px;text-align:center;border-bottom:4px solid #7f1d1d;">⚠️ '+e(warn)+'</div>' : '')+
       '<div id="pvBody" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center;touch-action:pan-x pan-y pinch-zoom;"><div style="color:#fff;padding:40px;font-size:16px;">開いています…</div></div>';
     document.body.appendChild(bg);
     try { history.pushState(Object.assign({}, history.state || {}, { pv: 1 }), ""); } catch(x){}   // スマホの「戻る」で閉じられるように
@@ -56,8 +58,8 @@
     }
     const n = document.createElement("div"); n.style.cssText = "color:#cbd5e1;font-size:13px;padding:4px 0 20px;"; n.textContent = "全 " + doc.numPages + " ページ"; body.appendChild(n);
   }
-  async function open(src, title){
-    const bg = shell(title);
+  async function open(src, title, warn){
+    const bg = shell(title, warn);
     try {
       const b = await toBlob(src); if (!document.body.contains(bg)) return;
       url = URL.createObjectURL(b); const sv = document.getElementById("pvSave"); sv.href = url; sv.setAttribute("download", (title || "資料").replace(/[\\/:*?"<>|]/g, "") + (/pdf/i.test(b.type) ? ".pdf" : ""));
