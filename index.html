@@ -462,6 +462,30 @@
   .cdGrid .fd-card .ic { font-size:24px; line-height:1; } .cdGrid .fd-card b { font-size:15.5px; color:#1e3a5f; } .cdGrid .fd-card small { font-size:11.5px; color:#6b7280; line-height:1.4; }
   .cdGrid .fd-card:hover { border-color:#1e3a5f; } .cdGrid .fd-card.on, .cdGrid .fd-card.pri { background:#1e3a5f; border-color:#1e3a5f; } .cdGrid .fd-card.on b, .cdGrid .fd-card.on small, .cdGrid .fd-card.pri b, .cdGrid .fd-card.pri small { color:#fff; }
   .hm-find h3.cdH { margin:4px 0 2px; } #chList { scroll-margin-top:70px; }
+  /* 版 12/12-25：やること(色の四角とカード)・さがす(色の四角の絵・中身を役目ごとのカード)・よく使うもの(使った回数で並ぶ) */
+  .yxTabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:6px 0 10px; }
+  .yxTabs button { border:none; border-radius:14px; padding:10px 4px; color:#fff; cursor:pointer; opacity:.5; font-family:inherit; transition:opacity .15s, transform .15s, box-shadow .15s; display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .yxTabs button.on { opacity:1; transform:translateY(-2px); box-shadow:0 5px 12px rgba(0,0,0,.18); }
+  .yxTabs .e { font-size:20px; line-height:1.1; } .yxTabs b { font-size:24px; font-weight:900; line-height:1.15; } .yxTabs span { font-size:12px; font-weight:700; }
+  .yxGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:9px; }
+  .yxCard { position:relative; border:2px solid #e2e8f0; background:#fff; border-radius:14px; padding:10px; cursor:pointer; display:flex; flex-direction:column; gap:5px; min-height:122px; text-align:left; transition:transform .15s, border-color .15s; }
+  .yxCard:hover { transform:translateY(-2px); border-color:var(--c); }
+  .yxSq { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; background:var(--c); font-size:21px; line-height:1; }
+  .yxCard b { font-size:14.5px; font-weight:800; color:#111827; line-height:1.35; } .yxCard small { font-size:11.5px; color:#475569; line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .yxTag { margin-top:auto; align-self:flex-start; font-size:12px; font-weight:800; border-radius:8px; padding:3px 8px; background:#fee2e2; color:#991b1b; }
+  .yxTag.ok { background:#dcfce7; color:#166534; } .yxTag.wn { background:#fef3c7; color:#92400e; } .yxTag.no { background:#f1f5f9; color:#475569; }
+  .yxStar { position:absolute; top:7px; right:9px; color:#f59e0b; font-size:15px; }
+  .hm-find.fdBox { border:2px solid #1e3a5f; }
+  #fdTabs .fd-card { position:relative; }
+  #fdTabs .fd-card .ic { width:40px; height:40px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:21px; background:var(--c); margin-bottom:4px; }
+  #fdTabs .fd-card.on { background:var(--c) !important; border-color:var(--c) !important; } #fdTabs .fd-card.on .ic { background:rgba(255,255,255,.25); }
+  #fdTabs .fd-card .bd { position:absolute; top:7px; right:7px; background:#dc2626; color:#fff; border-radius:999px; font-size:12px; font-weight:800; min-width:20px; text-align:center; padding:0 6px; }
+  #fdList { margin-top:10px; } .fdGrp { margin:12px 0 6px; font-size:14px; font-weight:900; display:flex; align-items:center; gap:6px; }
+  .fdGrp i { font-style:normal; display:inline-flex; width:26px; height:26px; border-radius:8px; align-items:center; justify-content:center; color:#fff; font-size:14px; }
+  details.hmFold { background:#fff; border:1px solid #d1d5db; border-radius:12px; padding:10px 14px; margin-bottom:12px; }
+  details.hmFold > summary { cursor:pointer; font-size:16px; font-weight:800; color:#1e3a5f; display:flex; align-items:center; gap:8px; }
+  details.hmFold > summary .n { font-size:12px; font-weight:700; color:#fff; background:#1e3a5f; border-radius:999px; padding:1px 8px; }
+  @media (max-width:640px){ .yxTabs { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; } .yxTabs b { font-size:19px; } .yxTabs span { font-size:10.5px; } .yxGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   #fdList .fd-h { display:flex; align-items:center; gap:8px; } #fdList .fd-h .up { margin-left:auto; font-size:13px; font-weight:700; border:1px solid #1e3a5f; background:#fff; color:#1e3a5f; border-radius:8px; padding:3px 10px; cursor:pointer; }
   #fdList .fd-h { font-size:16px; font-weight:800; color:#1e3a5f; margin:12px 4px 2px; padding-top:8px; border-top:2px solid #1e3a5f; }
   #fdList .fd-p, #fdList .fd-c { display:inline-block; margin-left:6px; font-size:11px; font-weight:700; border-radius:6px; padding:0 6px; vertical-align:2px; }
@@ -491,7 +515,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-22</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-25</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6313,7 +6337,7 @@ const FIND_TOPICS = [
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
   ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
 ];
-let fdTab = "";
+let fdTab = (() => { try { return localStorage.getItem("isoFdTab") || ""; } catch(e){ return ""; } })();   // 版 12/12-25：前に開いていたカードを覚えておく
 /* 2026/11/12：カードを押したら、下に出る一覧まで画面を動かす(一覧がカードの下に出るので、押しても何も起きないように見えていた) */
 function pickFind(k){
   if (k === "set") { openSection("master"); return; }   // 版 12/12-19：設定はマスター管理をそのまま開く
@@ -6321,14 +6345,31 @@ function pickFind(k){
   if (fdTab) setTimeout(() => { const el = document.getElementById("fdList"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }, 30);
 }
 function renderFindTabs(){
+  /* 版 12/12-25：カードに色の四角の絵と、そのことの「今やること」の数。開くと、入力する・見る/まとめ・印刷する・別のアプリ・書類(PDF)に分けたカード */
   const tabs = document.getElementById("fdTabs"), el = document.getElementById("fdList"); if (!tabs || !el) return;
   if (findDocs === null) { findDocs = []; db.collection("emsDocs").get().then(s => { findDocs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderFindTabs(); }).catch(() => {}); }
-  tabs.innerHTML = FIND_TOPICS.map(([k, ic, n, sub]) => `<button class="fd-card${fdTab === k ? " on" : ""}" onclick="pickFind('${k}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("");
+  const COL = { trends:"#7c3aed", veh:"#0f766e", yard:"#15803d", env:"#0284c7", trouble:"#dc2626", people:"#9333ea", law:"#b45309", recycle:"#16a34a", partner:"#be185d", iso:"#1d4ed8", co:"#4c1d95", set:"#475569" };
+  const ng = window._ngTo || new Set(), use = useCounts(), keyOf = to => String(to).split(":")[0];
+  const cnt = t => (t[4] || []).filter(x => ng.has(x[0]) || ng.has(keyOf(x[0]))).length;
+  tabs.innerHTML = FIND_TOPICS.map(t => { const [k, ic, n, sub] = t, c = COL[k] || "#1e3a5f", b = cnt(t);
+    return `<button class="fd-card${fdTab === k ? " on" : ""}" style="--c:${c}" onclick="pickFind('${k}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small>${b ? `<span class="bd">${b}</span>` : ""}</button>`; }).join("");
+  try { localStorage.setItem("isoFdTab", fdTab || ""); } catch(e){}
   const cur = FIND_TOPICS.find(x => x[0] === fdTab);
-  if (!cur) { el.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 4px 2px;">カードを押すと、そのことに関係する画面・印刷するもの・書類（EMS番号）が全部並びます。</div>'; return; }
-  const codes = to => (findDocs || []).filter(d => !d.abolished && d.link && d.link === to).map(d => "EMS-" + d.id).slice(0, 4);
-  el.innerHTML = `<div class="fd-h">${cur[1]} ${cur[2]}</div>` + cur[4].map(([to, n, sub, pr]) => { const c = codes(to), ext = /^https?:/.test(to);
-    return `<div class="hm-in" onclick="${ext ? `window.open('${to}','_blank')` : `openSection('${to}')`}"><span class="nm">${n}${pr ? '<span class="fd-p">🖨 印刷</span>' : ""}${c.length ? c.map(x => `<span class="fd-c">${x}</span>`).join("") : ""}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">${ext ? "↗" : "›"}</span></div>`; }).join("");
+  if (!cur) { el.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 4px 2px;">カードを押すと、そのことに関係する画面・印刷するもの・書類（PDF）が全部並びます。</div>'; return; }
+  const c0 = COL[cur[0]] || "#1e3a5f", L = cur[4] || [];
+  const kind = ([to, n, sub, pr]) => pr ? "pr" : /^https?:/.test(to) ? "app" : /^(trends|show|tsuki|summary|seika|kit|vehlist|history|edithist)/.test(to) || /一覧|まとめ|推移|実績|見る/.test(n) ? "see" : "in";
+  const G = [["in", "✏️", "入力・記録する", "#2563eb"], ["see", "👀", "見る・まとめ", "#0f766e"], ["pr", "🖨️", "印刷する", "#b45309"], ["app", "🔗", "別のアプリ", "#475569"]];
+  const card = ([to, n, sub, pr]) => { const m = String(n).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u), em = m ? m[1] : iconFor(to, n)[0], nm = m ? n.slice(m[0].length) : n, ext = /^https?:/.test(to), ic = iconFor(to, nm);
+    const star = (use[to] || 0) >= 3, todo = ng.has(to) || ng.has(keyOf(to));
+    return `<div class="yxCard" style="--c:${ic[1]}" onclick="${ext ? `window.open('${to}','_blank')` : `openSection('${to}')`}"><div class="yxSq">${em}</div>${star ? '<span class="yxStar">★</span>' : ""}<b>${escapeHtml(nm)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}${todo ? '<span class="yxTag">今やること</span>' : ""}</div>`; };
+  let h = `<div class="fd-h" style="color:${c0};">${cur[1]} ${cur[2]}</div>`;
+  G.forEach(([g, e, t, gc]) => { const I = L.filter(x => kind(x) === g).sort((a, b) => (use[b[0]] || 0) - (use[a[0]] || 0)); if (!I.length) return;
+    h += `<div class="fdGrp" style="color:${gc}"><i style="background:${gc}">${e}</i>${t}<span style="font-size:12px;font-weight:600;color:#64748b;">${I.length}</span></div><div class="yxGrid">${I.map(card).join("")}</div>`; });
+  /* 書類(PDF)：このカードの画面につながっているEMS文書 */
+  const tos = new Set(L.map(x => x[0])), docs = (findDocs || []).filter(d => !d.abolished && d.link && tos.has(d.link)).sort((a, b) => (a.order || 999) - (b.order || 999) || String(a.id).localeCompare(String(b.id)));
+  if (docs.length) h += `<div class="fdGrp" style="color:#7c2d12"><i style="background:#7c2d12">📄</i>書類（PDF）<span style="font-size:12px;font-weight:600;color:#64748b;">${docs.length}</span></div><div class="yxGrid">` +
+    docs.map(d => `<div class="yxCard" style="--c:#7c2d12" onclick="location.href='docs.html#pdfs:${escapeHtml(d.id)}'"><div class="yxSq">📄</div><b>EMS-${escapeHtml(d.id)}</b><small>${escapeHtml(d.name || "")}</small><span class="yxTag no">押すとPDFが開く一覧へ</span></div>`).join("") + `</div>`;
+  el.innerHTML = h;
 }
 /* 版 12/12-19：ISOの章ごと(カード。押すとその章の画面の一覧が下に開く) */
 const CH_CARDS = { org:["🏢","会社情報・方針・つながり"], plan:["📝","環境側面・法令・許可・目標"], sup:["🎓","教育・力量・文書・周知"], op:["🚛","手順・委託先・緊急事態"], mon:["📏","毎月の記録・点検・測定"], imp:["🔁","内部監査・見直し・是正"] };
@@ -6348,16 +6389,16 @@ function renderHomeMenu() {
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
   const quick = [["flow", "🧭", "迷ったらここ", "つぎにやることがわかる", 1], ["library", "📥", "写真・書類を入れる", "撮った写真や書類を1か所に", 1], ["tsunagari", "🔗", "アプリのつながり", "どこから集まり、だれに伝えるか"], ["trends", "📊", "毎月の記録の年間まとめ", "12か月の表と推移"],
     ["show", "👀", "環境への取り組み", "入口・視察や監査で見せる"], ["omukae", "🎉", "お迎えの表示", "入口に「ようこそ ○○さま」"], ["manualbook", "📘", "環境マニュアル", "会社のISOの決まり"], ["manual", "📖", "環境手順書", "作業ごとの手順・確認しました"], ["docs", "📂", "EMS文書管理", "文書の版と見直し"], ["docpdfs", "📚", "保存したPDF", "印刷・保存したもの"], ["summary", "📋", "年間サマリー", "1年のまとめ（見直しの会議）"]];
+  /* 版 12/12-25：並び ①やること ②さがす ③よく使うもの(使った回数で並ぶ) ④予定(たたむ) ⑤ISOの章ごと(たたむ) */
+  const use = useCounts(), qs = quick.map((q, i) => [q, i]).sort((a, b) => (use[b[0][0]] || 0) - (use[a[0][0]] || 0) || a[1] - b[1]).map(x => x[0]);
   document.getElementById("homeMenu").innerHTML =
-    `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
-      `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
-    /* 版 12/12-19：章ごとのメニューと、よく使うものを、さがすと同じカードに */
-    `<div class="hm-find"><h3 class="cdH">📚 ISOの章ごと<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">監査で「◯章はどこ？」と聞かれたとき</span></h3><div class="cdGrid" id="chTabs"></div><div id="chList"></div>` +
-      `<h3 class="cdH" style="margin-top:14px;">⭐ よく使うもの</h3><div class="cdGrid">` + quick.map(([to, ic, n, sub, pri]) => `<button class="fd-card${pri ? " pri" : ""}" onclick="openSection('${to}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("") + `</div></div>` +
+    `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="yxTabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
+    `<div class="hm-find hm-todo fdBox"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？ 押すと、入力する画面・まとめ・印刷・書類（PDF）が全部出ます</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>` +
+    `<div class="hm-find"><h3 class="cdH">⭐ よく使うもの<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">押した回数が多いものから、自動で並びかわります</span></h3><div class="cdGrid">` + qs.map(([to, ic, n, sub, pri]) => `<button class="fd-card${pri ? " pri" : ""}" onclick="openSection('${to}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("") + `</div></div>` +
+    `<details class="hmFold"><summary>📅 これから2週間の予定<span class="n" id="hmCalN">…</span><button style="margin-left:auto;padding:6px 14px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="event.preventDefault();openSection('calendar')">📅 カレンダーを開く</button></summary><div id="hmCal" style="margin-top:8px;"></div></details>` +
+    `<details class="hmFold"><summary>📚 ISOの章ごと<span style="font-size:12px;font-weight:normal;color:#6b7280;">監査で「◯章はどこ？」と聞かれたとき</span></summary><div class="cdGrid" id="chTabs" style="margin-top:8px;"></div><div id="chList"></div></details>` +
     `<div class="hm-info" id="hmInfo" style="display:none;"></div>` +
-    `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="hm-tabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
-    `<div id="hmTasks" style="display:none;"></div><div id="hmNow" style="display:none;"></div><div id="hmOpen" style="display:none;"></div>` +
-    `<div class="hm-find hm-todo"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>`;
+    `<div id="hmTasks" style="display:none;"></div><div id="hmNow" style="display:none;"></div><div id="hmOpen" style="display:none;"></div>`;
   renderFindTabs(); renderChTabs();
   renderHomeTasks().then(renderHomeNow).catch(e => { console.error(e); const el = document.getElementById("hmTodo"); if (el) el.innerHTML = '<div style="font-size:13px;color:#6b7280;">状況を読み込めませんでした</div>'; });
 }
@@ -6379,20 +6420,41 @@ function renderTodoTabs(){
   [...box.children].forEach(n => { if (n.classList.contains("hm-per")) { const t = n.textContent; g = /3か月/.test(t) ? "q" : /今年度|年度/.test(t) ? "y" : "m"; return; } if (n.classList.contains("hm-task")) groups[g].push(n); });
   const ng = [...box.querySelectorAll(".hm-task")].filter(t => t.querySelector(".hm-st.ng"));
   const open = [...document.querySelectorAll("#hmOpen .hm-task")];
-  const T = [["now", "⚠️ 今やること", ng], ["m", "毎月", groups.m], ["q", "3か月ごと", groups.q], ["y", "年1回", groups.y], ["open", "📌 終わっていないこと", open]];
-  tabs.innerHTML = T.map(([k, l, L]) => `<button class="${hmTab === k ? "on" : ""}" onclick="hmTab='${k}';renderTodoTabs()">${l}<b class="${(k === "now" || k === "open") && L.length ? "red" : ""}">${L.length}</b></button>`).join("");
+  const T = [["now", "今やること", ng, "⚠️", "#dc2626"], ["m", "毎月", groups.m, "📅", "#2563eb"], ["q", "3か月ごと", groups.q, "🗓️", "#0891b2"], ["y", "年1回", groups.y, "📆", "#7c3aed"], ["open", "終わっていない", open, "📌", "#d97706"]];
+  tabs.innerHTML = T.map(([k, l, L, e, c]) => `<button class="${hmTab === k ? "on" : ""}" style="background:${c}" onclick="hmTab='${k}';renderTodoTabs()"><span class="e">${e}</span><b>${L.length}</b><span>${l}</span></button>`).join("");
+  window._ngTo = new Set(ng.map(t => ((t.getAttribute("onclick") || "").match(/openSection\('([^']+)'/) || [])[1]).filter(Boolean)); renderFindTabs();
   saveYearState(box, open);
   const cur = T.find(x => x[0] === hmTab) || T[0];
   el.innerHTML = "";
   if (!cur[2].length) { el.innerHTML = `<div style="font-size:15px;color:#15803d;font-weight:700;padding:12px 4px;">${hmTab === "now" ? "今やることはありません。おつかれさまです 🎉" : hmTab === "open" ? "終わっていないことはありません 👍" : "ありません"}</div>`; return; }
-  cur[2].forEach(t => el.appendChild(t.cloneNode(true)));
+  /* 版 12/12-25：1件ずつ色の四角の絵のカードに */
+  el.innerHTML = '<div class="yxGrid">' + cur[2].map(t => { const x = taskParts(t), ic = iconFor(x.to, x.name), oc = (t.getAttribute("onclick") || "").replace(/"/g, "&quot;");
+    return `<div class="yxCard" style="--c:${ic[1]}" onclick="${oc}"><div class="yxSq">${ic[0]}</div><b>${escapeHtml(x.name)}</b>${x.sub ? `<small>${escapeHtml(x.sub)}</small>` : ""}${x.badge ? `<span class="yxTag ${x.st === "ok" ? "ok" : x.st === "ng" ? "" : x.st === "wn" ? "wn" : "no"}">${escapeHtml(x.badge)}</span>` : ""}</div>`; }).join("") + '</div>';
 }
+/* 版 12/12-25：やることの1件から、名前・説明・札・開く先を取り出す */
+function taskParts(n){
+  const nm = n.querySelector(".nm"), sub = nm ? nm.querySelector(".sub") : null, bd = n.querySelector(".hm-st");
+  let name = nm ? nm.textContent : n.textContent; if (sub) name = name.slice(0, name.length - sub.textContent.length);
+  return { name: name.replace(/\s+/g, " ").trim(), sub: sub ? sub.textContent.trim() : "", badge: bd ? bd.textContent.trim() : "", st: bd ? (bd.classList.contains("ok") ? "ok" : bd.classList.contains("ng") ? "ng" : bd.classList.contains("wn") ? "wn" : "") : "",
+    to: ((n.getAttribute("onclick") || "").match(/openSection\('([^']+)'/) || [])[1] || "" };
+}
+/* 版 12/12-25：記録ごとの絵と色(文字を読まなくても場所で覚えられるように) */
+const ICONS = [[/clean|クリーン/, "🧹", "#15803d"], [/safety|パトロール/, "🦺", "#0f766e"], [/diesel|軽油/, "⛽", "#ea580c"], [/custlog|顧客|電話/, "📞", "#be185d"], [/noise|騒音/, "🔊", "#0284c7"], [/lifeline|ライフライン|電気|ガス|水道/, "💡", "#ca8a04"],
+  [/comp|圧縮機/, "🛠️", "#475569"], [/freon|フロン/, "❄️", "#0891b2"], [/water|水質/, "🧪", "#0369a1"], [/horei|legal|法令|法規/, "⚖️", "#b45309"], [/kyoka|permit|許可/, "📜", "#a16207"], [/training|jikaku|教育|研修/, "🎓", "#9333ea"],
+  [/audit|監査/, "🔍", "#1e3a5f"], [/review|見直し|マネジメントレビュー/, "📋", "#334155"], [/metal|金属/, "🔩", "#57534e"], [/donation|地域|美化/, "🤝", "#16a34a"], [/vehRepair|車両|点検/, "🚚", "#0f766e"], [/manual|手順書/, "📖", "#2563eb"],
+  [/docs|文書|EMS/, "📂", "#1d4ed8"], [/emergency|緊急|消火/, "🚨", "#dc2626"], [/nearMiss|ヒヤリ/, "⚠️", "#d97706"], [/sdgs|目標/, "🎯", "#7c3aed"], [/photo|写真/, "📷", "#0f766e"], [/volume|量|ブリケット/, "♻️", "#16a34a"], [/calib|校正|測定/, "📏", "#64748b"],
+  [/changes|変更/, "🔁", "#7c3aed"], [/vendor|委託|取引先/, "🏭", "#be185d"], [/zone|ゾーン/, "🗺️", "#0d9488"], [/review|議事録|会議/, "🗒️", "#334155"]];
+function iconFor(to, name){ const k = (to || "") + " " + (name || ""); const h = ICONS.find(x => x[0].test(k)); return h ? [h[1], h[2]] : ["📌", "#64748b"]; }
+/* 版 12/12-25：押した回数(この端末だけ)。よく使うもの・さがすの★に使う */
+function useCounts(){ try { return JSON.parse(localStorage.getItem("isoUse") || "{}"); } catch(e){ return {}; } }
+function useCount(k){ try { const u = useCounts(); u[k] = (u[k] || 0) + 1; localStorage.setItem("isoUse", JSON.stringify(u)); } catch(e){} }
 /* ホームの一番上：今日から2週間のカレンダーの予定(押すとカレンダーが開く) */
 function renderHomeCal(ev) {
   const el = document.getElementById("hmCal"); if (!el) return;
   const t = new Date(), ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const from = ymd(t), to = ymd(new Date(t.getTime() + 14 * 86400000)), WD = "日月火水木金土";
   const L = (ev || []).filter(e => e.date && e.date >= from && e.date <= to).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.time || "").localeCompare(String(b.time || "")));
+  const cn = document.getElementById("hmCalN"); if (cn) cn.textContent = L.length + "件";   // 版 12/12-25
   if (!L.length) { el.innerHTML = '<div style="font-size:14px;color:#6b7280;padding:2px;">2週間以内の予定はありません</div>'; return; }
   el.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + L.slice(0, 10).map(e => { const d = new Date(e.date + "T00:00:00"), today = e.date === from;
     return `<div class="hm-in" style="border:1px solid ${today ? "#f59e0b" : "#e5e7eb"};background:${today ? "#fffbeb" : "#f8fafc"};border-radius:6px;padding:6px 10px;flex:1 1 220px;" onclick="openSection('calendar')"><span class="nm"><b style="color:${today ? "#b45309" : "#1e3a5f"};">${today ? "今日" : (d.getMonth() + 1) + "/" + d.getDate() + "（" + WD[d.getDay()] + "）"}</b>　${escapeHtml(e.mark ? e.mark + " " : "")}${escapeHtml(e.title || "")}</span></div>`; }).join("") + '</div>' +
@@ -6413,6 +6475,7 @@ async function homeLibrary() {
 function renderHomeNow() { renderTodoTabs(); }
 
 window.openSection = function(sec) {
+  useCount(sec);   // 版 12/12-25
   if (String(sec).startsWith("url:")) { location.href = sec.slice(4); return; }   // 版 12/11-15
   if (sec === "show") { location.href = "show.html"; return; }
   if (sec === "flow") { location.href = "flow.html"; return; }
