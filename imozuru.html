@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>芋づる式・修正ナビ</title>
+<title>変えたら、ここも確認</title>
 <link rel="stylesheet" href="biz.css">
 <style>
   .ch { background:#fff; border:1px solid #dbe3ee; border-radius:12px; margin:0 0 10px; overflow:hidden; }
@@ -27,7 +27,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>芋づる式・修正ナビ<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-9</span></h1>
+  <div><h1>変えたら、ここも確認<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-19</span></h1>
   <div class="sub">何かを変えたら、つながっている書類や表を自動でさがして「要確認」を出します。確認した結果は、変更管理記録に自動で残ります（規格 6.3 変更の計画）</div></div>
 </header>
 <div class="wrap">
@@ -133,8 +133,8 @@ async function mark(cid, key, st){
   const left = c.filter(x => !rp[x.key]), upd = { ripple: rp, rippleDone: !left.length };
   if (!left.length){   // 全部すんだ → 直した書類を「直した書類」に書き足す・状況を完了に
     const fixed = Object.values(rp).filter(v => v.st === "fixed").map(v => v.name).filter(Boolean);
-    const add = fixed.length ? "（芋づる式で確認して直した：" + fixed.join("、") + "）" : "（芋づる式で確認：つながる書類は変えなくてよかった）";
-    if (String(ch.update || "").indexOf("芋づる式") < 0) upd.update = (ch.update ? ch.update + "\n" : "") + add;
+    const add = fixed.length ? "（変えたら、ここも確認で直した：" + fixed.join("、") + "）" : "（変えたら、ここも確認：つながる書類は変えなくてよかった）";
+    if (!/芋づる式|ここも確認/.test(String(ch.update || ""))) upd.update = (ch.update ? ch.update + "\n" : "") + add;
     if (ch.status !== "完了") upd.status = "完了";
   }
   try { await db.collection("isoRegisters").doc(cid).update(upd); Object.assign(ch, upd); draw(); toast(!left.length ? "全部すみました。変更管理記録に書き足しました" : "記録しました"); }
@@ -142,7 +142,7 @@ async function mark(cid, key, st){
 }
 async function doneNone(cid){
   const ch = REGS.find(r => r.id === cid); if (!ch) return;
-  const upd = { rippleDone: true, update: (ch.update ? ch.update + "\n" : "") + "（芋づる式で確認：つながる書類はなかった）" };
+  const upd = { rippleDone: true, update: (ch.update ? ch.update + "\n" : "") + "（変えたら、ここも確認：つながる書類はなかった）" };
   try { await db.collection("isoRegisters").doc(cid).update(upd); Object.assign(ch, upd); draw(); toast("記録しました"); } catch(e){ alert("記録できませんでした: " + e.message); }
 }
 load().catch(e => { console.error(e); document.getElementById("body").innerHTML = '<div class="empty">読み込めませんでした：'+esc(e.message)+'</div>'; });

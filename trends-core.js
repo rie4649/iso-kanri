@@ -12,6 +12,8 @@ const prevFy = fy => { const [a, b] = fy.split("-").map(Number); return (a-1)+"-
 const now = new Date(), curYm = now.getFullYear()+"-"+pad2(now.getMonth()+1), curFy = fyOfYm(curYm);
 const fmt = (v, d) => v == null || isNaN(v) ? "" : Number(v).toLocaleString(undefined, { maximumFractionDigits: d ?? 1 });
 const D = {};
+/* 版 12/12-19：環境への取り組み(show.html)では、そのページの「1日1回の覚え」(col)を使って読む。読み込みを増やさない */
+const getC = name => window.TrendsGet ? window.TrendsGet(name) : fdb().collection(name).get().then(s => s.docs.map(d => d.data()));
 
 /* ===== 記録の種類ごとの決まり =====
    rows: 12か月の表の行 [見出し, 月→数, 小数, 年度の出し方("sum"|"avg"|"max"|"last")]
@@ -19,7 +21,7 @@ const D = {};
    cols: 年度別の推移の表の列 */
 const KINDS = [
   { key:"clean", icon:"🧹", name:"クリーン度チェック", color:"#0f766e", sec:"clean", freq:"月2回",
-    load: async () => (await fdb().collection("cleanlinessChecks").get()).docs.map(d => d.data()),
+    load: async () => (await getC("cleanlinessChecks")),
     month: (L, m) => { const x = L.filter(r => String(r.date || "").startsWith(m)); if (!x.length) return null;
       const pcts = x.map(r => r.avgPct != null ? r.avgPct : r.avgScore != null ? r.avgScore * 20 : null).filter(v => v != null);
       const zones = {}; x.forEach(r => (r.zones || []).forEach(z => { const p = z.pct != null ? z.pct : z.score != null ? z.score * 20 : null; if (p != null) (zones[z.name] = zones[z.name] || []).push(p); }));
@@ -30,7 +32,7 @@ const KINDS = [
       const L = Object.entries(z).map(([k, a]) => [k, a.reduce((p, q) => p + q, 0) / a.length]).sort((a, b) => a[1] - b[1]);
       return L.length ? "ゾーン別の平均：低い順に " + L.slice(0, 3).map(([k, v]) => k+" "+v.toFixed(1)+"%").join("・") : ""; } },
   { key:"safety", icon:"🦺", name:"安全衛生パトロール", color:"#b45309", sec:"safety", freq:"月1回",
-    load: async () => (await fdb().collection("safetyPatrols").get()).docs.map(d => d.data()),
+    load: async () => (await getC("safetyPatrols")),
     month: (L, m) => { const x = L.filter(r => String(r.date || "").startsWith(m)); if (!x.length) return null;
       const bad = {}; x.forEach(r => (r.items || []).forEach(it => { if (!it.ok) bad[it.name] = (bad[it.name] || 0) + 1; }));
       return { n:x.length, ng:Object.values(bad).reduce((a, b) => a + b, 0), bad }; },
@@ -39,20 +41,20 @@ const KINDS = [
     extra: M => { const b = {}; M.forEach(v => v && Object.entries(v.bad).forEach(([k, n]) => b[k] = (b[k] || 0) + n));
       const L = Object.entries(b).sort((a, c) => c[1] - a[1]); return L.length ? "不備が多かった項目：" + L.slice(0, 3).map(([k, n]) => k+" "+n+"件").join("・") : "不備はありませんでした"; } },
   { key:"diesel", icon:"⛽", name:"軽油使用量・CO₂", color:"#475569", sec:"diesel", freq:"毎月",
-    load: async () => (await fdb().collection("dieselRecords").get()).docs.map(d => d.data()),
+    load: async () => (await getC("dieselRecords")),
     month: (L, m) => { const x = L.filter(r => r.yearMonth === m); if (!x.length) return null; const l = x.reduce((a, r) => a + (Number(r.totalLiters) || 0), 0); return { l, co2: l * 2.58 / 1000, dup: x.length }; },
     rows: [["使用量（L）", v => v.l, 0, "sum"], ["CO₂（トン）", v => v.co2, 2, "sum"]],
     main: { label:"使用量（L）", get: M => sumOf(M.map(v => v && v.l)), good:"down", unit:"L", d:0 },
     extra: M => { const c = sumOf(M.map(v => v && v.co2)); return c != null ? "CO₂ "+c.toFixed(2)+" トン（係数 2.58kg-CO₂/L）" : ""; } },
   { key:"noise", icon:"🔊", name:"騒音チェック", color:"#7c3aed", sec:"noiseCheck", freq:"月1回",
-    load: async () => (await fdb().collection("noiseChecks").get()).docs.map(d => d.data()),
+    load: async () => (await getC("noiseChecks")),
     month: (L, m) => { const x = L.filter(r => String(r.date || "").startsWith(m) && r.db != null); if (!x.length) return null;
       const v = x.map(r => Number(r.db)); return { n:x.length, avg: v.reduce((a, b) => a + b, 0) / v.length, max: Math.max(...v), ng: v.filter(d => d > 70).length }; },
     rows: [["測った回数", v => v.n, 0, "sum"], ["平均（dB）", v => v.avg, 1, "avg"], ["いちばん大きい（dB）", v => v.max, 1, "max"], ["△✕（70dB超）", v => v.ng, 0, "sum"]],
     main: { how:"avg", label:"平均（dB）", get: M => avgOf(M.map(v => v && v.avg)), good:"down", unit:"dB", d:1 },
     extra: M => { const n = sumOf(M.map(v => v && v.ng)); return n ? "70dBをこえた（△✕）のは "+n+" 回" : "70dBをこえた月はありません（すべて○）"; } },
   { key:"comp", icon:"🛠", name:"圧縮機定期点検", color:"#1d4ed8", sec:"comp", freq:"月1回",
-    load: async () => (await fdb().collection("compressorInspections").get()).docs.map(d => d.data()),
+    load: async () => (await getC("compressorInspections")),
     month: (L, m) => { const x = L.filter(r => String(r.date || "").startsWith(m)); if (!x.length) return null;
       const bad = {}; x.forEach(r => (r.items || []).forEach(it => { if (!it.ok) bad[it.name] = (bad[it.name] || 0) + 1; }));
       return { n:x.length, ng:Object.values(bad).reduce((a, b) => a + b, 0), bad }; },

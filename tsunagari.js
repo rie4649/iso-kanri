@@ -1,4 +1,4 @@
-/* 版 12/12-16：アプリのつながり（紺と白に）（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
+/* 版 12/12-17：アプリのつながり（会社のいまと同じ紺の地に白）（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
    TSG.render(要素, db, { show:true })  … show:true は見せる側。ISO管理の中の画面へは飛ばず、機械作業の件数は出さない(まだ紹介に出せる段階ではないため)
    件数は1日1回だけ数えて、この端末に覚える(localStorage tsunagariN_日付) */
 (function(){
@@ -7,23 +7,24 @@ const CSS = `
 .tsg .grid { display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,0.9fr); column-gap:0; row-gap:8px; align-items:stretch; }
 .tsg .hd { font-size:15px; font-weight:900; color:#1e3a5f; text-align:center; padding-bottom:2px; }
 .tsg .box { border-radius:12px; padding:8px 10px; border:1.5px solid; display:flex; flex-direction:column; justify-content:center; text-align:center; min-height:58px; }
-.tsg .box.ck { cursor:pointer; } .tsg .box.ck:hover { filter:brightness(.96); }
+.tsg .box.ck { cursor:pointer; } .tsg .box.ck:hover { filter:brightness(1.15); }
 .tsg .box b { font-size:15px; line-height:1.3; } .tsg .box small { font-size:12px; opacity:.85; margin-top:1px; line-height:1.35; }
-.tsg .app { background:#fff; border:2px solid #1e3a5f; color:#1e3a5f; }
-.tsg .iso { background:#fff; border-color:#fff; color:#1e3a5f; }
-.tsg .out { background:#fff; border:2px solid #1e3a5f; color:#1e3a5f; }
+.tsg .app { background:#1e3a5f; border:2px solid #1e3a5f; color:#fff; }
+.tsg .iso { background:#fff; border:2px solid #1e3a5f; color:#1e3a5f; }
+.tsg .out { background:#1e3a5f; border:2px solid #1e3a5f; color:#fff; }
 .tsg .gray { background:#f1f5f9; border-color:#94a3b8; color:#334155; }
 .tsg .arw { display:flex; align-items:center; justify-content:center; font-size:20px; color:#1e3a5f; font-weight:800; }
-.tsg .num { display:inline-block; margin:4px auto 0; font-size:12px; font-weight:800; background:#fff; border-radius:999px; padding:1px 9px; color:#fff; background:#1e3a5f; border:none; }
+.tsg .num { display:inline-block; margin:4px auto 0; font-size:12px; font-weight:800; background:#fff; border-radius:999px; padding:1px 9px; color:#1e3a5f; background:#fff; border:none; }
 .tsg .num.wait { color:#fff; background:#94a3b8; font-weight:600; }
-.tsg .isoCol { background:#1e3a5f; border:2px solid #1e3a5f; border-radius:18px; }
+.tsg .isoCol { background:#dbe4f0; border:2px solid #1e3a5f; border-radius:18px; }
 .tsg .outCol { display:flex; flex-direction:column; justify-content:space-around; gap:8px; }
 .tsg .hub { background:#fff; color:#1e3a5f; border:3px solid #f2c94c; }
 .tsg .note { font-size:12.5px; color:#64748b; margin:10px 0 0; line-height:1.6; }
 @media (max-width:700px){ .tsg .grid { grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,0.9fr); } .tsg .box b { font-size:12.5px; } .tsg .box small { font-size:10.5px; } .tsg .num { font-size:10.5px; padding:1px 5px; } .tsg .hd { font-size:12px; } }`;
 /* 受け取るもの：[キー, アプリ名, アプリでやること, アプリのURL, ⇄か, ISOで受け取るもの, その説明, ISOの画面] */
 const IN = [
-  ["tenken", "点検ラクラク", "毎朝の車両点検・不具合報告", G+"tenken-rakuraku/", 1, "点検の記録・ひとこと周知", "点検の実績・車両の不具合と修理", "show.html#tenkenNum"],
+  ["tenken", "点検ラクラク", "毎朝の車両点検・不具合報告", G+"tenken-rakuraku/", 1, "点検の記録・油もれと飛散の見張り・ひとこと周知", "点検の実績・車両の不具合と修理", "show.html#tenkenNum"],
+  ["cal", "関根カレンダー", "回収の予定と「行けた」", G+"denwa-irai/calendar.html", 0, "回収の件数・1回あたりの軽油", "収集運搬の実績と軽油の効き目", "show.html#dash"],
   ["denwa", "電話依頼", "お客さまの依頼", G+"denwa-irai/", 0, "苦情・顧客対応", "苦情の候補を見つけて1回で記録", "custlog.html"],
   ["kikai", "機械作業", "現場での機械作業の予定", G+"kikai-sagyo/", 0, "今週のひとこと（機械作業の注意）", "機械作業のある週に、重機の注意を出す", "shuchi.html"],
   ["gyomu", "業務管理", "許可証・車両台帳・資格", G+"sharyo-daicho/", 0, "許可の期限・力量", "許可一覧・資格の一覧", "kyoka.html"],
@@ -69,13 +70,13 @@ function html(N, show){
   return h;
 }
 async function count(db){
-  const t = new Date(), day = t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()), ck = "tsunagariN_" + day;
+  const t = new Date(), day = t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()), ck = "tsunagariN2_" + day;   // 版 12/12-19：関根カレンダーを足したので覚えの名前を変えた
   try { const c = localStorage.getItem(ck); if (c) return JSON.parse(c); } catch(e){}
   const N = {}, y = t.getFullYear(), m = t.getMonth() + 1, ms0 = new Date(y, m - 1, 1), ym = y+"-"+pad(m), fy0 = (m >= 8 ? y : y - 1) + "-08-01";
   const safe = p => Promise.resolve(p).catch(e => { console.warn(e); return null; });
   const size = (q, f) => safe(q.get()).then(s => s ? (f ? s.docs.filter(d => f(d.data())).length : s.size) : null);
   const wk = (() => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); })();
-  const [tk, live, log, mac, kyo, qua, emp, veh, cst, tire, les, seen] = await Promise.all([
+  const [tk, live, log, mac, kyo, qua, emp, veh, cst, tire, les, seen, evs] = await Promise.all([
     safe(window.TenkenStats ? TenkenStats.month(y, m) : null),
     safe(db.collection("phoneRequests").get()),
     safe(db.collection("phoneRequestLog").where("createdMs", ">=", ms0.getTime()).get()),
@@ -87,9 +88,11 @@ async function count(db){
     safe(db.collection("isoContractStats").get()),
     size(db.collection("tire_records").where("date", ">=", fy0)),
     safe(window.TkLessons ? TkLessons.load(db) : null),
-    size(db.collection("isoNoteSeen").where("week", "==", wk))
+    size(db.collection("isoNoteSeen").where("week", "==", wk)),
+    safe(db.collection("calendarEvents").get())
   ]);
-  N.tenken = tk ? "今月の日常点検 " + tk.daily + "件・不具合 " + tk.bad + "件" : "";
+  if (evs){ let n = 0; evs.docs.forEach(d => { const e = d.data(); if ((e.kind || "regular") === "regular") (e.doneDates || []).forEach(x => { if (String(x).slice(0, 7) === ym) n++; }); }); N.cal = "今月の回収 " + n + "件"; } else N.cal = "";
+  N.tenken = tk ? "今月の日常点検 " + tk.daily + "件・油もれ飛散の否 " + (tk.envBad || 0) + "件" : "";
   if (live || log){ const ids = new Set(), inM = v => { const c = v.createdAt; const x = c && c.toMillis ? c.toMillis() : Date.parse(c) || 0; return x >= ms0.getTime(); };
     (live ? live.docs : []).forEach(d => { if (inM(d.data())) ids.add(d.id); }); (log ? log.docs : []).forEach(d => ids.add(d.id));
     N.denwa = "今月の依頼 " + ids.size + "件"; } else N.denwa = "";

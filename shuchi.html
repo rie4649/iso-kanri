@@ -27,7 +27,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>今週のひとこと周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-11</span></h1>
+  <div><h1>今週のひとこと周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-19</span></h1>
   <div class="sub">点検ラクラクの日常点検で、「保存する」ボタンのすぐ上に毎週1行を出します。保存すると、誰に伝わったかが自動で残ります（規格 7.3 認識・7.4 コミュニケーション）</div></div>
 </header>
 <div class="wrap">
@@ -35,6 +35,8 @@
     <div style="margin-top:6px;line-height:1.8;">
     <b>■ 決め方（自動）</b>：①その週の<b>急ぎ</b>（新しいヒヤリハット・苦情・法改正）→ ②<b>季節</b>のもの → ③ほかを<b>順番</b>に。1年で全部が一回りします。<br>
     <b>■ 急ぎ</b>：ISO管理を開いたとき（1日1回）、この2週間に入ったヒヤリハット・苦情・法改正を見つけて、空いている週に自動で入れます。<br>
+    <b>■ 点検で見つかったこと</b>：点検ラクラクの日常点検で「オイル漏れ・にじみ」や飛散防止ネットなどに「否」が出たら、自動で急ぎとして出します。<br>
+    <b>■ 機械作業</b>：関根カレンダー・機械作業アプリで、その週に現場での機械作業があれば、重機の注意を自動で出します（急ぎがない週だけ。3週あけて）。<br>
     <b>■ 環境方針・環境目標・著しい環境側面</b>：本物の環境方針（会社情報）と台帳から、自動で文を作ります。方針は理念と7つの項目を1つずつ順番に出すので、1年で全部が伝わります（方針を改定すれば、文も変わります）。<br>
     <b>■ 運転手さんの手間</b>：ありません。いつもどおり「保存する」を押すだけです。<br>
     <b>■ よその事例</b>：ヒヤリのときは、厚生労働省「職場のあんぜんサイト」の似た事例の題名とリンクを付けます（中身はサイトで読みます）。
@@ -46,6 +48,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="tenken-stats.js"></script>
 <script src="week-note.js"></script>
 <script>
 const firebaseConfig = {

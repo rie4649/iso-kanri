@@ -456,6 +456,12 @@
   #fdTabs .fd-card .ic { font-size:24px; line-height:1; } #fdTabs .fd-card b { font-size:15.5px; color:#1e3a5f; } #fdTabs .fd-card small { font-size:11.5px; color:#6b7280; line-height:1.4; }
   #fdTabs .fd-card:hover { border-color:#1e3a5f; } #fdTabs .fd-card.on { background:#1e3a5f; border-color:#1e3a5f; } #fdTabs .fd-card.on b, #fdTabs .fd-card.on small { color:#fff; }
   #fdList { scroll-margin-top:70px; } #fdTabs { scroll-margin-top:70px; }
+  /* 版 12/12-19：よく使うもの・ISOの章ごとも、さがすと同じカードの形 */
+  .cdGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin:6px 0 4px; }
+  .cdGrid .fd-card { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; border:2px solid #dbe3ee; background:#fff; border-radius:12px; padding:10px 12px; cursor:pointer; min-height:86px; font-family:inherit; }
+  .cdGrid .fd-card .ic { font-size:24px; line-height:1; } .cdGrid .fd-card b { font-size:15.5px; color:#1e3a5f; } .cdGrid .fd-card small { font-size:11.5px; color:#6b7280; line-height:1.4; }
+  .cdGrid .fd-card:hover { border-color:#1e3a5f; } .cdGrid .fd-card.on, .cdGrid .fd-card.pri { background:#1e3a5f; border-color:#1e3a5f; } .cdGrid .fd-card.on b, .cdGrid .fd-card.on small, .cdGrid .fd-card.pri b, .cdGrid .fd-card.pri small { color:#fff; }
+  .hm-find h3.cdH { margin:4px 0 2px; } #chList { scroll-margin-top:70px; }
   #fdList .fd-h { display:flex; align-items:center; gap:8px; } #fdList .fd-h .up { margin-left:auto; font-size:13px; font-weight:700; border:1px solid #1e3a5f; background:#fff; color:#1e3a5f; border-radius:8px; padding:3px 10px; cursor:pointer; }
   #fdList .fd-h { font-size:16px; font-weight:800; color:#1e3a5f; margin:12px 4px 2px; padding-top:8px; border-top:2px solid #1e3a5f; }
   #fdList .fd-p, #fdList .fd-c { display:inline-block; margin-left:6px; font-size:11px; font-weight:700; border-radius:6px; padding:0 6px; vertical-align:2px; }
@@ -485,7 +491,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-18</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-19</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5836,7 +5842,7 @@ const SECTION_DEFS = [
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "renshu", grp: "mon", cl: "9.2", name: "審査の練習（よく聞かれること）" },
   { key: "seika", grp: "imp", cl: "9.3 / 10", name: "できたこと（数字で見る）" },
-  { key: "imozuru", grp: "plan", cl: "6.3", name: "芋づる式・修正ナビ（変えたら、つながる書類を確認）" },
+  { key: "imozuru", grp: "plan", cl: "6.3", name: "変えたら、ここも確認（つながる書類・表の直し忘れを防ぐ）" },
   { key: "safety", grp: "sup", cl: "7.2 / 8.2", name: "安全災害対策（安全衛生パトロール・教育訓練）" },
   { key: "plan:comms", grp: "sup", cl: "7.4", name: "コミュニケーション・苦情" },
   { key: "plan:minutes", grp: "sup", cl: "7.4.2", name: "会議の議事録（環境管理会議など）" },
@@ -5962,7 +5968,7 @@ const FIND_INDEX = [
   ["つながり 連動 アプリ 図 全体 流れ 4.4", "アプリのつながり", "tsunagari"],
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
-  ["芋づる 変更 つながり 波及 直す 書類 修正 6.3", "芋づる式・修正ナビ", "imozuru"],
+  ["芋づる 変更 つながり 波及 直す 書類 修正 直し忘れ ここも確認 6.3", "変えたら、ここも確認", "imozuru"],
   ["できたこと 成果 数字 実績 効果 9.3", "できたこと（数字で見る）", "seika"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
@@ -6094,7 +6100,7 @@ async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   cor.filter(x => x.status === "open").forEach(x => add(1, "是正処置：" + (x.event || "").slice(0, 24), (x.action || "対策をまだ書いていません").slice(0, 40), "kiroku", "対応中", "ng"));
   R("nearMiss").filter(x => x.status !== "完了").forEach(x => add(3, "ヒヤリハット：" + (x.who || ""), (x.what || "").slice(0, 40), "plan:nearMiss", "対応中", "ng"));
   R("zoneReport").filter(x => x.status !== "完了").forEach(x => add(3, "ゾーン報告：" + (x.zone ? x.zone + "ゾーン" : ""), (x.content || "").slice(0, 40), "plan:zoneReport", "対応中", "ng"));
-  R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "つながる書類・表を芋づる式で確認する" + (x.update ? "（直した書類：" + String(x.update).slice(0, 24) + "）" : ""), "url:imozuru.html", "要確認", "ng"));   // 版 12/12-9
+  R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "「変えたら、ここも確認」で、つながる書類・表を見る" + (x.update ? "（直した書類：" + String(x.update).slice(0, 24) + "）" : ""), "url:imozuru.html", "要確認", "ng"));   // 版 12/12-9
   R("extAudit").filter(x => x.status !== "対応済み").forEach(x => add(4, "観察事項：" + (x.no || ""), (x.topic || x.finding || "").slice(0, 40), "plan:extAudit", x.status || "未対応", "ng"));
   R("auditCheck").filter(x => /不適合/.test(x.overall || "") && x.check2mRes !== "是正済み").forEach(x => add(1, "内部監査の不適合：" + (x.dept || ""), x.due ? "是正の期限 " + fd(x.due) : "是正の期限を決めてください", "audit", x.due && x.due < today ? "期限切れ" : "是正待ち", "ng"));
   // 講習会・研修(カレンダー)のあと、教育訓練の記録がまだのもの(この60日)
@@ -6303,11 +6309,13 @@ const FIND_TOPICS = [
     ["plan:changes", "変更管理", "何かが変わったとき"], ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残ります。紙で配ったときだけ書く"], ["summary", "📊 年間サマリー", ""]]],
   ["co", "🏢", "会社・地域", "沿革・環境方針・SDGs・地域貢献", [
     ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
-    ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]]
+    ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
+  ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
 ];
 let fdTab = "";
 /* 2026/11/12：カードを押したら、下に出る一覧まで画面を動かす(一覧がカードの下に出るので、押しても何も起きないように見えていた) */
 function pickFind(k){
+  if (k === "set") { openSection("master"); return; }   // 版 12/12-19：設定はマスター管理をそのまま開く
   fdTab = fdTab === k ? "" : k; renderFindTabs();
   if (fdTab) setTimeout(() => { const el = document.getElementById("fdList"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }, 30);
 }
@@ -6321,24 +6329,35 @@ function renderFindTabs(){
   el.innerHTML = `<div class="fd-h">${cur[1]} ${cur[2]}</div>` + cur[4].map(([to, n, sub, pr]) => { const c = codes(to), ext = /^https?:/.test(to);
     return `<div class="hm-in" onclick="${ext ? `window.open('${to}','_blank')` : `openSection('${to}')`}"><span class="nm">${n}${pr ? '<span class="fd-p">🖨 印刷</span>' : ""}${c.length ? c.map(x => `<span class="fd-c">${x}</span>`).join("") : ""}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">${ext ? "↗" : "›"}</span></div>`; }).join("");
 }
+/* 版 12/12-19：ISOの章ごと(カード。押すとその章の画面の一覧が下に開く) */
+const CH_CARDS = { org:["🏢","会社情報・方針・つながり"], plan:["📝","環境側面・法令・許可・目標"], sup:["🎓","教育・力量・文書・周知"], op:["🚛","手順・委託先・緊急事態"], mon:["📏","毎月の記録・点検・測定"], imp:["🔁","内部監査・見直し・是正"] };
+let chTab = "";
+function renderChTabs(){
+  const tabs = document.getElementById("chTabs"), el = document.getElementById("chList"); if (!tabs || !el) return;
+  tabs.innerHTML = SECTION_GROUPS.filter(([g]) => CH_CARDS[g]).map(([g, label]) => `<button class="fd-card${chTab === g ? " on" : ""}" onclick="pickCh('${g}')"><span class="ic">${CH_CARDS[g][0]}</span><b>${label.replace(/（.*$/, "")}<span style="font-size:12px;font-weight:600;margin-left:4px;opacity:.75;">${(label.match(/（(.*)）/) || [,""])[1]}</span></b><small>${CH_CARDS[g][1]}</small></button>`).join("");
+  if (!chTab){ el.innerHTML = ""; return; }
+  const lab = (SECTION_GROUPS.find(x => x[0] === chTab) || [, ""])[1];
+  el.innerHTML = `<div class="fd-h">${CH_CARDS[chTab][0]} ${lab}</div><div class="hm-list">` + SECTION_DEFS.filter(d => d.grp === chTab).map(d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`).join("") + `</div>`;
+}
+function pickCh(g){ chTab = chTab === g ? "" : g; renderChTabs(); if (chTab) setTimeout(() => { const el = document.getElementById("chList"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }, 30); }
 function renderHomeMenu() {
   /* 2026/10 作り直し：①カレンダー ②探す＋よく使うボタン ③📋やること(タブ) ④仕事から探す(大きい行・たたむ) ⑤ISOの章ごと(たたむ) */
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["flow", "🧭 迷ったらここ（つぎにやること）", 1], ["library", "📥 写真・書類を入れる", 1], ["tsunagari", "🔗 アプリのつながり"], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
+  const quick = [["flow", "🧭", "迷ったらここ", "つぎにやることがわかる", 1], ["library", "📥", "写真・書類を入れる", "撮った写真や書類を1か所に", 1], ["tsunagari", "🔗", "アプリのつながり", "どこから集まり、だれに伝えるか"], ["trends", "📊", "毎月の記録の年間まとめ", "12か月の表と推移"],
+    ["show", "👀", "環境への取り組み", "2つの扉・視察や監査で見せる"], ["manualbook", "📘", "環境マニュアル", "会社のISOの決まり"], ["manual", "📖", "環境手順書", "作業ごとの手順・確認しました"], ["docs", "📂", "EMS文書管理", "文書の版と見直し"], ["docpdfs", "📚", "保存したPDF", "印刷・保存したもの"], ["summary", "📋", "年間サマリー", "1年のまとめ（見直しの会議）"]];
   document.getElementById("homeMenu").innerHTML =
     `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
       `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
-    /* 版 12/12-18：探す欄は使っていないので外し、そこに「ISOの章ごとのメニュー」を上に出した */
-    `<div class="hm-find"><details class="hm-det" style="margin:0 0 12px;border:none;padding:0;"><summary style="background:#1e3a5f;color:#fff;border-radius:10px;padding:12px 16px;font-size:16px;">📚 ISOの章ごとのメニュー<span style="font-weight:400;font-size:13px;opacity:.85;margin-left:8px;">監査で「◯章はどこ？」と聞かれたとき</span></summary><div style="padding:10px 4px 0;">` +
-      SECTION_GROUPS.map(([g, label]) => `<div class="hm-grp"><h3>${label}</h3><div class="hm-list">${SECTION_DEFS.filter(d => d.grp === g).map(row).join("")}</div></div>`).join("") + `</div></details>` +
-      `<div class="hm-quick">` + quick.map(([to, n, pri]) => `<button class="${pri ? "pri" : ""}" onclick="openSection('${to}')">${n}</button>`).join("") + `</div></div>` +
+    /* 版 12/12-19：章ごとのメニューと、よく使うものを、さがすと同じカードに */
+    `<div class="hm-find"><h3 class="cdH">📚 ISOの章ごと<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">監査で「◯章はどこ？」と聞かれたとき</span></h3><div class="cdGrid" id="chTabs"></div><div id="chList"></div>` +
+      `<h3 class="cdH" style="margin-top:14px;">⭐ よく使うもの</h3><div class="cdGrid">` + quick.map(([to, ic, n, sub, pri]) => `<button class="fd-card${pri ? " pri" : ""}" onclick="openSection('${to}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("") + `</div></div>` +
     `<div class="hm-info" id="hmInfo" style="display:none;"></div>` +
     `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="hm-tabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
     `<div id="hmTasks" style="display:none;"></div><div id="hmNow" style="display:none;"></div><div id="hmOpen" style="display:none;"></div>` +
     `<div class="hm-find hm-todo"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>`;
-  renderFindTabs();
+  renderFindTabs(); renderChTabs();
   renderHomeTasks().then(renderHomeNow).catch(e => { console.error(e); const el = document.getElementById("hmTodo"); if (el) el.innerHTML = '<div style="font-size:13px;color:#6b7280;">状況を読み込めませんでした</div>'; });
 }
 /* 📋やること：毎月・3か月ごと・年1回・今やること・終わっていないこと をタブで切りかえる(中身は renderHomeTasks / renderHomeOpen が作ったもの) */

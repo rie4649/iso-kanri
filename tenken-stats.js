@@ -39,8 +39,10 @@
     return dbp;
   }
   const pad = n => String(n).padStart(2, "0");
+  /* 版 12/12-19：日常点検のうち、環境の見張りになる項目(油もれ・飛散)。ISOの環境側面「油の漏えい」「飛散」の監視の証拠に使う */
+  const ENV = { "2-3": "オイル漏れ・にじみ", "4-1": "飛散防止ネットの破れ・ほつれ", "4-2": "ネットの固定", "4-3": "荷台の飛散物", "4-4": "風で飛びそうな軽量物" };
   function summarize(y, m, all){
-    const r = { y, m, days: 0, vehicles: 0, daily: 0, am: 0, pm: 0, bad: 0, badList: [], byVehicle: {} }, vs = new Set();
+    const r = { y, m, days: 0, vehicles: 0, daily: 0, am: 0, pm: 0, bad: 0, badList: [], byVehicle: {}, envChk: 0, envBad: 0, envList: [] }, vs = new Set();
     Object.keys(all || {}).forEach(k => {
       const mm = k.match(/^tenken_(\d+)_(\d+)_(\d+)$/); if (!mm) return;
       const day = all[k] || {}, date = mm[1] + "-" + pad(mm[2]) + "-" + pad(mm[3]); let any = false;
@@ -50,6 +52,8 @@
         if (dly) { r.daily++; r.byVehicle[v] = (r.byVehicle[v] || 0) + 1; }
         if (x.morning || x.afternoon || dly) { any = true; vs.add(v); }
         const b = (x.dailyCheck && x.dailyCheck.badItems) || [], bl = Array.isArray(b) ? b : Object.values(b);
+        if (dly) r.envChk++;   // 版 12/12-19：日常点検には、油もれ・飛散の4項目(ENV)が毎回入っている
+        bl.filter(i => ENV[i.no]).forEach(i => { r.envBad++; r.envList.push({ date, vehicle: v, no: i.no, name: ENV[i.no] }); });
         if (bl.length) { r.bad++; r.badList.push({ date, vehicle: v, items: bl.map(i => (i.no ? i.no + " " : "") + (i.name || "")), memo: (x.dailyCheck && x.dailyCheck.memo) || "" }); }
       });
       if (any) r.days++;
@@ -58,7 +62,7 @@
     return r;
   }
   async function month(y, m){
-    const now = new Date(), cur = y === now.getFullYear() && m === now.getMonth() + 1, ck = "isoTenken2_" + y + "_" + m;
+    const now = new Date(), cur = y === now.getFullYear() && m === now.getMonth() + 1, ck = "isoTenken3_" + y + "_" + m;   // 版 12/12-19：油もれ・飛散を足したので覚えの名前を変えた
     if (!cur) { try { const c = localStorage.getItem(ck); if (c) return JSON.parse(c); } catch(e){} }
     const db = await rtdb(), prefix = "tenken_" + y + "_" + m + "_";
     const snap = await db.ref("tenkenData").orderByKey().startAt(prefix).endAt(prefix + "").once("value");
@@ -79,8 +83,8 @@
     return Object.keys(v).map(k => ({ id: k, ...v[k] })).filter(r => r.status !== "対応済" && r.status !== "取消").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
   async function allReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
     return Object.keys(v).map(k => ({ id: k, ...v[k] })); }
-  function total(list){ const t = { days: 0, daily: 0, am: 0, pm: 0, bad: 0, byVehicle: {} }, vs = new Set();
-    list.forEach(r => { ["days", "daily", "am", "pm", "bad"].forEach(k => t[k] += r[k] || 0); (r.vehList || []).forEach(v => vs.add(v)); Object.keys(r.byVehicle || {}).forEach(v => { vs.add(v); t.byVehicle[v] = (t.byVehicle[v] || 0) + r.byVehicle[v]; }); });
+  function total(list){ const t = { days: 0, daily: 0, am: 0, pm: 0, bad: 0, byVehicle: {}, envChk: 0, envBad: 0, envList: [] }, vs = new Set();
+    list.forEach(r => { ["days", "daily", "am", "pm", "bad", "envChk", "envBad"].forEach(k => t[k] += r[k] || 0); (r.envList || []).forEach(x => t.envList.push(x)); (r.vehList || []).forEach(v => vs.add(v)); Object.keys(r.byVehicle || {}).forEach(v => { vs.add(v); t.byVehicle[v] = (t.byVehicle[v] || 0) + r.byVehicle[v]; }); });
     t.vehicles = vs.size; return t; }
   /* 不具合報告 → ISOの「車両の不具合と修理」(isoRegisters, reg:"vehRepair")に写す。ISO管理では直さない(見るだけ・月ごとにPDF)
      状況(未対応・検討中・対応済)・直した日・どう直したかは、点検ラクラクで押したとおりに写す(対応済 → ISOでは「直した」)
@@ -109,5 +113,5 @@
       await col.doc(x._id || x.id).update({ status: "直した", fixDate: x.fixDate || today, autoFixed: true, recDate: today }); n++; } }
     return n;
   }
-  window.TenkenStats = { syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
+  window.TenkenStats = { ENV, syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
 })();

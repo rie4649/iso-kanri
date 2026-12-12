@@ -1,4 +1,4 @@
-/* 版 12/12-11：今週のひとこと周知（ヒヤリ予報を含む）
+/* 版 12/12-19：今週のひとこと周知（ヒヤリ予報を含む）
    ・入れ物は isoSettings/weekNote の1件だけ（点検ラクラクはこれを1件読むだけ）
      { items:[{id,cat,text,months:[月],link,linkT,auto,off}], pins:{ 週:{id,cat,text,why,link,linkT,src} }, used:{元の記録のid:週}, upd }
    ・週は月曜はじまり("2026-12-14")。決め方：その週の「急ぎ」(pins) → 季節のもの → 順番に回す
@@ -85,6 +85,32 @@ WN.refresh = async function(db, regs, force){
     while (doc.pins[w]) w = WN.addWeeks(w, 1);
     doc.pins[w] = { id:"u_" + u.src, cat:u.cat, text:u.text, src:u.src, link:u.link || "", linkT:u.linkT || "" }; doc.used[u.src] = w;
   });
+  /* 版 12/12-19：点検ラクラクの日常点検で、油もれ・飛散の項目に「否」が出たら(この7日)、急ぎとして空いている週に入れる */
+  try { if (window.TenkenStats){
+    const t0 = new Date(), lim = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+    const L = [await TenkenStats.month(t0.getFullYear(), t0.getMonth() + 1)];
+    if (t0.getDate() < 8){ const p = new Date(t0.getFullYear(), t0.getMonth() - 1, 1); L.push(await TenkenStats.month(p.getFullYear(), p.getMonth() + 1)); }
+    L.flatMap(r => r.envList || []).filter(x => x.date >= lim).forEach(x => {
+      const src = "t_" + x.date + "_" + x.vehicle + "_" + x.no; if (doc.used[src]) return;
+      let wk = now; while (doc.pins[wk]) wk = WN.addWeeks(wk, 1);
+      const oil = x.no === "2-3";
+      doc.pins[wk] = { id:"u_" + src, cat:"点検で見つかった", text:"点検で「" + x.name + "」が見つかりました（" + x.vehicle + "）。" + (oil ? "地面に油が落ちていないか見て、落ちていたら吸着マットで止める" : "走る前にネットと荷台をもう一度確かめる"), src:src, link:"", linkT:"" };
+      doc.used[src] = wk;
+    }); } } catch(e){ console.warn("点検の見張り", e); }
+  /* 版 12/12-12：機械作業(関根カレンダー・機械作業アプリの calendarEvents の kind:"machine")がある週に、重機の注意を出す。
+     急ぎが入っていない週だけ。毎週にならないよう、前に出してから3週あける */
+  try {
+    const ms = await db.collection("calendarEvents").where("kind", "==", "machine").get();
+    const jobs = ms.docs.map(d => d.data());
+    [now, WN.addWeeks(now, 1)].forEach(wk => {
+      if (doc.pins[wk]) return;
+      if (doc.lastMachine && WN.addWeeks(doc.lastMachine, 3) > wk) return;
+      const we = WN.addWeeks(wk, 1), n = jobs.filter(v => { const s = String(v.date || ""), e = String(v.endDate || v.date || ""); return s && s < we && e >= wk; }).length;
+      if (!n) return;
+      doc.pins[wk] = { id:"k_" + wk, cat:"機械作業", text:"今週は現場での機械作業が" + n + "件あります。重機の下の油もれを確認し、吸着マットを積んでいくこと", link:WN.ANZEN[3].u, linkT:WN.ANZEN[3].t };
+      doc.lastMachine = wk;
+    });
+  } catch(e){ console.warn("機械作業", e); }
   if (JSON.stringify(doc) !== before){ doc.upd = Date.now(); await ref.set(doc); }
   try { localStorage.setItem("weekNoteDay", day); } catch(e){}
   return doc;
