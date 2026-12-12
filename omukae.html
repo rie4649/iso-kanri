@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お迎えの表示 | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .card { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:14px 16px; margin:0 0 12px; }
+  .card h3 { margin:0 0 10px; font-size:16px; color:#1e3a5f; }
+  label { display:block; font-size:13px; font-weight:700; color:#334155; margin:10px 0 4px; }
+  input, select { width:100%; box-sizing:border-box; font-size:17px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-family:inherit; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .btn { padding:11px 20px; border-radius:10px; border:1.5px solid #1e3a5f; background:#fff; color:#1e3a5f; font-size:16px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .btn.pri { background:#1e3a5f; color:#fff; }
+  .pv { background:radial-gradient(ellipse at 50% 0%,#141a2e 0%,#07090f 70%); border-radius:16px; padding:26px 14px; text-align:center; color:#fff; }
+  .pv .a { font-size:16px; letter-spacing:.5em; color:#fde68a; } .pv .b { font-size:30px; font-weight:900; margin-top:4px; } .pv .b span { font-size:18px; margin-left:6px; color:#fde68a; } .pv .c { font-size:14px; color:#cbd5e1; margin-top:4px; }
+  .pv .d { font-size:34px; font-weight:900; letter-spacing:.1em; margin-top:18px; }
+  .st { font-size:14px; color:#475569; margin-top:8px; }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>お迎えの表示<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-22</span></h1>
+  <div class="sub">視察や審査の日に、「環境への取り組み」の入口に「ようこそ ○○さま」を大きく出します。決めた日が過ぎると自動で消えます</div></div>
+</header>
+<div class="wrap">
+  <div class="card"><h3>入口に出すお迎え</h3>
+    <label>お客さまの会社名（または お名前）</label><input id="nm" placeholder="例：○○株式会社">
+    <div class="two">
+      <div><label>うしろに付けることば</label><select id="hn"><option>さま</option><option>様</option><option>御一行さま</option><option>ご一行様</option><option value="">（付けない）</option></select></div>
+      <div><label>ひとこと（なくてもよい）</label><input id="nt" placeholder="例：本日はお越しいただきありがとうございます"></div>
+    </div>
+    <div class="two">
+      <div><label>出しはじめる日</label><input id="fr" type="date"></div>
+      <div><label>出しおわる日（この日まで出します）</label><input id="to" type="date"></div>
+    </div>
+    <div class="btns"><button class="btn pri" onclick="save()">入口に出す</button><button class="btn" onclick="clearW()">今すぐ消す</button><a class="btn" href="show.html#cover" style="text-decoration:none;">入口を見る</a></div>
+    <div class="st" id="st"></div>
+  </div>
+  <div class="card"><h3>入口での見え方</h3><div class="pv" id="pv"></div></div>
+</div>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:200;"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore(), ref = db.collection("isoSettings").doc("welcome");
+/* 版 12/12-22：お迎えの表示。isoSettings/welcome = { name, honor, note, from, to, by, ms }。入口(show.html)が開くたびに1件だけ読む */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); };
+const pad = n => String(n).padStart(2, "0"), today = () => { const d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+const $ = id => document.getElementById(id);
+function pv(){
+  const n = $("nm").value.trim();
+  $("pv").innerHTML = (n ? '<div class="a">ようこそ</div><div class="b">'+esc(n)+'<span>'+esc($("hn").value)+'</span></div>'+($("nt").value.trim() ? '<div class="c">'+esc($("nt").value.trim())+'</div>' : '') : '<div class="c">会社名を入れると、ここに見え方が出ます</div>')+'<div class="d">株式会社関根商店</div>';
+}
+["nm","hn","nt"].forEach(id => $(id).addEventListener("input", pv));
+async function load(){
+  $("fr").value = today(); $("to").value = today();
+  try { const d = await ref.get(), v = d.exists ? d.data() : null;
+    if (v && v.name){ $("nm").value = v.name; $("hn").value = v.honor ?? "さま"; $("nt").value = v.note || ""; if (v.from) $("fr").value = v.from; if (v.to) $("to").value = v.to;
+      const t = today(), on = (!v.from || t >= v.from) && (!v.to || t <= v.to);
+      $("st").textContent = on ? "いま入口に出ています（"+(v.to || "")+" まで）" : (v.to && t > v.to ? "出す日が過ぎたので、入口には出ていません" : v.from+" から出ます"); }
+    else $("st").textContent = "いまは何も出ていません";
+  } catch(e){ $("st").textContent = "読み込めませんでした：" + e.message; }
+  pv();
+}
+async function save(){
+  const name = $("nm").value.trim(); if (!name){ alert("会社名を入れてください"); return; }
+  const fr = $("fr").value || today(), to = $("to").value || fr; if (to < fr){ alert("出しおわる日は、出しはじめる日より後にしてください"); return; }
+  try { await ref.set({ name, honor:$("hn").value, note:$("nt").value.trim(), from:fr, to, by:(localStorage.getItem("isoRecBy") || ""), ms:Date.now() }); toast("入口に出しました"); load(); }
+  catch(e){ alert("保存できませんでした：" + e.message); }
+}
+async function clearW(){
+  if (!confirm("入口のお迎えを消しますか？")) return;
+  try { await ref.set({ name:"", ms:Date.now() }); $("nm").value = ""; $("nt").value = ""; toast("消しました"); load(); } catch(e){ alert("できませんでした：" + e.message); }
+}
+load();
+</script>
+</body>
+</html>
