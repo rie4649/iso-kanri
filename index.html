@@ -485,7 +485,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-14</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-18</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6330,14 +6330,14 @@ function renderHomeMenu() {
   document.getElementById("homeMenu").innerHTML =
     `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
       `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
-    `<div class="hm-find"><input type="search" id="hmQ" placeholder="🔍 書類名・言葉で探す（例：リスク、計量証明書、許可証、EMS-A-10）" oninput="homeFind(this.value)"><div class="hm-hits" id="hmHits"></div>` +
+    /* 版 12/12-18：探す欄は使っていないので外し、そこに「ISOの章ごとのメニュー」を上に出した */
+    `<div class="hm-find"><details class="hm-det" style="margin:0 0 12px;border:none;padding:0;"><summary style="background:#1e3a5f;color:#fff;border-radius:10px;padding:12px 16px;font-size:16px;">📚 ISOの章ごとのメニュー<span style="font-weight:400;font-size:13px;opacity:.85;margin-left:8px;">監査で「◯章はどこ？」と聞かれたとき</span></summary><div style="padding:10px 4px 0;">` +
+      SECTION_GROUPS.map(([g, label]) => `<div class="hm-grp"><h3>${label}</h3><div class="hm-list">${SECTION_DEFS.filter(d => d.grp === g).map(row).join("")}</div></div>`).join("") + `</div></details>` +
       `<div class="hm-quick">` + quick.map(([to, n, pri]) => `<button class="${pri ? "pri" : ""}" onclick="openSection('${to}')">${n}</button>`).join("") + `</div></div>` +
     `<div class="hm-info" id="hmInfo" style="display:none;"></div>` +
     `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="hm-tabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
     `<div id="hmTasks" style="display:none;"></div><div id="hmNow" style="display:none;"></div><div id="hmOpen" style="display:none;"></div>` +
-    `<div class="hm-find hm-todo"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>` +
-    `<details class="hm-det"><summary>📚 ISOの章ごとのメニュー（監査で「◯章はどこ？」と聞かれたとき）</summary>` +
-      SECTION_GROUPS.map(([g, label]) => `<div class="hm-grp"><h3>${label}</h3><div class="hm-list">${SECTION_DEFS.filter(d => d.grp === g).map(row).join("")}</div></div>`).join("") + `</details>`;
+    `<div class="hm-find hm-todo"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>`;
   renderFindTabs();
   renderHomeTasks().then(renderHomeNow).catch(e => { console.error(e); const el = document.getElementById("hmTodo"); if (el) el.innerHTML = '<div style="font-size:13px;color:#6b7280;">状況を読み込めませんでした</div>'; });
 }
