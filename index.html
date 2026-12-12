@@ -22,6 +22,7 @@
 <script src="permit-sync.js"></script>
 <script src="tenken-stats.js"></script>
 <script src="diesel-2025.js"></script>
+<script src="week-note.js"></script>
 <script>
 /* ===== Firebase読み取り節約(通信の自動休止・再開) 2026-10 =====
    ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が30分続いたら、リアルタイム監視を止めます
@@ -484,7 +485,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-9</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-11</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5830,6 +5831,7 @@ const SECTION_DEFS = [
   // 支援(7章)
   { key: "skills", grp: "sup", cl: "7.2", name: "力量（資格の一覧）" },
   { key: "quiz", grp: "sup", cl: "7.3", name: "現場のひとこと問題（みんなが分かっているか）" },
+  { key: "shuchi", grp: "sup", cl: "7.3 / 7.4", name: "今週のひとこと周知（点検の保存ボタンの上に出す1行）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "renshu", grp: "mon", cl: "9.2", name: "審査の練習（よく聞かれること）" },
   { key: "imozuru", grp: "plan", cl: "6.3", name: "芋づる式・修正ナビ（変えたら、つながる書類を確認）" },
@@ -5954,6 +5956,7 @@ const FIND_INDEX = [
   ["委託先調査票 調査票 アンケート 取引先", "委託先調査票の回答", "survey"],
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
   ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
+  ["周知 伝える ひとこと ヒヤリ予報 今週の注意 方針 認識 7.3 7.4", "今週のひとこと周知（ヒヤリ予報）", "shuchi"],
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
   ["芋づる 変更 つながり 波及 直す 書類 修正 6.3", "芋づる式・修正ナビ", "imozuru"],
@@ -6074,6 +6077,7 @@ async function renderHomeTasks() {
 /* 環境管理責任者が毎日見るもの: 終わっていないこと(対応中)と、期限が近いもの・過ぎたもの */
 async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   const el = document.getElementById("hmOpen"); if (!el) return;
+  try { if (window.WN) WN.refresh(db, rg).catch(e => console.warn("今週のひとこと", e)); } catch(e){}   // 版 12/12-10：1日1回だけ、今週のひとこと周知を自動で作り直す
   const t = new Date(), ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const today = ymd(t), soon = ymd(new Date(t.getTime() + 45 * 86400000));
   const R = k => rg.filter(x => x.reg === k && !x.draft), fd = s => String(s || "").slice(5, 10).replace("-", "/").replace(/^0/, "");
@@ -6393,6 +6397,7 @@ window.openSection = function(sec) {
   if (sec === "plan") { location.href = "plan.html"; return; }
   if (String(sec).startsWith("plan:")) { location.href = "plan.html#" + sec.slice(5); return; }
   if (sec === "survey") { location.href = "survey.html"; return; }
+  if (sec === "shuchi") { location.href = "shuchi.html"; return; }   // 版 12/12-10
   if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
   if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
   if (sec === "imozuru") { location.href = "imozuru.html"; return; }   // 版 12/12-9
