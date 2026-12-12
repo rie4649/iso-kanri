@@ -87,6 +87,10 @@
     Object.keys(v).forEach(veh => { const x = v[veh]; if (!x || typeof x !== "object") return;
       [["morningTime", "午前の点検"], ["dailyTime", "日常点検"], ["afternoonTime", "午後の点検"]].forEach(([k, nm]) => { const t = String(x[k] || ""); if (/^\d{1,2}:\d{2}$/.test(t) && (!best || t.padStart(5, "0") > best.time.padStart(5, "0"))) best = { time: t, vehicle: veh, kind: nm }; }); });
     return best; }
+  /* 版 12/12-23：今日の点検の時刻を全部(入口の時計の下の「きょうの線」に点で出す) */
+  async function todayTimes(){ const n = new Date(), db = await rtdb(), s = await db.ref("tenkenData/tenken_" + n.getFullYear() + "_" + (n.getMonth() + 1) + "_" + n.getDate()).once("value"), v = s.val() || {}, out = [];
+    Object.values(v).forEach(x => { if (!x || typeof x !== "object") return; ["morningTime", "dailyTime", "afternoonTime"].forEach(k => { const t = String(x[k] || ""); if (/^\d{1,2}:\d{2}$/.test(t)) out.push(t); }); });
+    return out; }
   async function openReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
     return Object.keys(v).map(k => ({ id: k, ...v[k] })).filter(r => r.status !== "対応済" && r.status !== "取消").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
   async function allReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
@@ -121,5 +125,5 @@
       await col.doc(x._id || x.id).update({ status: "直した", fixDate: x.fixDate || today, autoFixed: true, recDate: today }); n++; } }
     return n;
   }
-  window.TenkenStats = { ENV, today, latest, syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
+  window.TenkenStats = { ENV, today, latest, todayTimes, syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
 })();

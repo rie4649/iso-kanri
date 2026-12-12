@@ -113,7 +113,14 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 .ein .sb { font-size:13px; color:#cbd5e1; margin-top:6px; line-height:1.5; } .ein .sb b { color:#fff; font-family:Consolas,"Courier New",monospace; font-size:15px; }
 .ein .ck { font-family:Consolas,"Courier New",monospace; font-size:40px; font-weight:700; letter-spacing:.03em; line-height:1.1; color:#fff; } .ein .ck small { font-size:20px; color:#93c5fd; }
 .ein .wx { display:flex; align-items:center; gap:8px; margin-top:4px; } .ein .wx b { font-size:30px; font-weight:800; color:#fff; } .ein .wx span { font-size:14px; color:#cbd5e1; }
-.ein .sp { display:block; width:100%; height:24px; margin-top:4px; }
+.ein .sp { display:block; width:100%; height:30px; margin-top:6px; }
+.eday { margin-top:10px; } .etrk { position:relative; height:8px; border-radius:4px; background:rgba(255,255,255,.10); }
+.efil { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:linear-gradient(90deg,rgba(147,197,253,.15),#93c5fd); }
+.emk { position:absolute; top:-3px; width:1px; height:14px; background:rgba(255,255,255,.35); }
+.edot { position:absolute; top:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#34d399; box-shadow:0 0 6px #34d399; }
+.ehd { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(147,197,253,.35),0 0 14px #93c5fd; }
+.elbl { position:relative; height:16px; margin-top:4px; font-size:10.5px; color:#94a3b8; } .elbl span { position:absolute; transform:translateX(-50%); white-space:nowrap; } .elbl span:first-child { transform:none; } .elbl span:last-child { transform:translateX(-100%); }
+.ecap { font-size:12px; color:#cbd5e1; margin-top:2px; } .ecap b { color:#6ee7b7; font-size:15px; margin:0 2px; } .ecap span { color:#94a3b8; font-size:11px; }
 #eWel:empty { display:none; }
 .ewel { margin:-14px auto 22px; } .ew1 { font-size:18px; letter-spacing:.5em; color:#fde68a; } .ew2 { font-size:34px; font-weight:900; letter-spacing:.06em; color:#fff; margin-top:4px; } .ew2 span { font-size:20px; margin-left:6px; color:#fde68a; } .ew3 { font-size:14px; color:#cbd5e1; margin-top:4px; }
 .ewel:after { content:""; display:block; width:160px; height:1px; margin:14px auto 0; background:linear-gradient(90deg,transparent,#fde68a,transparent); }
@@ -144,10 +151,12 @@ body.onEntr #smBadge { opacity:.12; transition:opacity .3s; } body.onEntr #smBad
   .eb:after { content:""; position:absolute; top:0; left:-70%; width:45%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); animation:eSh 5s ease-in-out 2.5s infinite; }
   .eg i, .ein .lv i { animation:ePl 1.6s ease-out infinite; }
   .ein .ck small { animation:eBl 1s steps(1) infinite; }
+  .ehd { animation:eHd 2s ease-in-out infinite; }
   .ein .sp path.ln { stroke-dasharray:400; stroke-dashoffset:400; animation:eDr 2.2s ease .4s forwards; }
   .entr.go .ewel { animation:eUp .9s cubic-bezier(.2,.8,.2,1) .2s both; }
   .ebk .escan { position:absolute; top:0; bottom:0; width:140px; left:-160px; background:linear-gradient(90deg,transparent,rgba(199,210,254,.10),transparent); animation:eScan 8s ease-in-out 1.5s infinite; } }
 @keyframes eBl { 50% { opacity:.4; } }
+@keyframes eHd { 50% { box-shadow:0 0 0 7px rgba(147,197,253,.15),0 0 20px #93c5fd; } }
 @keyframes eDr { to { stroke-dashoffset:0; } }
 @keyframes eScan { 0% { left:-160px; } 60%,100% { left:110%; } }
 .ebk .egrid { position:absolute; inset:0; background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px); background-size:30px 30px; -webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%); mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 75%); }
@@ -667,14 +676,15 @@ async function renderCover(p){
       /* 版 12/12-22：4つの計器(通信・時計・上田市・認証) */
       '<div class="eins">'+
         '<div class="ein er" style="--a:#34d399;animation-delay:1.1s"><div class="h">通信</div><div class="lv"><i></i>通信中</div><div class="sb" id="eRc">最新の受信を確かめています…</div></div>'+
-        '<div class="ein er" style="--a:#93c5fd;animation-delay:1.2s"><div class="ck"><span id="eT"></span><small id="eS"></small></div><div class="sb" id="eD"></div></div>'+
+        '<div class="ein er" style="--a:#93c5fd;animation-delay:1.2s"><div class="ck"><span id="eT"></span><small id="eS"></small></div><div class="sb" id="eD"></div>'+
+          '<div class="eday"><div class="etrk"><div class="efil" id="eFil"></div><div id="eDots"></div><i class="emk" style="left:33.3%"></i><i class="emk" style="left:70.8%"></i><div class="ehd" id="eHd"></div></div><div class="elbl"><span>0時</span><span style="left:33.3%">8時</span><span style="left:70.8%">17時</span><span style="left:100%">24時</span></div><div class="ecap" id="eCap">きょうの記録</div></div></div>'+
         '<div class="ein er" style="--a:#fcd34d;animation-delay:1.3s"><div class="h">上田市</div><div class="wx" id="eW">—</div><svg class="sp" id="eSp" viewBox="0 0 120 24" preserveAspectRatio="none"></svg></div>'+
-        '<div class="ein er" style="--a:#c4b5fd;animation-delay:1.4s"><div class="h">認証</div>'+entrCert(pf)+'</div>'+
+        '<div class="ein er" style="--a:#c4b5fd;animation-delay:1.4s"><div class="h">ISO14001 認証</div>'+entrCert(pf)+'</div>'+
       '</div>'+
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="efc er" id="eF" style="animation-delay:2.1s"></div>'+
-    '<div class="ever">版 12/12-22</div></div>';
+    '<div class="ever">版 12/12-23</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -686,6 +696,7 @@ async function entrStart(){
     if (a) a.textContent = pd(n.getHours())+":"+pd(n.getMinutes()); if (sx) sx.textContent = ":"+pd(n.getSeconds()); if (d) d.textContent = n.getFullYear()+"年"+(n.getMonth()+1)+"月"+n.getDate()+"日（"+w[n.getDay()]+"）"; };
   tick(); entrTimers.push(setInterval(tick, 1000));
   entrTimers.push(setInterval(() => { const r = document.getElementById("entr"); if (!r) return; r.classList.remove("go"); void r.offsetWidth; r.classList.add("go"); }, 180000));   // 3分ごとに開く演出
+  entrDay(); entrTimers.push(setInterval(entrDay, 30000));
   entrWeather(); entrNet(); entrWelcome(); entrRecv(); entrTimers.push(setInterval(entrRecv, 120000));
   // 受信中：本物の記録から(読み込みは1日1回の覚えを使う)
   const F = [], add = (ic, bg, nm, v, u) => { if (v != null && v !== "") F.push([ic, bg, nm, v, u]); };
@@ -695,6 +706,8 @@ async function entrStart(){
   try { const N = window.TSG ? await TSG.count(db) : {}; add("chk", "#1e40af", "今月の日常点検", N.tenkenDaily, "件"); add("rec", "#15803d", "今月の回収", N.calN, "件"); } catch(e){}
   try { const live = await isoMapLive(window.ISO_MAP || []), sc = live.filter(v => ["ok","wa","ng"].includes(v.lv)); if (sc.length) add("heart", "#9d174d", "ISOの健康", Math.round(sc.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / sc.length * 100), "点"); } catch(e){}
   try { if (window.WN){ const d = await docGet("isoSettings", "weekNote"), x = d && WN.pick(d); if (x && x.text) add("spk", "#b45309", "今週のひとこと", x.text.length > 12 ? x.text.slice(0, 12) + "…" : x.text, ""); } } catch(e){}
+  try { const h = await docGet("companyInfo", "history"), it0 = (h && h.items) || [], ce = document.getElementById("eCert"), iso0 = it0.find(x => /ISO/.test(x.text || ""));
+    if (ce && iso0){ const m = String(iso0.date || "").match(/(昭和|平成|令和)(\d+|元)年(?:\s*(\d+)月)?/); if (m){ const y = { 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2])); ce.innerHTML = "取得から <b>"+(new Date().getFullYear() - y)+"年</b>（"+y+"年"+(m[3] ? m[3]+"月" : "")+"）"+(ce.innerHTML ? "<br>"+ce.innerHTML : ""); } } } catch(e){}
   try { const h = await docGet("companyInfo", "history"), it = (h && h.items) || [], yf = d => { const m = String(d||"").match(/(昭和|平成|令和)(\d+|元)年/); return m ? new Date().getFullYear() - ({ 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2]))) : null; };
     add("bld", "#4c1d95", "創業から", it[0] ? yf(it[0].date) : null, "年"); const iso = it.find(x => /ISO/.test(x.text || "")); add("aw", "#1e3a5f", "ISO14001を続けて", iso ? yf(iso.date) : null, "年"); } catch(e){}
   const box = document.getElementById("eF"); if (!box || !F.length) return;
@@ -706,6 +719,18 @@ async function entrStart(){
     i = (i + 1) % F.length; };
   show1(); entrTimers.push(setInterval(show1, 3200));
 }
+/* 版 12/12-23：時計の下の「きょうの線」(0時〜24時。8時・17時の印、今の位置が光る、今日の点検の時刻を点で) */
+let entrTimesCache = null;
+async function entrDay(){
+  const fil = document.getElementById("eFil"), hd = document.getElementById("eHd"); if (!fil) return;
+  const n = new Date(), pc = (n.getHours() * 60 + n.getMinutes()) / 1440 * 100;
+  fil.style.width = pc + "%"; hd.style.left = pc + "%";
+  try { if (!entrTimesCache || Date.now() - entrTimesCache.ms > 120000){ const t = window.TenkenStats ? await TenkenStats.todayTimes() : []; entrTimesCache = { ms:Date.now(), t }; }
+    const T = entrTimesCache.t, dots = document.getElementById("eDots"), cap = document.getElementById("eCap");
+    if (dots) dots.innerHTML = T.map(x => { const [h, m] = x.split(":").map(Number); return '<i class="edot" style="left:'+((h * 60 + m) / 1440 * 100)+'%"></i>'; }).join("");
+    if (cap) cap.innerHTML = 'きょうの記録 <b>'+T.length+'</b>件<span>（点検ラクラク）</span>';
+  } catch(e){}
+}
 /* 版 12/12-22：認証の計器(会社情報の「有効期限」「次回の審査」から) */
 function entrCert(pf){
   const ex = pf.certExpiry ? new Date(pf.certExpiry) : null, ok = !ex || ex >= new Date();
@@ -714,8 +739,9 @@ function entrCert(pf){
   const m = String(pf.nextAudit || "").match(/(\d{4})年\s*(\d{1,2})月(?:\s*(\d{1,2})日)?/);
   if (m){ const nd = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3] || 1)), dd = Math.ceil((nd - new Date()) / 86400000); next = dd >= 0 ? "次の審査まで あと"+dd+"日" : esc(pf.nextAudit); }
   else if (pf.nextAudit) next = esc(pf.nextAudit);
-  return '<div class="lv" style="color:'+(ok ? "#c4b5fd" : "#fca5a5")+'"><i style="background:'+(ok ? "#a78bfa" : "#ef4444")+'"></i>'+(ok ? "認証 有効" : "期限が切れています")+'</div>'+
-    '<div class="sb">'+(next || "")+(ex ? (next ? "<br>" : "")+"有効期限 "+fdj(ex) : "")+'</div>';
+  const sub = [next, ex ? "有効期限 "+fdj(ex) : "", pf.certBody ? esc(pf.certBody)+(pf.certNo ? "　"+esc(pf.certNo) : "") : (pf.certNo ? "登録番号 "+esc(pf.certNo) : "")].filter(Boolean);
+  return '<div class="lv" style="color:'+(ok ? "#c4b5fd" : "#fca5a5")+'"><i style="background:'+(ok ? "#a78bfa" : "#ef4444")+'"></i>'+(ok ? "環境の認証 有効" : "期限が切れています")+'</div>'+
+    '<div class="sb" id="eCert">'+sub.join("<br>")+'</div>';
 }
 /* 版 12/12-22：最新の受信(点検ラクラクの今日いちばん新しい点検)。2分ごとに見直す(読むのは点検ラクラクのデータだけ) */
 async function entrRecv(){
@@ -734,7 +760,7 @@ async function entrWelcome(){
 /* 上田市の天気：気象庁(アメダス上田 48256 の気温・長野県中部 200020 の天気)。30分は覚えておく。読めなければ出さない */
 async function entrWeather(){
   const el = () => document.getElementById("eW");
-  try { const ck = "entrWx", c = JSON.parse(sessionStorage.getItem(ck) || "null");
+  try { const ck = "entrWx2", c = JSON.parse(sessionStorage.getItem(ck) || "null");
     let wx = c && Date.now() - c.ms < 1800000 ? c : null;
     if (!wx){
       const lt = (await (await fetch("https://www.jma.go.jp/bosai/amedas/data/latest_time.txt")).text()).trim(), d = new Date(lt);
