@@ -485,7 +485,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-11</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-14</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5815,6 +5815,7 @@ if (isIOS && !isStandalone) { installBtn.style.display = "inline-block"; }
 const SECTION_DEFS = [
   // 会社と体制(4・5章)
   { key: "company", grp: "org", cl: "4.1 / 5.2 / 5.3", name: "会社情報（沿革・組織図・環境方針）" },
+  { key: "tsunagari", grp: "org", cl: "4.4", name: "アプリのつながり（どこから集まり、だれに伝えるか）" },
   // 計画(6章)
   { key: "plan", grp: "plan", cl: "4.1〜6.2", name: "ISOの計画・リスク（課題・利害関係者・環境側面・リスク・目標）" },
   { key: "plan:legal", grp: "plan", cl: "6.1.3 / 9.1.2", name: "法令の順守評価・法的要求事項特定書（EMS-A-05）" },
@@ -5834,6 +5835,7 @@ const SECTION_DEFS = [
   { key: "shuchi", grp: "sup", cl: "7.3 / 7.4", name: "今週のひとこと周知（点検の保存ボタンの上に出す1行）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "renshu", grp: "mon", cl: "9.2", name: "審査の練習（よく聞かれること）" },
+  { key: "seika", grp: "imp", cl: "9.3 / 10", name: "できたこと（数字で見る）" },
   { key: "imozuru", grp: "plan", cl: "6.3", name: "芋づる式・修正ナビ（変えたら、つながる書類を確認）" },
   { key: "safety", grp: "sup", cl: "7.2 / 8.2", name: "安全災害対策（安全衛生パトロール・教育訓練）" },
   { key: "plan:comms", grp: "sup", cl: "7.4", name: "コミュニケーション・苦情" },
@@ -5957,9 +5959,11 @@ const FIND_INDEX = [
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
   ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
   ["周知 伝える ひとこと ヒヤリ予報 今週の注意 方針 認識 7.3 7.4", "今週のひとこと周知（ヒヤリ予報）", "shuchi"],
+  ["つながり 連動 アプリ 図 全体 流れ 4.4", "アプリのつながり", "tsunagari"],
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
   ["芋づる 変更 つながり 波及 直す 書類 修正 6.3", "芋づる式・修正ナビ", "imozuru"],
+  ["できたこと 成果 数字 実績 効果 9.3", "できたこと（数字で見る）", "seika"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
   ["ヒヤリハット ヒヤリ ハッと 事故 けが EMS-C-12", "ヒヤリハット報告", "plan:nearMiss"],
@@ -6322,7 +6326,7 @@ function renderHomeMenu() {
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["flow", "🧭 迷ったらここ（つぎにやること）", 1], ["library", "📥 写真・書類を入れる", 1], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
+  const quick = [["flow", "🧭 迷ったらここ（つぎにやること）", 1], ["library", "📥 写真・書類を入れる", 1], ["tsunagari", "🔗 アプリのつながり"], ["trends", "📊 毎月の記録の年間まとめ"], ["show", "👀 環境への取り組み"], ["manualbook", "📘 環境マニュアル"], ["manual", "📖 環境手順書"], ["docs", "📂 EMS文書管理"], ["docpdfs", "📚 保存したPDF"], ["summary", "📊 年間サマリー"]];
   document.getElementById("homeMenu").innerHTML =
     `<div class="hm-find hm-cal"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;flex:1;">📅 カレンダー<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">今日から2週間の予定</span></h3>` +
       `<button style="padding:9px 18px;font-size:15px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="openSection('calendar')">📅 カレンダーを開く</button></div><div id="hmCal" style="margin-top:6px;"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
@@ -6397,10 +6401,12 @@ window.openSection = function(sec) {
   if (sec === "plan") { location.href = "plan.html"; return; }
   if (String(sec).startsWith("plan:")) { location.href = "plan.html#" + sec.slice(5); return; }
   if (sec === "survey") { location.href = "survey.html"; return; }
+  if (sec === "tsunagari") { location.href = "tsunagari.html"; return; }   // 版 12/12-12
   if (sec === "shuchi") { location.href = "shuchi.html"; return; }   // 版 12/12-10
   if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
   if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
   if (sec === "imozuru") { location.href = "imozuru.html"; return; }   // 版 12/12-9
+  if (sec === "seika") { location.href = "show.html#seika"; return; }   // 版 12/12-14：できたことはISO管理の中だけ
   if (sec === "renshu") { location.href = "show.html#renshu"; return; }   // 版 12/12-8：審査の練習(社内だけ)
   if (sec === "custlog") { location.href = "custlog.html"; return; }
   if (sec === "volumes") { location.href = "volumes.html"; return; }

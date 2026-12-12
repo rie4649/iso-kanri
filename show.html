@@ -87,6 +87,21 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 .cover .iso { display:inline-block; background:#1e3a5f; color:#fff; border-radius:4px; padding:6px 22px; font-size:20px; font-weight:bold; }
 .cover .dt { margin-top:10px; color:#64748b; font-size:16px; }
 .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; margin-top:28px; }
+/* 版 12/12-14：入口の2つの扉 */
+.doors { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:22px; }
+.door { background:#fff; border:3px solid; border-radius:18px; padding:16px 18px; cursor:pointer; display:flex; flex-direction:column; }
+.door:hover { filter:brightness(.98); }
+.door.dl { border-color:#0f6e56; } .door.dr { border-color:#534ab7; }
+.door .dt1 { font-size:24px; font-weight:900; } .door.dl .dt1 { color:#085041; } .door.dr .dt1 { color:#3c3489; }
+.door .dt2 { font-size:14px; color:#64748b; margin:2px 0 12px; }
+.dkg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.dk { background:#e1f5ee; border-radius:12px; padding:8px 12px; } .dkk { font-size:13.5px; color:#085041; font-weight:700; }
+.dkv { font-size:30px; font-weight:900; color:#085041; line-height:1.2; } .dkv small { font-size:15px; margin-left:2px; }
+.dch { background:#eeedfe; color:#3c3489; border-radius:10px; padding:9px 12px; margin:0 0 7px; font-size:16px; font-weight:700; display:flex; justify-content:space-between; gap:8px; }
+.dch:hover { background:#e0defc; } .dch small { font-weight:400; opacity:.75; font-size:12.5px; }
+.dgo { margin-top:auto; padding-top:10px; text-align:center; font-weight:800; font-size:15px; } .door.dl .dgo { color:#0f6e56; } .door.dr .dgo { color:#534ab7; }
+.dband { margin-top:16px; background:#fff; border:2px solid #94a3b8; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; cursor:pointer; }
+.dband b { font-size:17px; color:#1e3a5f; display:block; } .dband small { font-size:13px; color:#64748b; } .dband span { font-weight:800; color:#334155; }
 .tile { border:1px solid #cbd5e1; background:#fff; border-radius:6px; padding:12px 14px; text-align:left; cursor:pointer; transition:.15s; display:flex; align-items:baseline; gap:10px; }
 .tile:hover { border-color:#1e3a5f; background:#eef2f7; }
 .tile .ic { font-size:14px; color:#64748b; font-variant-numeric:tabular-nums; min-width:22px; text-align:right; } .tile .nm { font-size:17px; font-weight:700; color:#1e3a5f; line-height:1.4; }
@@ -299,6 +314,7 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
 <script src="iso-map.js"></script>
+<script src="tsunagari.js"></script>
 <script>
 /* =====================================================================
    環境への取り組み(旧 見せるモード。監査・視察・プロジェクター用)
@@ -448,16 +464,20 @@ const empty = m => '<div class="empty">'+(m || "この期間の記録はあり�
    ページの一覧(この順番で ◀ ▶ で進みます)
    ===================================================================== */
 const CHAPTERS = [
+  { id:0, name:"入口", clause:"" },
   { id:1, name:"会社と体制", clause:"4・5章" },
   { id:2, name:"計画(法令・許可・目標)", clause:"6章" },
   { id:3, name:"支援・運用", clause:"7・8章" },
   { id:4, name:"測定・評価", clause:"9章" },
   { id:5, name:"改善", clause:"10章" },
   { id:6, name:"社会との関わり", clause:"" },
-  { id:7, name:"まとめ", clause:"" }
+  { id:7, name:"審査で使う（規格マップ・資料）", clause:"" }
 ];
 const PAGES = [
-  { key:"cover", ch:0, icon:"🏠", name:"目次", render: renderCover },
+  { key:"cover", ch:0, icon:"🏠", name:"入口（2つの扉）", render: renderCover },
+  { key:"dash", ch:0, icon:"📋", name:"ひと目で見るまとめ", render: renderDash },   // 版 12/12-14：左の扉
+  { key:"tsunagari", ch:0, icon:"🔗", name:"このしくみ（アプリのつながり）", render: renderTsunagari },   // 版 12/12-14：下の帯
+  { key:"toc", ch:0, icon:"📖", name:"環境への取り組み（目次）", render: renderToc },   // 版 12/12-14：右の扉
   { key:"policy", ch:1, icon:"🌿", name:"環境方針", render: renderPolicy },
   { key:"history", ch:1, icon:"📜", name:"沿革", purpose:"company", render: renderHistory },
   { key:"org", ch:1, icon:"🏢", name:"組織図", purpose:"company", render: renderOrg },
@@ -478,7 +498,7 @@ const PAGES = [
   { key:"objectives", ch:2, icon:"🗓️", name:"環境目標の実施計画", reg:"objectives", render: renderReg },
   { key:"manual", ch:3, icon:"📖", name:"環境手順書", purpose:"manual", render: renderManual },
   { key:"tenken", ch:3, icon:"🚚", name:"車両点検アプリ(点検ラクラク)", render: renderTenken },
-  { key:"hikitori", ch:3, icon:"📒", name:"引取先管理アプリ(作業日報)", render: renderHikitori },
+  /* 版 12/12-13：「引取先管理アプリ(作業日報)」のページは消した(作業日報はまだ動いていないため) */
   { key:"vehRepair", ch:3, icon:"🔧", name:"車両の不具合と修理", reg:"vehRepair", render: renderReg },
   { key:"records", ch:3, icon:"📁", name:"保管・掲示の状況", render: renderRecords },
   { key:"vendors", ch:3, icon:"", name:"外部委託先の管理", reg:"vendors", render: renderReg },
@@ -512,14 +532,13 @@ const PAGES = [
   { key:"shinsa", ch:7, icon:"🔎", name:"審査モード（すぐさがす）", render: renderShinsa },
   { key:"isoMap", ch:7, icon:"🗺️", name:"規格マップ（ISO14001の項目と証拠）", render: renderIsoMap },
   { key:"docsLib", ch:7, icon:"📚", name:"資料", render: renderDocsLib },
-  { key:"dash", ch:7, icon:"📋", name:"ひと目で分かるまとめ", render: renderDash },
   { key:"annai", ch:7, icon:"🏢", name:"会社案内", render: renderAnnai }
 ];
 /* 見せる相手ごとのコース(表紙で選ぶ) */
 /* 監査・視察・行政で中身は同じ(コース分けはしない)。いつも全ページを同じ順番で見せる */
 const COURSES = {
-  all:   { name:"環境への取り組み", sub:"全ページ", keys:null, skip:["renshu"] },
-  uchi:  { name:"審査の準備（社内だけ）", sub:"審査の練習", keys:["renshu"] }   // 版 12/12-8：審査の練習は、見せる側(目次・◀▶)に出さない。ISO管理のメニューから開く
+  all:   { name:"環境への取り組み", sub:"全ページ", keys:null, skip:["renshu","seika"] },
+  uchi:  { name:"ISO管理の中だけ", sub:"審査の練習・できたこと", keys:["renshu","seika"] }   // 版 12/12-14：できたこと(数字で見る)もISO管理の中だけに   // 版 12/12-8：審査の練習は、見せる側(目次・◀▶)に出さない。ISO管理のメニューから開く
 };
 let course = "all";
 function coursePages(){ const c = COURSES[course]; return c.keys ? PAGES.filter(p => c.keys.includes(p.key)) : PAGES.filter(p => !(c.skip||[]).includes(p.key)); }
@@ -530,17 +549,50 @@ function setCourse(c){ course = c; try { localStorage.setItem("isoShowCourse", c
 function profile(){ return docGet("companyInfo", "profile").then(x => x || {}); }
 
 /* ---------- 目次 ---------- */
+/* 版 12/12-14：入口は2つの扉。左＝ひと目で見るまとめ(ふだん使い)、右＝環境への取り組み(ISOの流れ)、下＝このしくみ(アプリのつながり) */
 async function renderCover(p){
-  const t = new Date(), pf = await profile(), cp = coursePages();
-  let tiles = "", lastCh = -1;
-  cp.forEach(x => { if (x.key === "cover") return;
+  const t = new Date(), pf = await profile(), cp = coursePages(), at = k => cp.findIndex(x => x.key === k);
+  const chs = CHAPTERS.filter(c => c.id > 0 && cp.some(x => x.ch === c.id));
+  const kp = (id, k) => '<div class="dk"><div class="dkk">'+k+'</div><div class="dkv" id="'+id+'">…</div></div>';
+  setTimeout(fillDoors, 0);
+  return '<div class="cover" style="padding-bottom:14px;"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
+    (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/12-14</span></div></div>'+
+    '<div class="doors">'+
+      '<div class="door dl" onclick="go('+at("dash")+')"><div class="dt1">ひと目で見るまとめ</div><div class="dt2">ふだん使い・今どうなっているか</div>'+
+        '<div class="dkg">'+kp("dk1","要対応")+kp("dk2","注意")+kp("dk3","順調")+kp("dk4","ISOの健康")+kp("dk5","今週のひとこと")+kp("dk6","今月の点検")+'</div><div class="dgo">開く →</div></div>'+
+      '<div class="door dr" onclick="go('+at("toc")+')"><div class="dt1">環境への取り組み</div><div class="dt2">ISOの流れどおりに、全部の証拠</div>'+
+        chs.map(c => { const i = cp.findIndex(x => x.ch === c.id); return '<div class="dch" onclick="event.stopPropagation();go('+i+')">'+esc(c.name)+(c.clause ? '<small>'+esc(c.clause)+'</small>' : '')+'</div>'; }).join("")+
+        '<div class="dgo">目次を開く →</div></div>'+
+    '</div>'+
+    '<div class="dband" onclick="go('+at("tsunagari")+')"><div style="flex:1;min-width:200px;"><b>このしくみ（アプリのつながり）</b><small>現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります。ほかの会社に見せるときはここから</small></div><span>開く →</span></div>'+
+    '<div class="note" style="text-align:center;margin-top:14px;">◀ ▶ ボタン・キーボードの ← → ・スワイプでも進めます</div>';
+}
+/* 左の扉の数字(全部自動)：まとめのカードの色を数える・ISOの健康・今週のひとこと・今月の点検。読み込みは、まとめと同じ1日1回の覚えを使う */
+async function fillDoors(){
+  const set = (id, v, c) => { const e = document.getElementById(id); if (e){ e.innerHTML = v; if (c) e.style.color = c; } };
+  try {
+    const pd = PAGES.find(x => x.key === "dash"), h = await renderDash(pd);
+    const n = c => (h.match(new RegExp('class="dc '+c+'"', "g")) || []).length;
+    set("dk1", n("r")+'<small>件</small>', n("r") ? "#b91c1c" : "#15803d"); set("dk2", n("y")+'<small>件</small>', n("y") ? "#b45309" : "#15803d"); set("dk3", n("g")+'<small>件</small>', "#15803d");
+  } catch(e){ console.warn(e); ["dk1","dk2","dk3"].forEach(i => set(i, "—")); }
+  try { const live = await isoMapLive(window.ISO_MAP || []), sc = live.filter(v => ["ok","wa","ng"].includes(v.lv));
+    const hp = sc.length ? Math.round(sc.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / sc.length * 100) : null;
+    set("dk4", hp == null ? "—" : hp+'<small>点</small>', hp >= 80 ? "#15803d" : hp >= 60 ? "#b45309" : "#b91c1c"); } catch(e){ set("dk4", "—"); }
+  try { const N = window.TSG ? await TSG.count(db) : {}; set("dk5", N.seen != null ? N.seen+'<small>人</small>' : "—"); set("dk6", N.tenkenDaily != null ? N.tenkenDaily+'<small>件</small>' : "—"); } catch(e){ set("dk5", "—"); set("dk6", "—"); }
+}
+/* 右の扉：今までの目次(章ごとのページの一覧) */
+async function renderToc(p){
+  const cp = coursePages(); let tiles = "", lastCh = -1;
+  cp.forEach(x => { if (x.ch === 0) return;
     if (x.ch !== lastCh){ const c = CHAPTERS.find(c => c.id === x.ch); tiles += '<div class="chHead">'+esc(c.name)+(c.clause ? '<small>ISO14001 '+esc(c.clause)+'</small>' : '')+'</div>'; lastCh = x.ch; }
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
-  return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
-    (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/12-8</span></div></div>'+
-    '<div class="tiles">'+tiles+'</div>'+
-    '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
+  return await head(p, "ISO14001の流れどおりに、章ごとに並べています") + '<div class="tiles">'+tiles+'</div>';
+}
+/* 下の帯：このしくみ(アプリのつながり)。見せる側なので、ISO管理の中の画面へは飛ばない */
+async function renderTsunagari(p){
+  const go2 = () => { const e = document.getElementById("tsgShow"); if (e && window.TSG) TSG.render(e, db, { show:true }); else if (go2.n++ < 40) setTimeout(go2, 100); }; go2.n = 0; setTimeout(go2, 0);
+  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div>';
 }
 
 /* 書類の置き場(library.html)で「使う場所」に選んだ書類・写真を、そのページの下に並べる(写真は小さく表示) */

@@ -26,14 +26,13 @@ window.KIT_ITEMS = [
   ["tk:L_mkaki", "マニフェストの書き方", "トラック管理の社員研修", "社員研修"],
   ["tk:L_dispose", "廃棄物の処分先", "トラック管理の社員研修", "社員研修"],
   ["tk:L_tenken", "点検ラクラクの使い方", "トラック管理の社員研修（画面の写真つき）", "社員研修"],
-  ["tk:L_hiki", "引取先管理（作業日報）の使い方", "トラック管理の社員研修（画面の写真つき）", "社員研修"],
   ["kApps", "使うアプリとQRコード", "スマホで読み取って開く", "社員研修"],
   ["kNewhire", "新入社員研修テキスト（確認の質問つき）", "新入社員研修のプログラムから", "社員研修"],
   ["kLib", "書類・資料の置き場から選んだ資料", "下で選んだPDF・写真（写真はそのまま、PDFは別紙の一覧）", "資料"]
 ];
 window.KIT_SETS = {
   newhire: { name: "新入社員セット", icon: "🔰", title: "新入社員のしおり", use: "newhire",
-    keys: ["kAbout", "policy", "org", "sitemap", "kVeh", "tk:L_safety", "tk:L_words", "tk:L_manual", "tk:L_manifest", "tk:L_mkaki", "tk:L_dispose", "tk:L_tenken", "tk:L_hiki", "kApps", "kNewhire", "kLib"] },
+    keys: ["kAbout", "policy", "org", "sitemap", "kVeh", "tk:L_safety", "tk:L_words", "tk:L_manual", "tk:L_manifest", "tk:L_mkaki", "tk:L_dispose", "tk:L_tenken", "kApps", "kNewhire", "kLib"] },
   annai: { name: "会社案内セット", icon: "🏢", title: "会社案内", use: "show",
     keys: ["kAbout", "history", "policy", "kyoka", "permit", "equip", "skills", "sdgs", "dash", "donation", "kLib"] }
 };
@@ -41,7 +40,7 @@ window.KIT_SETS = {
 window.KIT_APPS = [
   ["関根ストア（アプリの入口）", "https://rie4649.github.io/sekine-store/", "会社のアプリは全部ここから開けます"],
   ["点検ラクラク", "https://rie4649.github.io/tenken-rakuraku/", "車の日常点検。車のQRを読み取って使います"],
-  ["引取先管理（作業日報）", "https://rie4649.github.io/hikitorisaki-kanri/", "回収した物・作業日報を書きます"],
+  ["引取先管理", "https://rie4649.github.io/hikitorisaki-kanri/", "引取先の会社の情報を見ます"],
   ["トラック管理", "https://rie4649.github.io/truck-kanri/", "置き場・車のカルテ・社内案内・社員研修"],
   ["社内掲示板", "https://rie4649.github.io/shanai-keijiban/", "お知らせ・予定"]
 ];

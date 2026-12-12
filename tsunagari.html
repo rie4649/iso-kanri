@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アプリのつながり | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .lead { font-size:14px; color:#475569; line-height:1.7; margin:0 0 12px; }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>アプリのつながり<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-14</span></h1>
+  <div class="sub">現場のアプリで毎日入れたものが、ISO管理に自動で集まり、相手ごとに伝わります。箱を押すと、そのアプリや画面が開きます</div></div>
+</header>
+<div class="wrap">
+  <p class="lead">動線（現場のアプリ） → ISO管理（形にする） → 伝える。数字は本物の記録から数えています（1日1回だけ数えて、この端末に覚えます）。</p>
+
+  <div id="tsg"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="tenken-stats.js"></script>
+<script src="tk-lessons.js"></script>
+<script src="tsunagari.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+TSG.render(document.getElementById("tsg"), db, { show:false });
+</script>
+</body>
+</html>
