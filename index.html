@@ -484,7 +484,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/11-18</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-9</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5831,6 +5831,8 @@ const SECTION_DEFS = [
   { key: "skills", grp: "sup", cl: "7.2", name: "力量（資格の一覧）" },
   { key: "quiz", grp: "sup", cl: "7.3", name: "現場のひとこと問題（みんなが分かっているか）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
+  { key: "renshu", grp: "mon", cl: "9.2", name: "審査の練習（よく聞かれること）" },
+  { key: "imozuru", grp: "plan", cl: "6.3", name: "芋づる式・修正ナビ（変えたら、つながる書類を確認）" },
   { key: "safety", grp: "sup", cl: "7.2 / 8.2", name: "安全災害対策（安全衛生パトロール・教育訓練）" },
   { key: "plan:comms", grp: "sup", cl: "7.4", name: "コミュニケーション・苦情" },
   { key: "plan:minutes", grp: "sup", cl: "7.4.2", name: "会議の議事録（環境管理会議など）" },
@@ -5953,6 +5955,8 @@ const FIND_INDEX = [
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
   ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
+  ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
+  ["芋づる 変更 つながり 波及 直す 書類 修正 6.3", "芋づる式・修正ナビ", "imozuru"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
   ["ヒヤリハット ヒヤリ ハッと 事故 けが EMS-C-12", "ヒヤリハット報告", "plan:nearMiss"],
@@ -6082,7 +6086,7 @@ async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   cor.filter(x => x.status === "open").forEach(x => add(1, "是正処置：" + (x.event || "").slice(0, 24), (x.action || "対策をまだ書いていません").slice(0, 40), "kiroku", "対応中", "ng"));
   R("nearMiss").filter(x => x.status !== "完了").forEach(x => add(3, "ヒヤリハット：" + (x.who || ""), (x.what || "").slice(0, 40), "plan:nearMiss", "対応中", "ng"));
   R("zoneReport").filter(x => x.status !== "完了").forEach(x => add(3, "ゾーン報告：" + (x.zone ? x.zone + "ゾーン" : ""), (x.content || "").slice(0, 40), "plan:zoneReport", "対応中", "ng"));
-  R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "直す書類：" + (x.update || "").slice(0, 34), "plan:changes", "対応中", "ng"));
+  R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "つながる書類・表を芋づる式で確認する" + (x.update ? "（直した書類：" + String(x.update).slice(0, 24) + "）" : ""), "url:imozuru.html", "要確認", "ng"));   // 版 12/12-9
   R("extAudit").filter(x => x.status !== "対応済み").forEach(x => add(4, "観察事項：" + (x.no || ""), (x.topic || x.finding || "").slice(0, 40), "plan:extAudit", x.status || "未対応", "ng"));
   R("auditCheck").filter(x => /不適合/.test(x.overall || "") && x.check2mRes !== "是正済み").forEach(x => add(1, "内部監査の不適合：" + (x.dept || ""), x.due ? "是正の期限 " + fd(x.due) : "是正の期限を決めてください", "audit", x.due && x.due < today ? "期限切れ" : "是正待ち", "ng"));
   // 講習会・研修(カレンダー)のあと、教育訓練の記録がまだのもの(この60日)
@@ -6391,6 +6395,8 @@ window.openSection = function(sec) {
   if (sec === "survey") { location.href = "survey.html"; return; }
   if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
   if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
+  if (sec === "imozuru") { location.href = "imozuru.html"; return; }   // 版 12/12-9
+  if (sec === "renshu") { location.href = "show.html#renshu"; return; }   // 版 12/12-8：審査の練習(社内だけ)
   if (sec === "custlog") { location.href = "custlog.html"; return; }
   if (sec === "volumes") { location.href = "volumes.html"; return; }
   if (sec === "trends") { location.href = "trends.html"; return; }
