@@ -537,7 +537,7 @@ async function renderCover(p){
     tiles += '<div class="tile" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'.</div><div class="nm">'+esc(x.name)+'</div></div>'; });
   return '<div class="cover"><div class="co">'+esc(pf.company || COMPANY)+'</div><h1>環境への取り組み</h1><span class="iso">環境マネジメントシステム '+esc(pf.standard || "ISO 14001")+'</span>'+
     (pf.certNo ? '<div class="dt">登録番号 '+esc(pf.certNo)+(pf.certBody ? '　'+esc(pf.certBody) : '')+'</div>' : '')+
-    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/11-20</span></div></div>'+
+    '<div class="dt">'+t.getFullYear()+'年'+(t.getMonth()+1)+'月'+t.getDate()+'日 現在のデータ<span style="font-size:11px;opacity:.6;margin-left:8px;">版 12/12-6</span></div></div>'+
     '<div class="tiles">'+tiles+'</div>'+
     '<div class="note" style="text-align:center;margin-top:18px;">◀ ▶ ボタン・キーボードの ← → ・スワイプで次のページへ進めます</div>';
 }
@@ -595,14 +595,14 @@ async function renderSeika(p){
   const months = []; for (let d = new Date(y0, 7, 1); d < new Date(new Date().getFullYear(), new Date().getMonth(), 1); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d.getFullYear()+"-"+String(d.getMonth() + 1).padStart(2, "0"));
   const mon = [[0, "date", 1], [1, "date", 2], [2, "date", 1], [7, "yearMonth", 1], [8, "yearMonth", 1]];
   const full = months.filter(m => mon.every(([i, f, need]) => data[i].filter(x => String(x[f] || "").startsWith(m)).length >= need)).length;
-  const big = (icon, t, v, sub, col2) => '<div style="background:#fff;border:2px solid #dbe3ee;border-radius:16px;padding:14px 16px;"><div style="font-weight:800;color:#1e3a5f;">'+icon+' '+t+'</div><div style="font-size:40px;font-weight:900;color:'+(col2 || "#1e3a5f")+';line-height:1.2;">'+v+'</div><div style="font-size:13.5px;color:#475569;line-height:1.6;">'+sub+'</div></div>';
+  const big = (icon, t, v, sub, col2) => '<div style="background:#fff;border:2px solid #dbe3ee;border-radius:16px;padding:14px 16px;"><div style="font-weight:800;color:#1e3a5f;">'+(icon ? icon+' ' : '')+t+'</div><div style="font-size:40px;font-weight:900;color:'+(col2 || "#1e3a5f")+';line-height:1.2;">'+v+'</div><div style="font-size:13.5px;color:#475569;line-height:1.6;">'+sub+'</div></div>';
   return await head(p, fyLabel(nowFy)+"・記録から自動で数えています") +
     '<div class="purpose">ISO管理アプリで<b>できたこと</b>を、記録から<b>自動で数えた数字</b>です。会社の中でも外でも、このまま見せて説明できます。（数えられないものは出していません）</div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 14px;">'+
-      big("🩺", "ISOの健康", health != null ? health+'<small style="font-size:18px;">点</small>' : "—", "規格の項目ごとに、最後の証拠の日を見た点数", health >= 80 ? "#15803d" : health >= 60 ? "#b45309" : "#b91c1c")+
+      big("", "ISOの健康", health != null ? health+'<small style="font-size:18px;">点</small>' : "—", "規格の項目ごとに、最後の証拠の日を見た点数", health >= 80 ? "#15803d" : health >= 60 ? "#b45309" : "#b91c1c")+
       big("📝", "アプリで残した記録", totN+'<small style="font-size:18px;">件</small>', "今年度。紙で書けば約"+totN+"枚分"+(totP ? "<br>前の年度 1年で "+totP+"件" : ""))+
       big("🔎", "審査ですぐ出せる証拠", ev+'<small style="font-size:18px;"> / '+M.length+'項目</small>', "規格マップで、押すだけで証拠が開く項目", "#15803d")+
-      big("🔗", "仕事から自動で来る証拠", auto+'<small style="font-size:18px;">項目</small>', "現場のアプリ（点検ラクラク・電話依頼など）から、入力なしで集まる")+
+      big("", "仕事から自動で来る証拠", auto+'<small style="font-size:18px;">項目</small>', "現場のアプリ（点検ラクラク・電話依頼など）から、入力なしで集まる")+
       big("✅", "記録がそろった月", months.length ? full+'<small style="font-size:18px;"> / '+months.length+'か月</small>' : "—", "パトロール・クリーン度（月2回）・騒音・軽油・ライフラインが全部そろった月", months.length && full === months.length ? "#15803d" : "#b45309")+
       big("👷", "現場の参加", (ackP + qzP)+'<small style="font-size:18px;">人</small>', "「確認しました」"+ackN+"回・ひとこと問題"+qz.length+"回"+(qz.length ? "（正解 "+Math.round(qzOk / qz.length * 100)+"%）" : ""))+
     '</div>'+
@@ -691,7 +691,8 @@ function snRun(){
   }
   box.innerHTML = out.join("") || '<div class="empty" style="padding:20px;text-align:center;color:#64748b;">'+(q ? "「"+esc(sn.q)+"」は見つかりませんでした。ほかの言葉でためしてください" : "言葉を入れるか、種類・年度を選んでください")+'</div>';
 }
-/* 版 12/11-16：生きている規格マップ。項目ごとに「最後の証拠の日」を記録から出す(読み込みは1日1回の使い回し＝col のキャッシュ) */
+/* 版 12/12-6：絵文字(🟢🔴🔗🆕など)は出ないパソコンがあるので、色の丸と文字の印にかえた。
+   版 12/11-16：生きている規格マップ。項目ごとに「最後の証拠の日」を記録から出す(読み込みは1日1回の使い回し＝col のキャッシュ) */
 async function isoMapLive(M){
   const cols = [...new Set(M.flatMap(x => (x.ev || []).map(e => e.r ? ISO_REG_COL : e.c)))];
   const data = {}; (await Promise.all(cols.map(c => col(c).catch(() => [])))).forEach((v, i) => data[cols[i]] = v);
@@ -715,32 +716,33 @@ async function isoMapLive(M){
 }
 async function renderIsoMap(p){
   const M = window.ISO_MAP || [], nm = k => (PAGES.find(x => x.key === k) || {}).name || k, ic = k => (PAGES.find(x => x.key === k) || {}).icon || "📄";
-  const ok = M.filter(x => x.st === "◎").length, l = mapGap ? M.filter(x => x.st !== "◎") : M;
-  const tab = (v, t) => '<button class="noPrint" onclick="setMapGap('+v+')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1e3a5f;font-weight:800;font-size:15px;cursor:pointer;background:'+(mapGap === v ? '#1e3a5f;color:#fff' : '#fff;color:#1e3a5f')+';">'+t+'</button>';
+  const ok = M.filter(x => x.st === "◎").length;
+  const tab = (v, t) => '<button class="noPrint" onclick="setMapGap('+(v === "ng" ? "\'ng\'" : v)+')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1e3a5f;font-weight:800;font-size:15px;cursor:pointer;background:'+(mapGap === v ? '#1e3a5f;color:#fff' : '#fff;color:#1e3a5f')+';">'+t+'</button>';
   const btn = (t, on) => '<button onclick="'+on+'" style="margin:2px 4px 2px 0;padding:5px 10px;border-radius:8px;border:1px solid #94a3b8;background:#f8fafc;font-size:13.5px;cursor:pointer;">'+t+'</button>';
   const auto = M.filter(x => (x.src || []).length).length;
   let live = []; try { live = await isoMapLive(M); } catch(e){ console.error(e); }
   const LV = {}; live.forEach(v => LV[v.no] = v);
+  const l = mapGap === "ng" ? M.filter(x => LV[x.no] && (LV[x.no].lv === "ng" || LV[x.no].lv === "wa")) : mapGap ? M.filter(x => x.st !== "◎") : M;   // 版 12/12-6：止まっているところだけ
   const scored = live.filter(v => v.lv === "ok" || v.lv === "wa" || v.lv === "ng"), health = scored.length ? Math.round(scored.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / scored.length * 100) : null;
   const ago = d => d == null ? "" : d === 0 ? "今日" : d < 31 ? d+"日前" : d < 365 ? Math.round(d / 30)+"か月前" : (d / 365).toFixed(1).replace(/\.0$/, "")+"年前";
   const lvCol = { ok:"#15803d", wa:"#b45309", ng:"#b91c1c", na:"#475569" };
   return await head(p, "ISO14001:2015 → 2026年版にも対応") +
-    '<div class="purpose">審査員に「<b>○○の項目の証拠を見せて</b>」と言われたら、ここで番号をさがして<b>ボタンを押すだけ</b>。その項目の証拠のページが開きます。<br>🔗＝<b>現場がふだんの仕事をするだけで、証拠が自動で来る</b>ところ（動線）。🆕＝<b>2026年版</b>で強まる・新しくなるところ。</div>'+
+    '<div class="purpose">審査員に「<b>○○の項目の証拠を見せて</b>」と言われたら、ここで番号をさがして<b>ボタンを押すだけ</b>。その項目の証拠のページが開きます。<br><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>＝<b>現場がふだんの仕事をするだけで、証拠が自動で来る</b>ところ（動線）。<span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:5px;padding:0 5px;margin-right:3px;">2026年版</span>＝<b>2026年版</b>で強まる・新しくなるところ。</div>'+
     (health != null ? '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:'+(health >= 80 ? '#ecfdf5' : health >= 60 ? '#fffbeb' : '#fef2f2')+';border:2px solid '+(health >= 80 ? '#86efac' : health >= 60 ? '#fcd34d' : '#fca5a5')+';border-radius:14px;padding:12px 16px;margin:0 0 10px;">'+
-      '<div style="font-size:15px;font-weight:800;color:#1e3a5f;">🩺 ISOの健康<br><small style="font-weight:400;color:#475569;">いま、しくみが回っているか</small></div><div style="font-size:44px;font-weight:900;color:'+(health >= 80 ? '#15803d' : health >= 60 ? '#b45309' : '#b91c1c')+';">'+health+'<small style="font-size:18px;">点</small></div>'+
-      '<div style="font-size:13.5px;color:#334155;line-height:1.7;">🟢 回っている '+scored.filter(v => v.lv === "ok").length+'　🟡 少し間があいた '+scored.filter(v => v.lv === "wa").length+'　🔴 止まっている '+scored.filter(v => v.lv === "ng").length+'<br><small>項目ごとの「最後の証拠の日」を、記録から自動で見ています</small></div></div>' : '')+
+      '<div style="font-size:15px;font-weight:800;color:#1e3a5f;">ISOの健康<br><small style="font-weight:400;color:#475569;">いま、しくみが回っているか</small></div><div style="font-size:44px;font-weight:900;color:'+(health >= 80 ? '#15803d' : health >= 60 ? '#b45309' : '#b91c1c')+';">'+health+'<small style="font-size:18px;">点</small></div>'+
+      '<div style="font-size:13.5px;color:#334155;line-height:1.7;"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:3px;"></span>回っている '+scored.filter(v => v.lv === "ok").length+'　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;vertical-align:-1px;margin-right:3px;"></span>少し間があいた '+scored.filter(v => v.lv === "wa").length+'　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;vertical-align:-1px;margin-right:3px;"></span>止まっている '+scored.filter(v => v.lv === "ng").length+'<br><small>項目ごとの「最後の証拠の日」を、記録から自動で見ています</small></div></div>' : '')+
     '<div class="kpis"><div class="kpi"><div class="k">証拠がそろっている</div><div class="v">'+ok+'<small> / '+M.length+'項目</small></div></div>'+
-    '<div class="kpi"><div class="k">🔗 仕事から自動で来る</div><div class="v">'+auto+'<small>項目</small></div></div>'+
+    '<div class="kpi"><div class="k"><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>仕事から自動で来る</div><div class="v">'+auto+'<small>項目</small></div></div>'+
     '<div class="kpi"><div class="k">これから足すところ</div><div class="v" style="color:'+(M.length - ok ? '#b45309' : '#15803d')+'">'+(M.length - ok)+'<small>項目</small></div></div></div>'+
-    '<div style="display:flex;gap:8px;margin:8px 0 10px;">'+tab(false, "全部の項目")+tab(true, "これから足すところだけ")+'</div>'+
+    '<div style="display:flex;gap:8px;margin:8px 0 10px;">'+tab(false, "全部の項目")+tab("ng", "止まっているところだけ")+tab(true, "これから足すところだけ")+'</div>'+
     '<div class="tw"><table class="t"><tr><th>項目</th><th>何を求めているか</th><th>証拠（押すと開く）</th><th>最後の証拠</th><th>状態</th></tr>'+
-    l.map(x => '<tr><td class="nw"><b style="font-size:16px;">'+esc(x.no)+'</b><br><small>'+esc(x.name)+'</small></td><td>'+esc(x.easy)+(x.v26 ? '<div style="color:#7c3aed;font-size:13px;margin-top:4px;">🆕 2026年版：'+esc(x.v26)+'</div>' : '')+(x.gap ? '<div style="color:#b45309;font-size:13px;margin-top:4px;">⚠ '+esc(x.gap)+'</div>' : '')+'</td>'+
+    l.map(x => '<tr><td class="nw"><b style="font-size:16px;">'+esc(x.no)+'</b><br><small>'+esc(x.name)+'</small></td><td>'+esc(x.easy)+(x.v26 ? '<div style="color:#7c3aed;font-size:13px;margin-top:4px;"><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:5px;padding:0 5px;margin-right:3px;">2026年版</span>'+esc(x.v26)+'</div>' : '')+(x.gap ? '<div style="color:#b45309;font-size:13px;margin-top:4px;">⚠ '+esc(x.gap)+'</div>' : '')+'</td>'+
       '<td>'+(x.p || []).map(k => btn(ic(k)+' '+esc(nm(k)), "goKey('"+k+"')")).join("")+(x.u || []).map(u => btn('↗ '+esc(u[0]), "window.open('"+u[1]+"','_blank')")).join("")+
-        ((x.src || []).length ? '<div style="margin-top:4px;font-size:12.5px;color:#0f766e;">🔗 '+x.src.map(esc).join("・")+'</div>' : '')+'</td>'+
+        ((x.src || []).length ? '<div style="margin-top:4px;font-size:12.5px;color:#0f766e;"><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>'+x.src.map(esc).join("・")+'</div>' : '')+'</td>'+
       (() => { const v = LV[x.no]; if (!v || !v.lv) return '<td class="c note">—</td>';
-        return '<td class="c nw" style="color:'+lvCol[v.lv]+';font-weight:700;">'+(v.last ? ({ ok:"🟢", wa:"🟡", ng:"🔴", na:"⚪" }[v.lv])+' '+esc(ago(v.d))+'<div class="note" style="font-weight:400;">'+esc(fd(v.last))+'</div>' : '🔴 記録なし')+'</td>'; })()+
+        return '<td class="c nw" style="color:'+lvCol[v.lv]+';font-weight:700;">'+(v.last ? ({ ok:'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:3px;"></span>', wa:'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;vertical-align:-1px;margin-right:3px;"></span>', ng:'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;vertical-align:-1px;margin-right:3px;"></span>', na:'<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#cbd5e1;vertical-align:-1px;margin-right:3px;"></span>' }[v.lv])+' '+esc(ago(v.d))+'<div class="note" style="font-weight:400;">'+esc(fd(v.last))+'</div>' : '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;vertical-align:-1px;margin-right:3px;"></span>記録なし')+'</td>'; })()+
       '<td class="c" style="font-size:20px;font-weight:900;color:'+(x.st === "◎" ? '#15803d' : '#b45309')+'">'+esc(x.st)+'</td></tr>').join("")+'</table></div>'+
-    '<div class="note" style="margin-top:6px;">◎＝証拠がそろっている　△＝一部ある・これから足す　🔗＝現場のアプリから自動で来る　🆕＝'+esc(window.ISO_MAP_NOTE || "2026年版")+'<br>最後の証拠：🟢 決まった間かくの中　🟡 少し間があいた　🔴 止まっている・記録なし　⚪ 起きたときだけ記録するもの</div>';
+    '<div class="note" style="margin-top:6px;">◎＝証拠がそろっている　△＝一部ある・これから足す　<span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>＝現場のアプリから自動で来る　<span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:5px;padding:0 5px;margin-right:3px;">2026年版</span>＝'+esc(window.ISO_MAP_NOTE || "2026年版")+'<br>最後の証拠：<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:3px;"></span>決まった間かくの中　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;vertical-align:-1px;margin-right:3px;"></span>少し間があいた　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;vertical-align:-1px;margin-right:3px;"></span>止まっている・記録なし　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#cbd5e1;vertical-align:-1px;margin-right:3px;"></span>起きたときだけ記録するもの</div>';
 }
 async function renderDocsLib(p){
   const L = window.Library ? (await Library.list(db)).filter(d => (d.uses || []).includes("show")) : [];
