@@ -79,6 +79,9 @@
   // ISOの年度(8月〜翌7月)
   async function fiscal(fy){ const now = new Date(), endY = fy + 1, last = (now.getFullYear() * 12 + now.getMonth() + 1) < (endY * 12 + 7) ? [now.getFullYear(), now.getMonth() + 1] : [endY, 7];
     const n = (last[0] * 12 + last[1]) - (fy * 12 + 8) + 1; return n > 0 ? months(n, last[0], last[1]) : []; }
+  /* 版 12/12-21：けさ点検した車両の台数(入口の「受信中」で使う) */
+  async function today(){ const n = new Date(), db = await rtdb(), s = await db.ref("tenkenData/tenken_" + n.getFullYear() + "_" + (n.getMonth() + 1) + "_" + n.getDate()).once("value"), v = s.val() || {};
+    return Object.values(v).filter(x => x && typeof x === "object" && (x.morning || x.dailyDone || x.dailyCheck)).length; }
   async function openReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
     return Object.keys(v).map(k => ({ id: k, ...v[k] })).filter(r => r.status !== "対応済" && r.status !== "取消").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
   async function allReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
@@ -113,5 +116,5 @@
       await col.doc(x._id || x.id).update({ status: "直した", fixDate: x.fixDate || today, autoFixed: true, recDate: today }); n++; } }
     return n;
   }
-  window.TenkenStats = { ENV, syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
+  window.TenkenStats = { ENV, today, syncRepairs, allReports, URL, month, months, fiscal, openReports, total, summarize };
 })();

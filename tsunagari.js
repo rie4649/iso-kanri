@@ -70,7 +70,7 @@ function html(N, show){
   return h;
 }
 async function count(db){
-  const t = new Date(), day = t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()), ck = "tsunagariN2_" + day;   // 版 12/12-19：関根カレンダーを足したので覚えの名前を変えた
+  const t = new Date(), day = t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()), ck = "tsunagariN3_" + day;   // 版 12/12-19：関根カレンダーを足したので覚えの名前を変えた
   try { const c = localStorage.getItem(ck); if (c) return JSON.parse(c); } catch(e){}
   const N = {}, y = t.getFullYear(), m = t.getMonth() + 1, ms0 = new Date(y, m - 1, 1), ym = y+"-"+pad(m), fy0 = (m >= 8 ? y : y - 1) + "-08-01";
   const safe = p => Promise.resolve(p).catch(e => { console.warn(e); return null; });
@@ -91,7 +91,7 @@ async function count(db){
     size(db.collection("isoNoteSeen").where("week", "==", wk)),
     safe(db.collection("calendarEvents").get())
   ]);
-  if (evs){ let n = 0; evs.docs.forEach(d => { const e = d.data(); if ((e.kind || "regular") === "regular") (e.doneDates || []).forEach(x => { if (String(x).slice(0, 7) === ym) n++; }); }); N.cal = "今月の回収 " + n + "件"; } else N.cal = "";
+  if (evs){ let n = 0; evs.docs.forEach(d => { const e = d.data(); if ((e.kind || "regular") === "regular") (e.doneDates || []).forEach(x => { if (String(x).slice(0, 7) === ym) n++; }); }); N.cal = "今月の回収 " + n + "件"; N.calN = n; } else N.cal = "";
   N.tenken = tk ? "今月の日常点検 " + tk.daily + "件・油もれ飛散の否 " + (tk.envBad || 0) + "件" : "";
   if (live || log){ const ids = new Set(), inM = v => { const c = v.createdAt; const x = c && c.toMillis ? c.toMillis() : Date.parse(c) || 0; return x >= ms0.getTime(); };
     (live ? live.docs : []).forEach(d => { if (inM(d.data())) ids.add(d.id); }); (log ? log.docs : []).forEach(d => ids.add(d.id));
