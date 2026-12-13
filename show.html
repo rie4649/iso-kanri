@@ -94,105 +94,10 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 .dmT tr:hover td { background:#f1f5f9; cursor:pointer; }
 .dmT td.dmK { text-align:left; white-space:nowrap; padding-left:8px; } .dmT td.dmK small { display:block; font-size:11px; font-weight:400; color:#64748b; }
 .dmT td.dmMiss { color:#c2410c; background:#fff7ed; }
-/* 版 12/12-26：中の4ページ(会社案内・ひと目で見るまとめ・環境への取り組み・アプリのつながり)も入口と同じ黒に。印刷のときは今までどおり白 */
-@media screen {
-body.lux { background:#05070c; }
-body.lux #bar { background:rgba(7,9,15,.92); border-bottom:1px solid rgba(147,197,253,.18); box-shadow:none; backdrop-filter:blur(6px); }
-body.lux #bar .bt { border-color:rgba(255,255,255,.16); color:#cbd5e1; font-size:14px; padding:7px 12px; }
-body.lux #bar .bt:hover { background:rgba(147,197,253,.14); color:#fff; }
-body.lux #bar .ttl { color:#fff; letter-spacing:.08em; }
-body.lux .slide { position:relative; overflow:hidden; color:#e2e8f0; border-radius:20px; border:1px solid rgba(255,255,255,.09); box-shadow:0 0 0 1px rgba(0,0,0,.4),0 20px 60px rgba(0,0,0,.5);
-  background:radial-gradient(ellipse at 15% 0%,rgba(59,130,246,.16),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(139,92,246,.13),transparent 50%),
-  repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 44px),#090c14; }
-body.lux .slide:before { content:""; position:absolute; left:0; right:0; top:-160px; height:160px; pointer-events:none; z-index:0; background:linear-gradient(180deg,transparent,rgba(147,197,253,.06),transparent); animation:lxScan 9s linear infinite; }
-@keyframes lxScan { to { top:100%; } }
-body.lux .slide > * { position:relative; z-index:1; }
-/* 見出し帯 */
-.lxTop { display:none; }
-body.lux .lxTop { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:-6px 0 10px; font-size:12px; letter-spacing:.2em; color:#64748b; }
-body.lux .lxTop .no b { color:#93c5fd; font-size:14px; letter-spacing:.1em; }
-body.lux .lxTop .lv { color:#6ee7b7; letter-spacing:.08em; display:flex; align-items:center; gap:6px; }
-body.lux .lxTop .lv i { width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399; animation:lxBlink 1.6s ease-in-out infinite; }
-@keyframes lxBlink { 50% { opacity:.25; } }
-body.lux .lxTop .jp { margin-left:auto; display:flex; gap:6px; letter-spacing:.04em; }
-body.lux .lxTop .jp span { cursor:pointer; border:1px solid rgba(255,255,255,.14); border-radius:99px; padding:4px 12px; color:#cbd5e1; font-size:12.5px; font-weight:700; transition:.2s; }
-body.lux .lxTop .jp span:hover { color:#fff; border-color:var(--a); box-shadow:0 0 12px var(--a); }
-body.lux .lxTop .jp span.on { background:var(--a); border-color:var(--a); color:#fff; }
-body.lux .sHead { position:relative; border-bottom:1px solid rgba(255,255,255,.1); padding-bottom:14px; margin-bottom:18px; }
-body.lux .sHead:after { content:""; position:absolute; left:0; bottom:-1px; height:2px; width:220px; background:linear-gradient(90deg,transparent,#c7d2fe,transparent); animation:lxLine 5s ease-in-out infinite; }
-@keyframes lxLine { 0% { left:0; opacity:0; } 15% { opacity:1; } 85% { opacity:1; } 100% { left:calc(100% - 220px); opacity:0; } }
-body.lux .sHead h2 { color:#fff; font-size:34px; letter-spacing:.08em; text-shadow:0 0 24px rgba(147,197,253,.35); }
-body.lux .sHead .sub { color:#94a3b8; }
-body.lux .updated, body.lux .note { color:#94a3b8; }
-body.lux .factHead { color:#fff; letter-spacing:.06em; } body.lux .factHead small { color:#94a3b8; }
-body.lux .factHead:before { content:""; display:inline-block; width:4px; height:16px; margin-right:10px; vertical-align:-2px; border-radius:2px; background:#93c5fd; box-shadow:0 0 8px #93c5fd; }
-/* 出てくるときの動き */
-body.lux .lxIn { opacity:0; animation:lxIn .6s cubic-bezier(.2,.8,.2,1) forwards; }
-@keyframes lxIn { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
-/* ガラスのカード(会社のいま・記録の状況) */
-body.lux .fc, body.lux .dc { position:relative; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.11); border-left:none; border-radius:14px; color:#fff; padding-left:18px; transition:transform .2s, box-shadow .2s, border-color .2s; overflow:hidden; }
-body.lux .fc:before, body.lux .dc:before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:3px; background:var(--a,#93c5fd); box-shadow:0 0 10px var(--a,#93c5fd); }
-body.lux .fc:hover, body.lux .dc:hover { background:rgba(255,255,255,.08); transform:translateY(-3px); border-color:var(--a,#93c5fd); box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px color-mix(in srgb,var(--a,#93c5fd) 35%,transparent); }
-body.lux .fc .k, body.lux .dc .k { color:#94a3b8; opacity:1; letter-spacing:.04em; }
-body.lux .fc .v, body.lux .dc .v { color:#fff; font-family:Consolas,"Courier New","Hiragino Sans",monospace; font-weight:700; letter-spacing:.02em; }
-body.lux .fc .v small, body.lux .dc .v small { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; color:#cbd5e1; }
-body.lux .fc .s, body.lux .dc .s { color:#94a3b8; opacity:1; }
-body.lux .dc .s b { color:#fde68a; }
-body.lux .dc.g { --a:#34d399; } body.lux .dc.y { --a:#fbbf24; } body.lux .dc.r { --a:#f87171; } body.lux .dc.n { --a:#93c5fd; }
-body.lux .dc.y .k:after { background:#fbbf24; color:#1c1917; } body.lux .dc.r .k:after { background:#ef4444; color:#fff; }
-body.lux .dc.r { background:rgba(239,68,68,.09); }
-/* 年度のボタン・下のボタン */
-body.lux .slide .openBtn, body.lux .noPrintBar .openBtn { background:rgba(255,255,255,.06) !important; color:#e2e8f0 !important; border:1px solid rgba(255,255,255,.18) !important; border-radius:10px; }
-body.lux .slide .openBtn:hover, body.lux .noPrintBar .openBtn:hover { border-color:#93c5fd !important; box-shadow:0 0 14px rgba(147,197,253,.35); color:#fff !important; }
-body.lux .slide .openBtn[style*="background:#1e3a5f"] { background:#1d4ed8 !important; border-color:#93c5fd !important; color:#fff !important; box-shadow:0 0 16px rgba(59,130,246,.55); }
-body.lux .slide a.openBtn[style*="#ea580c"] { background:#ea580c !important; border-color:#fb923c !important; color:#fff !important; box-shadow:0 0 22px rgba(234,88,12,.55); }
-/* 毎月の記録の表 */
-body.lux .dmT { background:transparent; }
-body.lux .dmT th { background:rgba(147,197,253,.10); color:#cbd5e1; border-bottom:1px solid rgba(147,197,253,.25); }
-body.lux .dmT td { border:1px solid rgba(255,255,255,.07); color:#e2e8f0; }
-body.lux .dmT td.dmK small { color:#94a3b8; }
-body.lux .dmT td.dmMiss { color:#fdba74; background:rgba(234,88,12,.12); }
-body.lux .dmT tr:hover td { background:rgba(147,197,253,.08); }
-body.lux details summary { color:#94a3b8 !important; } body.lux details td { border-color:rgba(255,255,255,.08) !important; color:#cbd5e1; } body.lux details div { color:#94a3b8 !important; }
-/* 環境への取り組み */
-body.lux .tocJump button { position:relative; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); color:#fff; border-radius:12px; padding:12px 18px; transition:.2s; }
-body.lux .tocJump button:hover { background:rgba(255,255,255,.1); border-color:var(--a); box-shadow:0 0 18px color-mix(in srgb,var(--a) 45%,transparent); transform:translateY(-2px); }
-body.lux .tocJump button:after { content:""; position:absolute; left:14px; right:14px; bottom:-1px; height:2px; border-radius:2px; background:var(--a); box-shadow:0 0 8px var(--a); }
-body.lux .tocJump button em { font-style:normal; display:inline-block; margin-left:8px; font-size:12px; color:#0b0f19; background:var(--a); border-radius:99px; padding:0 8px; font-weight:800; }
-body.lux .chHead { position:relative; background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.08); border-left:none; border-radius:12px; padding:10px 16px 10px 22px; letter-spacing:.06em; overflow:hidden; }
-body.lux .chHead:before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:4px; border-radius:3px; background:var(--a,#93c5fd); box-shadow:0 0 12px var(--a,#93c5fd); }
-body.lux .chHead small { color:#94a3b8; opacity:1; }
-body.lux .tile { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:12px; transition:transform .2s, box-shadow .2s, border-color .2s; }
-body.lux .tile:hover { background:rgba(255,255,255,.08); border-color:var(--a,#93c5fd); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--a,#93c5fd) 30%,transparent); }
-body.lux .tile .nm { color:#fff; }
-body.lux .tile.tocT .ic { background:transparent; color:var(--a,#93c5fd); border:1.5px solid var(--a,#93c5fd); box-shadow:0 0 10px color-mix(in srgb,var(--a,#93c5fd) 45%,transparent),inset 0 0 8px color-mix(in srgb,var(--a,#93c5fd) 30%,transparent); font-family:Consolas,"Courier New",monospace; }
-/* アプリのつながり */
-body.lux .tsg .hd { color:#cbd5e1; letter-spacing:.14em; font-size:14px; }
-body.lux .tsg .app, body.lux .tsg .out { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.14); color:#fff; box-shadow:inset 3px 0 0 var(--a); }
-body.lux .tsg .app { --a:#34d399; } body.lux .tsg .out { --a:#fb923c; }
-body.lux .tsg .box.ck:hover { filter:none; border-color:var(--a); box-shadow:inset 3px 0 0 var(--a),0 0 16px color-mix(in srgb,var(--a) 40%,transparent); }
-body.lux .tsg .box small { color:#94a3b8; opacity:1; }
-body.lux .tsg .isoCol { background:linear-gradient(180deg,rgba(59,130,246,.16),rgba(59,130,246,.05)); border:1px solid rgba(147,197,253,.35); box-shadow:0 0 30px rgba(59,130,246,.18),inset 0 0 30px rgba(59,130,246,.08); }
-body.lux .tsg .iso { background:rgba(9,12,20,.75); border:1px solid rgba(147,197,253,.3); color:#e0e7ff; }
-body.lux .tsg .hub { background:rgba(9,12,20,.85); color:#fde68a; border:1.5px solid #fbbf24; box-shadow:0 0 18px rgba(251,191,36,.35); animation:lxHub 2.6s ease-in-out infinite; }
-@keyframes lxHub { 50% { box-shadow:0 0 30px rgba(251,191,36,.6); } }
-body.lux .tsg .num { background:rgba(52,211,153,.15); color:#6ee7b7; border:1px solid rgba(52,211,153,.35); font-family:Consolas,"Courier New",monospace; }
-body.lux .tsg .arw { position:relative; color:rgba(147,197,253,.25); overflow:hidden; }
-body.lux .tsg .arw:before { content:""; position:absolute; left:4px; right:4px; top:50%; height:1px; background:linear-gradient(90deg,rgba(147,197,253,.1),rgba(147,197,253,.45)); }
-body.lux .tsg .arw:after { content:""; position:absolute; top:50%; left:-8px; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:#e0f2fe; box-shadow:0 0 10px #60a5fa,0 0 4px #fff; animation:lxFlow 1.8s linear infinite; animation-delay:var(--d,0s); }
-@keyframes lxFlow { 0% { left:-8px; opacity:0; } 20% { opacity:1; } 80% { opacity:1; } 100% { left:100%; opacity:0; } }
-body.lux .tsg .note { color:#94a3b8; }
-/* 会社案内 */
-body.lux .tkc { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:14px; transition:transform .2s, box-shadow .2s, border-color .2s; }
-body.lux .tkc:hover { border-color:#fb923c; transform:translateY(-4px); box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 18px rgba(251,146,60,.35); }
-body.lux .tkc b { color:#fff; font-size:15px; letter-spacing:.04em; }
-body.lux .tkc b + * , body.lux .tkc div:not(:first-child) { color:#94a3b8 !important; }
-body.lux .tkc .lxIc { display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin:2px auto 6px; border-radius:12px; border:1px solid rgba(251,146,60,.5); color:#fdba74; background:rgba(251,146,60,.08); }
-body.lux .slide img[src^="data:image/webp"] { filter:drop-shadow(0 0 14px rgba(147,197,253,.35)); }
-body.lux .slide [style*="color:#64748b"], body.lux .slide [style*="color:#475569"] { color:#94a3b8 !important; }
-body.lux #ldMsg { background:#0b0f19 !important; border:1px solid rgba(147,197,253,.35); }
-@media (max-width:640px){ body.lux .lxTop .jp { margin-left:0; flex-wrap:wrap; } body.lux .sHead h2 { font-size:26px; } }
-}
+/* 版 12/12-26：スタックが答えたカードを光らせる */
+.stkHl { position:relative; z-index:2; animation:stkHl 1.2s ease-in-out infinite; outline:3px solid #f59e0b; outline-offset:3px; }
+@keyframes stkHl { 50% { box-shadow:0 0 0 10px rgba(245,158,11,.25),0 0 28px rgba(245,158,11,.55); transform:scale(1.03); } }
+@media print { .stkHl { animation:none; outline:none; } }
 /* 版 12/12-21：入口(黒い背景・会社名の箱・4つのボタン・受信中) */
 .slide:has(.entr) { background:#07090f; }
 .entr { max-width:1100px; margin:0 auto; color:#fff; text-align:center; }
@@ -807,7 +712,7 @@ async function renderCover(p){
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="efb er" id="eF" style="animation-delay:2.1s"><div class="erd"><svg width="56" height="56" viewBox="0 0 56 56"><defs><radialGradient id="eRg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#60a5fa" stop-opacity=".55"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="26" fill="none" stroke="#93c5fd" stroke-opacity=".5"/><circle cx="28" cy="28" r="16" fill="none" stroke="#93c5fd" stroke-opacity=".3"/><circle cx="28" cy="28" r="6" fill="none" stroke="#93c5fd" stroke-opacity=".3"/><g class="esw"><path d="M28 28 L28 2 A26 26 0 0 1 50.5 15 Z" fill="url(#eRg)"/><line x1="28" y1="28" x2="28" y2="2" stroke="#bfdbfe" stroke-width="1.5"/></g><circle cx="40" cy="18" r="2.2" fill="#34d399"/><circle cx="18" cy="36" r="1.8" fill="#34d399"/></svg><div class="t">受信中</div><div class="s" id="eCnt"></div></div>'+
       '<div class="ebd"><div class="eln1"><span id="eSrc"></span><span class="enw" id="eNw">新着</span></div><div class="erow2"><div class="ecells" id="eLab"></div><div style="display:flex;"><div class="ecells ev" id="eVal"></div><div class="eun" id="eUn"></div></div></div><div class="epg" id="ePg"></div></div></div>'+
-    '<div class="ever">版 12/12-26</div></div>';
+    '<div class="ever">版 12/12-27</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -2718,48 +2623,6 @@ async function show(i){
       '<button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="go(0)">目次へ</button><button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="printCurrent()">このページを印刷</button></div>' : '');
   stkShowReport(p);
   document.body.classList.toggle("onEntr", p.key === "cover");   // 版 12/12-22：入口では上の帯を目立たなくする
-  luxStart(p);   // 版 12/12-26
-}
-/* 版 12/12-26：中の4ページを入口と同じ黒に。見出し帯(番号・受信中・4ページの行き来)、カードが順に出てくる、数字が数え上がる */
-const LUX = [["annai","会社案内","#a78bfa"],["dash","ひと目で見るまとめ","#60a5fa"],["toc","環境への取り組み","#34d399"],["tsunagari","アプリのつながり","#fb923c"]];
-const LUX_COL = ["#93c5fd","#34d399","#fbbf24","#a78bfa","#fb923c","#f472b6","#5eead4"];
-function luxStart(p){
-  const li = LUX.findIndex(x => x[0] === p.key), on = li >= 0 && !document.body.classList.contains("kiosk-white");
-  document.body.classList.toggle("lux", on);
-  if (!on) return;
-  const sl = document.querySelector("#stage .slide"); if (!sl) return;
-  const cp = coursePages(), at = k => cp.findIndex(x => x.key === k), t = new Date(), pd = n => String(n).padStart(2, "0");
-  const top = document.createElement("div"); top.className = "lxTop";
-  top.innerHTML = '<span class="no"><b>'+pd(li + 1)+'</b> / 04</span><span class="lv"><i></i>受信中　'+t.getFullYear()+"."+pd(t.getMonth()+1)+"."+pd(t.getDate())+" "+pd(t.getHours())+":"+pd(t.getMinutes())+' 更新</span>'+
-    '<span class="jp">'+LUX.filter(x => at(x[0]) >= 0).map(x => '<span class="'+(x[0] === p.key ? "on" : "")+'" style="--a:'+x[2]+'" onclick="go('+at(x[0])+')">'+x[1]+'</span>').join("")+'</span>';
-  sl.insertBefore(top, sl.firstChild);
-  /* 会社案内：消えた絵のかわりに、線の絵 */
-  if (p.key === "annai"){ const I = ['<path d="M7 11V6a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/>','<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>','<path d="M3 17h6l3-7h5l3 7"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M12 10V5h4"/>','<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/>','<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>','<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/>','<rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>','<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>','<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/>','<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7-2.6"/>','<path d="M5 12h14M13 6l6 6-6 6"/>'];
-    sl.querySelectorAll(".tkc").forEach((c, i) => { const d = document.createElement("div"); d.className = "lxIc"; d.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+I[i % I.length]+'</svg>';
-      const f = c.firstElementChild; if (f && !f.textContent.trim()) f.replaceWith(d); else c.insertBefore(d, c.firstChild); }); }
-  /* 環境への取り組み：章ごとの色と、ページの数 */
-  if (p.key === "toc"){ let ci = -1; const cnt = {};
-    cp.forEach(x => { if (x.ch > 0) cnt[x.ch] = (cnt[x.ch] || 0) + 1; });
-    sl.querySelectorAll(".tocJump button").forEach((b, i) => { b.style.setProperty("--a", LUX_COL[i % LUX_COL.length]); const id = (CHAPTERS.filter(c => c.id > 0 && cnt[c.id])[i] || {}).id; if (id){ const e = document.createElement("em"); e.textContent = cnt[id]+"ページ"; b.appendChild(e); } });
-    sl.querySelectorAll(".tiles > *").forEach(e => { if (e.classList.contains("chHead")) ci++; e.style.setProperty("--a", LUX_COL[Math.max(0, ci) % LUX_COL.length]); }); }
-  /* ひと目で見るまとめ：会社のいまは色を順に */
-  sl.querySelectorAll(".fc").forEach((e, i) => e.style.setProperty("--a", LUX_COL[i % LUX_COL.length]));
-  /* アプリのつながり：線の上を光が流れる(描き終わるのを待つ) */
-  if (p.key === "tsunagari"){ let n = 0; const w = () => { const a = sl.querySelectorAll(".tsg .arw"); if (!a.length && n++ < 40) return setTimeout(w, 120);
-    a.forEach((e, i) => e.style.setProperty("--d", (i * 0.23 % 1.8).toFixed(2)+"s")); luxReveal(sl.querySelectorAll(".tsg .box")); luxCount(sl.querySelectorAll(".tsg .num")); }; w(); }
-  luxReveal(sl.querySelectorAll(".fc, .dc, .tile, .chHead, .tkc, .tocJump button"));
-  luxCount(sl.querySelectorAll(".fc .v, .dc .v"));
-}
-function luxReveal(L){ let i = 0; L.forEach(e => { e.classList.add("lxIn"); e.style.animationDelay = Math.min(1.4, i++ * 0.035).toFixed(3)+"s"; }); }
-function luxCount(L){
-  L.forEach(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let tn; while ((tn = w.nextNode()) && !/\d/.test(tn.nodeValue));
-    if (!tn) return; const m = tn.nodeValue.match(/(\d[\d,]*)(\.\d+)?/); if (!m) return;
-    const full = tn.nodeValue, to = Number((m[1] + (m[2] || "")).replace(/,/g, "")), dec = m[2] ? m[2].length - 1 : 0, comma = /,/.test(m[1]) || to >= 1000;
-    if (!isFinite(to) || to === 0) return;
-    const fmt = v => comma ? v.toLocaleString("ja-JP", { minimumFractionDigits:dec, maximumFractionDigits:dec }) : v.toFixed(dec);
-    const t0 = performance.now(), dur = 1100, step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      tn.nodeValue = full.slice(0, m.index) + fmt(k < 1 ? to * e : to) + full.slice(m.index + m[0].length); if (k < 1 && tn.isConnected) requestAnimationFrame(step); };
-    tn.nodeValue = full.slice(0, m.index) + fmt(0) + full.slice(m.index + m[0].length); requestAnimationFrame(step); });
 }
 function go(i){ show(i); window.scrollTo({ top:0 }); }
 /* スライドショー(slideshow.html)の中で見せるときは、上の操作バーを出さない */
@@ -2778,7 +2641,7 @@ function step(d){ go(cur + d); }
    ロボット「スタック」が「◯◯を開いて」「次」と言うと、このページが切り替わり、表示した中身の文字をスタックに渡す。
    この画面では何も操作しない（見るだけのまま）。連動させる端末だけ、アドレスの最後に ?stack=1 を付けて1回開く（その端末は以後ずっと連動）。
    やめるときは ?stack=0 を付けて開く。
-   Firestore: stackLink/show_cmd … スタックからの合図 { cmd:open|next|prev|again, key, ms }
+   Firestore: stackLink/show_cmd … スタックからの合図 { cmd:open|next|prev|again|tour|said|tourStop|hl|hlOff, key, target, label, sec, pages, ms }（版 12/12-26で足した）
               stackLink/show_state … 今のページ { key, name, page, total, text, cmdMs, ms } */
 const STKS = { on:false, ready:false, lastMs:0, cmdMs:0 };
 (function(){ const m = location.search.match(/[?&]stack=([01])/);
@@ -2793,14 +2656,99 @@ const STKS = { on:false, ready:false, lastMs:0, cmdMs:0 };
       let p = cp.find(x => x.key === k) || cp.find(x => x.name === k) || cp.find(x => k && (x.name.includes(k) || k.includes(x.name)));
       if (!p){ stkShowSend({ key:"", name:"", page:0, total:cp.length, text:"「" + k + "」というページは見つかりませんでした。ページの名前：" + cp.map(x => x.name).join("、") }); return; }
       goKey(p.key); return; }
+    /* 版 12/12-26：案内モード・光らせる */
+    if (c.cmd === "tour"){ stkTourStart(c); return; }
+    if (c.cmd === "tourStop"){ STKS.tour = null; stkShowReport(coursePages()[cur]); return; }
+    if (c.cmd === "said"){ stkTourNext(); return; }
+    if (c.cmd === "hl"){ stkHighlight(c); return; }
+    if (c.cmd === "hlOff"){ stkHlClear(); return; }
     if (c.cmd === "next") step(1); else if (c.cmd === "prev") step(-1); else show(cur);
   }, e => console.error(e));
 })();
 function stkShowSend(o){ try { db.collection("stackLink").doc("show_state").set(Object.assign({ cmdMs:STKS.cmdMs, ms:Date.now() }, o)).catch(e => console.error(e)); } catch(e){ console.error(e); } }
-function stkShowReport(p){ if (!STKS.on || !p) return;
+/* 版 12/12-27：スタックの合図の決まり(くわしくは「スタック合図の決まり.md」)
+   show_state に足したもの：say(スタックが読む説明の文) / tour(案内中か) / tourStep・tourTotal / tourEnd / facts(会社の数字) / hl(光らせているもの)
+   合図(show_cmd.cmd)に足したもの：tour(案内を始める) / said(読み終わった→次へ) / tourStop / hl(光らせる target か label) / hlOff */
+const STK_TOUR = ["cover", "annai", "dash", "toc", "tsunagari"];
+const STK_FID = [["従業員","emp"],["有資格者","skill"],["保有車両","veh"],["主な設備","equip"],["許可","permit"],["委託先","vendor"],["契約","contract"],["創業から","founded"],["ISO14001","iso"],["倉庫","warehouse"],["表彰","award"],["中間処理","capacity"],["ブリケット","briquette"],["CO₂","co2"],["保管","records"]];
+async function stkFacts(){
+  const ck = "stkFacts1_" + todayYmd();
+  try { const c = localStorage.getItem(ck); if (c) return JSON.parse(c); } catch(e){}
+  const F = {};
+  try { const dr = await col("dieselRecords"), kd = await col("isoKyokaDocs");
+    const g = {}; kd.forEach(d => { const k = d.type || ""; if (!g[k] || String(d.date) > String(g[k].date)) g[k] = d; });
+    const lim = Object.values(g).filter(d => (d.dateKind || "許可期限") === "許可期限" && d.date).length;
+    const box = document.createElement("div"); box.innerHTML = noEmoji(await dashFacts(lim, dr, ""));
+    box.querySelectorAll(".fc").forEach(e => { const lb = (e.querySelector(".k") || {}).textContent || "", v = e.querySelector(".v"), sm = v && v.querySelector("small");
+      const val = v ? v.textContent.replace(sm ? sm.textContent : "", "").trim() : "", id = (STK_FID.find(x => lb.includes(x[0])) || [])[1] || lb.trim();
+      F[id] = { label:lb.trim(), value:val, unit:sm ? sm.textContent.trim() : "", sub:((e.querySelector(".s") || {}).textContent || "").trim() }; });
+  } catch(e){ console.error(e); }
+  try { if (window.TenkenStats && TenkenStats.today){ const n = await TenkenStats.today(); if (n != null) F.tenkenToday = { label:"けさ点検した車両", value:String(n), unit:"台", sub:"点検ラクラク" }; } } catch(e){}
+  try { const N = window.TSG ? await TSG.count(db) : {}; if (N.tenkenDaily != null) F.tenkenMonth = { label:"今月の日常点検", value:String(N.tenkenDaily), unit:"件", sub:"点検ラクラク" };
+    if (N.calPrev != null) F.pickupPrev = { label:"先月の回収", value:String(N.calPrev), unit:"件", sub:"関根カレンダー" }; } catch(e){}
+  try { if (Object.keys(F).length) localStorage.setItem(ck, JSON.stringify(F)); } catch(e){}
+  return F;
+}
+const stkV = (F, id) => F[id] && F[id].value && F[id].value !== "0" ? F[id].value + F[id].unit : "";   // 0は読まない
+/* そのページでスタックが読む説明(数字は台帳から。数字が変われば説明も変わる) */
+async function stkSay(p, F){
+  const pf = await profile().catch(() => ({})), co = pf.company || COMPANY, cp = coursePages();
+  const j = a => a.filter(Boolean).join("");
+  if (p.key === "cover"){ const w = ((document.querySelector("#eWel .ew2") || {}).textContent || "").trim();
+    return j([w ? "ようこそ、" + w.replace(/(さま|様)$/, "") + "さま。" : "ようこそ。", co + "へ。", stkV(F, "iso") ? "環境マネジメントシステム、ISO14001を、取得から" + stkV(F, "iso") + "続けています。" : "",
+      STKS.tour ? "これから、会社案内、ひと目で見るまとめ、環境への取り組み、アプリのつながりの順にご案内します。" : ""]); }
+  if (p.key === "annai") return j(["会社案内です。わたしたちは、機械作業、金属の回収、産業廃棄物の収集運搬を、一社でまるごと行っています。",
+    stkV(F, "founded") ? "創業から" + stkV(F, "founded") + "。" : "", stkV(F, "veh") ? "車両は" + stkV(F, "veh") + "、" : "", stkV(F, "permit") ? "期限のある許可は" + stkV(F, "permit") + "です。" : ""]);
+  if (p.key === "dash") return j(["ひと目で見るまとめです。", stkV(F, "emp") ? "従業員は" + stkV(F, "emp") + "、" : "", stkV(F, "veh") ? "保有車両は" + stkV(F, "veh") + "です。" : "",
+    stkV(F, "tenkenToday") ? "けさは" + stkV(F, "tenkenToday") + "の車両が、点検ラクラクで点検を終えています。" : "", "ここの数字は、すべてそれぞれの台帳から自動で数えています。下の表は、毎月の記録が12か月そろっているかを見るものです。"]);
+  if (p.key === "toc"){ const chs = new Set(cp.filter(x => x.ch > 0).map(x => x.ch)).size, n = cp.filter(x => x.ch > 0).length;
+    return "環境への取り組みです。ISO14001の流れどおりに、" + chs + "つのまとまり、" + n + "ページに並べています。気になるところがあれば、ページの名前で呼んでください。"; }
+  if (p.key === "tsunagari") return j(["アプリのつながりです。現場の人は、ふだんの仕事のアプリに入れるだけです。その記録が自動でISO管理に集まり、相手ごとに伝わります。",
+    stkV(F, "tenkenMonth") ? "たとえば今月は、点検ラクラクから" + stkV(F, "tenkenMonth") + "の日常点検が届いています。" : ""]);
+  const sl = document.querySelector("#stage .slide"), t = sl ? sl.innerText.replace(/\s+/g, " ").trim() : "";
+  return p.name + "のページです。" + (t ? t.replace(p.name, "").slice(0, 120) : "");
+}
+async function stkShowReport(p){ if (!STKS.on || !p) return;
   const sl = document.querySelector("#stage .slide");
   const txt = sl ? sl.innerText.replace(/[ \t　]+/g, " ").replace(/\n\s*\n+/g, "\n").trim() : "";
-  stkShowSend({ key:p.key, name:p.name, page:cur + 1, total:coursePages().length, text:txt.slice(0, 3500) }); }
+  let F = {}, say = ""; try { F = await stkFacts(); say = await stkSay(p, F); } catch(e){ console.error(e); }
+  if (coursePages()[cur] !== p) return;
+  const T = STKS.tour;
+  stkShowSend({ key:p.key, name:p.name, page:cur + 1, total:coursePages().length, text:txt.slice(0, 3500), say, facts:F,
+    tour:!!T, tourStep:T ? T.i + 1 : 0, tourTotal:T ? T.list.length : 0, tourEnd:false, hl:STKS.hl || "" });
+  if (STKS.pendingHl){ const h = STKS.pendingHl; STKS.pendingHl = null; setTimeout(() => stkHighlight(h, true), 400); }
+}
+function stkTourStart(c){
+  const cp = coursePages(), list = (Array.isArray(c.pages) && c.pages.length ? c.pages : STK_TOUR).filter(k => cp.some(x => x.key === k) || courseFor(k));
+  if (!list.length) return; stkHlClear(); STKS.tour = { list, i:0 };
+  if (coursePages()[cur] && coursePages()[cur].key === list[0]) show(cur); else goKey(list[0]);
+}
+async function stkTourNext(){
+  const T = STKS.tour; if (!T) return;
+  T.i++;
+  if (T.i < T.list.length){ goKey(T.list[T.i]); return; }
+  STKS.tour = null;
+  const p = coursePages()[cur], F = await stkFacts().catch(() => ({}));
+  stkShowSend({ key:p.key, name:p.name, page:cur + 1, total:coursePages().length, text:"", facts:F, say:"ご案内は以上です。気になるところがあれば、話しかけてください。", tour:false, tourStep:0, tourTotal:0, tourEnd:true, hl:"" });
+}
+/* 光らせる：target(会社の数字の名前 emp・veh など) か label(カードの文字の一部)。そのカードがこのページになければ「ひと目で見るまとめ」を開いてから光らせる */
+function stkFind(c){
+  const f = STK_FID.find(x => x[1] === c.target), word = c.label || (f ? f[0] : c.target || "");
+  if (!word) return null;
+  const L = Array.from(document.querySelectorAll("#stage .fc, #stage .dc, #stage .tile, #stage .tkc, #stage .tsg .box, #stage .kpi"));
+  return L.find(e => { const k = e.querySelector(".k, .nm, b"); return k && k.textContent.includes(word); }) || L.find(e => e.textContent.includes(word)) || null;
+}
+function stkHighlight(c, again){
+  stkHlClear();
+  const e = stkFind(c);
+  if (!e){ if (!again && coursePages()[cur].key !== "dash"){ STKS.pendingHl = c; goKey("dash"); } return; }
+  e.classList.add("stkHl"); e.scrollIntoView({ behavior:"smooth", block:"center" });
+  STKS.hl = c.target || c.label || "";
+  stkHlSend();
+  clearTimeout(STKS.hlT); STKS.hlT = setTimeout(stkHlClear, Math.max(3, Number(c.sec) || 10) * 1000);
+}
+function stkHlClear(){ document.querySelectorAll(".stkHl").forEach(e => e.classList.remove("stkHl")); if (STKS.hl){ STKS.hl = ""; stkHlSend(); } }
+function stkHlSend(){ try { db.collection("stackLink").doc("show_state").set({ hl:STKS.hl || "", cmdMs:STKS.cmdMs, ms:Date.now() }, { merge:true }).catch(e => console.error(e)); } catch(e){} }
 document.addEventListener("keydown", e => {
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (document.getElementById("fileViewer")) return;   // 資料を開いている間はページを送らない
