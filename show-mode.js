@@ -15,7 +15,10 @@
      あとは「待っています」の画面で待って、川村さんが始めると自動でついていく(やめると、また待つ画面に戻る)
    ===================================================================== */
 (function(){
-  var KEY = "isoShowMode", VER = "版 12/7-5";
+  /* 版 12/13-5：ほかの画面の中に開かれたとき(環境への取り組みの「会社案内」の中のトラック管理など)は、連動を何もしない。
+     見る側の端末で、中の画面が「待っています」の画面に飛んでしまうのと、見せる側で、中の画面の場所を見る側へ送ってしまうのを防ぐ */
+  try { if (window.self !== window.top) return; } catch(e){ return; }
+  var KEY = "isoShowMode", VER = "版 12/13-6";
   // 版 12/7-5：見せるモードのボタンはなくした。見せるモード(ボタンを隠す)になるのは、連動の「見る側」の端末だけ
   var RKEY = "isoShowRole", role = ""; try { role = localStorage.getItem(RKEY) || ""; } catch(e){}
   var on = role === "follow"; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){}
@@ -182,7 +185,7 @@
         try { if (d.at) sessionStorage.setItem("smAt", String(d.at)); } catch(e){}
         var waiting = /\/iso-kanri\/live\.html$/.test(pathNow());
         if (d.live === false || !d.url || (d.at && Date.now() - d.at > 3 * 3600000)){   // 見せる側がやめた・3時間より前 → 待つ画面へ
-          if (!waiting){ try { sessionStorage.removeItem("smApplied"); } catch(e){} location.href = "/iso-kanri/live.html"; }
+          if (!waiting){ try { sessionStorage.removeItem("smApplied"); localStorage.setItem("smFrom", location.href); } catch(e){} location.href = "/iso-kanri/live.html"; }   // 版 12/13-6：「見る側」をやめたら、元の画面へ戻れるように覚える
           return;
         }
         var applied = ""; try { applied = sessionStorage.getItem("smApplied") || ""; } catch(e){}

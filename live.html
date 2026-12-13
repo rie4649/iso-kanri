@@ -37,8 +37,8 @@
   <h1>見る側の画面です</h1>
   <p>見せる側の端末で「連動を始める」を押すと、<br>同じページがここに自動で出ます。</p>
   <div class="clock" id="clock"></div>
-  <div class="sub">この画面は開いたままにしておいてください。<br>ホーム画面・ブックマークに入れておくと、次からは開くだけで待てます。<br>版 12/6-5</div>
-  <button class="stop" onclick="if(confirm('この端末の「見る側」をやめますか？')){ ISOShowMode.setRole(''); ISOShowMode.set(false); location.href='index.html'; }">この端末の「見る側」をやめる</button>
+  <div class="sub">この画面は開いたままにしておいてください。<br>ホーム画面・ブックマークに入れておくと、次からは開くだけで待てます。<br>版 12/13-6</div>
+  <button class="stop" onclick="if(confirm('この端末の「見る側」をやめますか？')){ ISOShowMode.setRole(''); ISOShowMode.set(false); var b=''; try{ b=localStorage.getItem('smFrom')||''; localStorage.removeItem('smFrom'); }catch(e){} location.href = /^https:\/\/rie4649\.github\.io\//.test(b) ? b : 'index.html'; }">この端末の「見る側」をやめる</button>
 </div>
 <script>
   const ck = () => { const d = new Date(); document.getElementById("clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); };
