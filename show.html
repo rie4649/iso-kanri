@@ -196,6 +196,74 @@ body.onEntr #smBadge { opacity:.12; transition:opacity .3s; } body.onEntr #smBad
 @keyframes ePl { 0% { box-shadow:0 0 0 0 rgba(52,211,153,.7); } 100% { box-shadow:0 0 0 10px rgba(52,211,153,0); } }
 @media (max-width:760px){ .erd { width:86px; } .ecl { width:20px; height:30px; } .ecl .ep { font-size:15px; } .ev .ecl { width:22px; height:34px; } .ev .ecl .ep { font-size:20px; } .ebd { padding:10px; } .eins { grid-template-columns:repeat(2,minmax(0,1fr)); } .ein .ck { font-size:30px; } .ew2 { font-size:24px; } .eco { font-size:34px; } .ebt { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .eb { min-height:120px; padding:18px 4px; } .eb b { font-size:17px; } .esl { font-size:13px; } }
 @media print { .slide:has(.entr) { background:#fff; } .entr { color:#000; } }
+
+/* 版 12/13-10：見せる側を「近未来の大手企業」の見た目に。
+   黒(.dk)＝入口・ひと目で見るまとめ・環境への取り組み(目次)・アプリのつながり・会社案内／上だけ黒(.lx)＝中の資料ページ。印刷はいつも白 */
+.slide.dk, .slide.lx .sHead { background-color:#080b12; background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px),radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.18),transparent 55%),radial-gradient(ellipse at 95% 100%,rgba(167,139,250,.10),transparent 50%); background-size:40px 40px,40px 40px,100% 100%,100% 100%; }
+.slide.dk { color:#e2e8f0; border-radius:18px; box-shadow:none; }
+body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:transparent; color:#cbd5e1; border:1px solid rgba(148,163,184,.35); }
+.slide.lx { border-radius:18px; padding-top:0; overflow:hidden; }
+.slide.lx .sHead { margin:0 -38px 24px; padding:26px 38px 22px; border:none; position:relative; row-gap:2px; }
+.slide.dk .sHead { border:none; position:relative; padding-bottom:16px; margin-bottom:22px; row-gap:2px; }
+.slide.lx .sHead::after, .slide.dk .sHead::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg,#60a5fa,#a78bfa,transparent); }
+.slide.lx .chTag, .slide.dk .chTag { flex-basis:100%; background:none; padding:0; border-radius:0; color:#6ee7b7; font-size:12.5px; font-weight:800; letter-spacing:.3em; }
+.slide.lx .sHead h2, .slide.dk .sHead h2 { color:#fff; font-size:32px; letter-spacing:.04em; }
+.slide.lx .sHead .sub, .slide.dk .sHead .sub, .slide.lx .updated, .slide.dk .updated { color:#94a3b8; }
+.sHead .pno { display:none; } .slide.lx .sHead .pno, .slide.dk .sHead .pno { display:inline; margin-left:auto; color:#94a3b8; font-family:Consolas,"Courier New",monospace; font-weight:700; font-size:15px; }
+.slide.lx .updated ~ .pno, .slide.dk .updated ~ .pno { margin-left:14px; }
+.slide.lx .per button { background:rgba(255,255,255,.06); border-color:rgba(148,163,184,.35); color:#fff; } .slide.lx .per span { color:#fff; }
+.slide.dk .note { color:#94a3b8; } .slide.dk details summary { color:#94a3b8 !important; } .slide.dk details td { border-color:rgba(148,163,184,.15) !important; }
+/* ひと目で見るまとめ(黒) */
+.dk .fyT button { background:transparent !important; color:#cbd5e1 !important; border:1px solid rgba(148,163,184,.35) !important; border-radius:999px !important; }
+.dk .fyT button.on { background:#e2e8f0 !important; color:#0b1220 !important; border-color:#e2e8f0 !important; }
+.dk .factHead { color:#64748b; font-size:12.5px; letter-spacing:.3em; } .dk .factHead small { color:#475569; letter-spacing:0; font-weight:600; }
+.fHero { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid rgba(148,163,184,.18); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)); margin-bottom:12px; overflow:hidden; }
+.fHero .fc { background:none !important; border-radius:0; padding:20px 24px; border-left:1px solid rgba(148,163,184,.14); color:#fff; }
+.fHero .fc:first-child { border-left:none; } .fHero .fc:hover { background:rgba(255,255,255,.04) !important; }
+.fHero .fc .k { color:#93c5fd; font-size:14px; opacity:1; } .fHero .fc .v { font-family:Consolas,"Courier New",monospace; font-size:58px; font-weight:600; line-height:1.1; }
+.fHero .fc .v small { font-family:inherit; font-size:17px; color:#94a3b8; margin-left:6px; } .fHero .fc .s { color:#64748b; opacity:1; font-size:13px; }
+.dk .facts .fc { background:rgba(255,255,255,.025); border:1px solid rgba(148,163,184,.14); border-radius:12px; color:#fff; }
+.dk .facts .fc:hover { background:rgba(255,255,255,.06); } .dk .facts .fc .k { color:#94a3b8; font-size:12.5px; opacity:1; }
+.dk .facts .fc .v { font-family:Consolas,"Courier New",monospace; font-weight:600; font-size:28px; } .dk .facts .fc .v small { font-family:inherit; color:#64748b; font-size:12.5px; } .dk .facts .fc .s { color:#64748b; opacity:1; }
+.dk .dmT { background:transparent; } .dk .dmT th { background:transparent; color:#64748b; letter-spacing:.08em; border-bottom:1px solid rgba(148,163,184,.3); }
+.dk .dmT td { border:none; border-bottom:1px solid rgba(148,163,184,.10); color:#e2e8f0; font-family:Consolas,"Courier New",monospace; }
+.dk .dmT td.dmK { font-family:inherit; color:#fff; } .dk .dmT td.dmK small { color:#64748b; } .dk .dmT tr:hover td { background:rgba(255,255,255,.04); }
+.dk .dmT td.dmMiss { color:#fca5a5; background:rgba(239,68,68,.08); }
+.dk .dash { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+.dk .dc { position:relative; background:rgba(255,255,255,.03); border:1px solid rgba(148,163,184,.14); border-radius:12px; padding:12px 14px 12px 32px; }
+.dk .dc:hover { background:rgba(255,255,255,.06); } .dk h3.sub, .dk h3.sec { color:#e2e8f0; border-left-color:#60a5fa; } .dk .dc.y, .dk .dc.r { border-left-color:rgba(148,163,184,.14); }
+.dk .dc::before { content:""; position:absolute; left:14px; top:18px; width:8px; height:8px; border-radius:50%; background:#60a5fa; box-shadow:0 0 8px #60a5fa; }
+.dk .dc.g::before { background:#34d399; box-shadow:0 0 8px #34d399; } .dk .dc.y::before { background:#fbbf24; box-shadow:0 0 8px #fbbf24; } .dk .dc.r::before { background:#f87171; box-shadow:0 0 8px #f87171; }
+.dk .dc .k { color:#e2e8f0; font-size:14px; } .dk .dc .v { font-size:20px; font-weight:700; } .dk .dc .s { color:#94a3b8; opacity:1; }
+.dk .dc.y .k::after { background:rgba(251,191,36,.18); color:#fde68a; } .dk .dc.r .k::after { background:rgba(248,113,113,.18); color:#fecaca; }
+/* 環境への取り組み(目次・黒・5本の列) */
+.tFlow { display:flex; align-items:center; margin:0 4px 14px; } .tFlow b { width:12px; height:12px; border-radius:50%; flex:none; } .tFlow div { flex:1; height:3px; opacity:.6; }
+.tCols { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:14px; align-items:start; }
+.tCol { position:relative; border:1px solid rgba(148,163,184,.18); border-radius:14px; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)); overflow:hidden; }
+.tCol::before { content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--c); box-shadow:0 0 14px var(--c); }
+.tCol .h { position:relative; padding:16px 14px 12px; border-bottom:1px solid rgba(148,163,184,.12); }
+.tCol .h small { font-size:11.5px; color:var(--c); font-weight:800; letter-spacing:.12em; } .tCol .h b { display:block; font-size:20px; color:#fff; margin:2px 0 4px; }
+.tCol .h em { font-style:normal; font-size:12px; color:#94a3b8; line-height:1.5; display:block; min-height:36px; }
+.tCol .h .no { position:absolute; right:12px; top:10px; font-family:Consolas,"Courier New",monospace; font-size:30px; font-weight:700; color:var(--c); opacity:.25; }
+.tCol ul { list-style:none; margin:0; padding:6px 12px 12px; } .tCol li { font-size:13.5px; font-weight:600; color:#cbd5e1; padding:7px 4px; border-bottom:1px solid rgba(148,163,184,.08); cursor:pointer; border-radius:6px; }
+.tCol li:hover { background:rgba(255,255,255,.06); color:#fff; } .tCol li i { font-style:normal; color:#64748b; margin-right:6px; font-family:Consolas,"Courier New",monospace; font-size:12px; }
+.tCol li.hid { display:none; } .tCol.open li.hid { display:block; } .tCol li.more { color:var(--c); border:none; font-weight:800; } .tCol.open li.more { display:none; }
+.tBand { display:grid; grid-template-columns:1fr 2fr; gap:12px; } .tBand > div { border:1px solid rgba(148,163,184,.18); border-left:3px solid var(--c); border-radius:12px; padding:12px 16px; background:rgba(255,255,255,.03); display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+.tBand b { color:#fff; font-size:15px; margin-right:6px; } .tBand span { font-size:13px; color:#94a3b8; cursor:pointer; } .tBand span:hover { color:#fff; text-decoration:underline; }
+@media (max-width:900px){ .tCols { grid-template-columns:1fr 1fr; } .fHero { grid-template-columns:1fr 1fr; } .tBand { grid-template-columns:1fr; } }
+/* 入口の受信中(案2：4つ並べて、今の1つが光る) */
+.erx { margin:22px auto 0; max-width:1000px; text-align:left; }
+.erx .eh { display:flex; align-items:center; gap:10px; font-size:13px; color:#6ee7b7; letter-spacing:.3em; font-weight:800; margin:0 4px 10px; }
+.erx .eh i { width:9px; height:9px; border-radius:50%; background:#34d399; box-shadow:0 0 10px #34d399; display:inline-block; }
+.erx .eh span { color:#64748b; letter-spacing:.15em; font-weight:700; } .erx .eh em { margin-left:auto; font-style:normal; color:#475569; letter-spacing:.05em; font-family:Consolas,"Courier New",monospace; }
+.etl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; transition:opacity .5s; } .etl.fade { opacity:0; }
+.etl > div { position:relative; border:1px solid #1f2937; border-radius:12px; padding:14px 16px; background:rgba(255,255,255,.03); transition:border-color .5s,box-shadow .5s,background .5s; min-width:0; }
+.etl > div.cur { border-color:#60a5fa; box-shadow:0 0 18px rgba(96,165,250,.28); background:rgba(96,165,250,.06); }
+.etl small { display:block; font-size:11.5px; color:#64748b; letter-spacing:.12em; } .etl span { display:block; font-size:14px; color:#cbd5e1; font-weight:700; margin:2px 0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.etl b { font-family:Consolas,"Courier New",monospace; font-size:34px; color:#fff; font-weight:600; } .etl b i { font-style:normal; font-family:inherit; font-size:13px; color:#94a3b8; margin-left:4px; } .etl b.t { font-family:inherit; font-size:17px; }
+.etl .nw { position:absolute; right:10px; top:10px; font-size:11px; background:#ef4444; color:#fff; border-radius:5px; padding:1px 7px; letter-spacing:.1em; }
+@media (max-width:760px){ .etl { grid-template-columns:1fr 1fr; } .etl b { font-size:26px; } }
+@media print { .slide.dk, .slide.lx .sHead { background:#fff !important; color:#000; } .slide.lx .sHead h2, .slide.dk .sHead h2 { color:#1e3a5f; } }
 /* 版 12/12-20：入口の大きなボタン3つ(案B1) */
 .bigBtns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:26px auto 10px; max-width:980px; }
 .bigBtn { border-radius:20px; min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:pointer; color:#fff; text-align:center; transition:.15s; }
@@ -579,8 +647,9 @@ async function head(p, sub, perPart){
   const pm = await loadPurposes(); const x = p.purpose ? pm[p.purpose] : null;
   const lines = x ? [x.emsCode ? "<b>管理コード</b>　"+esc(x.emsCode) : "", x.text ? "<b>目的</b>　"+esc(x.text) : "", x.management ? "<b>管理</b>　"+esc(x.management) : ""].filter(Boolean) : [];
   const lu = lastUpdated(), ch = CHAPTERS.find(c => c.id === p.ch);
-  return '<div class="sHead">'+(ch && ch.clause ? '<span class="chTag">'+esc(ch.clause)+'</span>' : '')+'<h2>'+esc(p.name)+'</h2>'+(sub ? '<span class="sub">'+sub+'</span>' : '')+(perPart||"")+
-    (lu && !perPart ? '<span class="updated">最終入力 '+esc(fd(lu))+'</span>' : '')+'</div>'+(lu && perPart ? '<div class="note" style="text-align:right;margin:-10px 0 8px;">最終入力 '+esc(fd(lu))+'</div>' : '')+
+  const cpx = coursePages().filter(x => x.ch > 0), pi = cpx.indexOf(p) + 1, chn = ch && ch.id > 0 ? ch.name.replace(/[(（].*$/, "") : "";   // 版 12/13-10：上に「何章のどのまとまりか」、右にページ番号
+  return '<div class="sHead">'+(ch && (ch.clause || chn) ? '<span class="chTag">'+esc([ch.clause, chn].filter(Boolean).join("　"))+'</span>' : '')+'<h2>'+esc(p.name)+'</h2>'+(sub ? '<span class="sub">'+sub+'</span>' : '')+(perPart||"")+
+    (lu && !perPart ? '<span class="updated">最終入力 '+esc(fd(lu))+'</span>' : '')+(pi > 0 && !perPart ? '<span class="pno">'+pi+' / '+cpx.length+'</span>' : '')+'</div>'+(lu && perPart ? '<div class="note" style="text-align:right;margin:-10px 0 8px;">最終入力 '+esc(fd(lu))+'</div>' : '')+
     (lines.length ? '<div class="purpose">'+lines.join("\n")+'</div>' : '');
 }
 const empty = m => '<div class="empty">'+(m || "この期間の記録はありません")+'</div>';
@@ -711,9 +780,8 @@ async function renderCover(p){
       '</div>'+
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
-    '<div class="efb er" id="eF" style="animation-delay:2.1s"><div class="erd"><svg width="56" height="56" viewBox="0 0 56 56"><defs><radialGradient id="eRg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#60a5fa" stop-opacity=".55"/><stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/></radialGradient></defs><circle cx="28" cy="28" r="26" fill="none" stroke="#93c5fd" stroke-opacity=".5"/><circle cx="28" cy="28" r="16" fill="none" stroke="#93c5fd" stroke-opacity=".3"/><circle cx="28" cy="28" r="6" fill="none" stroke="#93c5fd" stroke-opacity=".3"/><g class="esw"><path d="M28 28 L28 2 A26 26 0 0 1 50.5 15 Z" fill="url(#eRg)"/><line x1="28" y1="28" x2="28" y2="2" stroke="#bfdbfe" stroke-width="1.5"/></g><circle cx="40" cy="18" r="2.2" fill="#34d399"/><circle cx="18" cy="36" r="1.8" fill="#34d399"/></svg><div class="t">受信中</div><div class="s" id="eCnt"></div></div>'+
-      '<div class="ebd"><div class="eln1"><span id="eSrc"></span><span class="enw" id="eNw">新着</span></div><div class="erow2"><div class="ecells" id="eLab"></div><div style="display:flex;"><div class="ecells ev" id="eVal"></div><div class="eun" id="eUn"></div></div></div><div class="epg" id="ePg"></div></div></div>'+
-    '<div class="ever">版 12/13-4</div></div>';
+    '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
+    '<div class="ever">版 12/13-10</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -740,23 +808,19 @@ async function entrStart(){
     if (ce && iso0 && !/取得から/.test(ce.innerHTML)){ const m = String(iso0.date || "").match(/(昭和|平成|令和)(\d+|元)年(?:\s*(\d+)月)?/); if (m){ const y = { 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2])); ce.innerHTML = "取得から <b>"+(new Date().getFullYear() - y)+"年</b>（"+y+"年"+(m[3] ? m[3]+"月" : "")+"）"+(ce.innerHTML ? "<br>"+ce.innerHTML : ""); } } } catch(e){}
   try { const h = await docGet("companyInfo", "history"), it = (h && h.items) || [], yf = d => { const m = String(d||"").match(/(昭和|平成|令和)(\d+|元)年/); return m ? new Date().getFullYear() - ({ 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2]))) : null; };
     add("会社のあゆみ", "創業から", it[0] ? yf(it[0].date) : null, "年"); const iso = it.find(x => /ISO/.test(x.text || "")); add("会社のあゆみ", "ISO14001を続けて", iso ? yf(iso.date) : null, "年"); } catch(e){}
-  const lab = document.getElementById("eLab"), val = document.getElementById("eVal"), pg = document.getElementById("ePg"); if (!lab || !F.length){ const b = document.getElementById("eF"); if (b) b.style.display = "none"; return; }
-  const LN = 12, VN = 5, POOL = "アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789", still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mk = (box, n) => { box.innerHTML = ""; for (let k = 0; k < n; k++){ const c = document.createElement("div"); c.className = "ecl"; c.innerHTML = '<div class="ep"> </div>'; box.appendChild(c); } };
-  mk(lab, LN); mk(val, VN); pg.innerHTML = F.map(() => "<span></span>").join("");
-  const setCells = (box, txt, n, right) => { const a = Array.from(txt), cells = box.children;
-    for (let k = 0; k < n; k++){ const tgt = right ? (a[a.length - (n - k)] || " ") : (a[k] || " "), p = cells[k].firstChild;
-      if (still){ p.textContent = tgt; continue; }
-      let c = 0; const steps = 4 + Math.floor(Math.random() * 5) + k; const t = setInterval(() => { cells[k].classList.remove("f"); void cells[k].offsetWidth; cells[k].classList.add("f");
-        if (c >= steps){ p.textContent = tgt; clearInterval(t); } else p.textContent = tgt === " " ? " " : POOL[Math.floor(Math.random() * POOL.length)]; c++; }, 70); } };
-  let j = 0;
-  const show1 = () => { if (!document.getElementById("eLab")) return; const f = F[j];
-    document.getElementById("eSrc").textContent = f[0]; document.getElementById("eNw").style.display = f[4] ? "inline-block" : "none";
-    setCells(lab, f[1], LN, false); setCells(val, f[2], VN, true); document.getElementById("eUn").textContent = f[3];
-    document.getElementById("eCnt").textContent = (j + 1) + " / " + F.length;
-    [].forEach.call(pg.children, (sp, k) => { sp.className = ""; if (k === j){ void sp.offsetWidth; sp.className = "on"; } });
-    j = (j + 1) % F.length; };
-  show1(); entrTimers.push(setInterval(show1, 4200));
+  /* 版 12/13-10：案内板(めくれる文字)をやめて、4つ並べて今の1つを光らせる。5つ以上あるときは4つずつ入れかわる */
+  const tl = document.getElementById("eTl"); if (!tl || !F.length){ const b = document.getElementById("eF"); if (b) b.style.display = "none"; return; }
+  const G = 4, groups = []; for (let k = 0; k < F.length; k += G) groups.push(F.slice(k, k + G));
+  const tile = f => { const isN = /^[\d.,]+$/.test(f[2]); return '<div>'+(f[4] ? '<em class="nw">新着</em>' : '')+'<small>'+esc(f[0])+'</small><span>'+esc(f[2] ? f[1] : "今週のことば")+'</span>'+
+    (f[2] ? '<b class="'+(isN ? "" : "t")+'">'+(isN ? '<span style="display:inline;margin:0;font-size:inherit;color:inherit;">'+esc(f[2])+'</span>' : esc(f[2]))+(f[3] ? '<i>'+esc(f[3])+'</i>' : '')+'</b>' : '<b class="t">'+esc(f[1])+'</b>')+'</div>'; };
+  let gi = 0, ti = -1;
+  const draw = () => { tl.innerHTML = groups[gi].map(tile).join(""); };
+  const step1 = () => { if (!document.getElementById("eTl")) return; const T = tl.children;
+    ti++; if (ti >= T.length){ ti = 0; if (groups.length > 1){ gi = (gi + 1) % groups.length; tl.classList.add("fade"); setTimeout(() => { draw(); tl.classList.remove("fade"); light(); }, 500); return; } }
+    light(); };
+  const light = () => { const T = tl.children; [].forEach.call(T, (d, k) => d.classList.toggle("cur", k === ti)); const c = T[ti]; if (c){ const v = c.querySelector("b > span"); if (v) countUp([v]); }
+    const n = groups.slice(0, gi).reduce((a, g) => a + g.length, 0) + ti + 1; document.getElementById("eCnt").textContent = n + " / " + F.length; };
+  draw(); step1(); entrTimers.push(setInterval(step1, 3200));
 }
 /* 版 12/12-23：時計の下の「きょうの線」(0時〜24時。8時・17時の印、今の位置が光る、今日の点検の時刻を点で) */
 let entrTimesCache = null;
@@ -850,20 +914,22 @@ async function fillDoors(){
 }
 /* 右の扉：今までの目次(章ごとのページの一覧) */
 async function renderToc(p){
-  /* 版 12/12-20：入口の「環境への取り組み」(緑)と同じ色。上に章へ飛ぶボタン、章ごとに緑の帯 */
-  const cp = coursePages(); let tiles = "", lastCh = -1;
-  const chs = CHAPTERS.filter(c => c.id > 0 && cp.some(x => x.ch === c.id));
-  cp.forEach(x => { if (x.ch === 0) return;
-    if (x.ch !== lastCh){ const c = CHAPTERS.find(c => c.id === x.ch); tiles += '<div class="chHead tocH" id="toc'+c.id+'">'+esc(c.name)+(c.clause ? '<small>ISO14001 '+esc(c.clause)+'</small>' : '')+'</div>'; lastCh = x.ch; }
-    tiles += '<div class="tile tocT" onclick="go('+cp.indexOf(x)+')"><div class="ic">'+cp.indexOf(x)+'</div><div class="nm">'+esc(x.name)+'</div></div>'; });
-  return await head(p, "ISO14001の流れどおりに、章ごとに並べています") +
-    '<div class="tocJump">'+chs.map(c => '<button onclick="document.getElementById(\'toc'+c.id+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">'+esc(c.name.replace(/[(（].*$/, ""))+(c.clause ? '<small>'+esc(c.clause)+'</small>' : '')+'</button>').join("")+'</div>'+
-    '<div class="tiles">'+tiles+'</div>';
+  /* 版 12/13-10：入口と同じ黒。4章から10章までを左から右へ流れる5本の列に。多い章は「ほか N ページ」でたたむ。社会との関わり・審査で使うは下の帯 */
+  const cp = coursePages(), DS = { 1:"どんな会社で、だれが何を受け持つか", 2:"法令・許可・環境目標を決める", 3:"決めたことを毎日の仕事で行う", 4:"数字と点検で確かめる", 5:"気づいたことを直して次へ" };
+  const CC = { 1:"#60a5fa", 2:"#2dd4bf", 3:"#818cf8", 4:"#c084fc", 5:"#fb923c", 6:"#4ade80", 7:"#94a3b8" }, MAX = 9;
+  const pagesOf = id => cp.filter(x => x.ch === id), nm = c => c.name.replace(/[(（].*$/, ""), inner = cp.filter(x => x.ch > 0), li = x => '<li onclick="go('+cp.indexOf(x)+')"><i>'+(inner.indexOf(x) + 1)+'</i>'+esc(x.name)+'</li>';
+  const cols = [1, 2, 3, 4, 5].filter(id => pagesOf(id).length), all = cp.filter(x => x.ch > 0).length;
+  const flow = '<div class="tFlow">'+cols.map((id, k) => '<b style="background:'+CC[id]+';box-shadow:0 0 12px '+CC[id]+'"></b>'+(k < cols.length - 1 ? '<div style="background:linear-gradient(90deg,'+CC[id]+','+CC[cols[k+1]]+')"></div>' : '')).join("")+'</div>';
+  const col = id => { const c = CHAPTERS.find(c => c.id === id), L = pagesOf(id);
+    return '<div class="tCol" style="--c:'+CC[id]+'"><div class="h"><div class="no">'+String(cols.indexOf(id) + 1).padStart(2, "0")+'</div><small>'+esc(c.clause)+'</small><b>'+esc(nm(c))+'</b><em>'+DS[id]+'</em></div><ul>'+
+      L.map((x, k) => k < MAX ? li(x) : li(x).replace("<li ", '<li class="hid" ')).join("")+(L.length > MAX ? '<li class="more" onclick="this.closest(\'.tCol\').classList.add(\'open\')">ほか '+(L.length - MAX)+' ページ ▶</li>' : '')+'</ul></div>'; };
+  const band = id => { const c = CHAPTERS.find(c => c.id === id), L = pagesOf(id); return L.length ? '<div style="--c:'+CC[id]+'"><b>'+esc(nm(c))+'</b>'+L.map(x => '<span onclick="go('+cp.indexOf(x)+')">'+esc(x.name.replace(/[(（].*$/, ""))+'</span>').join("・")+'</div>' : ""; };
+  return await head(p, "計画して、実行して、確かめて、直す　全"+all+"ページ") + flow + '<div class="tCols">'+cols.map(col).join("")+'</div><div class="tBand">'+band(6)+band(7)+'</div>';
 }
 /* 下の帯：このしくみ(アプリのつながり)。見せる側なので、ISO管理の中の画面へは飛ばない */
 async function renderTsunagari(p){
-  const go2 = () => { const e = document.getElementById("tsgShow"); if (e && window.TSG) TSG.render(e, db, { show:true }); else if (go2.n++ < 40) setTimeout(go2, 100); }; go2.n = 0; setTimeout(go2, 0);
-  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div>';
+  const go2 = () => { const e = document.getElementById("tsgShow"); if (e && window.TSG){ TSG.render(e, db, { show:true }); if (TSG.renderStack) TSG.renderStack(document.getElementById("tsgStk"), { show:true }); } else if (go2.n++ < 40) setTimeout(go2, 100); }; go2.n = 0; setTimeout(go2, 0);
+  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div><div id="tsgStk"></div>';   // 版 12/13-7：下にスタックとのつながり
 }
 
 /* 書類の置き場(library.html)で「使う場所」に選んだ書類・写真を、そのページの下に並べる(写真は小さく表示) */
@@ -1169,7 +1235,7 @@ async function renderDash(p){
   const fa = String(fy).split("-"), fyDots = fa.length === 2 ? fa[0]+".08〜"+fa[1]+".07" : "";
   if (past) for (let i = 0; i < cards.length; i++) cards[i] = cards[i].replace(/今年度/g, fyLabel(fy));
   const fyList = [0, 1, 2].map(i => { const a = String(nowFy).split("-").map(Number); return (a[0]-i)+"-"+(a[1]-i); });
-  const tabs = '<div class="noPrintBar" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px;">'+fyList.map(f => '<button class="openBtn" style="font-size:16px;padding:9px 18px;'+(f === fy ? 'background:#1e3a5f;color:#fff;border-color:#1e3a5f;' : 'background:#fff;color:#1e3a5f;')+'" onclick="setDashFy(\''+f+'\')">'+fyLabel(f)+(f === nowFy ? '（今年度）' : '')+'</button>').join("")+'</div>';
+  const tabs = '<div class="noPrintBar fyT" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;">'+fyList.map(f => '<button class="openBtn'+(f === fy ? ' on' : '')+'" style="font-size:16px;padding:9px 18px;'+(f === fy ? 'background:#1e3a5f;color:#fff;border-color:#1e3a5f;' : 'background:#fff;color:#1e3a5f;')+'" onclick="setDashFy(\''+f+'\')">'+fyLabel(f)+(f === nowFy ? '（今年度）' : '')+'</button>').join("")+'</div>';
   /* 版 12/12-19：点検ラクラクの油もれ・飛散の見張り と、関根カレンダーの回収の件数・1回あたりの軽油 */
   try { if (window.TenkenStats){ const L = await TenkenStats.fiscal(Number(String(fy).slice(0, 4))), t = TenkenStats.total(L || []);
     card(t.envBad ? "y" : "g", "🛢 油もれ・飛散の見張り", num(t.envChk || 0, 0)+"回", "点検ラクラクの日常点検で毎回確認（オイル漏れ・飛散防止ネットなど）／「否」"+(t.envBad || 0)+"件", "tenkenNum"); } } catch(e){ console.warn(e); }
@@ -1234,14 +1300,15 @@ async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見て�
   const yearsFrom = d => { const m = String(d||"").match(/(昭和|平成|令和)(\d+|元)年/); return m ? new Date().getFullYear() - ({ 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2]))) : null; };
   const items = (h && h.items) || [];
   const si = staffInfo(pf, emps);
-  fact("👷 従業員", si.n, "名", si.sub, "org", si.src);
+  const fi0 = f.length; fact("👷 従業員", si.n, "名", si.sub, "org", si.src);
   // 有資格者：従業員名簿の人のうち、業務管理アプリで資格が登録されている人(名前で照らし合わせ)
   const nn = x => String(x || "").normalize("NFKC").replace(/[\s　]/g, ""), hasQ = e => Array.isArray(e.qualifications) ? e.qualifications.length : String(e.qualifications||"").trim();
   const qBy = {}; emps.filter(e => e.name && hasQ(e)).forEach(e => qBy[nn(e.name)] = e);
   const rAct = ros.filter(r => r.name && !(r.leaveDate && r.leaveDate < todayYmd()) && (pf.employeesCountOfficers !== false || r.kind !== "役員")), base = rAct.length ? rAct : emps.filter(e => e.name);
   const hold = base.filter(r => qBy[nn(r.name)]);
-  if (hold.length) fact("🎓 有資格者", hold.length, "名", "従業員 "+base.length+"名中", "skills", "ISO管理 → 従業員名簿の人のうち、業務管理アプリ → 資格管理で資格が登録されている人");
-  fact("🚛 保有車両", vs.length, "台", "マスタ管理の車両", "equip", "マスタ管理 → 車両（登録している台数）");
+  if (hold.length){ f[fi0] = f[fi0].replace(/<div class="s">[\s\S]*?<\/div><\/div>$/, '<div class="s">うち有資格者 '+hold.length+'名</div></div>'); srcs.push(["有資格者", "ISO管理 → 従業員名簿の人のうち、業務管理アプリ → 資格管理で資格が登録されている人"]); }   // 版 12/13-10：有資格者は従業員の下に
+  let tk = null; try { tk = window.TenkenStats ? await TenkenStats.today().catch(() => null) : null; } catch(e){}
+  fact("🚛 保有車両", vs.length, "台", tk ? "けさ点検 "+tk+"台" : "マスタ管理の車両", "equip", "マスタ管理 → 車両（登録している台数）");
   fact("🏭 主な設備", cm.length + fe.length, "台", "圧縮機 "+cm.length+"台・フロン機器 "+fe.length+"台", "equip", "ISO管理 → 圧縮機定期点検の機械 ＋ フロン簡易点検の機器");
   fact("📜 許可", permits, "件", "期限のある許可", "kyoka", "マスタ管理 → 許可証（許可期限で登録したものを、許可の種類ごとに1件で数える）");
   const vd = rg.filter(r => r.reg === "vendors" && !r.draft).length;
@@ -1273,7 +1340,10 @@ async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見て�
   if (rl && rl.names.length){ f.push('<div class="fc" onclick="dashRecOpen()"><div class="k">📁 保管・掲示</div><div class="v">'+rl.recs.length+'<small>枚</small></div><div class="s">写真あり '+rl.ok.length+' / '+rl.names.length+' 項目・押すと写真が出ます</div></div>');
     srcs.push(["保管・掲示", "ISO管理 → 📷 写真の記録 → 保管・掲示の状況（マニフェスト・契約書・緊急連絡先・許可証・環境方針の掲示など）"]); }
   const t = todayYmd().split("-");
-  return '<div class="factHead">会社のいま<small>'+Number(t[0])+"."+t[1]+"."+t[2]+' 時点・それぞれの台帳から自動で数えています</small></div><div class="facts">'+f.join("")+'</div>'+srcTable(srcs);
+  /* 版 12/13-10：創業から・ISO14001・従業員・保有車両の4つを大きく、ほかは小さく */
+  const HK = ["創業から", "ISO14001", "従業員", "保有車両"], hk = x => HK.findIndex(k => x.indexOf('<div class="k">') >= 0 && new RegExp('<div class="k">[^<]*'+k).test(x));
+  const hero = f.filter(x => hk(x) >= 0).sort((a, b) => hk(a) - hk(b)).map(x => x.replace('<div class="k">🏅 ISO14001</div>', '<div class="k">ISO14001を続けて</div>')), rest = f.filter(x => hk(x) < 0);
+  return '<div class="factHead">会社のいま<small>'+Number(t[0])+"."+t[1]+"."+t[2]+' 時点・それぞれの台帳から自動で数えています</small></div>'+(hero.length ? '<div class="fHero">'+hero.join("")+'</div>' : '')+'<div class="facts">'+rest.join("")+'</div>'+srcTable(srcs);
 }
 function goKey(k){ const c = courseFor(k); if (!c) return; course = c; go(coursePages().findIndex(x => x.key === k)); }
 
@@ -2618,14 +2688,28 @@ async function show(i){
   if (coursePages()[cur] !== p) return;   // 読み込み中に別のページへ移ったとき
   document.getElementById("stage").classList.remove("busy");
   const ld2 = document.getElementById("ldMsg"); if (ld2) ld2.style.display = "none";
-  document.getElementById("stage").innerHTML = '<div class="slide">'+noEmoji(html)+'</div>'+
+  const thm = p.key === "cover" ? "" : DK_KEYS.includes(p.key) ? " dk" : " lx";   // 版 12/13-10
+  document.getElementById("stage").innerHTML = '<div class="slide'+thm+'">'+noEmoji(html)+'</div>'+
     (p.key !== "cover" ? '<div class="noPrintBar" style="text-align:center;margin:14px 0 30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'+
       (backStack.length ? '<button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="goBackPage()">← 戻る</button>' : '')+
       '<button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="go(0)">目次へ</button><button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="printCurrent()">このページを印刷</button></div>' : '');
   stkShowReport(p);
   document.body.classList.toggle("onEntr", p.key === "cover");   // 版 12/12-22：入口では上の帯を目立たなくする
+  document.body.classList.toggle("onDk", thm === " dk");
+  if (thm === " dk") countUp(document.querySelectorAll("#stage .fHero .v"));
 }
 function go(i){ show(i); window.scrollTo({ top:0 }); }
+/* 版 12/13-10：黒くするページ(ほかの中のページは上の帯だけ黒) */
+const DK_KEYS = ["dash", "toc", "tsunagari", "annai"];
+/* 数字を0から数え上げる(動きを止める設定の端末ではしない) */
+function countUp(list){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  [].forEach.call(list, el => { const tn = [].find.call(el.childNodes, n => n.nodeType === 3 && /\d/.test(n.textContent)); if (!tn) return;
+    const raw = tn.textContent.trim(), to = Number(raw.replace(/,/g, "")); if (!isFinite(to) || to <= 0) return;
+    const dec = (raw.split(".")[1] || "").length, t0 = performance.now(), D = 1100, fmt = v => dec ? v.toFixed(dec) : Math.round(v).toLocaleString();
+    const st = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); tn.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(st); else tn.textContent = raw; };
+    tn.textContent = fmt(0); requestAnimationFrame(st); });
+}
 /* スライドショー(slideshow.html)の中で見せるときは、上の操作バーを出さない */
 if (/[?&]kiosk=1/.test(location.search)) document.body.classList.add("kiosk");
 // 上のバーが2段・3段になっても、ページの中身がバーの下に隠れないようにする
