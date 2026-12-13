@@ -197,45 +197,66 @@ body.onEntr #smBadge { opacity:.12; transition:opacity .3s; } body.onEntr #smBad
 @media (max-width:760px){ .erd { width:86px; } .ecl { width:20px; height:30px; } .ecl .ep { font-size:15px; } .ev .ecl { width:22px; height:34px; } .ev .ecl .ep { font-size:20px; } .ebd { padding:10px; } .eins { grid-template-columns:repeat(2,minmax(0,1fr)); } .ein .ck { font-size:30px; } .ew2 { font-size:24px; } .eco { font-size:34px; } .ebt { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .eb { min-height:120px; padding:18px 4px; } .eb b { font-size:17px; } .esl { font-size:13px; } }
 @media print { .slide:has(.entr) { background:#fff; } .entr { color:#000; } }
 
+
+
+.hsNext { color:#5b21b6 !important; border-color:#7c3aed !important; } .slide.lx .hsNext small { color:#7c3aed; }
+.hsNext ~ .hsRow .hsD b { color:#7c3aed; }
+/* 版 12/13-11：中の資料ページ(上だけ黒)の中身を、すっきりした報告書の見た目に。紺の太い帯・黄色い箱をやめて、細い線と余白で */
+.slide.lx { color:#0f172a; }
+.slide.lx table.t { font-size:16px; } .slide.lx table.t th { background:#fff; color:#64748b; font-size:13px; font-weight:700; letter-spacing:.08em; border:none; border-bottom:2px solid #0f172a; padding:10px 10px; }
+.slide.lx table.t td { border:none; border-bottom:1px solid #e9eef5; padding:11px 10px; } .slide.lx table.t tr:nth-child(even) td { background:none; } .slide.lx table.t tr:hover td { background:#f8fafc; }
+.slide.lx table.t tr.sigRow td { background:#fff7f7 !important; }
+.slide.lx .kpi { background:#fff; border:1px solid #e2e8f0; border-top:3px solid #0f172a; border-left-width:1px; border-radius:10px; padding:14px 18px; }
+.slide.lx .kpi .k { font-size:13px; color:#64748b; letter-spacing:.04em; } .slide.lx .kpi .v { font-family:Consolas,"Courier New",monospace; font-weight:600; color:#0f172a; font-size:36px; } .slide.lx .kpi .v small { font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif; }
+.slide.lx .purpose, .slide.lx [style*="background:#fffbeb"], .slide.lx [style*="background:#fff7ed"] { background:#f8fafc !important; border:none !important; border-left:3px solid #f59e0b !important; border-radius:0 !important; color:#475569 !important; }
+.slide.lx .purpose b { color:#0f172a; }
+.slide.lx h3.sec { font-size:19px; color:#0f172a; border-left:3px solid #60a5fa; padding-left:12px; letter-spacing:.03em; }
+.slide.lx .factHead { color:#0f172a; }
+.slide.lx .hsEra { background:none; color:#0f172a; border-radius:0; border-bottom:2px solid #0f172a; padding:6px 0; font-size:20px; letter-spacing:.06em; } .slide.lx .hsEra small { color:#64748b; opacity:1; }
+.slide.lx .hsSum, .slide.lx .hsSum b { color:#0f172a; } .slide.lx .hsSum b { font-family:Consolas,"Courier New",monospace; font-weight:600; }
+.slide.lx .empty { font-size:16px; color:#94a3b8; padding:60px 0; letter-spacing:.06em; }
+.slide.lx .eqSum { background:#fff; border:1px solid #e2e8f0; border-top:3px solid #0f172a; color:#0f172a; }
+.slide.lx .openBtn { border-radius:999px; border-color:#cbd5e1; color:#0f172a; padding:6px 16px; }
+.slide.lx .dch { background:#0f172a; border-color:#0f172a; }
 /* 版 12/13-10：見せる側を「近未来の大手企業」の見た目に。
-   黒(.dk)＝入口・ひと目で見るまとめ・環境への取り組み(目次)・アプリのつながり・会社案内／上だけ黒(.lx)＝中の資料ページ。印刷はいつも白 */
-.slide.dk, .slide.lx .sHead { background-color:#080b12; background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px),radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.18),transparent 55%),radial-gradient(ellipse at 95% 100%,rgba(167,139,250,.10),transparent 50%); background-size:40px 40px,40px 40px,100% 100%,100% 100%; }
-.slide.dk { color:#e2e8f0; border-radius:18px; box-shadow:none; }
+   黒(.thdk)＝入口・ひと目で見るまとめ・環境への取り組み(目次)・アプリのつながり・会社案内／上だけ黒(.lx)＝中の資料ページ。印刷はいつも白 */
+.slide.thdk, .slide.lx .sHead { background-color:#080b12; background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px),radial-gradient(ellipse at 12% 0%,rgba(59,130,246,.18),transparent 55%),radial-gradient(ellipse at 95% 100%,rgba(167,139,250,.10),transparent 50%); background-size:40px 40px,40px 40px,100% 100%,100% 100%; }
+.slide.thdk { color:#e2e8f0; border-radius:18px; box-shadow:none; }
 body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:transparent; color:#cbd5e1; border:1px solid rgba(148,163,184,.35); }
 .slide.lx { border-radius:18px; padding-top:0; overflow:hidden; }
 .slide.lx .sHead { margin:0 -38px 24px; padding:26px 38px 22px; border:none; position:relative; row-gap:2px; }
-.slide.dk .sHead { border:none; position:relative; padding-bottom:16px; margin-bottom:22px; row-gap:2px; }
-.slide.lx .sHead::after, .slide.dk .sHead::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg,#60a5fa,#a78bfa,transparent); }
-.slide.lx .chTag, .slide.dk .chTag { flex-basis:100%; background:none; padding:0; border-radius:0; color:#6ee7b7; font-size:12.5px; font-weight:800; letter-spacing:.3em; }
-.slide.lx .sHead h2, .slide.dk .sHead h2 { color:#fff; font-size:32px; letter-spacing:.04em; }
-.slide.lx .sHead .sub, .slide.dk .sHead .sub, .slide.lx .updated, .slide.dk .updated { color:#94a3b8; }
-.sHead .pno { display:none; } .slide.lx .sHead .pno, .slide.dk .sHead .pno { display:inline; margin-left:auto; color:#94a3b8; font-family:Consolas,"Courier New",monospace; font-weight:700; font-size:15px; }
-.slide.lx .updated ~ .pno, .slide.dk .updated ~ .pno { margin-left:14px; }
+.slide.thdk .sHead { border:none; position:relative; padding-bottom:16px; margin-bottom:22px; row-gap:2px; }
+.slide.lx .sHead::after, .slide.thdk .sHead::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg,#60a5fa,#a78bfa,transparent); }
+.slide.lx .chTag, .slide.thdk .chTag { flex-basis:100%; background:none; padding:0; border-radius:0; color:#6ee7b7; font-size:12.5px; font-weight:800; letter-spacing:.3em; }
+.slide.lx .sHead h2, .slide.thdk .sHead h2 { color:#fff; font-size:32px; letter-spacing:.04em; }
+.slide.lx .sHead .sub, .slide.thdk .sHead .sub, .slide.lx .updated, .slide.thdk .updated { color:#94a3b8; }
+.sHead .pno { display:none; } .slide.lx .sHead .pno, .slide.thdk .sHead .pno { display:inline; margin-left:auto; color:#94a3b8; font-family:Consolas,"Courier New",monospace; font-weight:700; font-size:15px; }
+.slide.lx .updated ~ .pno, .slide.thdk .updated ~ .pno { margin-left:14px; }
 .slide.lx .per button { background:rgba(255,255,255,.06); border-color:rgba(148,163,184,.35); color:#fff; } .slide.lx .per span { color:#fff; }
-.slide.dk .note { color:#94a3b8; } .slide.dk details summary { color:#94a3b8 !important; } .slide.dk details td { border-color:rgba(148,163,184,.15) !important; }
+.slide.thdk .note { color:#94a3b8; } .slide.thdk details summary { color:#94a3b8 !important; } .slide.thdk details td { border-color:rgba(148,163,184,.15) !important; }
 /* ひと目で見るまとめ(黒) */
-.dk .fyT button { background:transparent !important; color:#cbd5e1 !important; border:1px solid rgba(148,163,184,.35) !important; border-radius:999px !important; }
-.dk .fyT button.on { background:#e2e8f0 !important; color:#0b1220 !important; border-color:#e2e8f0 !important; }
-.dk .factHead { color:#64748b; font-size:12.5px; letter-spacing:.3em; } .dk .factHead small { color:#475569; letter-spacing:0; font-weight:600; }
+.thdk .fyT button { background:transparent !important; color:#cbd5e1 !important; border:1px solid rgba(148,163,184,.35) !important; border-radius:999px !important; }
+.thdk .fyT button.on { background:#e2e8f0 !important; color:#0b1220 !important; border-color:#e2e8f0 !important; }
+.thdk .factHead { color:#64748b; font-size:12.5px; letter-spacing:.3em; } .thdk .factHead small { color:#475569; letter-spacing:0; font-weight:600; }
 .fHero { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid rgba(148,163,184,.18); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)); margin-bottom:12px; overflow:hidden; }
 .fHero .fc { background:none !important; border-radius:0; padding:20px 24px; border-left:1px solid rgba(148,163,184,.14); color:#fff; }
 .fHero .fc:first-child { border-left:none; } .fHero .fc:hover { background:rgba(255,255,255,.04) !important; }
 .fHero .fc .k { color:#93c5fd; font-size:14px; opacity:1; } .fHero .fc .v { font-family:Consolas,"Courier New",monospace; font-size:58px; font-weight:600; line-height:1.1; }
 .fHero .fc .v small { font-family:inherit; font-size:17px; color:#94a3b8; margin-left:6px; } .fHero .fc .s { color:#64748b; opacity:1; font-size:13px; }
-.dk .facts .fc { background:rgba(255,255,255,.025); border:1px solid rgba(148,163,184,.14); border-radius:12px; color:#fff; }
-.dk .facts .fc:hover { background:rgba(255,255,255,.06); } .dk .facts .fc .k { color:#94a3b8; font-size:12.5px; opacity:1; }
-.dk .facts .fc .v { font-family:Consolas,"Courier New",monospace; font-weight:600; font-size:28px; } .dk .facts .fc .v small { font-family:inherit; color:#64748b; font-size:12.5px; } .dk .facts .fc .s { color:#64748b; opacity:1; }
-.dk .dmT { background:transparent; } .dk .dmT th { background:transparent; color:#64748b; letter-spacing:.08em; border-bottom:1px solid rgba(148,163,184,.3); }
-.dk .dmT td { border:none; border-bottom:1px solid rgba(148,163,184,.10); color:#e2e8f0; font-family:Consolas,"Courier New",monospace; }
-.dk .dmT td.dmK { font-family:inherit; color:#fff; } .dk .dmT td.dmK small { color:#64748b; } .dk .dmT tr:hover td { background:rgba(255,255,255,.04); }
-.dk .dmT td.dmMiss { color:#fca5a5; background:rgba(239,68,68,.08); }
-.dk .dash { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
-.dk .dc { position:relative; background:rgba(255,255,255,.03); border:1px solid rgba(148,163,184,.14); border-radius:12px; padding:12px 14px 12px 32px; }
-.dk .dc:hover { background:rgba(255,255,255,.06); } .dk h3.sub, .dk h3.sec { color:#e2e8f0; border-left-color:#60a5fa; } .dk .dc.y, .dk .dc.r { border-left-color:rgba(148,163,184,.14); }
-.dk .dc::before { content:""; position:absolute; left:14px; top:18px; width:8px; height:8px; border-radius:50%; background:#60a5fa; box-shadow:0 0 8px #60a5fa; }
-.dk .dc.g::before { background:#34d399; box-shadow:0 0 8px #34d399; } .dk .dc.y::before { background:#fbbf24; box-shadow:0 0 8px #fbbf24; } .dk .dc.r::before { background:#f87171; box-shadow:0 0 8px #f87171; }
-.dk .dc .k { color:#e2e8f0; font-size:14px; } .dk .dc .v { font-size:20px; font-weight:700; } .dk .dc .s { color:#94a3b8; opacity:1; }
-.dk .dc.y .k::after { background:rgba(251,191,36,.18); color:#fde68a; } .dk .dc.r .k::after { background:rgba(248,113,113,.18); color:#fecaca; }
+.thdk .facts .fc { background:rgba(255,255,255,.025); border:1px solid rgba(148,163,184,.14); border-radius:12px; color:#fff; }
+.thdk .facts .fc:hover { background:rgba(255,255,255,.06); } .thdk .facts .fc .k { color:#94a3b8; font-size:12.5px; opacity:1; }
+.thdk .facts .fc .v { font-family:Consolas,"Courier New",monospace; font-weight:600; font-size:28px; } .thdk .facts .fc .v small { font-family:inherit; color:#64748b; font-size:12.5px; } .thdk .facts .fc .s { color:#64748b; opacity:1; }
+.thdk .dmT { background:transparent; } .thdk .dmT th { background:transparent; color:#64748b; letter-spacing:.08em; border-bottom:1px solid rgba(148,163,184,.3); }
+.thdk .dmT td { border:none; border-bottom:1px solid rgba(148,163,184,.10); color:#e2e8f0; font-family:Consolas,"Courier New",monospace; }
+.thdk .dmT td.dmK { font-family:inherit; color:#fff; } .thdk .dmT td.dmK small { color:#64748b; } .thdk .dmT tr:hover td { background:rgba(255,255,255,.04); }
+.thdk .dmT td.dmMiss { color:#fca5a5; background:rgba(239,68,68,.08); }
+.thdk .dash { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+.thdk .dc { position:relative; background:rgba(255,255,255,.03); border:1px solid rgba(148,163,184,.14); border-radius:12px; padding:12px 14px 12px 32px; }
+.thdk .dc:hover { background:rgba(255,255,255,.06); } .thdk h3.sub, .thdk h3.sec { color:#e2e8f0; border-left-color:#60a5fa; } .thdk .dc.y, .thdk .dc.r { border-left-color:rgba(148,163,184,.14); }
+.thdk .dc::before { content:""; position:absolute; left:14px; top:18px; width:8px; height:8px; border-radius:50%; background:#60a5fa; box-shadow:0 0 8px #60a5fa; }
+.thdk .dc.g::before { background:#34d399; box-shadow:0 0 8px #34d399; } .thdk .dc.y::before { background:#fbbf24; box-shadow:0 0 8px #fbbf24; } .thdk .dc.r::before { background:#f87171; box-shadow:0 0 8px #f87171; }
+.thdk .dc .k { color:#e2e8f0; font-size:14px; } .thdk .dc .v { font-size:20px; font-weight:700; } .thdk .dc .s { color:#94a3b8; opacity:1; }
+.thdk .dc.y .k::after { background:rgba(251,191,36,.18); color:#fde68a; } .thdk .dc.r .k::after { background:rgba(248,113,113,.18); color:#fecaca; }
 /* 環境への取り組み(目次・黒・5本の列) */
 .tFlow { display:flex; align-items:center; margin:0 4px 14px; } .tFlow b { width:12px; height:12px; border-radius:50%; flex:none; } .tFlow div { flex:1; height:3px; opacity:.6; }
 .tCols { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-bottom:14px; align-items:start; }
@@ -263,7 +284,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 .etl b { font-family:Consolas,"Courier New",monospace; font-size:34px; color:#fff; font-weight:600; } .etl b i { font-style:normal; font-family:inherit; font-size:13px; color:#94a3b8; margin-left:4px; } .etl b.t { font-family:inherit; font-size:17px; }
 .etl .nw { position:absolute; right:10px; top:10px; font-size:11px; background:#ef4444; color:#fff; border-radius:5px; padding:1px 7px; letter-spacing:.1em; }
 @media (max-width:760px){ .etl { grid-template-columns:1fr 1fr; } .etl b { font-size:26px; } }
-@media print { .slide.dk, .slide.lx .sHead { background:#fff !important; color:#000; } .slide.lx .sHead h2, .slide.dk .sHead h2 { color:#1e3a5f; } }
+@media print { .slide.thdk, .slide.lx .sHead { background:#fff !important; color:#000; } .slide.lx .sHead h2, .slide.thdk .sHead h2 { color:#1e3a5f; } }
 /* 版 12/12-20：入口の大きなボタン3つ(案B1) */
 .bigBtns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:26px auto 10px; max-width:980px; }
 .bigBtn { border-radius:20px; min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; cursor:pointer; color:#fff; text-align:center; transition:.15s; }
@@ -652,7 +673,8 @@ async function head(p, sub, perPart){
     (lu && !perPart ? '<span class="updated">最終入力 '+esc(fd(lu))+'</span>' : '')+(pi > 0 && !perPart ? '<span class="pno">'+pi+' / '+cpx.length+'</span>' : '')+'</div>'+(lu && perPart ? '<div class="note" style="text-align:right;margin:-10px 0 8px;">最終入力 '+esc(fd(lu))+'</div>' : '')+
     (lines.length ? '<div class="purpose">'+lines.join("\n")+'</div>' : '');
 }
-const empty = m => '<div class="empty">'+(m || "この期間の記録はありません")+'</div>';
+const empty = m => { let t = String(m || "この期間の記録はありません").replace(/[(（][^)）]*(ISO管理|入力|アプリ)[^)）]*[)）]/g, "");   /* 版 12/13-11：見せる画面では、入力のしかたの説明は出さない */
+  if (/ISO管理|入力|ここに出ます|ここに並びます/.test(t)) t = "記録はまだありません"; return '<div class="empty">'+t+'</div>'; };
 
 /* =====================================================================
    ページの一覧(この順番で ◀ ▶ で進みます)
@@ -781,7 +803,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/13-10</div></div>';
+    '<div class="ever">版 12/13-12</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -1119,7 +1141,7 @@ async function renderIsoMap(p){
   const lvCol = { ok:"#15803d", wa:"#b45309", ng:"#b91c1c", na:"#475569" };
   return await head(p, "ISO14001:2015 → 2026年版にも対応") +
     '<div class="purpose">審査員に「<b>○○の項目の証拠を見せて</b>」と言われたら、ここで番号をさがして<b>ボタンを押すだけ</b>。その項目の証拠のページが開きます。<br><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>＝<b>現場がふだんの仕事をするだけで、証拠が自動で来る</b>ところ（動線）。<span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:5px;padding:0 5px;margin-right:3px;">2026年版</span>＝<b>2026年版</b>で強まる・新しくなるところ。</div>'+
-    (health != null ? '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:'+(health >= 80 ? '#ecfdf5' : health >= 60 ? '#fffbeb' : '#fef2f2')+';border:2px solid '+(health >= 80 ? '#86efac' : health >= 60 ? '#fcd34d' : '#fca5a5')+';border-radius:14px;padding:12px 16px;margin:0 0 10px;">'+
+    (false && health != null ? '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:'+(health >= 80 ? '#ecfdf5' : health >= 60 ? '#fffbeb' : '#fef2f2')+';border:2px solid '+(health >= 80 ? '#86efac' : health >= 60 ? '#fcd34d' : '#fca5a5')+';border-radius:14px;padding:12px 16px;margin:0 0 10px;">'+
       '<div style="font-size:15px;font-weight:800;color:#1e3a5f;">しくみの稼働率<br><small style="font-weight:400;color:#475569;">規格の項目のうち、記録が続いている割合</small></div><div style="font-size:44px;font-weight:900;color:'+(health >= 80 ? '#15803d' : health >= 60 ? '#b45309' : '#b91c1c')+';">'+health+'<small style="font-size:18px;">%</small></div>'+
       '<div style="font-size:13.5px;color:#334155;line-height:1.7;"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#16a34a;vertical-align:-1px;margin-right:3px;"></span>回っている '+scored.filter(v => v.lv === "ok").length+'　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#f59e0b;vertical-align:-1px;margin-right:3px;"></span>少し間があいた '+scored.filter(v => v.lv === "wa").length+'　<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#dc2626;vertical-align:-1px;margin-right:3px;"></span>止まっている '+scored.filter(v => v.lv === "ng").length+'<br><small>項目ごとの「最後の証拠の日」を、記録から自動で見ています</small></div></div>' : '')+
     '<div class="kpis"><div class="kpi"><div class="k">証拠がそろっている</div><div class="v">'+ok+'<small> / '+M.length+'項目</small></div></div>'+
@@ -1924,6 +1946,8 @@ async function renderHistory(p){
     html += '<div class="hsRow"><div class="hsD"><b>'+main+'</b>'+(sub ? '<small>'+sub+'</small>' : '')+'</div>'+
       '<div class="hsX"><i style="background:'+r.kind.bg+';color:'+r.kind.c+';">'+r.kind.k+'</i>'+esc(r.x.text)+'</div></div>';
   });
+  /* 版 12/13-12：昭和・平成・令和、そして次の時代へ */
+  html += '<div class="hsEra hsNext">これから<small>近未来</small></div>'+[["現場のアプリで、記録が自動で集まるしくみ"],["ロボットのスタックが、会社と取り組みを案内"],["資源の循環を、次の世代へつなぐ"]].map(x => '<div class="hsRow"><div class="hsD"><b>次の時代</b></div><div class="hsX">'+x[0]+'</div></div>').join("");
   return await head(p, COMPANY) + html + '</div>' + await libBlock("award", "🏆 表彰・認定・宣言（賞状・感謝状・宣言書）") + '<div class="note" style="margin-top:10px;">日付は ISO管理の「会社情報(沿革・組織図)」の ✏️ で「昭和49年9月1日」のように日まで入れると、日まで表示されます。</div>';
 }
 
@@ -2688,15 +2712,18 @@ async function show(i){
   if (coursePages()[cur] !== p) return;   // 読み込み中に別のページへ移ったとき
   document.getElementById("stage").classList.remove("busy");
   const ld2 = document.getElementById("ldMsg"); if (ld2) ld2.style.display = "none";
-  const thm = p.key === "cover" ? "" : DK_KEYS.includes(p.key) ? " dk" : " lx";   // 版 12/13-10
+  const thm = p.key === "cover" ? "" : DK_KEYS.includes(p.key) ? " thdk" : " lx";   // 版 12/13-10
   document.getElementById("stage").innerHTML = '<div class="slide'+thm+'">'+noEmoji(html)+'</div>'+
     (p.key !== "cover" ? '<div class="noPrintBar" style="text-align:center;margin:14px 0 30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'+
       (backStack.length ? '<button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="goBackPage()">← 戻る</button>' : '')+
       '<button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="go(0)">目次へ</button><button class="openBtn" style="font-size:16px;padding:10px 22px;" onclick="printCurrent()">このページを印刷</button></div>' : '');
   stkShowReport(p);
   document.body.classList.toggle("onEntr", p.key === "cover");   // 版 12/12-22：入口では上の帯を目立たなくする
-  document.body.classList.toggle("onDk", thm === " dk");
-  if (thm === " dk") countUp(document.querySelectorAll("#stage .fHero .v"));
+  document.body.classList.toggle("onDk", thm === " thdk");
+  /* 版 12/13-11：見せる画面では、入力のしかたの説明と「確定する」などのボタンは出さない(どこから来た数字かの説明は残す) */
+  document.querySelectorAll("#stage .slide .note").forEach(n => { if (/入れると|入力して|から入力|入力すると|入力は|入力します/.test(n.textContent)) n.remove(); });
+  document.querySelectorAll("#stage .slide .openBtn").forEach(b => { if (/確定する|入力する|登録する/.test(b.textContent)) b.remove(); });
+  if (thm === " thdk") countUp(document.querySelectorAll("#stage .fHero .v"));
 }
 function go(i){ show(i); window.scrollTo({ top:0 }); }
 /* 版 12/13-10：黒くするページ(ほかの中のページは上の帯だけ黒) */
