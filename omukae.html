@@ -18,12 +18,17 @@
   .pv .a { font-size:16px; letter-spacing:.5em; color:#fde68a; } .pv .b { font-size:30px; font-weight:900; margin-top:4px; } .pv .b span { font-size:18px; margin-left:6px; color:#fde68a; } .pv .c { font-size:14px; color:#cbd5e1; margin-top:4px; }
   .pv .d { font-size:34px; font-weight:900; letter-spacing:.1em; margin-top:18px; }
   .st { font-size:14px; color:#475569; margin-top:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .chips button { font-family:inherit; font-size:14px; padding:8px 14px; border-radius:99px; border:1.5px solid #cbd5e1; background:#fff; color:#1e3a5f; cursor:pointer; }
+  .chips button:hover { border-color:#1e3a5f; }
+  .chips button.on { background:#1e3a5f; border-color:#1e3a5f; color:#fff; }
+  .chips small { width:100%; font-size:12px; color:#64748b; margin-top:2px; }
 </style>
 </head>
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>お迎えの表示<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-22</span></h1>
+  <div><h1>お迎えの表示<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/13-1</span></h1>
   <div class="sub">視察や審査の日に、「環境への取り組み」の入口に「ようこそ ○○さま」を大きく出します。決めた日が過ぎると自動で消えます</div></div>
 </header>
 <div class="wrap">
@@ -33,6 +38,8 @@
       <div><label>うしろに付けることば</label><select id="hn"><option>さま</option><option>様</option><option>御一行さま</option><option>ご一行様</option><option value="">（付けない）</option></select></div>
       <div><label>ひとこと（なくてもよい）</label><input id="nt" placeholder="例：本日はお越しいただきありがとうございます"></div>
     </div>
+    <label>ひとことを選ぶ（押すと上に入ります。入れたあとで直すこともできます）</label>
+    <div class="chips" id="ntChips"></div>
     <div class="two">
       <div><label>出しはじめる日</label><input id="fr" type="date"></div>
       <div><label>出しおわる日（この日まで出します）</label><input id="to" type="date"></div>
@@ -67,6 +74,16 @@ function pv(){
   $("pv").innerHTML = (n ? '<div class="a">ようこそ</div><div class="b">'+esc(n)+'<span>'+esc($("hn").value)+'</span></div>'+($("nt").value.trim() ? '<div class="c">'+esc($("nt").value.trim())+'</div>' : '') : '<div class="c">会社名を入れると、ここに見え方が出ます</div>')+'<div class="d">株式会社関根商店</div>';
 }
 ["nm","hn","nt"].forEach(id => $(id).addEventListener("input", pv));
+/* 版 12/13-1：ひとことを選べるように。決まった文＋前に自分で書いた文(この端末で5つまで) */
+const NOTE_SET = ["本日はお越しいただきありがとうございます","ようこそお越しくださいました","本日はどうぞよろしくお願いいたします","本日の審査、どうぞよろしくお願いいたします","本日はご視察いただきありがとうございます","遠いところお越しいただきありがとうございます","お足もとの悪い中、ありがとうございます","寒い中お越しいただきありがとうございます","暑い中お越しいただきありがとうございます"];
+const myNotes = () => { try { return JSON.parse(localStorage.getItem("omukaeNotes") || "[]"); } catch(e){ return []; } };
+function chips(){
+  const cur = $("nt").value.trim(), mine = myNotes().filter(t => !NOTE_SET.includes(t));
+  const b = t => '<button type="button" class="'+(t === cur ? "on" : "")+'" data-t="'+esc(t)+'">'+(t ? esc(t) : "（ひとことなし）")+'</button>';
+  $("ntChips").innerHTML = NOTE_SET.map(b).join("") + b("") + (mine.length ? '<small>前に書いたひとこと</small>' + mine.map(b).join("") : "");
+}
+$("ntChips").addEventListener("click", e => { const x = e.target.closest("button"); if (!x) return; $("nt").value = x.dataset.t; pv(); chips(); });
+$("nt").addEventListener("input", chips);
 async function load(){
   $("fr").value = today(); $("to").value = today();
   try { const d = await ref.get(), v = d.exists ? d.data() : null;
@@ -75,12 +92,14 @@ async function load(){
       $("st").textContent = on ? "いま入口に出ています（"+(v.to || "")+" まで）" : (v.to && t > v.to ? "出す日が過ぎたので、入口には出ていません" : v.from+" から出ます"); }
     else $("st").textContent = "いまは何も出ていません";
   } catch(e){ $("st").textContent = "読み込めませんでした：" + e.message; }
-  pv();
+  pv(); chips();
 }
 async function save(){
   const name = $("nm").value.trim(); if (!name){ alert("会社名を入れてください"); return; }
   const fr = $("fr").value || today(), to = $("to").value || fr; if (to < fr){ alert("出しおわる日は、出しはじめる日より後にしてください"); return; }
-  try { await ref.set({ name, honor:$("hn").value, note:$("nt").value.trim(), from:fr, to, by:(localStorage.getItem("isoRecBy") || ""), ms:Date.now() }); toast("入口に出しました"); load(); }
+  try { await ref.set({ name, honor:$("hn").value, note:$("nt").value.trim(), from:fr, to, by:(localStorage.getItem("isoRecBy") || ""), ms:Date.now() }); toast("入口に出しました");
+    const nt = $("nt").value.trim(); if (nt && !NOTE_SET.includes(nt)){ try { localStorage.setItem("omukaeNotes", JSON.stringify([nt].concat(myNotes().filter(t => t !== nt)).slice(0, 5))); } catch(e){} }
+    load(); }
   catch(e){ alert("保存できませんでした：" + e.message); }
 }
 async function clearW(){
