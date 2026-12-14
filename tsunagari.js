@@ -54,6 +54,8 @@ const IN = [
 ];
 /* 版 12/14-1：札の2行目（何が来るか）を短く */
 const IN_SUB = { tenken:"毎朝の車両点検", cal:"回収の予定と実績", denwa:"お客さまの依頼・苦情", kikai:"機械作業の予定", gyomu:"許可証・資格の期限", master:"社員・車両・契約", tire:"タイヤ交換の記録", truck:"研修・社内案内", soto:"法令の改正・意見募集" };
+/* 版 12/14-3：インプットが、どのアウトプットにつながるか(OUT の番号) */
+const IN_TO = { tenken:[0, 1, 2, 5], cal:[1, 2, 5], denwa:[3, 1], kikai:[0], gyomu:[4, 2, 5], master:[3, 4], tire:[2], truck:[0, 6], soto:[4, 5] };
 /* 伝える相手：[相手, いつ, [[名前, 開く先], …]] */
 const OUT = [
   ["現場のみんなへ", "毎日・毎週", [["今週のひとこと","shuchi.html"],["確認しました（手順書）","index.html#sec=manual"],["ひとこと問題","quiz.html"],["自覚教育","jikaku.html"],["新入社員研修","newhire.html"],["関根カレンダーにISOの予定",G+"denwa-irai/calendar.html"]]],
@@ -151,6 +153,7 @@ const STK_IN = [
   ["単価管理", "処分先の単価", "朝のコピー", "処分単価をさがす"],
   ["国・県の公開情報", "天気・法令・行政処分", "平日に集める", "天気・法令・業界ニュース"]
 ];
+const STK_TO = [[0, 1, 2, 3], [3, 0], [1, 2, 0], [2, 1], [1, 4], [1, 0], [1, 0], [1, 2], [2, 4], [1, 0], [5, 1, 0]];   /* 版 12/14-3：STK_IN の順に、届け先(STK_OUT の番号) */
 const STK_OUT = [
   ["スタック本体", "声で答える", "声・顔・光", ""],
   ["司令室", "パソコン・スマホ", "答え・表・地図", ""],
@@ -186,7 +189,7 @@ function radial(o){
   const core = c.img
     ? '<clipPath id="'+id+'C"><circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'"/></clipPath><circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'" class="core"/><image href="'+c.img+'" x="'+(cx - 92)+'" y="'+(cy - 84)+'" width="184" height="184" clip-path="url(#'+id+'C)" preserveAspectRatio="xMidYMin meet"/>'
     : '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'" class="core"/><text x="'+cx+'" y="'+(cy - 30)+'" text-anchor="middle" class="ck">'+esc(c.kicker || "")+'</text><text x="'+cx+'" y="'+(cy + 10)+'" text-anchor="middle" class="ct">'+esc(c.title)+'</text><text x="'+cx+'" y="'+(cy + 40)+'" text-anchor="middle" class="cs">'+esc(c.sub || "")+'</text>';
-  return '<div class="rdw'+(o.live ? " live" : "")+'" id="'+id+'"><svg viewBox="0 0 '+W+' '+(H + 40)+'" role="img" aria-label="'+esc(o.aria || "")+'">'+
+  return '<div class="rdw'+(o.live ? " live" : "")+'" id="'+id+'"><button class="tsgPlay" type="button">▶ 流れを見る</button><svg viewBox="0 0 '+W+' '+(H + 40)+'" role="img" aria-label="'+esc(o.aria || "")+'">'+
     '<defs><marker id="'+id+'A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#93c5fd" stroke-width="1.6"/></marker><marker id="'+id+'B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#34d399" stroke-width="1.8"/></marker>'+
     '<linearGradient id="'+id+'R" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'+
     '<radialGradient id="'+id+'G"><stop offset="55%" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>'+
@@ -199,26 +202,62 @@ function radial(o){
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R + 34)+'" fill="url(#'+id+'G)" class="glow"/>'+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#0b1220" stroke="url(#'+id+'R)" stroke-width="3" class="ring"/>'+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R + 12)+'" fill="none" stroke="rgba(147,197,253,.25)" stroke-width="1" stroke-dasharray="2 6" class="orbit" style="transform-origin:'+cx+'px '+cy+'px"/>'+
-    core+
+    core+'<g class="pls"></g>'+   /* 版 12/14-3：まん中が丸く光る */
     (c.pill ? '<g><rect x="'+(cx - 100)+'" y="'+(cy - R - 20)+'" width="200" height="36" rx="18" class="pl"/><text x="'+cx+'" y="'+(cy - R + 3)+'" text-anchor="middle" class="plt">'+esc(c.pill)+'</text></g>' : '')+
     '<g class="cap" data-def="1">'+[0, 1, 2].map(k => '<text x="'+cx+'" y="'+(cy + R + 38 + k * 24)+'" text-anchor="middle" class="'+(k === 0 ? "c1" : "c2")+'">'+esc(cap[k] || "")+'</text>').join("")+
     '<text x="'+cx+'" y="'+(cy + R + 38 + 3 * 24 + 4)+'" text-anchor="middle" class="go" style="display:none">開く ▶</text></g>'+
     '</svg></div>';
 }
+/* 版 12/14-3：押すと「インプット → まん中が丸く光る → アウトプット」の順に光が流れる。▶流れを見る で順に自動で光る */
+const TSG_D = [];
 function radialBind(el, o){
-  const w = el.querySelector(".rdw"); if (!w) return; let cur = ""; const fls = w.querySelector(".fls");
+  const w = el.querySelector(".rdw"); if (!w) return; let cur = "", T = [], play = null; const fls = w.querySelector(".fls"), pls = w.querySelector(".pls"), sv = w.querySelector("svg");
   const cap = w.querySelectorAll(".cap text"), gob = w.querySelector(".cap .go"), def = o.caption || [];
+  const ring = sv.querySelector("circle.ring"), cx = ring ? ring.getAttribute("cx") : 500, cy = ring ? ring.getAttribute("cy") : 300, R = ring ? +ring.getAttribute("r") : 118;
   const setCap = (L, go) => { [0, 1, 2].forEach(k => cap[k].textContent = L[k] || ""); gob.style.display = go ? "" : "none"; gob.onclick = go ? () => tsgGo(go) : null; };
-  w.querySelectorAll(".rc").forEach(gg => gg.addEventListener("click", () => {
-    const k = gg.dataset.k, x = (k[0] === "i" ? o.ins : o.outs)[+k.slice(1)];
-    if (cur === k){ if (x.go && !o.live) tsgGo(x.go); return; }
-    cur = k; w.querySelectorAll(".on,.dim").forEach(e => e.classList.remove("on", "dim")); fls.innerHTML = ""; w.classList.add("act");
+  const later = (f, ms) => T.push(setTimeout(f, ms));
+  const flow = (e, d, back) => { const f = e.cloneNode(); f.setAttribute("class", "fl" + (back ? " flb" : "")); f.removeAttribute("marker-end"); f.removeAttribute("data-k"); f.style.animationDelay = d + "s"; fls.appendChild(f); };
+  const lit = (k, d) => w.querySelectorAll('[data-k="'+k+'"]').forEach(e => { e.classList.remove("dim"); e.classList.add("on");
+    if (e.tagName === "path") flow(e, e.classList.contains("rb") ? d + 1.1 : d, e.classList.contains("rb")); });
+  const reset = () => { T.forEach(clearTimeout); T = []; cur = ""; w.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); fls.innerHTML = ""; if (pls) pls.innerHTML = ""; w.classList.remove("act"); };
+  const pulse = () => { if (!pls) return; pls.innerHTML = [0, .35].map(d => '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" class="pl1" style="animation-delay:'+d+'s;transform-origin:'+cx+'px '+cy+'px"/>').join(""); w.classList.add("hit"); later(() => w.classList.remove("hit"), 1300); };
+  function select(k, auto){
+    const isI = k[0] === "i", n = +k.slice(1), x = (isI ? o.ins : o.outs)[n]; if (!x) return;
+    reset(); cur = k; w.classList.add("act");
     w.querySelectorAll(".rc,.rl,.rb").forEach(e => e.classList.add("dim"));
-    w.querySelectorAll('[data-k="'+k+'"]').forEach(e => { e.classList.remove("dim"); e.classList.add("on"); if (e.tagName === "path"){ const f = e.cloneNode(); f.setAttribute("class", "fl" + (e.classList.contains("rb") ? " flb" : "")); f.removeAttribute("marker-end"); f.removeAttribute("data-k"); f.style.animationDelay = (e.classList.contains("rb") ? .75 : 0) + "s"; fls.appendChild(f); } });   /* 版 12/14-1：線が光って流れる */
-    setCap([x.label].concat(x.detail || []), o.live ? "" : x.go);
+    const ii = isI ? [n] : o.ins.map((y, i) => (y.to || []).includes(n) ? i : -1).filter(i => i >= 0);
+    const oo = isI ? (x.to || []) : [n];
+    ii.forEach(i => lit("i" + i, 0));
+    if (oo.length || ii.length) later(pulse, 750);
+    oo.forEach((j, m) => later(() => lit("o" + j, 0), 1050 + m * 120));
+    const names = L => L.map(j => o.outs[j].label.replace(/へ$/, "").replace(/（.*?）/, "")).join("・"), from = ii.map(i => o.ins[i].label).join("・");
+    if (isI) setCap([x.label + (oo.length ? "　→　" + names(oo) : "")].concat(x.detail || []), o.live || auto ? "" : x.go);
+    else setCap([(from ? from + "　→　" : "") + x.label].concat(x.detail || []), o.live || auto ? "" : x.go);
+  }
+  const stopPlay = () => { if (play){ clearInterval(play); play = null; } btn.textContent = "▶ 流れを見る"; btn.classList.remove("on"); };
+  const btn = w.querySelector(".tsgPlay");
+  btn.addEventListener("click", ev => { ev.stopPropagation(); if (play){ stopPlay(); reset(); setCap(def, ""); return; }
+    const L = o.ins.map((y, i) => (y.to && y.to.length) ? i : -1).filter(i => i >= 0); let s = 0;
+    const step = () => { select("i" + L[s % L.length], true); s++; }; step(); play = setInterval(step, 4200); btn.textContent = "■ 止める"; btn.classList.add("on"); });
+  w.querySelectorAll(".rc").forEach(gg => gg.addEventListener("click", ev => { ev.stopPropagation();
+    const k = gg.dataset.k, x = (k[0] === "i" ? o.ins : o.outs)[+k.slice(1)]; stopPlay();
+    if (cur === k){ if (x.go && !o.live) tsgGo(x.go); return; }
+    select(k);
   }));
-  w.querySelector("svg").addEventListener("click", e => { if (e.target.closest(".rc") || e.target.closest(".go")) return; cur = ""; w.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); if (fls) fls.innerHTML = ""; w.classList.remove("act"); setCap(def, ""); });
+  sv.addEventListener("click", e => { if (e.target.closest(".go")) return; stopPlay(); reset(); setCap(def, ""); });
+  TSG_D.push({ o, select, w, play:() => { if (!play) btn.click(); }, stop:() => { stopPlay(); reset(); setCap(def, ""); } });
 }
+/* スタックの合図(光らせる)：札の名前で探して光らせる。見つかれば true */
+function tsgSelect(label){ label = String(label || "").trim(); if (!label) return false;
+  for (const d of TSG_D.slice().reverse()){ if (!document.body.contains(d.w) || !d.w.getClientRects().length) continue;   /* 見えている図だけ(新しいものから) */
+    const f = (L, p) => L.findIndex(x => x.label === label) >= 0 ? p + L.findIndex(x => x.label === label) : (L.findIndex(x => x.label.includes(label) || label.includes(x.label)) >= 0 ? p + L.findIndex(x => x.label.includes(label) || label.includes(x.label)) : "");
+    const k = f(d.o.ins, "i") || f(d.o.outs, "o"); if (k){ d.w.scrollIntoView({ behavior:"smooth", block:"center" }); d.select(k, true); return true; } }
+  return false; }
+function tsgPlay(on){ const d = TSG_D.filter(x => document.body.contains(x.w) && x.w.getClientRects().length)[0]; if (d){ if (on === false) d.stop(); else d.play(); } }
+/* スタックが話す順番：インプットごとに「何が、どこへ届くか」 */
+function tsgStory(){
+  const L = IN.map(r => { const to = (IN_TO[r[0]] || []).map(j => OUT[j][0].replace(/へ$/, "")); return { hl:r[1], say:r[1] + "で入れた" + r[2] + "が、ISO管理に集まり、" + r[5] + "になって、" + to.join("、") + "に届きます。" + (r[4] ? "ISO管理からは、確認しました、ひとこと問題、今週のひとことを返します。" : "") }; });
+  return L; }
 const RAD_CSS = `
 .tsg .rdw { background:radial-gradient(ellipse at 50% 45%,rgba(59,130,246,.16),transparent 60%),#0b0f17; border-radius:18px; padding:6px 8px 4px; box-shadow:0 10px 30px rgba(2,6,23,.25); }
 .tsg .rdw svg { width:100%; height:auto; display:block; }
@@ -251,7 +290,16 @@ const RAD_CSS = `
 .tsg .rdw .fl.flb { stroke:#a7f3d0; filter:drop-shadow(0 0 5px #10b981) drop-shadow(0 0 10px #10b981); }
 @keyframes rdDraw { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
 @keyframes rdFl { from { stroke-dashoffset:70; } to { stroke-dashoffset:-1000; } }
-@media (prefers-reduced-motion: reduce){ .tsg .rdw .fl, .tsg .rdw .glow, .tsg .rdw .rl.on { animation:none; } }
+.tsg .rdw { position:relative; }
+.tsg .rdw .tsgPlay { position:absolute; bottom:12px; right:14px; z-index:2; border:1px solid rgba(147,197,253,.45); background:rgba(15,23,42,.8); color:#e2e8f0; font-size:13.5px; font-weight:800; border-radius:999px; padding:7px 14px; cursor:pointer; box-shadow:0 0 12px rgba(96,165,250,.35); font-family:inherit; }
+.tsg .rdw .tsgPlay:hover { border-color:#fbbf24; } .tsg .rdw .tsgPlay.on { background:#3a2408; border-color:#f59e0b; color:#fde68a; }
+.tsg .rdw .pl1 { fill:none; stroke:#fde68a; stroke-width:4; opacity:0; animation:rdPulse 1.1s ease-out both; filter:drop-shadow(0 0 8px #f59e0b); pointer-events:none; }
+.tsg .rdw.hit .ring { filter:drop-shadow(0 0 22px rgba(251,191,36,.95)); transition:filter .2s; } .tsg .rdw.hit .core { fill:#2a2410; transition:fill .2s; }
+.tsg .rdw .rc.ro.on rect { animation:rdPop .45s ease-out; }
+@keyframes rdPulse { 0% { opacity:.95; transform:scale(1); } 100% { opacity:0; transform:scale(1.45); } }
+@keyframes rdPop { 0% { transform:scale(.96); } 60% { transform:scale(1.03); } 100% { transform:scale(1); } }
+.tsg .rdw .rc.ro rect { transform-box:fill-box; transform-origin:center; }
+@media (prefers-reduced-motion: reduce){ .tsg .rdw .fl, .tsg .rdw .glow, .tsg .rdw .rl.on, .tsg .rdw .pl1 { animation:none; } }
 .tsg .rdw .rc .is { font-size:11.5px; font-weight:500; fill:#94a3b8; } .tsg .rdw .rc.on .is { fill:#fde68a; }
 .tsg .rdw .rb { fill:none; stroke:#34d399; stroke-width:1.6; stroke-dasharray:5 4; opacity:.85; } .tsg .rdw .rb.on { stroke:#34d399; stroke-width:3; opacity:1; }
 .tsg .rdw .rc.bk rect { stroke:#34d399; } .tsg .rdw .bkm { font-size:15px !important; fill:#34d399 !important; font-weight:800; }
@@ -275,8 +323,8 @@ function radCss(){ if (document.getElementById("rdCss")) return; const st = docu
 function mainOpt(N, show){
   N = N || {};
   const ins = IN.map(([k, a, ad, au, both, i, idesc, iu]) => ({ label:a, go:au, detail:[...wrapT("アプリ：" + ad + "　→　ISO管理：" + i, 26), (show && k === "kikai") ? "" : (N[k] || "")].filter(Boolean).slice(0, 2).concat((N[k] && !(show && k === "kikai")) ? [] : []) }));
-  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4]; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
-  if (!show) ins.push({ label:"開くだけのアプリ", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理には集めない", detail:["引取先管理・社内掲示板", "ISO管理には集めず、開くだけ"] });
+  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4]; x.to = IN_TO[k] || []; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
+  if (!show) ins.push({ label:"引取先管理・社内掲示板", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理から開ける", to:[], detail:["ISO管理の画面から開けるアプリ", "記録はISO管理に集めない"] });
   const outs = OUT.map(([who, when, items], j) => ({ label:who, sub:when, go:(show && !/^https?:/.test(items[0][1])) ? "" : items[0][1], detail:[...wrapT(items.map(x => x[0]).join("・"), 26), j === 0 && N.note ? N.note : ""].filter(Boolean).slice(0, 2) }));
   return { ins, outs, live:!!show, aria:"アプリのつながり",
     heads:[["インプット","現場のアプリ（動線）"],["ISO管理","集めて、形にする"],["アウトプット","伝える相手"]],
@@ -289,7 +337,7 @@ function keyMain(show){
     '<div class="flow"><div class="st"><b><i>1</i>インプット</b>現場の人が、ふだんの仕事のアプリに毎日入れる</div><div class="ar">→</div>'+
     '<div class="st"><b><i>2</i>ISO管理</b>入れた記録が自動で集まり、規格に合っているかを判定する</div><div class="ar">→</div>'+
     '<div class="st"><b><i>3</i>アウトプット</b>相手ごとに、必要な形にして伝える</div></div>'+
-    '<div class="lg"><span><i class="d"></i>記録が届くアプリ</span><span><i class="x"></i>開くだけのアプリ（記録は集めない）</span><span><b class="b">⇄</b>緑の点線＝ISO管理から返す（両方向）</span>'+(show ? '' : '<span>札を押すとくわしく、もう一度押すと開きます</span>')+'</div>'+
+    '<div class="lg"><span><i class="d"></i>記録が届くアプリ</span><span><i class="x"></i>点線＝ISO管理から開けるアプリ（記録は集めない）</span><span>▶ 流れを見る＝インプットから順に光が流れます</span><span><b class="b">⇄</b>緑の点線＝ISO管理から返す（両方向）</span>'+(show ? '' : '<span>札を押すとくわしく、もう一度押すと開きます</span>')+'</div>'+
     '<h4>インプットが、何をつないでいるか</h4>'+
     '<table><tr><th>アプリ</th><th>アプリで入れるもの</th><th>ISO管理で使うところ</th></tr>'+
     IN.map(r => '<tr'+(r[4] ? ' class="bk"' : '')+'><td>'+(r[4] ? '⇄ ' : '')+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[5])+'<br><small>'+esc(r[6])+'</small>'+(r[4] ? '<br><small style="color:#047857;font-weight:700;">返すもの：確認しました・ひとこと問題・今週のひとこと</small>' : '')+'</td></tr>').join("")+
@@ -305,7 +353,7 @@ function keyStack(){
 /* スタックとのつながり(スタックの頭脳がまん中) */
 function stackOpt(show){
   return { live:!!show, aria:"スタックとアプリのつながり",
-    ins:STK_IN.map((x, i) => ({ label:x[0], sub:x[1], ext:i === STK_IN.length - 1, detail:["読むもの：" + x[1] + "（" + x[2] + "）", "スタックがすること：" + x[3]] })),
+    ins:STK_IN.map((x, i) => ({ label:x[0], sub:x[1], ext:i === STK_IN.length - 1, to:STK_TO[i] || [], detail:["読むもの：" + x[1] + "（" + x[2] + "）", "スタックがすること：" + x[3]] })),
     outs:STK_OUT.map(x => ({ label:x[0], sub:x[2], cls:x[3], detail:[x[1], "届けるもの：" + x[2]] })),
     heads:[["インプット","読むアプリ"],["スタック","読んで、考えて、形にする"],["アウトプット","届け先"]],
     center:{ img:STK_IMG, pill:"頭脳　Gemini 3 Flash" }, R:124,
@@ -313,5 +361,22 @@ function stackOpt(show){
 }
 function renderStack(el, opt){ css(); radCss(); if (!el) return; el.classList.add("tsg"); const o = stackOpt(!!(opt && opt.show));
   el.innerHTML = '<h3 class="sub">スタックとアプリのつながり</h3>' + radial(o) + keyStack(); radialBind(el, o); }
-window.TSG = { render, renderStack, count, IN, OUT, STK_IN, STK_OUT };
+/* 版 12/14-3：マスタ管理とアプリのつながり(マスタ管理の「連動一覧表」と同じ中身。読み込みは1日1回だけ、この端末に覚える) */
+async function renderMaster(el, db, opt){ css(); radCss(); if (!el) return; el.classList.add("tsg"); const show = !!(opt && opt.show);
+  /* 版 12/14-4：読み込みは7日に1回だけ。連動一覧表(マスタ管理)を開いたり直したりすると、同じ端末ではその場で新しい中身に入れ替わる(読み込み0回) */
+  const ck = "tsgMasterW"; let M = null;
+  try { const c = JSON.parse(localStorage.getItem(ck) || "null"); if (c && Array.isArray(c.masters) && Date.now() - (c.ms || 0) < 7 * 864e5) M = c.masters; } catch(e){}
+  if (!M){ try { const d = await db.collection("renkeiMap").doc("main").get(); M = d.exists ? (d.data().masters || []) : []; try { localStorage.setItem(ck, JSON.stringify({ ms:Date.now(), masters:M })); } catch(e){} } catch(e){ console.error(e); M = []; } }
+  if (!M.length){ el.innerHTML = ""; return; }
+  const bn = a => String(a || "").replace(/[（(].*$/, "").trim(), use = a => (String(a).match(/（(.*)）/) || [])[1] || "", APPS = [];
+  M.forEach(m => (m.apps || []).forEach(a => { const b = bn(a); if (b && !APPS.includes(b)) APPS.push(b); }));
+  const short = (t, n) => { t = String(t || "").replace(/^.*?マスタ（(.*)）$/, "$1").replace(/[（(][^）)]*[）)]/g, "").trim(); if (t.length <= n) return t; let o = ""; for (const w of t.split("・")){ if ((o ? o + "・" + w : w).length > n) break; o = o ? o + "・" + w : w; } return o || t.slice(0, n); };
+  const o = { live:show, aria:"マスタ管理とアプリのつながり",
+    ins:M.map(m => ({ label:m.name, sub:short(m.sub, 14), to:(m.apps || []).map(a => APPS.indexOf(bn(a))), detail:wrapT((m.apps || []).map(a => bn(a) + (use(a) ? "（" + use(a) + "）" : "")).join("・"), 30).slice(0, 2) })),
+    outs:APPS.map(a => { const L = M.filter(m => (m.apps || []).some(x => bn(x) === a)); return { label:a, sub:"マスタ " + L.length + "つを使う", detail:wrapT(L.map(m => m.name).join("・"), 30).slice(0, 2) }; }),
+    heads:[["インプット","登録するマスタ"],["マスタ管理","1か所で入れて、みんなで使う"],["アウトプット","使うアプリ"]],
+    center:{ kicker:"共通の台帳", title:"マスタ管理", sub:"1か所で入れる" }, R:112,
+    caption:["マスタを直すと、使うアプリ全部に自動で反映", "札を押すと、つながる先が光ります"] };
+  el.innerHTML = '<h3 class="sub">マスタ管理とアプリのつながり</h3>' + radial(o) + (show ? '' : '<p class="note">中身はマスタ管理の「連動一覧表」と同じです。直すときは、マスタ管理の連動一覧表で直してください。</p>'); radialBind(el, o); }
+window.TSG = { render, renderStack, renderMaster, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
 })();

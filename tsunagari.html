@@ -12,12 +12,13 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>アプリのつながり<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-2</span></h1>
+  <div><h1>アプリのつながり<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-4</span></h1>
   <div class="sub">現場のアプリで毎日入れたものが、ISO管理に自動で集まり、相手ごとに伝わります</div></div>
 </header>
 <div class="wrap">
 
   <div id="tsg"></div>
+  <div id="tsgMas" style="margin-top:8px;"></div>
   <div id="tsgStk" style="margin-top:8px;"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -38,6 +39,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 TSG.render(document.getElementById("tsg"), db, { show:false });
+TSG.renderMaster(document.getElementById("tsgMas"), db);   // 版 12/14-3：マスタ管理の図
 TSG.renderStack(document.getElementById("tsgStk"));   // 版 12/13-7
 </script>
 </body>
