@@ -508,7 +508,7 @@
   .hm-acc > summary::after { content:"›"; font-size:22px; color:#1e3a5f; font-weight:700; transition:transform .15s; }
   .hm-acc[open] > summary::after { transform:rotate(90deg); }
   .hm-acc[open] { background:#f8fafc; } .hm-acc .hm-in { margin:0 6px 0 44px; padding:12px 6px !important; }
-  /* 版 12/14-3：関根レーダー(ホーム) */
+  /* 版 12/14-4：関根レーダー(ホーム) */
   .hrBox { cursor:pointer; background:linear-gradient(135deg,#0f172a,#1e3a5f) !important; color:#e2e8f0; border:none !important; box-shadow:0 6px 18px rgba(15,23,42,.18); }
   .hrBox:hover { box-shadow:0 0 0 2px #fbbf24, 0 6px 18px rgba(15,23,42,.25); }
   .hrHd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .hrHd b { font-size:17px; color:#fff; } .hrI { font-size:20px; }
@@ -525,7 +525,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-3</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-4</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6396,7 +6396,7 @@ function renderFindTabs(){
   const cur = FIND_TOPICS.find(x => x[0] === fdTab);
   if (!cur) { el.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 4px 2px;">カードを押すと、そのことに関係する画面・印刷するもの・書類（PDF）が全部並びます。</div>'; return; }
   const c0 = COL[cur[0]] || "#1e3a5f", L = cur[4] || [];
-  const kind = ([to, n, sub, pr]) => pr ? "pr" : /^https?:/.test(to) ? "app" : /^(trends|show|tsuki|summary|seika|kit|vehlist|history|edithist)/.test(to) || /一覧|まとめ|推移|実績|見る/.test(n) ? "see" : "in";
+  const kind = ([to, n, sub, pr]) => pr ? "pr" : /^https?:/.test(to) ? "app" : /^(trends|show|tsuki|tsunagari|summary|seika|kit|vehlist|history|edithist)/.test(to) || /一覧|まとめ|推移|実績|見る/.test(n) ? "see" : "in";
   const G = [["in", "✏️", "入力・記録する", "#2563eb"], ["see", "👀", "見る・まとめ", "#0f766e"], ["pr", "🖨️", "印刷する", "#b45309"], ["app", "🔗", "別のアプリ", "#475569"]];
   const card = ([to, n, sub, pr]) => { const m = String(n).match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u), em = m ? m[1] : iconFor(to, n)[0], nm = m ? n.slice(m[0].length) : n, ext = /^https?:/.test(to), ic = iconFor(to, nm);
     const star = (use[to] || 0) >= 3, todo = ng.has(to) || ng.has(keyOf(to));
@@ -6405,7 +6405,7 @@ function renderFindTabs(){
   G.forEach(([g, e, t, gc]) => { const I = L.filter(x => kind(x) === g).sort((a, b) => (use[b[0]] || 0) - (use[a[0]] || 0)); if (!I.length) return;
     h += `<div class="fdGrp" style="color:${gc}"><i style="background:${gc}">${e}</i>${t}<span style="font-size:12px;font-weight:600;color:#64748b;">${I.length}</span></div><div class="yxGrid">${I.map(card).join("")}</div>`; });
   /* 書類(PDF)：このカードの画面につながっているEMS文書 */
-  const tos = new Set(L.map(x => x[0])), docs = (findDocs || []).filter(d => !d.abolished && d.link && tos.has(d.link)).sort((a, b) => (a.order || 999) - (b.order || 999) || String(a.id).localeCompare(String(b.id)));
+  const tos = new Set(L.map(x => x[0])), docs = cur[0] === "ai" ? [] : (findDocs || []).filter(d => !d.abolished && d.link && tos.has(d.link)).sort((a, b) => (a.order || 999) - (b.order || 999) || String(a.id).localeCompare(String(b.id)));
   if (docs.length) h += `<div class="fdGrp" style="color:#7c2d12"><i style="background:#7c2d12">📄</i>書類（PDF）<span style="font-size:12px;font-weight:600;color:#64748b;">${docs.length}</span></div><div class="yxGrid">` +
     docs.map(d => `<div class="yxCard" style="--c:#7c2d12" onclick="location.href='docs.html#pdfs:${escapeHtml(d.id)}'"><div class="yxSq">📄</div><b>EMS-${escapeHtml(d.id)}</b><small>${escapeHtml(d.name || "")}</small><span class="yxTag no">押すとPDFが開く一覧へ</span></div>`).join("") + `</div>`;
   el.innerHTML = h;

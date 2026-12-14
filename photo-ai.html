@@ -51,7 +51,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-1</span></h1>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-2</span></h1>
   <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
@@ -87,6 +87,7 @@
 
   <div class="card drafts">
     <h2>残した下書き（書類）</h2>
+    <div class="note" style="margin-top:0;">台帳に写し終わったものは「✓ 台帳に入れた」を押すと、ここから消えます。たまらないように、写し終わったら押してください。</div>
     <div id="drafts"><button class="btn sub" onclick="loadDrafts()">残した下書きを見る（新しい10件）</button></div>
   </div>
 </div>
@@ -177,9 +178,12 @@ async function loadDrafts(){
   const el = $("drafts"); el.innerHTML = '<div class="wait"><i></i>読んでいます…</div>';
   try { const sn = await db.collection("isoPhotoDrafts").orderBy("ms", "desc").limit(10).get();
     el.innerHTML = sn.empty ? '<div class="note">まだありません。</div>' : sn.docs.map(d => { const x = d.data(), F = x.fields || {};
-      return '<div class="d"><b>'+esc(x.kind)+'</b>　<small>'+esc(x.date)+'</small><br>'+Object.keys(F).filter(k => F[k]).slice(0, 4).map(k => esc(k) + "：" + esc(F[k])).join("　")+'</div>'; }).join(""); }
+      return '<div class="d" id="d_'+d.id+'"><div style="display:flex;gap:8px;align-items:center;"><b>'+esc(x.kind)+'</b><small>'+esc(x.date)+'</small><button class="btn sub" style="margin-left:auto;padding:6px 12px;font-size:13px;" onclick="doneDraft(\''+d.id+'\')">✓ 台帳に入れた</button></div>'+Object.keys(F).filter(k => F[k]).slice(0, 4).map(k => esc(k) + "：" + esc(F[k])).join("　")+'</div>'; }).join(""); }
   catch(e){ el.innerHTML = '<div class="err">読めませんでした</div>'; }
 }
+/* 版 12/14-2：台帳に写し終わった下書きは消す(たまらないように) */
+async function doneDraft(id){ if (!confirm("台帳に入れ終わりましたか？この下書きを消します。")) return;
+  try { await db.collection("isoPhotoDrafts").doc(id).delete(); const e = document.getElementById("d_" + id); if (e) e.remove(); toast("消しました"); } catch(e){ toast("⚠️ 消せませんでした"); } }
 /* 安全衛生パトロール：✓を付けた気づきを、ISO管理の「安全衛生パトロールを追加」の「その他の記載」に入れて開く */
 function toPatrol(){
   const N = (last && last.result && last.result.notes) || [], pick = [...document.querySelectorAll("#resCard .nt input:checked")].map(i => N[+i.dataset.i]).filter(Boolean);
