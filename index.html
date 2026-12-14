@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="iso-cache.js?v=1"></script>
 <script src="history.js"></script>
 <script src="pdf-view.js"></script>
 <script src="recby.js"></script>
@@ -525,7 +526,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-5</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6111,7 +6112,7 @@ async function homeData1(names, get, force){
 }
 function hdShowAge(ms){ setTimeout(() => { const h = document.querySelector("#hmTabs"); if (!h) return; let b = document.getElementById("hdAge"); if (!b){ b = document.createElement("div"); b.id = "hdAge"; b.style.cssText = "font-size:11.5px;color:#64748b;margin:2px 0 6px;"; h.before(b); }
   const d = new Date(ms); b.innerHTML = "状況は " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") + " に読んだもの <a href='#' onclick='homeRefresh();return false;' style='color:#2563eb;font-weight:700;margin-left:6px;'>🔄 最新にする</a>"; }, 0); }
-window.homeRefresh = function(){ HD_MEM = null; try { localStorage.setItem("isoHomeDirty", String(Date.now())); } catch(e){} renderHomeTasks().then(renderHomeNow).catch(e => console.error(e)); };
+window.homeRefresh = function(){ HD_MEM = null; try { window.IsoCache && IsoCache.clear(); } catch(e){} try { localStorage.setItem("isoHomeDirty", String(Date.now())); } catch(e){} renderHomeTasks().then(renderHomeNow).catch(e => console.error(e)); };
 let HT_RUN = null;
 function renderHomeTasks(){ if (HT_RUN) return HT_RUN; HT_RUN = renderHomeTasks0().finally(() => { HT_RUN = null; }); return HT_RUN; }   /* 版 12/14-5：同時に2回呼ばれても1回だけ */
 async function renderHomeTasks0() {
