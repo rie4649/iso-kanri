@@ -44,7 +44,7 @@
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/13-1</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-1</span></h1>
   <div class="sub">株式会社関根商店に適用される法令。改正情報はe-Gov法令APIから自動取得</div>
 </header>
 
@@ -370,10 +370,10 @@ LAWS.forEach(async (l,i)=>{
 </script>
 
 <script>
-/* ===== 版 12/13-1：法令レーダー =====
+/* ===== 版 12/13-1：法令レーダー（版 12/14-1：補助金は使わないので外した） =====
    会社のGoogleスプレッドシート「関根商店 レーダー」が毎朝6時に国の窓口(法令API・意見募集・Jグランツ)を見て、関係あるものだけを書く。
    ここはそのシートを「ウェブに公開したCSV」で読むだけ(Firestoreの読み込みは、設定1件＋変更管理記録だけ)。
-   「確認した」を押すと、変更管理記録(isoRegisters・reg=changes)に自動で1行入る。補助金は isoSettings/radarSeen に「見た」を残す。 */
+   「確認した」を押すと、変更管理記録(isoRegisters・reg=changes)に自動で1行入る。 */
 const RD = { csv:"", rows:[], done:{}, seen:{}, tab:"new" };
 function rdCsv(t){ const out = [], row = [], push = () => { out.push(row.splice(0)); }; let f = "", q = false;
   for (let i = 0; i < t.length; i++){ const c = t[i];
@@ -385,21 +385,21 @@ async function rdLoad(){
   try { const s = await db.collection("isoSettings").doc("radar").get(); RD.csv = s.exists ? (s.data().csv || "") : ""; } catch(e){}
   if (!RD.csv){ rdSetup(); return; }
   try {
-    const [res, ch, sn] = await Promise.all([fetch(RD.csv, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get(), db.collection("isoSettings").doc("radarSeen").get()]);
-    ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) RD.done[x.radarKey] = x; }); RD.seen = (sn.exists && sn.data().seen) || {};
+    const [res, ch] = await Promise.all([fetch(RD.csv, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get()]);
+    ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) RD.done[x.radarKey] = x; });
     const A = rdCsv(await res.text()), H = A.shift() || [], ix = n => H.indexOf(n);
-    RD.rows = A.filter(r => r[ix("見分け")]).map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")] || "", lv:r[ix("大事さ")] || "", key:r[ix("見分け")] })).reverse().sort((p, q) => String(q.day).localeCompare(String(p.day)));
+    RD.rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")] || "", lv:r[ix("大事さ")] || "", key:r[ix("見分け")] })).reverse().sort((p, q) => String(q.day).localeCompare(String(p.day)));
     rdDraw();
   } catch(e){ box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2></div><div class="rdEmpty">レーダーのシートを読めませんでした（通信を確かめてください）</div>'; }
 }
-const rdIsDone = x => x.kind === "補助金" ? !!RD.seen[x.key.replace(/[\/.#$\[\]]/g, "_")] : !!RD.done[x.key];
+const rdIsDone = x => !!RD.done[x.key];
 function rdDraw(){
   const box = document.getElementById("radar"), N = RD.rows.filter(x => !rdIsDone(x)), last = RD.rows.length ? RD.rows[0].day : "";
-  const tabs = [["new", "新しい " + N.length], ["L", "法令の改正"], ["P", "意見募集"], ["S", "補助金"], ["done", "確認ずみ"]];
-  const kk = x => x.kind === "法令の改正" ? "L" : x.kind === "補助金" ? "S" : "P";
+  const tabs = [["new", "新しい " + N.length], ["L", "法令の改正"], ["P", "意見募集"], ["done", "確認ずみ"]];
+  const kk = x => x.kind === "法令の改正" ? "L" : "P";
   const L = RD.rows.filter(x => RD.tab === "new" ? !rdIsDone(x) : RD.tab === "done" ? rdIsDone(x) : kk(x) === RD.tab).slice(0, 40);
   box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2><span class="rdN'+(N.length ? '' : ' z')+'">'+(N.length ? '新しい '+N.length+'件' : '新しいものはありません')+'</span><small>毎朝6時に国の窓口を自動で確認'+(last ? '　最新 '+esc(last) : '')+'</small></div>'+
-    '<div class="rdLead">関根商店に関係ある「法令の改正」「意見募集（これから変わりそうなこと）」「補助金」だけを集めています。紫の文はAIの見立て（推測）なので、かならずリンク先で確かめてください。</div>'+
+    '<div class="rdLead">関根商店に関係ある「法令の改正」「意見募集（これから変わりそうなこと）」だけを集めています。紫の文はAIの見立て（推測）なので、かならずリンク先で確かめてください。</div>'+
     '<div class="rdTabs">'+tabs.map(t => '<button class="'+(RD.tab === t[0] ? 'on' : '')+'" onclick="RD.tab=\''+t[0]+'\';rdDraw()">'+t[1]+'</button>').join("")+'</div>'+
     (L.length ? L.map((x, i) => { const d = rdIsDone(x), dn = RD.done[x.key];
       return '<div class="rdRow'+(d ? ' rdDone' : '')+'"><div class="rdK '+kk(x)+'">'+esc(x.kind)+'</div><div class="rdT">'+(x.area ? '<span class="rdLaw">'+esc(x.area)+'</span>' : '')+'<b>'+esc(x.title)+'</b>'+
@@ -414,8 +414,7 @@ async function rdAck(i){
   nm = prompt("確認した人の名前", nm || ""); if (nm === null) return; nm = nm.trim() || "（名前なし）"; try { localStorage.setItem("isoRadarName", nm); } catch(e){}
   const t = new Date(), ymd = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2, "0")+"-"+String(t.getDate()).padStart(2, "0");
   try {
-    if (x.kind === "補助金"){ const id = x.key.replace(/[\/.#$\[\]]/g, "_"); await db.collection("isoSettings").doc("radarSeen").set({ seen:{ [id]:{ by:nm, date:ymd, title:x.title, ms:Date.now() } } }, { merge:true }); RD.seen[id] = { by:nm, date:ymd }; toast("補助金を「見た」にしました"); }
-    else {
+    {
       const need = confirm("会社の仕事やルールを変える必要がありそうですか？\n\nOK＝対応がいる（変更管理記録に「対応中」で入れる）\nキャンセル＝影響なし（「完了」で記録だけ残す）");
       const d = { reg:"changes", date:ymd, kind:"法改正", content:"【法令レーダー】"+x.kind+"："+x.title+(x.when ? "（"+x.when+"）" : ""), effect:(x.ai ? x.ai+"\n" : "")+(need ? "影響あり・対応を検討する" : "確認の結果、当社の仕事への影響なし"),
         update:"", training:"", review:"", status:need ? "対応中" : "完了", by:nm, radarKey:x.key, radarUrl:x.url || "", createdAt:firebase.firestore.FieldValue.serverTimestamp(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
