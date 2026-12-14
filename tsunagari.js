@@ -47,7 +47,7 @@ const IN = [
   ["denwa", "電話依頼", "お客さまの依頼", G+"denwa-irai/", 0, "苦情・顧客対応", "苦情の候補を見つけて1回で記録", "custlog.html"],
   ["kikai", "機械作業", "現場での機械作業の予定", G+"kikai-sagyo/", 0, "今週のひとこと（機械作業の注意）", "機械作業のある週に、重機の注意を出す", "shuchi.html"],
   ["gyomu", "業務管理", "許可証・車両台帳・資格", G+"sharyo-daicho/", 0, "許可の期限・力量", "許可一覧・資格の一覧", "kyoka.html"],
-  ["master", "共通マスタ管理", "従業員・車両・契約・就業カレンダー", G+"sekine-master/", 0, "従業員・車両・委託先", "名前・契約の数・休みの日", "plan.html#vendors"],
+  ["master", "共通マスタ管理", "従業員・車両・契約・就業カレンダー", G+"sekine-master/renkei.html", 0, "従業員・車両・委託先", "名前・契約の数・休みの日", "plan.html#vendors"],
   ["tire", "タイヤ管理", "履き替え・交換", G+"sekine-tire/", 0, "車両の管理の記録", "環境への取り組みに件数が出る", "show.html#tenkenNum"],
   ["truck", "トラック管理", "社員研修・置き場・社内案内", G+"truck-kanri/", 0, "教育訓練の資料", "研修の中身をそのまま印刷", "kit.html"],
   ["soto", "外の情報シート", "法令・天気・道路・産廃・非鉄", "", 0, "法令レーダー", "新しい法令・通知を自動で拾う", "horei.html"]
@@ -169,11 +169,12 @@ function radial(o){
   const iy = i => top + 10 + i * ((H - top - 60) / Math.max(1, nI - 1)), oy = i => top + 30 + i * ((H - top - 110) / Math.max(1, nO - 1));
   let g = '';
   o.ins.forEach((x, i) => { const y = iy(i), d = 'M232 '+y+' C330 '+y+' 350 '+cy+' '+(cx - R - 4)+' '+cy;
-    g += '<path class="rl" data-k="i'+i+'" d="'+d+'"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(i * .23).toFixed(2)+'s" d="'+d+'"/>' : '');
+    g += '<path class="rl" pathLength="1000" data-k="i'+i+'" d="'+d+'"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(i * .23).toFixed(2)+'s" d="'+d+'"/>' : '');
     if (x.back){ const b = 'M'+(cx - R - 2)+' '+(cy + 22)+' C'+(cx - R - 90)+' '+(cy + 40)+' 360 '+(y + 40)+' 238 '+(y + 12);   /* 版 12/14-1：ISO管理から返る線（両方向） */
-      g += '<path class="rb" data-k="i'+i+'" d="'+b+'" marker-end="url(#'+id+'B)"/>' + (o.live ? '<path class="rf rfb" style="animation-delay:.6s" d="'+b+'"/>' : ''); } });
+      g += '<path class="rb" pathLength="1000" data-k="i'+i+'" d="'+b+'" marker-end="url(#'+id+'B)"/>' + (o.live ? '<path class="rf rfb" style="animation-delay:.6s" d="'+b+'"/>' : ''); } });
   o.outs.forEach((x, i) => { const y = oy(i), d = 'M'+(cx + R + 4)+' '+cy+' C'+(cx + R + 80)+' '+cy+' '+(W - 330)+' '+y+' '+(W - 240)+' '+y;
-    g += '<path class="rl o" data-k="o'+i+'" d="'+d+'" marker-end="url(#'+id+'A)"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(1.2 + i * .27).toFixed(2)+'s" d="'+d+'"/>' : ''); });
+    g += '<path class="rl o" pathLength="1000" data-k="o'+i+'" d="'+d+'" marker-end="url(#'+id+'A)"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(1.2 + i * .27).toFixed(2)+'s" d="'+d+'"/>' : ''); });
+  g += '<g class="fls"></g>';   /* 版 12/14-1：押したときに流れる光 */
   o.ins.forEach((x, i) => { const y = iy(i);
     const hh = x.sub ? 23 : 18;
     g += '<g class="rc'+(x.ext ? " ext" : "")+(x.back ? " bk" : "")+'" data-k="i'+i+'"><rect x="20" y="'+(y - hh)+'" width="212" height="'+(hh * 2)+'" rx="'+hh+'"/><circle cx="40" cy="'+y+'" r="3.5" class="dot"/>'+
@@ -196,7 +197,7 @@ function radial(o){
     '<text x="'+(W - 126)+'" y="40" text-anchor="middle" class="h1">'+esc(o.heads[2][0])+'</text><text x="'+(W - 126)+'" y="62" text-anchor="middle" class="h2">'+esc(o.heads[2][1])+'</text>'+
     g+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R + 34)+'" fill="url(#'+id+'G)" class="glow"/>'+
-    '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#0b1220" stroke="url(#'+id+'R)" stroke-width="3"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#0b1220" stroke="url(#'+id+'R)" stroke-width="3" class="ring"/>'+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R + 12)+'" fill="none" stroke="rgba(147,197,253,.25)" stroke-width="1" stroke-dasharray="2 6" class="orbit" style="transform-origin:'+cx+'px '+cy+'px"/>'+
     core+
     (c.pill ? '<g><rect x="'+(cx - 100)+'" y="'+(cy - R - 20)+'" width="200" height="36" rx="18" class="pl"/><text x="'+cx+'" y="'+(cy - R + 3)+'" text-anchor="middle" class="plt">'+esc(c.pill)+'</text></g>' : '')+
@@ -205,16 +206,18 @@ function radial(o){
     '</svg></div>';
 }
 function radialBind(el, o){
-  const w = el.querySelector(".rdw"); if (!w) return; let cur = "";
+  const w = el.querySelector(".rdw"); if (!w) return; let cur = ""; const fls = w.querySelector(".fls");
   const cap = w.querySelectorAll(".cap text"), gob = w.querySelector(".cap .go"), def = o.caption || [];
   const setCap = (L, go) => { [0, 1, 2].forEach(k => cap[k].textContent = L[k] || ""); gob.style.display = go ? "" : "none"; gob.onclick = go ? () => tsgGo(go) : null; };
   w.querySelectorAll(".rc").forEach(gg => gg.addEventListener("click", () => {
     const k = gg.dataset.k, x = (k[0] === "i" ? o.ins : o.outs)[+k.slice(1)];
     if (cur === k){ if (x.go && !o.live) tsgGo(x.go); return; }
-    cur = k; w.querySelectorAll(".on").forEach(e => e.classList.remove("on")); w.querySelectorAll('[data-k="'+k+'"]').forEach(e => e.classList.add("on"));
+    cur = k; w.querySelectorAll(".on,.dim").forEach(e => e.classList.remove("on", "dim")); fls.innerHTML = ""; w.classList.add("act");
+    w.querySelectorAll(".rc,.rl,.rb").forEach(e => e.classList.add("dim"));
+    w.querySelectorAll('[data-k="'+k+'"]').forEach(e => { e.classList.remove("dim"); e.classList.add("on"); if (e.tagName === "path"){ const f = e.cloneNode(); f.setAttribute("class", "fl" + (e.classList.contains("rb") ? " flb" : "")); f.removeAttribute("marker-end"); f.removeAttribute("data-k"); f.style.animationDelay = (e.classList.contains("rb") ? .75 : 0) + "s"; fls.appendChild(f); } });   /* 版 12/14-1：線が光って流れる */
     setCap([x.label].concat(x.detail || []), o.live ? "" : x.go);
   }));
-  w.querySelector("svg").addEventListener("click", e => { if (e.target.closest(".rc") || e.target.closest(".go")) return; cur = ""; w.querySelectorAll(".on").forEach(z => z.classList.remove("on")); setCap(def, ""); });
+  w.querySelector("svg").addEventListener("click", e => { if (e.target.closest(".rc") || e.target.closest(".go")) return; cur = ""; w.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); if (fls) fls.innerHTML = ""; w.classList.remove("act"); setCap(def, ""); });
 }
 const RAD_CSS = `
 .tsg .rdw { background:radial-gradient(ellipse at 50% 45%,rgba(59,130,246,.16),transparent 60%),#0b0f17; border-radius:18px; padding:6px 8px 4px; box-shadow:0 10px 30px rgba(2,6,23,.25); }
@@ -238,6 +241,17 @@ const RAD_CSS = `
 @keyframes rdFlow { to { stroke-dashoffset:-340; } }
 @media (prefers-reduced-motion: reduce){ .tsg .rdw .rf, .tsg .rdw.live .glow, .tsg .rdw.live .orbit { animation:none; } }
 .tsg h3.sub { font-size:17px; color:#1e3a5f; margin:26px 0 8px; }
+/* 版 12/14-1：光を帯びる・押すと線が光って流れる */
+.tsg .rdw .rc rect { filter:drop-shadow(0 0 4px rgba(96,165,250,.18)); } .tsg .rdw .rc.on rect { filter:drop-shadow(0 0 8px rgba(245,158,11,.85)); }
+.tsg .rdw .rc { transition:opacity .3s; } .tsg .rdw .rc.dim { opacity:.3; } .tsg .rdw .rl.dim, .tsg .rdw .rb.dim { opacity:.15; }
+.tsg .rdw .rl.on { stroke-dasharray:1000; animation:rdDraw .55s ease-out both; }
+.tsg .rdw .ring { filter:drop-shadow(0 0 10px rgba(124,140,248,.6)); }
+.tsg .rdw .glow { animation:rdGlow 3.4s ease-in-out infinite; } .tsg .rdw.act .glow { animation-duration:1.2s; }
+.tsg .rdw .fl { fill:none; stroke:#fde68a; stroke-width:5; stroke-linecap:round; stroke-dasharray:70 1300; animation:rdFl 1.5s linear infinite; filter:drop-shadow(0 0 5px #f59e0b) drop-shadow(0 0 10px #f59e0b); pointer-events:none; }
+.tsg .rdw .fl.flb { stroke:#a7f3d0; filter:drop-shadow(0 0 5px #10b981) drop-shadow(0 0 10px #10b981); }
+@keyframes rdDraw { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
+@keyframes rdFl { from { stroke-dashoffset:70; } to { stroke-dashoffset:-1000; } }
+@media (prefers-reduced-motion: reduce){ .tsg .rdw .fl, .tsg .rdw .glow, .tsg .rdw .rl.on { animation:none; } }
 .tsg .rdw .rc .is { font-size:11.5px; font-weight:500; fill:#94a3b8; } .tsg .rdw .rc.on .is { fill:#fde68a; }
 .tsg .rdw .rb { fill:none; stroke:#34d399; stroke-width:1.6; stroke-dasharray:5 4; opacity:.85; } .tsg .rdw .rb.on { stroke:#34d399; stroke-width:3; opacity:1; }
 .tsg .rdw .rc.bk rect { stroke:#34d399; } .tsg .rdw .bkm { font-size:15px !important; fill:#34d399 !important; font-weight:800; }
