@@ -22,13 +22,29 @@
   .egov b { font-size:14px; }
   .loading { color:#a1a1aa; }
   .openBtn { display:inline-block; margin-top:10px; border:none; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:bold; background:#166534; color:#fff; text-decoration:none; }
+
+  /* 版 12/13-1：法令レーダー */
+  .rd { background:#fff; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-top:4px solid #1e3a8a; }
+  .rdHd { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .rdHd h2 { font-size:20px; } .rdN { background:#dc2626; color:#fff; border-radius:999px; padding:2px 12px; font-weight:bold; font-size:14px; } .rdN.z { background:#16a34a; }
+  .rdHd small { margin-left:auto; font-size:12px; color:#71717a; }
+  .rdLead { font-size:13px; color:#52525b; margin:4px 0 8px; line-height:1.7; }
+  .rdTabs { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 4px; } .rdTabs button { border:1.5px solid #cbd5e1; background:#fff; color:#1e3a8a; border-radius:999px; padding:6px 12px; font-size:13px; font-weight:bold; } .rdTabs button.on { background:#1e3a8a; color:#fff; border-color:#1e3a8a; }
+  .rdRow { display:grid; grid-template-columns:84px minmax(0,1fr) 140px; gap:10px; align-items:center; padding:12px 0; border-top:1px solid #e4e4e7; }
+  .rdK { font-size:12px; font-weight:bold; border-radius:8px; padding:5px 4px; text-align:center; } .rdK.L { background:#fef3c7; color:#92400e; } .rdK.P { background:#dbeafe; color:#1e40af; } .rdK.S { background:#dcfce7; color:#166534; }
+  .rdT b { display:block; font-size:15px; line-height:1.5; } .rdLaw { display:inline-block; font-size:12px; font-weight:bold; color:#0f766e; background:#ccfbf1; border-radius:6px; padding:0 7px; margin-bottom:2px; }
+  .rdD { font-size:12px; color:#71717a; margin-top:2px; } .rdAi { font-size:12.5px; color:#6d28d9; background:#f5f3ff; border-radius:8px; padding:5px 8px; margin-top:5px; line-height:1.6; } .rdAi i { font-style:normal; font-weight:bold; margin-left:6px; }
+  .rdB { display:flex; flex-direction:column; gap:5px; } .rdB a, .rdB button { display:block; text-align:center; border-radius:10px; padding:8px 6px; font-size:13px; font-weight:bold; text-decoration:none; border:none; }
+  .rdB a { border:2px solid #cbd5e1; color:#1e3a8a; background:#fff; } .rdB button { background:#1e3a8a; color:#fff; } .rdB .ok { background:#16a34a; }
+  .rdDone { opacity:.55; } .rdEmpty { text-align:center; color:#71717a; font-size:14px; padding:18px 0; }
+  .rdSet { font-size:13px; line-height:1.8; color:#3f3f46; background:#f8fafc; border-radius:10px; padding:10px 12px; } .rdSet input { width:100%; padding:10px; font-size:14px; border:1px solid #d4d4d8; border-radius:10px; margin:6px 0; }
+  @media (max-width:560px){ .rdRow { grid-template-columns:1fr; } .rdK { justify-self:start; padding:3px 10px; } .rdB { flex-direction:row; } .rdB a, .rdB button { flex:1; } }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/2-1</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/13-1</span></h1>
   <div class="sub">株式会社関根商店に適用される法令。改正情報はe-Gov法令APIから自動取得</div>
 </header>
 
@@ -37,6 +53,7 @@
 <div class="note">緑の枠は<b>e-Gov法令APIから自動取得した現行名称と改正情報</b>です。ページを開くたびに国のデータベースへ確認しに行くので、法律が改正されると「最新の改正公布」の日付が新しくなります。日付が変わっていたら「📖 全文」で中身を確認してください。</div>
 <button class="backBtn" style="background:#166534;margin-bottom:0;" onclick="location.href='plan.html#legal'">✅ 順守評価は「法的要求事項特定書(EMS-A-05)」で記録する(年1回) ›</button>
 <div class="note" style="margin-top:6px;">順守評価の記録は <b>EMS-A-05 のチェックシート</b>に一本化しました。ここは法令を見る場所です。各法令カードには、A-05で付けた最新の評価が出ます。</div>
+<div id="radar" class="rd"><div class="rdEmpty">法令レーダーを読み込み中…</div></div>
 <div id="lawList"></div>
 <div id="evalHistory"></div>
 </div>
@@ -350,6 +367,69 @@ LAWS.forEach(async (l,i)=>{
     el.innerHTML = '🌐 <span style="font-size:12px;">改正情報を取得できませんでした(通信の問題かもしれません)。📖全文ボタンからは確実に見られます。</span>';
   }
 });
+</script>
+
+<script>
+/* ===== 版 12/13-1：法令レーダー =====
+   会社のGoogleスプレッドシート「関根商店 レーダー」が毎朝6時に国の窓口(法令API・意見募集・Jグランツ)を見て、関係あるものだけを書く。
+   ここはそのシートを「ウェブに公開したCSV」で読むだけ(Firestoreの読み込みは、設定1件＋変更管理記録だけ)。
+   「確認した」を押すと、変更管理記録(isoRegisters・reg=changes)に自動で1行入る。補助金は isoSettings/radarSeen に「見た」を残す。 */
+const RD = { csv:"", rows:[], done:{}, seen:{}, tab:"new" };
+function rdCsv(t){ const out = [], row = [], push = () => { out.push(row.splice(0)); }; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; push(); } else if (c !== "\r") f += c; }
+  if (f || row.length){ row.push(f); push(); } return out; }
+async function rdLoad(){
+  const box = document.getElementById("radar");
+  try { const s = await db.collection("isoSettings").doc("radar").get(); RD.csv = s.exists ? (s.data().csv || "") : ""; } catch(e){}
+  if (!RD.csv){ rdSetup(); return; }
+  try {
+    const [res, ch, sn] = await Promise.all([fetch(RD.csv, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get(), db.collection("isoSettings").doc("radarSeen").get()]);
+    ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) RD.done[x.radarKey] = x; }); RD.seen = (sn.exists && sn.data().seen) || {};
+    const A = rdCsv(await res.text()), H = A.shift() || [], ix = n => H.indexOf(n);
+    RD.rows = A.filter(r => r[ix("見分け")]).map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")] || "", lv:r[ix("大事さ")] || "", key:r[ix("見分け")] })).reverse().sort((p, q) => String(q.day).localeCompare(String(p.day)));
+    rdDraw();
+  } catch(e){ box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2></div><div class="rdEmpty">レーダーのシートを読めませんでした（通信を確かめてください）</div>'; }
+}
+const rdIsDone = x => x.kind === "補助金" ? !!RD.seen[x.key.replace(/[\/.#$\[\]]/g, "_")] : !!RD.done[x.key];
+function rdDraw(){
+  const box = document.getElementById("radar"), N = RD.rows.filter(x => !rdIsDone(x)), last = RD.rows.length ? RD.rows[0].day : "";
+  const tabs = [["new", "新しい " + N.length], ["L", "法令の改正"], ["P", "意見募集"], ["S", "補助金"], ["done", "確認ずみ"]];
+  const kk = x => x.kind === "法令の改正" ? "L" : x.kind === "補助金" ? "S" : "P";
+  const L = RD.rows.filter(x => RD.tab === "new" ? !rdIsDone(x) : RD.tab === "done" ? rdIsDone(x) : kk(x) === RD.tab).slice(0, 40);
+  box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2><span class="rdN'+(N.length ? '' : ' z')+'">'+(N.length ? '新しい '+N.length+'件' : '新しいものはありません')+'</span><small>毎朝6時に国の窓口を自動で確認'+(last ? '　最新 '+esc(last) : '')+'</small></div>'+
+    '<div class="rdLead">関根商店に関係ある「法令の改正」「意見募集（これから変わりそうなこと）」「補助金」だけを集めています。紫の文はAIの見立て（推測）なので、かならずリンク先で確かめてください。</div>'+
+    '<div class="rdTabs">'+tabs.map(t => '<button class="'+(RD.tab === t[0] ? 'on' : '')+'" onclick="RD.tab=\''+t[0]+'\';rdDraw()">'+t[1]+'</button>').join("")+'</div>'+
+    (L.length ? L.map((x, i) => { const d = rdIsDone(x), dn = RD.done[x.key];
+      return '<div class="rdRow'+(d ? ' rdDone' : '')+'"><div class="rdK '+kk(x)+'">'+esc(x.kind)+'</div><div class="rdT">'+(x.area ? '<span class="rdLaw">'+esc(x.area)+'</span>' : '')+'<b>'+esc(x.title)+'</b>'+
+        '<div class="rdD">'+esc([x.when, "見つけた日 "+x.day, dn ? (dn.date || "")+" 確認（"+(dn.by || "")+"）" : ""].filter(Boolean).join("　"))+'</div>'+
+        (x.ai ? '<div class="rdAi">'+esc(x.ai)+(x.lv ? '<i>大事さ：'+esc(x.lv)+'</i>' : '')+'</div>' : '')+'</div>'+
+        '<div class="rdB">'+(x.url ? '<a href="'+esc(x.url).replace(/"/g, "&quot;")+'" target="_blank" rel="noopener">国のページを見る</a>' : '')+(d ? '<button class="ok" disabled>確認ずみ</button>' : '<button onclick="rdAck('+RD.rows.indexOf(x)+')">確認した</button>')+'</div></div>'; }).join("")
+      : '<div class="rdEmpty">'+(RD.tab === "new" ? "新しく見つかったものはありません。毎朝6時に自動で確認しています。" : "ありません")+'</div>');
+}
+async function rdAck(i){
+  const x = RD.rows[i]; if (!x) return;
+  let nm = ""; try { nm = localStorage.getItem("isoRadarName") || ""; } catch(e){}
+  nm = prompt("確認した人の名前", nm || ""); if (nm === null) return; nm = nm.trim() || "（名前なし）"; try { localStorage.setItem("isoRadarName", nm); } catch(e){}
+  const t = new Date(), ymd = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2, "0")+"-"+String(t.getDate()).padStart(2, "0");
+  try {
+    if (x.kind === "補助金"){ const id = x.key.replace(/[\/.#$\[\]]/g, "_"); await db.collection("isoSettings").doc("radarSeen").set({ seen:{ [id]:{ by:nm, date:ymd, title:x.title, ms:Date.now() } } }, { merge:true }); RD.seen[id] = { by:nm, date:ymd }; toast("補助金を「見た」にしました"); }
+    else {
+      const need = confirm("会社の仕事やルールを変える必要がありそうですか？\n\nOK＝対応がいる（変更管理記録に「対応中」で入れる）\nキャンセル＝影響なし（「完了」で記録だけ残す）");
+      const d = { reg:"changes", date:ymd, kind:"法改正", content:"【法令レーダー】"+x.kind+"："+x.title+(x.when ? "（"+x.when+"）" : ""), effect:(x.ai ? x.ai+"\n" : "")+(need ? "影響あり・対応を検討する" : "確認の結果、当社の仕事への影響なし"),
+        update:"", training:"", review:"", status:need ? "対応中" : "完了", by:nm, radarKey:x.key, radarUrl:x.url || "", createdAt:firebase.firestore.FieldValue.serverTimestamp(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
+      await db.collection("isoRegisters").add(d); RD.done[x.key] = d; toast(need ? "変更管理記録に「対応中」で入れました" : "変更管理記録に残しました（影響なし）"); }
+    rdDraw();
+  } catch(e){ toast("⚠️ 保存できませんでした"); }
+}
+function rdSetup(){
+  document.getElementById("radar").innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2></div><div class="rdSet">はじめに1回だけ、会社のスプレッドシート「関根商店 レーダー」の「ウェブに公開」で出したCSVのアドレスを入れてください。<br>（ファイル → 共有 → ウェブに公開 → 「レーダー」シート・「カンマ区切り形式(.csv)」）'+
+    '<input id="rdUrl" placeholder="https://docs.google.com/spreadsheets/d/e/……/pub?gid=……&single=true&output=csv"><button class="openBtn" style="margin-top:0;background:#1e3a8a;" onclick="rdSave()">保存してレーダーを開く</button></div>';
+}
+async function rdSave(){ const u = (document.getElementById("rdUrl").value || "").trim(); if (!/^https:\/\/docs\.google\.com\/spreadsheets\/.+output=csv/.test(u)){ toast("「output=csv」で終わるアドレスを入れてください"); return; }
+  try { await db.collection("isoSettings").doc("radar").set({ csv:u, updatedAt:firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }); toast("保存しました"); rdLoad(); } catch(e){ toast("⚠️ 保存できませんでした"); } }
+rdLoad();
 </script>
 <script src="help-toggle.js"></script>
 </body>

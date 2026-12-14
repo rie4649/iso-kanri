@@ -545,6 +545,8 @@ const firebaseConfig = {
 };
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+/* 版 12/13-14：iPhoneのアプリの中の画面などでつながりにくいとき、自動で別のつなぎ方に切りかえる */
+try { db.settings({ experimentalAutoDetectLongPolling:true, merge:true }); } catch(e){}
 const COMPANY = "株式会社関根商店";
 
 /* ---------- 小道具 ---------- */
@@ -567,7 +569,7 @@ function toast(m){ const t = document.getElementById("toast"); t.textContent = m
 const cache = {}, loaded = {};
 let touched = new Set();   // いま描いているページで使ったデータ
 /* 版 12/2-1: 20秒たっても返ってこないときは、あきらめて「もう一度読み込む」を出す(ずっと「読み込み中」で止まらないように) */
-function withTO(p, name){ let t; return Promise.race([p, new Promise((_, ng) => { t = setTimeout(() => { const e = new Error("時間がかかっています。電波のよい所で「もう一度読み込む」を押してください"); e.timeout = true; ng(e); }, 20000); })]).finally(() => clearTimeout(t)); }
+function withTO(p, name){ let t; return Promise.race([p, new Promise((_, ng) => { t = setTimeout(() => { const e = new Error("時間がかかっています。電波のよい所で「もう一度読み込む」を押してください"); e.timeout = true; ng(e); }, 12000); })]).finally(() => clearTimeout(t)); }
 /* 版 12/6-9：読み取りを減らす。一度読んだデータは、この端末に「その日のうち」残して使い回す(ページを開き直しても読まない)。
    日付が変わったら1回だけ読み直す。「🔄 最新」を押すと、残したデータを捨てて読み直す。大きすぎるデータは残さない
    (残す場所はこの端末のブラウザの中。Firestore の読み取りの枠とは別) */
@@ -782,7 +784,8 @@ async function dashMonths(fy){
 async function renderCover(p){
   /* 版 12/12-21：入口。黒い背景・会社名の箱(縁を光が一周)・通信中と時計と上田市の天気・4つのボタン(会社案内・ひと目で見るまとめ・環境への取り組み・アプリのつながり)・受信中(現場のいま)。
      開いたときの演出は、3分ごとに自動でもう一度流れる */
-  const pf = await profile(), cp = coursePages(), at = k => cp.findIndex(x => x.key === k);
+  /* 版 12/13-14：入口はデータを待たずにすぐ出す(会社情報は1.2秒だけ待ち、間に合わなければ前に読んだもの→決まった文で出す) */
+  const pf = (await Promise.race([profile().catch(() => null), new Promise(r => setTimeout(() => r(null), 1200))])) || scGet("companyInfo/profile") || {}, cp = coursePages(), at = k => cp.findIndex(x => x.key === k);
   const ic = d => '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
   const IC = { co: ic('<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/>'), eye: ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
     book: ic('<path d="M3 5a2 2 0 0 1 2-2h6v18H5a2 2 0 0 1-2-2z"/><path d="M21 5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-2z"/>'), link: ic('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>') };
@@ -803,7 +806,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/13-12</div></div>';
+    '<div class="ever">版 12/13-14</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -2059,7 +2062,15 @@ async function renderHorei(p){
     return '<tr><td class="nw">'+esc(l.cat)+'</td><td><b>'+esc(l.name)+'</b><div class="note">'+esc(l.official)+'(' +esc(l.num)+')</div></td><td>'+esc(l.act)+'</td>'+
       '<td class="c" style="font-size:24px;">'+(r === "○" ? '<span class="ok">○</span>' : r === "×" ? '<span class="ng">×</span>' : r === "－" ? '<span class="note" style="font-size:14px;">非該当</span>' : '<span class="note">-</span>')+'</td></tr>'; }).join("");
   return await head(p, last ? "最新の順守評価：" + esc(fd(last.date)) + (last.evaluator ? "(評価者 " + esc(last.evaluator) + ")" : "") : "順守評価はまだ記録がありません") +
-    '<div class="tw"><table class="t"><tr><th>区分</th><th>法律</th><th>当社との関わり</th><th>順守</th></tr>'+rows+'</table></div>';
+    await horeiRadarBand() + '<div class="tw"><table class="t"><tr><th>区分</th><th>法律</th><th>当社との関わり</th><th>順守</th></tr>'+rows+'</table></div>';
+}
+/* 版 12/13-13：法令レーダー(毎朝、国の窓口を自動で確認)で確かめた件数。変更管理記録の radarKey から数える(追加の読み込みなし) */
+async function horeiRadarBand(){
+  let L = []; try { L = (await col(ISO_REG_COL)).filter(x => x.reg === "changes" && x.radarKey); } catch(e){ return ""; }
+  const fy = curFy(), n = L.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length, last = L.map(x => x.date).filter(Boolean).sort().pop();
+  return '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #e2e8f0;border-left:3px solid #1e3a8a;padding:12px 16px;margin:0 0 14px;">'+
+    '<b style="font-size:15px;">法令レーダー</b><span style="color:#475569;font-size:14px;">毎朝、国の法令データベースと意見募集を自動で確認し、関係あるものを変更管理記録で確かめています。</span>'+
+    '<span style="margin-left:auto;font-size:14px;color:#0f172a;"><b style="font-family:Consolas,monospace;font-size:22px;">'+n+'</b> 件確認（'+esc(fyLabel(fy))+'）'+(last ? '　最新 '+esc(fd(last)) : '')+'</span></div>';
 }
 
 /* ---------- 環境手順書 ---------- */
@@ -2701,6 +2712,7 @@ async function show(i){
   // 2026/11/3：読み終わるまで「読み込み中」を出し続ける(携帯で時間がかかっても、止まったように見えないように)
   let ld = document.getElementById("ldMsg"); if (!ld){ ld = document.createElement("div"); ld.id = "ldMsg"; ld.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#1e3a5f;color:#fff;padding:14px 22px;border-radius:12px;font-size:16px;font-weight:bold;box-shadow:0 4px 16px rgba(0,0,0,.3);"; document.body.appendChild(ld); }
   ld.textContent = "読み込み中…（"+p.name+"）"; ld.style.display = "block";
+  clearTimeout(window.ldSlowT); window.ldSlowT = setTimeout(() => { const l = document.getElementById("ldMsg"); if (l && l.style.display !== "none") l.textContent = "読み込み中…（"+p.name+"）　電波が弱いと少し時間がかかります"; }, 5000);
   document.getElementById("barPg").textContent = COURSES[course].name+"　"+(cur+1)+" / "+cp.length;
   try { history.replaceState(null, "", "#"+p.key); } catch(e){}
   touched = new Set();
