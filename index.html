@@ -525,7 +525,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-4</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-5</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6084,13 +6084,43 @@ async function renderHomeRadar(rg){
   box.innerHTML = '<div class="hm-find hrBox" onclick="openSection(\'horei\')"><div class="hrHd"><span class="hrI">📡</span><b>関根レーダー</b><span class="hrN'+(N.length ? '' : ' z')+'">'+(N.length ? '新しい ' + N.length + '件' : '新しいものはありません')+'</span><small>毎朝6時に国の窓口を自動で確認'+(last ? '　最新 ' + escapeHtml(last) : '')+'</small><span class="hrGo">法規制一覧で確認 ›</span></div>'+
     (N.length ? '<div class="hrL">' + N.slice(0, 3).map(x => '<div><i class="'+(x.kind === "法令の改正" ? "L" : "P")+'">'+escapeHtml(x.kind)+'</i>'+(x.lv === "高" ? '<i class="H">大事さ 高</i>' : '')+'<span>'+escapeHtml(x.title)+'</span></div>').join("") + (N.length > 3 ? '<div class="more">ほか ' + (N.length - 3) + '件</div>' : '') + '</div>' : '') + '</div>';
 }
-async function renderHomeTasks() {
+/* ===== 版 12/14-5：読み込みを軽くする =====
+   ① ホームの「やること」に使う20の台帳は、読んだら この端末(IndexedDB)に覚える。3時間のあいだと、何も書きこんでいないあいだは読み直さない
+      (ISO管理の中で記録を足す・直す・消すと、その場で「読み直す」にする。ほかのアプリから入った記録は、3時間以内に反映)
+   ② 同じページを開いている間は、ホームに戻っても読み直さない */
+const HD_TTL = 3 * 3600 * 1000, HD_KEY = "isoHomeData1";
+let HD_MEM = null;
+function hdDirty(){ HD_MEM = null; try { localStorage.setItem("isoHomeDirty", String(Date.now())); } catch(e){} }
+const HD_COLS = new Set(["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"]);
+(function(){ try { const F = firebase.firestore, wrap = (P, m, colOf) => { const o = P && P[m]; if (!o || o._hd) return; P[m] = function(){ try { const c = colOf(this); if (!c || HD_COLS.has(c)) hdDirty(); } catch(e){ hdDirty(); } return o.apply(this, arguments); }; P[m]._hd = 1; };
+  wrap(F.CollectionReference && F.CollectionReference.prototype, "add", r => r.id); ["set", "update", "delete"].forEach(m => wrap(F.DocumentReference && F.DocumentReference.prototype, m, r => r.parent && r.parent.id));
+  wrap(F.WriteBatch && F.WriteBatch.prototype, "commit", () => ""); } catch(e){ console.error(e); } })();
+function hdIdb(){ return new Promise((ok, ng) => { try { const r = indexedDB.open("isoCache", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); } catch(e){ ng(e); } }); }
+async function hdGet(k){ try { const d = await hdIdb(); return await new Promise(ok => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch(e){ return null; } }
+async function hdSet(k, v){ try { const d = await hdIdb(); d.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch(e){} }
+/* Firestoreの日時(Timestamp)は覚えるときに数字にし、取り出すときに元に戻す */
+const hdPack = v => typeof v === "function" ? undefined : v && typeof v === "object" ? (typeof v.toMillis === "function" && "seconds" in v ? { __ts:[v.seconds, v.nanoseconds] } : Array.isArray(v) ? v.map(hdPack) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hdPack(x)]))) : v;
+const hdUnpack = v => v && typeof v === "object" ? (v.__ts ? new firebase.firestore.Timestamp(v.__ts[0], v.__ts[1]) : Array.isArray(v) ? v.map(hdUnpack) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hdUnpack(x)]))) : v;
+let HD_RUN = null;
+function homeData(names, get, force){ if (HD_RUN) return HD_RUN; HD_RUN = homeData1(names, get, force).finally(() => { HD_RUN = null; }); return HD_RUN; }   /* 同時に呼ばれても読むのは1回 */
+async function homeData1(names, get, force){
+  let dirty = 0; try { dirty = Number(localStorage.getItem("isoHomeDirty") || 0); } catch(e){}
+  if (!force && HD_MEM && HD_MEM.ms > dirty && Date.now() - HD_MEM.ms < HD_TTL) return HD_MEM.data;
+  if (!force){ const c = await hdGet(HD_KEY); if (c && c.ms > dirty && Date.now() - c.ms < HD_TTL && c.data && c.data.length === names.length){ HD_MEM = { ms:c.ms, data:hdUnpack(c.data) }; hdShowAge(c.ms); return HD_MEM.data; } }
+  const data = await Promise.all(names.map(get)), ms = Date.now(); HD_MEM = { ms, data }; hdSet(HD_KEY, { ms, data:hdPack(data) }); hdShowAge(ms); return data;
+}
+function hdShowAge(ms){ setTimeout(() => { const h = document.querySelector("#hmTabs"); if (!h) return; let b = document.getElementById("hdAge"); if (!b){ b = document.createElement("div"); b.id = "hdAge"; b.style.cssText = "font-size:11.5px;color:#64748b;margin:2px 0 6px;"; h.before(b); }
+  const d = new Date(ms); b.innerHTML = "状況は " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") + " に読んだもの <a href='#' onclick='homeRefresh();return false;' style='color:#2563eb;font-weight:700;margin-left:6px;'>🔄 最新にする</a>"; }, 0); }
+window.homeRefresh = function(){ HD_MEM = null; try { localStorage.setItem("isoHomeDirty", String(Date.now())); } catch(e){} renderHomeTasks().then(renderHomeNow).catch(e => console.error(e)); };
+let HT_RUN = null;
+function renderHomeTasks(){ if (HT_RUN) return HT_RUN; HT_RUN = renderHomeTasks0().finally(() => { HT_RUN = null; }); return HT_RUN; }   /* 版 12/14-5：同時に2回呼ばれても1回だけ */
+async function renderHomeTasks0() {
   const el = document.getElementById("hmTasks"); if (!el) return;
   const now = new Date(), ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   const thisM = ym(now), prevM = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1)), y = String(now.getFullYear());
   const fyStart = now.getMonth() + 1 >= 8 ? now.getFullYear() + "-08" : (now.getFullYear() - 1) + "-08";
   const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ _id: d.id, ...d.data() }))).catch(() => []);
-  const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, plog, plive, cmo, cor, cp] = await Promise.all(["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"].map(get));
+  const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, plog, plive, cmo, cor, cp] = await homeData(["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"], get);
   renderHomeCal(ev);
   renderHomeRadar(rg).catch(e => console.error(e));   /* 版 12/14-3 */
   db.collection("companyInfo").doc("profile").get().then(d => renderHomeInfo(d.exists ? d.data() : {})).catch(() => {});
@@ -6515,6 +6545,7 @@ async function homeLibrary() {
 function renderHomeNow() { renderTodoTabs(); }
 
 window.openSection = function(sec) {
+  if (sec !== "home") startSubs();   // 版 12/14-5
   useCount(sec);   // 版 12/12-25
   if (String(sec).startsWith("url:")) { location.href = sec.slice(4); return; }   // 版 12/11-15
   if (sec === "show") { location.href = "show.html"; return; }
@@ -6537,7 +6568,7 @@ window.openSection = function(sec) {
   if (sec === "trends") { location.href = "trends.html"; return; }
   if (sec === "tsuki") { location.href = "tsuki.html"; return; }
   if (sec === "photoai" || String(sec).startsWith("photoai:")) { location.href = "photo-ai.html" + (String(sec).includes(":") ? "#" + sec.split(":")[1] : ""); return; }   // 版 12/14-1：写真をAIに見てもらう
-  if (sec === "safety:add") { openSection("safety"); setTimeout(() => window.openAddSafety && openAddSafety(), 400); return; }   // 版 12/14-1：写真AIの気づきを入れて開く
+  if (sec === "safety:add") { openSection("safety"); let n = 0; const w = () => { if (window.openAddSafety && (allSafetyItems.length || n > 25)) openAddSafety(); else { n++; setTimeout(w, 200); } }; setTimeout(w, 300); return; }   // 版 12/14-1：写真AIの気づきを入れて開く
   if (String(sec).startsWith("trends:")) { location.href = "trends.html#b-" + sec.slice(7); return; }
   if (String(sec).startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(sec.slice(8)); return; }
   if (sec === "backup") { location.href = "backup.html"; return; }
@@ -8270,6 +8301,8 @@ renderHomeMenu();
 injectPurposeBoxes();
 openSection("home");
 renderCalendar();
+/* 版 12/14-5：台帳を見はるのは、ホーム以外の画面を初めて開いたときから(ホームだけ見て閉じるときは読まない) */
+function startSubs(){ if (startSubs.done) return; startSubs.done = true;
 subscribeEvents();
 subscribeMarks();
 subscribeWaterTests();
@@ -8304,6 +8337,8 @@ subscribeCompItems();
 subscribeCompRecords();
 subscribeSdgsGoals();
 subscribeSdgsProgress();
+}
+if (location.hash && !/^#?$/.test(location.hash)) startSubs();
 
 // ================= 環境手順書 =================
 const MANUAL_COLLECTION = "envManuals";
