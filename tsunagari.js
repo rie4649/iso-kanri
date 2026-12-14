@@ -52,6 +52,8 @@ const IN = [
   ["truck", "トラック管理", "社員研修・置き場・社内案内", G+"truck-kanri/", 0, "教育訓練の資料", "研修の中身をそのまま印刷", "kit.html"],
   ["soto", "外の情報シート", "法令・天気・道路・産廃・非鉄", "", 0, "法令レーダー", "新しい法令・通知を自動で拾う", "horei.html"]
 ];
+/* 版 12/14-1：札の2行目（何が来るか）を短く */
+const IN_SUB = { tenken:"毎朝の車両点検", cal:"回収の予定と実績", denwa:"お客さまの依頼・苦情", kikai:"機械作業の予定", gyomu:"許可証・資格の期限", master:"社員・車両・契約", tire:"タイヤ交換の記録", truck:"研修・社内案内", soto:"法令の改正・意見募集" };
 /* 伝える相手：[相手, いつ, [[名前, 開く先], …]] */
 const OUT = [
   ["現場のみんなへ", "毎日・毎週", [["今週のひとこと","shuchi.html"],["確認しました（手順書）","index.html#sec=manual"],["ひとこと問題","quiz.html"],["自覚教育","jikaku.html"],["新入社員研修","newhire.html"],["関根カレンダーにISOの予定",G+"denwa-irai/calendar.html"]]],
@@ -131,7 +133,7 @@ async function count(db){
 function css(){ if (document.getElementById("tsgCss")) return; const s = document.createElement("style"); s.id = "tsgCss"; s.textContent = CSS; document.head.appendChild(s); }
 async function render(el, db, opt){
   opt = opt || {}; css(); radCss(); if (!el) return; el.classList.add("tsg");
-  const draw = N => { const o = mainOpt(N, opt.show); el.innerHTML = radial(o) + '<p class="note">点検ラクラクだけは両方向です（記録を受け取り、「確認しました・ひとこと問題・今週のひとこと」を出す）。</p>'; radialBind(el, o); };   /* 版 12/13-9：まん中にISO管理の放射の図 */
+  const draw = N => { const o = mainOpt(N, opt.show); el.innerHTML = radial(o) + keyMain(opt.show); radialBind(el, o); };   /* 版 12/14-1：下に読み方と一覧 */   /* 版 12/13-9：まん中にISO管理の放射の図 */
   draw(null);
   try { const N = await count(db); draw(N); return N; } catch(e){ console.error(e); }
 }
@@ -163,15 +165,20 @@ const STK_IMG = "data:image/webp;base64,UklGRkJmAABXRUJQVlA4WAoAAAAQAAAAPwEA2AEA
 const wrapT = (t, n) => { const out = []; let cur = ""; String(t || "").split(/(?<=[・、。／])/).forEach(w => { if ((cur + w).length > n && cur){ out.push(cur); cur = w; } else cur += w; }); if (cur) out.push(cur); return out.slice(0, 3); };
 let RAD_N = 0;
 function radial(o){
-  const id = "rd" + (++RAD_N), W = 1000, nI = o.ins.length, nO = o.outs.length, top = 96, H = Math.max(620, top + nI * 52 + 40), cx = 500, cy = top + (H - top - 120) / 2 + 20, R = o.R || 118;
+  const id = "rd" + (++RAD_N), W = 1000, nI = o.ins.length, nO = o.outs.length, top = 96, sp = o.ins.some(x => x.sub) ? 60 : 52, H = Math.max(620, top + nI * sp + 40), cx = 500, cy = top + (H - top - 120) / 2 + 20, R = o.R || 118;
   const iy = i => top + 10 + i * ((H - top - 60) / Math.max(1, nI - 1)), oy = i => top + 30 + i * ((H - top - 110) / Math.max(1, nO - 1));
   let g = '';
   o.ins.forEach((x, i) => { const y = iy(i), d = 'M232 '+y+' C330 '+y+' 350 '+cy+' '+(cx - R - 4)+' '+cy;
-    g += '<path class="rl" data-k="i'+i+'" d="'+d+'"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(i * .23).toFixed(2)+'s" d="'+d+'"/>' : ''); });
+    g += '<path class="rl" data-k="i'+i+'" d="'+d+'"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(i * .23).toFixed(2)+'s" d="'+d+'"/>' : '');
+    if (x.back){ const b = 'M'+(cx - R - 2)+' '+(cy + 22)+' C'+(cx - R - 90)+' '+(cy + 40)+' 360 '+(y + 40)+' 238 '+(y + 12);   /* 版 12/14-1：ISO管理から返る線（両方向） */
+      g += '<path class="rb" data-k="i'+i+'" d="'+b+'" marker-end="url(#'+id+'B)"/>' + (o.live ? '<path class="rf rfb" style="animation-delay:.6s" d="'+b+'"/>' : ''); } });
   o.outs.forEach((x, i) => { const y = oy(i), d = 'M'+(cx + R + 4)+' '+cy+' C'+(cx + R + 80)+' '+cy+' '+(W - 330)+' '+y+' '+(W - 240)+' '+y;
     g += '<path class="rl o" data-k="o'+i+'" d="'+d+'" marker-end="url(#'+id+'A)"/>' + (o.live ? '<path class="rf" style="animation-delay:'+(1.2 + i * .27).toFixed(2)+'s" d="'+d+'"/>' : ''); });
   o.ins.forEach((x, i) => { const y = iy(i);
-    g += '<g class="rc'+(x.ext ? " ext" : "")+'" data-k="i'+i+'"><rect x="20" y="'+(y - 18)+'" width="212" height="36" rx="18"/><circle cx="40" cy="'+y+'" r="3.5" class="dot"/><text x="132" y="'+(y + 5)+'" text-anchor="middle">'+esc(x.label)+'</text></g>'; });
+    const hh = x.sub ? 23 : 18;
+    g += '<g class="rc'+(x.ext ? " ext" : "")+(x.back ? " bk" : "")+'" data-k="i'+i+'"><rect x="20" y="'+(y - hh)+'" width="212" height="'+(hh * 2)+'" rx="'+hh+'"/><circle cx="40" cy="'+y+'" r="3.5" class="dot"/>'+
+      (x.sub ? '<text x="132" y="'+(y - 3)+'" text-anchor="middle">'+esc(x.label)+'</text><text x="132" y="'+(y + 14)+'" text-anchor="middle" class="is">'+esc(x.sub)+'</text>' : '<text x="132" y="'+(y + 5)+'" text-anchor="middle">'+esc(x.label)+'</text>')+
+      (x.back ? '<text x="214" y="'+(y + 5)+'" text-anchor="middle" class="bkm">⇄</text>' : '')+'</g>'; });
   o.outs.forEach((x, i) => { const y = oy(i);
     g += '<g class="rc ro'+(x.cls ? " " + x.cls : "")+'" data-k="o'+i+'"><rect x="'+(W - 232)+'" y="'+(y - 28)+'" width="212" height="56" rx="12"/><text x="'+(W - 126)+'" y="'+(y - 4)+'" text-anchor="middle" class="t1">'+esc(x.label)+'</text><text x="'+(W - 126)+'" y="'+(y + 16)+'" text-anchor="middle" class="t2">'+esc(x.sub || "")+'</text></g>'; });
   const c = o.center, cap = o.caption || [];
@@ -179,7 +186,7 @@ function radial(o){
     ? '<clipPath id="'+id+'C"><circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'"/></clipPath><circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'" class="core"/><image href="'+c.img+'" x="'+(cx - 92)+'" y="'+(cy - 84)+'" width="184" height="184" clip-path="url(#'+id+'C)" preserveAspectRatio="xMidYMin meet"/>'
     : '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R - 18)+'" class="core"/><text x="'+cx+'" y="'+(cy - 30)+'" text-anchor="middle" class="ck">'+esc(c.kicker || "")+'</text><text x="'+cx+'" y="'+(cy + 10)+'" text-anchor="middle" class="ct">'+esc(c.title)+'</text><text x="'+cx+'" y="'+(cy + 40)+'" text-anchor="middle" class="cs">'+esc(c.sub || "")+'</text>';
   return '<div class="rdw'+(o.live ? " live" : "")+'" id="'+id+'"><svg viewBox="0 0 '+W+' '+(H + 40)+'" role="img" aria-label="'+esc(o.aria || "")+'">'+
-    '<defs><marker id="'+id+'A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#93c5fd" stroke-width="1.6"/></marker>'+
+    '<defs><marker id="'+id+'A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#93c5fd" stroke-width="1.6"/></marker><marker id="'+id+'B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#34d399" stroke-width="1.8"/></marker>'+
     '<linearGradient id="'+id+'R" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>'+
     '<radialGradient id="'+id+'G"><stop offset="55%" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>'+
     '<pattern id="'+id+'P" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,.035)" stroke-width="1"/></pattern></defs>'+
@@ -231,30 +238,66 @@ const RAD_CSS = `
 @keyframes rdFlow { to { stroke-dashoffset:-340; } }
 @media (prefers-reduced-motion: reduce){ .tsg .rdw .rf, .tsg .rdw.live .glow, .tsg .rdw.live .orbit { animation:none; } }
 .tsg h3.sub { font-size:17px; color:#1e3a5f; margin:26px 0 8px; }
+.tsg .rdw .rc .is { font-size:11.5px; font-weight:500; fill:#94a3b8; } .tsg .rdw .rc.on .is { fill:#fde68a; }
+.tsg .rdw .rb { fill:none; stroke:#34d399; stroke-width:1.6; stroke-dasharray:5 4; opacity:.85; } .tsg .rdw .rb.on { stroke:#34d399; stroke-width:3; opacity:1; }
+.tsg .rdw .rc.bk rect { stroke:#34d399; } .tsg .rdw .bkm { font-size:15px !important; fill:#34d399 !important; font-weight:800; }
+.tsg .rdw .rfb { stroke:#34d399; }
+.tsg .rdk { margin-top:10px; background:#fff; border:1px solid #dbe3ee; border-radius:14px; padding:14px 16px; color:#334155; }
+.tsg .rdk .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; }
+.tsg .rdk .st { background:#f1f5f9; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6; } .tsg .rdk .st b { display:block; font-size:15px; color:#0f172a; margin-bottom:2px; }
+.tsg .rdk .st i { font-style:normal; display:inline-block; width:22px; height:22px; border-radius:50%; background:#1e3a8a; color:#fff; text-align:center; line-height:22px; font-size:12.5px; font-weight:800; margin-right:6px; }
+.tsg .rdk .ar { align-self:center; color:#94a3b8; font-size:20px; font-weight:800; }
+.tsg .rdk .lg { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; font-size:13px; color:#475569; } .tsg .rdk .lg span { white-space:nowrap; }
+.tsg .rdk .lg .d { display:inline-block; width:9px; height:9px; border-radius:50%; background:#34d399; margin-right:5px; } .tsg .rdk .lg .x { display:inline-block; width:22px; height:12px; border:1.5px dashed #94a3b8; border-radius:8px; margin-right:5px; vertical-align:-1px; }
+.tsg .rdk .lg .b { color:#059669; font-weight:800; margin-right:4px; }
+.tsg .rdk table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; } .tsg .rdk th { text-align:left; background:#f8fafc; color:#475569; font-weight:700; padding:7px 8px; border-bottom:1.5px solid #dbe3ee; font-size:12.5px; }
+.tsg .rdk td { padding:7px 8px; border-bottom:1px solid #eef2f7; vertical-align:top; line-height:1.55; } .tsg .rdk td:first-child { font-weight:800; color:#0f172a; white-space:nowrap; } .tsg .rdk td small { color:#64748b; }
+.tsg .rdk tr.bk td:first-child { color:#047857; }
+.tsg .rdk h4 { margin:14px 0 0; font-size:14.5px; color:#1e3a5f; }
+@media (max-width:700px){ .tsg .rdk .flow { grid-template-columns:1fr; } .tsg .rdk .ar { transform:rotate(90deg); justify-self:center; } .tsg .rdk table { font-size:12.5px; } .tsg .rdk td:first-child { white-space:normal; } }
 `;
 function radCss(){ if (document.getElementById("rdCss")) return; const st = document.createElement("style"); st.id = "rdCss"; st.textContent = RAD_CSS; document.head.appendChild(st); }
 /* アプリのつながり(ISO管理がまん中) */
 function mainOpt(N, show){
   N = N || {};
   const ins = IN.map(([k, a, ad, au, both, i, idesc, iu]) => ({ label:a, go:au, detail:[...wrapT("アプリ：" + ad + "　→　ISO管理：" + i, 26), (show && k === "kikai") ? "" : (N[k] || "")].filter(Boolean).slice(0, 2).concat((N[k] && !(show && k === "kikai")) ? [] : []) }));
-  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
-  if (!show) ins.push({ label:"開くだけのアプリ", ext:true, go:G + "hikitorisaki-kanri/", detail:["引取先管理・社内掲示板", "ISO管理には集めず、開くだけ"] });
+  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4]; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
+  if (!show) ins.push({ label:"開くだけのアプリ", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理には集めない", detail:["引取先管理・社内掲示板", "ISO管理には集めず、開くだけ"] });
   const outs = OUT.map(([who, when, items], j) => ({ label:who, sub:when, go:(show && !/^https?:/.test(items[0][1])) ? "" : items[0][1], detail:[...wrapT(items.map(x => x[0]).join("・"), 26), j === 0 && N.note ? N.note : ""].filter(Boolean).slice(0, 2) }));
   return { ins, outs, live:!!show, aria:"アプリのつながり",
     heads:[["インプット","現場のアプリ（動線）"],["ISO管理","集めて、形にする"],["アウトプット","伝える相手"]],
     center:{ kicker:"ISO14001", title:"ISO管理", sub:"規格マップ・やること" }, R:118,
     caption:["集まった記録で、自動で判定する", show ? "札を押すと、くわしく出ます" : "札を押すとくわしく、もう一度押すと開きます"] };
 }
+/* 版 12/14-1：図の下の「読み方」と「何をつないでいるか」 */
+function keyMain(show){
+  return '<div class="rdk">'+
+    '<div class="flow"><div class="st"><b><i>1</i>インプット</b>現場の人が、ふだんの仕事のアプリに毎日入れる</div><div class="ar">→</div>'+
+    '<div class="st"><b><i>2</i>ISO管理</b>入れた記録が自動で集まり、規格に合っているかを判定する</div><div class="ar">→</div>'+
+    '<div class="st"><b><i>3</i>アウトプット</b>相手ごとに、必要な形にして伝える</div></div>'+
+    '<div class="lg"><span><i class="d"></i>記録が届くアプリ</span><span><i class="x"></i>開くだけのアプリ（記録は集めない）</span><span><b class="b">⇄</b>緑の点線＝ISO管理から返す（両方向）</span>'+(show ? '' : '<span>札を押すとくわしく、もう一度押すと開きます</span>')+'</div>'+
+    '<h4>インプットが、何をつないでいるか</h4>'+
+    '<table><tr><th>アプリ</th><th>アプリで入れるもの</th><th>ISO管理で使うところ</th></tr>'+
+    IN.map(r => '<tr'+(r[4] ? ' class="bk"' : '')+'><td>'+(r[4] ? '⇄ ' : '')+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[5])+'<br><small>'+esc(r[6])+'</small>'+(r[4] ? '<br><small style="color:#047857;font-weight:700;">返すもの：確認しました・ひとこと問題・今週のひとこと</small>' : '')+'</td></tr>').join("")+
+    '</table><p class="note">数字は本物の記録から数えています（1日1回だけ数えて、この端末に覚えます）。</p></div>';
+}
+function keyStack(){
+  return '<div class="rdk"><div class="lg"><span><i class="d"></i>スタックが読むアプリ（読むだけ・書きこまない）</span><span><i class="x"></i>国・県の公開情報（会社の外）</span></div>'+
+    '<h4>インプットが、何をつないでいるか</h4>'+
+    '<table><tr><th>読むもの</th><th>中身</th><th>スタックがすること</th></tr>'+
+    STK_IN.map(r => '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'<br><small>'+esc(r[2])+'</small></td><td>'+esc(r[3])+'</td></tr>').join("")+
+    '</table><p class="note">2026年12月13日時点。朝のコピー＝朝に1回まとめて写す。</p></div>';
+}
 /* スタックとのつながり(スタックの頭脳がまん中) */
 function stackOpt(show){
   return { live:!!show, aria:"スタックとアプリのつながり",
-    ins:STK_IN.map((x, i) => ({ label:x[0], ext:i === STK_IN.length - 1, detail:["読むもの：" + x[1] + "（" + x[2] + "）", "スタックがすること：" + x[3]] })),
+    ins:STK_IN.map((x, i) => ({ label:x[0], sub:x[1], ext:i === STK_IN.length - 1, detail:["読むもの：" + x[1] + "（" + x[2] + "）", "スタックがすること：" + x[3]] })),
     outs:STK_OUT.map(x => ({ label:x[0], sub:x[2], cls:x[3], detail:[x[1], "届けるもの：" + x[2]] })),
     heads:[["インプット","読むアプリ"],["スタック","読んで、考えて、形にする"],["アウトプット","届け先"]],
     center:{ img:STK_IMG, pill:"頭脳　Gemini 3 Flash" }, R:124,
     caption:["スタックが読んで、考えて、形にする", "会社のアプリは読むだけ。書きこみません", "札を押すと、くわしく出ます"] };
 }
 function renderStack(el, opt){ css(); radCss(); if (!el) return; el.classList.add("tsg"); const o = stackOpt(!!(opt && opt.show));
-  el.innerHTML = '<h3 class="sub">スタックとアプリのつながり</h3>' + radial(o) + '<p class="note">2026年12月13日時点。朝のコピー＝朝に1回まとめて写す。</p>'; radialBind(el, o); }
+  el.innerHTML = '<h3 class="sub">スタックとアプリのつながり</h3>' + radial(o) + keyStack(); radialBind(el, o); }
 window.TSG = { render, renderStack, count, IN, OUT, STK_IN, STK_OUT };
 })();
