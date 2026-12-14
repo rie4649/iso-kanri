@@ -508,6 +508,16 @@
   .hm-acc > summary::after { content:"›"; font-size:22px; color:#1e3a5f; font-weight:700; transition:transform .15s; }
   .hm-acc[open] > summary::after { transform:rotate(90deg); }
   .hm-acc[open] { background:#f8fafc; } .hm-acc .hm-in { margin:0 6px 0 44px; padding:12px 6px !important; }
+  /* 版 12/14-3：関根レーダー(ホーム) */
+  .hrBox { cursor:pointer; background:linear-gradient(135deg,#0f172a,#1e3a5f) !important; color:#e2e8f0; border:none !important; box-shadow:0 6px 18px rgba(15,23,42,.18); }
+  .hrBox:hover { box-shadow:0 0 0 2px #fbbf24, 0 6px 18px rgba(15,23,42,.25); }
+  .hrHd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .hrHd b { font-size:17px; color:#fff; } .hrI { font-size:20px; }
+  .hrN { background:#dc2626; color:#fff; border-radius:999px; padding:2px 12px; font-weight:800; font-size:13.5px; animation:hrP 2s ease-in-out infinite; } .hrN.z { background:#334155; animation:none; }
+  @keyframes hrP { 0%,100% { box-shadow:0 0 0 0 rgba(220,38,38,.6); } 50% { box-shadow:0 0 0 6px rgba(220,38,38,0); } }
+  .hrHd small { color:#94a3b8; font-size:12px; } .hrGo { margin-left:auto; color:#fbbf24; font-weight:800; font-size:13.5px; }
+  .hrL { margin-top:8px; display:grid; gap:5px; } .hrL > div { background:rgba(255,255,255,.06); border-radius:8px; padding:7px 10px; font-size:14px; display:flex; gap:6px; align-items:center; }
+  .hrL span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hrL i { font-style:normal; font-size:11.5px; font-weight:800; border-radius:6px; padding:1px 7px; flex-shrink:0; }
+  .hrL i.L { background:#fef3c7; color:#92400e; } .hrL i.P { background:#dbeafe; color:#1e40af; } .hrL i.H { background:#dc2626; color:#fff; } .hrL .more { background:none; color:#94a3b8; font-size:12.5px; padding:0 4px; }
 </style>
 <script src="show-mode.js"></script>
 </head>
@@ -515,7 +525,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/12-25</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-3</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6008,6 +6018,7 @@ const FIND_INDEX = [
   ["顧客対応確認書 顧客対応確認表 EMS-C-15", "顧客対応の進捗（電話依頼）", "custlog"],
   ["行先経路 行先 処分先 中間処理 品目 EMS-B-06", "産業廃棄物の行先経路", "plan:routes"],
   ["環境側面調査記録 取扱量 インプット 産廃 非鉄 推移 傾向 EMS-A-17 C-20", "環境側面調査記録（取扱量の推移）", "volumes"],
+  ["写真 AI カメラ 撮る 書類 読み取り マニフェスト 許可証 計量伝票 金属 非鉄 見分け 品目 パトロール 気づき スタック", "📷 写真をAIに見てもらう", "photoai"],
   ["月の任務報告 スタック 先月 まとめ 処分先 取引先 電話依頼 期限 報告 9.1", "📊 月の任務報告（スタック）", "tsuki"],
   ["年間まとめ 推移 傾向 年度別 クリーン度 パトロール 騒音 圧縮機 フロン 軽油 ライフライン 車両不具合 監視 測定 9.1", "📊 毎月の記録の年間まとめ", "trends"],
   ["使い方 ヘルプ 質問 わからない どこ", "❓ 使い方（よくある質問）", "help"],
@@ -6053,6 +6064,26 @@ const INCOMING = [
   ["現場・車両・設備の写真", "photos", "撮影日は自動で入ります"]
 ];
 // 毎月・毎年やること(今の状況を記録から自動で判定)
+/* 版 12/14-3：ホームの「関根レーダー」。シート(公開CSV)を読むだけ。確認ずみは、ホームがもう読んでいる変更管理記録(rg)で見分ける。
+   シートのアドレスは、法規制一覧を開いたときにこの端末に覚える(なければ1回だけ isoSettings/radar を読んで7日覚える) */
+function hrCsv(t){ const out = [], row = [], push = () => { out.push(row.splice(0)); }; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; push(); } else if (c !== "\r") f += c; }
+  if (f || row.length){ row.push(f); push(); } return out; }
+async function renderHomeRadar(rg){
+  const box = document.getElementById("hmRadar"); if (!box) return;
+  let csv = ""; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv && Date.now() - c.ms < 7 * 864e5) csv = c.csv; } catch(e){}
+  if (!csv){ try { const d = await db.collection("isoSettings").doc("radar").get(); csv = d.exists ? (d.data().csv || "") : ""; localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv })); } catch(e){} }
+  if (!csv) return;
+  let A; try { A = hrCsv(await (await fetch(csv, { cache:"no-store" })).text()); } catch(e){ return; }
+  const H = A.shift() || [], ix = n => H.indexOf(n), done = {}; (rg || []).forEach(r => { if (r.reg === "changes" && r.radarKey) done[r.radarKey] = 1; });
+  const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:r[ix("大事さ")] || "", key:r[ix("見分け")] }))
+    .sort((p, q) => String(q.day).localeCompare(String(p.day)) || ((q.lv === "高") - (p.lv === "高")));
+  const N = rows.filter(x => !done[x.key]), last = rows.length ? rows[0].day : "";
+  box.innerHTML = '<div class="hm-find hrBox" onclick="openSection(\'horei\')"><div class="hrHd"><span class="hrI">📡</span><b>関根レーダー</b><span class="hrN'+(N.length ? '' : ' z')+'">'+(N.length ? '新しい ' + N.length + '件' : '新しいものはありません')+'</span><small>毎朝6時に国の窓口を自動で確認'+(last ? '　最新 ' + escapeHtml(last) : '')+'</small><span class="hrGo">法規制一覧で確認 ›</span></div>'+
+    (N.length ? '<div class="hrL">' + N.slice(0, 3).map(x => '<div><i class="'+(x.kind === "法令の改正" ? "L" : "P")+'">'+escapeHtml(x.kind)+'</i>'+(x.lv === "高" ? '<i class="H">大事さ 高</i>' : '')+'<span>'+escapeHtml(x.title)+'</span></div>').join("") + (N.length > 3 ? '<div class="more">ほか ' + (N.length - 3) + '件</div>' : '') + '</div>' : '') + '</div>';
+}
 async function renderHomeTasks() {
   const el = document.getElementById("hmTasks"); if (!el) return;
   const now = new Date(), ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
@@ -6061,6 +6092,7 @@ async function renderHomeTasks() {
   const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ _id: d.id, ...d.data() }))).catch(() => []);
   const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, plog, plive, cmo, cor, cp] = await Promise.all(["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"].map(get));
   renderHomeCal(ev);
+  renderHomeRadar(rg).catch(e => console.error(e));   /* 版 12/14-3 */
   db.collection("companyInfo").doc("profile").get().then(d => renderHomeInfo(d.exists ? d.data() : {})).catch(() => {});
   const has = (l, k, v) => l.some(x => String(x[k] || "").startsWith(v));
   const last = (l, k) => l.map(x => String(x[k] || "")).filter(Boolean).sort().pop() || "";
@@ -6299,6 +6331,7 @@ const FIND_TOPICS = [
     ["diesel", "軽油使用量", "毎月・前の月の分"], ["comp", "圧縮機定期点検", "月1回"], ["freon", "フロン簡易点検", "3か月ごと"],
     ["plan:calib", "測定機器の点検・校正", "トラックスケール・騒音計"]]],
   ["yard", "🧹", "構内・5S", "クリーン度・パトロール・ゾーン担当", [
+    ["photoai:patrol", "📷 写真でパトロール（AI）", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"],
     ["clean", "クリーン度チェック", "月2回・下がった項目だけ押す"], ["cleanzones", "ゾーンの地図と担当", "担当を変える"], ["cleanprint", "クリーン度の白紙・地図と担当", "チェックシート印刷", "p"],
     ["safety", "安全衛生パトロール", "月1回"], ["metal", "金属拾い上げ", "拾ったとき"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
     ["show:records", "保管・掲示の写真", "マニフェスト・許可証・環境方針の掲示など"]]],
@@ -6314,10 +6347,12 @@ const FIND_TOPICS = [
     ["plan:trainPlan", "年間の教育訓練計画", "8月"], ["safety", "教育訓練の記録", "講習・研修"], ["jikaku", "自覚教育（全社員）", "8月・資料の印刷も", "p"],
     ["newhire", "🔰 新しい人が入った", "渡す資料・研修・記録が、この1つで全部できます", "p"]]],
   ["law", "📜", "許可・法令", "許可証・法律・届出の期限", [
+    ["photoai:doc", "📷 写真で書類を読む（AI）", "許可証・紙マニフェスト・計量伝票を撮ると、AIが文字を読んで下書きにする"],
     ["kyoka", "許可一覧", "許可証・大型はかりの検査証。期限と、PDFを入れる所"], ["permit", "許可の内容", "事業の範囲・積替え保管場所"], ["horei", "法規制一覧", "法改正のお知らせ"],
     ["plan:legal", "法令の順守評価", "年1回"], ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」フォルダ"],
     ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す・要連絡（Googleスプレッドシート）"], ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で探す・印刷（Googleスプレッドシート）"]]],
   ["recycle", "♻️", "リサイクル・産廃", "ブリケット化率・産廃と非鉄の量・マニフェスト", [
+    ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
     ["sdgs", "♻️ 資源再生リサイクル（ブリケット化率）", "SDGs目標12・センダライ粉の再生率（3年平均80％が目標）"],
     ["volumes:産廃", "産業廃棄物インプット（産廃の量の推移）", "8月・去年度の量を入れて考察・報告書PDF（A-17）"],
     ["volumes:非鉄・金属", "非鉄・金属インプット（センダライ粉・ブリケットなど）", "8月・去年度の量（A-17）"],
@@ -6335,6 +6370,10 @@ const FIND_TOPICS = [
   ["co", "🏢", "会社・地域", "沿革・環境方針・SDGs・地域貢献", [
     ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
+  ["ai", "🤖", "AI・自動で集める", "写真AI・関根レーダー・スタック", [   /* 版 12/14-3 */
+    ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"],
+    ["photoai:patrol", "📷 写真でパトロール", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"], ["horei", "📡 関根レーダー", "法令の改正・意見募集を毎朝自動で確認（AIの見立てつき）→ 法規制一覧"],
+    ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"], ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか（光る図）"]]],
   ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
 ];
 let fdTab = (() => { try { return localStorage.getItem("isoFdTab") || ""; } catch(e){ return ""; } })();   // 版 12/12-25：前に開いていたカードを覚えておく
@@ -6392,6 +6431,7 @@ function renderHomeMenu() {
   /* 版 12/12-25：並び ①やること ②さがす ③よく使うもの(使った回数で並ぶ) ④予定(たたむ) ⑤ISOの章ごと(たたむ) */
   const use = useCounts(), qs = quick.map((q, i) => [q, i]).sort((a, b) => (use[b[0][0]] || 0) - (use[a[0][0]] || 0) || a[1] - b[1]).map(x => x[0]);
   document.getElementById("homeMenu").innerHTML =
+    `<div id="hmRadar"></div>` +   /* 版 12/14-3：関根レーダー */
     `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="yxTabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
     `<div class="hm-find hm-todo fdBox"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？ 押すと、入力する画面・まとめ・印刷・書類（PDF）が全部出ます</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>` +
     `<div class="hm-find"><h3 class="cdH">⭐ よく使うもの<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">押した回数が多いものから、自動で並びかわります</span></h3><div class="cdGrid">` + qs.map(([to, ic, n, sub, pri]) => `<button class="fd-card${pri ? " pri" : ""}" onclick="openSection('${to}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("") + `</div></div>` +
@@ -6496,6 +6536,8 @@ window.openSection = function(sec) {
   if (sec === "volumes") { location.href = "volumes.html"; return; }
   if (sec === "trends") { location.href = "trends.html"; return; }
   if (sec === "tsuki") { location.href = "tsuki.html"; return; }
+  if (sec === "photoai" || String(sec).startsWith("photoai:")) { location.href = "photo-ai.html" + (String(sec).includes(":") ? "#" + sec.split(":")[1] : ""); return; }   // 版 12/14-1：写真をAIに見てもらう
+  if (sec === "safety:add") { openSection("safety"); setTimeout(() => window.openAddSafety && openAddSafety(), 400); return; }   // 版 12/14-1：写真AIの気づきを入れて開く
   if (String(sec).startsWith("trends:")) { location.href = "trends.html#b-" + sec.slice(7); return; }
   if (String(sec).startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(sec.slice(8)); return; }
   if (sec === "backup") { location.href = "backup.html"; return; }
@@ -6968,6 +7010,8 @@ window.openAddSafety = function() {
   document.getElementById("safetyDeleteBtnInModal").style.display = "none";
   safetyModalItems = allSafetyItems.map(it => ({ name: it.name, ok: true, memo: "" }));
   renderSafetyModalItems();
+  /* 版 12/14-1：写真AIで ✓ を付けた気づきを「その他」に入れる(1時間以内のものだけ・1回で消す) */
+  try { const d = JSON.parse(localStorage.getItem("isoPatrolDraft") || "null"); if (d && Date.now() - d.ms < 3600000){ document.getElementById("safetyOtherNotes").value = d.text; const t = new Date(); document.getElementById("safetyDate").value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); } localStorage.removeItem("isoPatrolDraft"); } catch(e){}
   document.querySelectorAll(".modal-overlay.open").forEach(el => el.classList.remove("open"));
   safetyOverlay.classList.add("open");
 };

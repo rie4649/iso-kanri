@@ -44,7 +44,7 @@
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-1</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-2</span></h1>
   <div class="sub">株式会社関根商店に適用される法令。改正情報はe-Gov法令APIから自動取得</div>
 </header>
 
@@ -384,6 +384,7 @@ async function rdLoad(){
   const box = document.getElementById("radar");
   try { const s = await db.collection("isoSettings").doc("radar").get(); RD.csv = s.exists ? (s.data().csv || "") : ""; } catch(e){}
   if (!RD.csv){ rdSetup(); return; }
+  try { localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv:RD.csv })); } catch(e){}   /* 版 12/14-2：ホームの関根レーダーが使う(読み込みを増やさない) */
   try {
     const [res, ch] = await Promise.all([fetch(RD.csv, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get()]);
     ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) RD.done[x.radarKey] = x; });

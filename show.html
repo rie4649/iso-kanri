@@ -806,7 +806,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/14-1</div></div>';
+    '<div class="ever">版 12/14-2</div></div>';
 }
 /* 入口の動き(時計・天気・受信中・光の点・3分ごとの演出)。ページを離れたら止める */
 let entrTimers = [];
@@ -826,7 +826,7 @@ async function entrStart(){
     if (x){ const [h, m] = x.time.split(":").map(Number), n = new Date(), mins = n.getHours() * 60 + n.getMinutes() - (h * 60 + m); add("点検ラクラク", "届いた記録 " + x.vehicle, x.time, "", mins >= 0 && mins <= 30); } } catch(e){}
   try { if (window.TenkenStats) add("点検ラクラク", "けさ点検した車両", await TenkenStats.today().catch(() => null), "台"); } catch(e){}
   let NS = null;   // 版 12/13-2：入口の案内板から「しくみの稼働率 %」を外し、「今週のひとこと 伝わった人」に
-  try { const N = window.TSG ? await TSG.count(db) : {}; NS = N.seen; add("点検ラクラク", "今月の日常点検", N.tenkenDaily, "件"); add("関根カレンダー", "先月の回収", N.calPrev, "件"); } catch(e){}
+  try { const N = window.TSG ? await TSG.count(db) : {}; NS = N.seen; add("点検ラクラク", "今月の日常点検", N.tenkenDaily, "件"); } catch(e){}
   try { if (window.WN){ const d = await docGet("isoSettings", "weekNote"), x = d && WN.pick(d); if (x && x.text) F.push(["今週のひとこと", x.text.replace(/[。、\s].*$/, "").slice(0, 12) || x.text.slice(0, 12), "", "", false]); } } catch(e){}
   if (NS > 0) add("今週のひとこと", "伝わった人", NS, "人");
   try { const h = await docGet("companyInfo", "history"), it0 = (h && h.items) || [], ce = document.getElementById("eCert"), iso0 = it0.find(x => /ISO/.test(x.text || ""));
@@ -2826,7 +2826,7 @@ async function stkFacts(){
   } catch(e){ console.error(e); }
   try { if (window.TenkenStats && TenkenStats.today){ const n = await TenkenStats.today(); if (n != null) F.tenkenToday = { label:"けさ点検した車両", value:String(n), unit:"台", sub:"点検ラクラク" }; } } catch(e){}
   try { const N = window.TSG ? await TSG.count(db) : {}; if (N.tenkenDaily != null) F.tenkenMonth = { label:"今月の日常点検", value:String(N.tenkenDaily), unit:"件", sub:"点検ラクラク" };
-    if (N.calPrev != null) F.pickupPrev = { label:"先月の回収", value:String(N.calPrev), unit:"件", sub:"関根カレンダー" }; } catch(e){}
+   /* 版 12/14-2：関根カレンダーの「先月の回収」は、入力していないので出さない */ } catch(e){}
   try { if (Object.keys(F).length) localStorage.setItem(ck, JSON.stringify(F)); } catch(e){}
   return F;
 }

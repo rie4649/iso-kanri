@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>写真をAIに見てもらう | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  body { background:#eef2f7; }
+  .wrap { max-width:760px; margin:0 auto; padding:12px 12px 80px; }
+  .lead { font-size:14px; color:#475569; line-height:1.7; margin:4px 0 12px; }
+  .modes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .modes button { border:2px solid #dbe3ee; background:#fff; border-radius:16px; padding:14px 6px; font-family:inherit; cursor:pointer; text-align:center; color:#0f172a; }
+  .modes button b { display:block; font-size:16px; margin-top:4px; } .modes button small { display:block; font-size:12px; color:#64748b; margin-top:3px; line-height:1.4; }
+  .modes button .ic { font-size:30px; } .modes button.on { border-color:#1e3a8a; background:#eef2ff; box-shadow:0 0 0 3px rgba(30,58,138,.12); }
+  .card { background:#fff; border-radius:16px; padding:14px 16px; margin-top:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .card h2 { font-size:16px; margin:0 0 8px; color:#1e3a5f; }
+  .shot { display:flex; gap:8px; flex-wrap:wrap; }
+  .shot label, .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:12px; padding:13px 18px; font-size:15.5px; font-weight:800; font-family:inherit; cursor:pointer; }
+  .shot label { background:#1e3a8a; color:#fff; flex:1; min-width:140px; } .shot label.sub { background:#e2e8f0; color:#334155; }
+  .shot input { display:none; }
+  .btn.main { background:#ea580c; color:#fff; } .btn.sub { background:#e2e8f0; color:#334155; } .btn.ok { background:#15803d; color:#fff; } .btn:disabled { opacity:.5; cursor:default; }
+  #pv { margin-top:10px; display:none; } #pv img { max-width:100%; max-height:340px; border-radius:12px; display:block; margin:0 auto; }
+  .hint { width:100%; margin-top:10px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font-size:15px; font-family:inherit; box-sizing:border-box; }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .row .btn { flex:1; }
+  .wait { text-align:center; padding:20px; color:#475569; font-weight:700; } .wait i { display:inline-block; width:22px; height:22px; border:3px solid #cbd5e1; border-top-color:#ea580c; border-radius:50%; animation:sp 1s linear infinite; vertical-align:-5px; margin-right:8px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .ainote { background:#f5f3ff; border:1.5px solid #c4b5fd; color:#5b21b6; border-radius:10px; padding:8px 12px; font-size:13.5px; margin-bottom:10px; line-height:1.6; }
+  .err { background:#fef2f2; border:1.5px solid #fca5a5; color:#b91c1c; border-radius:10px; padding:10px 12px; font-size:14px; }
+  .fl { display:grid; grid-template-columns:9em 1fr; gap:6px 10px; align-items:center; } .fl label { font-size:13px; color:#475569; font-weight:700; }
+  .fl input { padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:15px; font-family:inherit; width:100%; box-sizing:border-box; }
+  .fl input.unsure { border-color:#f59e0b; background:#fffbeb; }
+  .kind { display:inline-block; background:#1e3a8a; color:#fff; border-radius:999px; padding:3px 12px; font-weight:800; font-size:13.5px; margin-bottom:10px; }
+  .cand { border:1.5px solid #dbe3ee; border-radius:12px; padding:10px 12px; margin-bottom:8px; } .cand b { font-size:16px; } .cand .lv { display:inline-block; margin-left:8px; font-size:12px; font-weight:800; border-radius:999px; padding:2px 10px; }
+  .lv.高 { background:#dcfce7; color:#15803d; } .lv.中 { background:#fef3c7; color:#b45309; } .lv.低 { background:#f1f5f9; color:#475569; }
+  .cand p { margin:5px 0 0; font-size:14px; color:#334155; line-height:1.6; }
+  .tips { background:#f8fafc; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.7; color:#334155; }
+  .nt { display:flex; gap:10px; align-items:flex-start; border-bottom:1px solid #eef2f7; padding:9px 0; } .nt input[type=checkbox] { width:22px; height:22px; margin-top:2px; flex-shrink:0; }
+  .nt .lvb { flex-shrink:0; font-size:12px; font-weight:800; border-radius:8px; padding:3px 8px; }
+  .lvb.すぐ直す { background:#fee2e2; color:#b91c1c; } .lvb.気をつける { background:#fef3c7; color:#b45309; } .lvb.よい { background:#dcfce7; color:#15803d; }
+  .nt div { font-size:14.5px; line-height:1.55; } .nt small { color:#64748b; display:block; }
+  .left { font-size:12.5px; color:#64748b; text-align:right; margin-top:8px; }
+  .set { display:none; } .set.open { display:block; }
+  .set input { width:100%; padding:10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:15px; margin:4px 0 10px; box-sizing:border-box; }
+  .note { font-size:12.5px; color:#64748b; line-height:1.6; margin-top:8px; }
+  .drafts .d { border-bottom:1px solid #eef2f7; padding:8px 0; font-size:14px; } .drafts .d small { color:#64748b; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:11px 20px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:99; } #toast.show { opacity:1; }
+  @media (max-width:560px){ .fl { grid-template-columns:1fr; } .modes button b { font-size:14.5px; } }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-1</span></h1>
+  <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
+</header>
+<div class="wrap">
+  <div class="modes" id="modes">
+    <button data-m="doc"><span class="ic">📄</span><b>書類を読む</b><small>紙マニフェスト・許可証・計量伝票</small></button>
+    <button data-m="metal"><span class="ic">🔩</span><b>金属を見分ける</b><small>非鉄金属の品目の候補</small></button>
+    <button data-m="patrol"><span class="ic">🦺</span><b>安全パトロール</b><small>現場の写真から気づきの候補</small></button>
+  </div>
+
+  <div class="card" id="shotCard">
+    <h2 id="shotTitle">写真を撮る</h2>
+    <div class="shot">
+      <label>📷 カメラで撮る<input type="file" accept="image/*" capture="environment" id="cam"></label>
+      <label class="sub">🖼 写真を選ぶ<input type="file" accept="image/*" id="pick"></label>
+    </div>
+    <div id="pv"><img id="pvImg" alt="撮った写真"></div>
+    <input class="hint" id="hint" placeholder="">
+    <div class="row"><button class="btn main" id="goBtn" disabled>🤖 AIに見てもらう</button></div>
+    <div class="note">写真はAIに見せたらすぐに捨て、どこにも残りません。人の顔・車のナンバー・人の名前は、答えに書かないようにしてあります。1日に3つ合わせて30枚まで使えます。</div>
+  </div>
+
+  <div class="card" id="resCard" style="display:none;"></div>
+
+  <div class="card">
+    <h2 style="cursor:pointer;" onclick="document.getElementById('setBox').classList.toggle('open')">⚙️ スタックの設定（はじめに1回だけ）</h2>
+    <div class="set" id="setBox">
+      <div class="note" style="margin-top:0;">「月の任務報告」と同じ設定です。そちらで入れてあれば、ここは入れなくて大丈夫です。通信キーは<b>この端末だけ</b>に保存します（データベースには入れません）。</div>
+      <label>スタックのアドレス</label><input id="sUrl" placeholder="https://stack-brain-….run.app">
+      <label>通信キー</label><input id="sKey" type="password" placeholder="通信キー">
+      <button class="btn ok" onclick="saveSet()">保存する</button>
+    </div>
+  </div>
+
+  <div class="card drafts">
+    <h2>残した下書き（書類）</h2>
+    <div id="drafts"><button class="btn sub" onclick="loadDrafts()">残した下書きを見る（新しい10件）</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+/* 版 12/14-1：写真をAIに見てもらう（スタックの頭脳 /ai/photo に送る。AIの鍵はスタックのサーバーの中だけ）
+   読み込み：ふだんは0回。保存したときと「残した下書きを見る」を押したときだけ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const DEF_URL = "https://stack-brain-660948285864.asia-northeast1.run.app";
+const MODE = {
+  doc:{ title:"書類の写真を撮る", hint:"何の書類か（例：紙マニフェスト）※書かなくても大丈夫" },
+  metal:{ title:"金属の写真を撮る", hint:"思いあたる品目があれば（例：込み真鍮かも）※書かなくても大丈夫" },
+  patrol:{ title:"現場の写真を撮る", hint:"場所（例：第2置き場）※書かなくても大丈夫" }
+};
+const DOC_KEYS = ["交付年月日", "交付番号", "排出事業者", "産業廃棄物の種類", "数量", "単位", "運搬受託者", "処分受託者", "許可番号", "有効期限"];
+let mode = "", img = "", last = null;
+function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+function getSet(){ try { return { url:(localStorage.getItem("isoStackUrl") || "").trim() || DEF_URL, key:(localStorage.getItem("isoStackKey") || "").trim() }; } catch(e){ return { url:DEF_URL, key:"" }; } }
+function saveSet(){ try { localStorage.setItem("isoStackUrl", $("sUrl").value.trim()); localStorage.setItem("isoStackKey", $("sKey").value.trim()); } catch(e){} $("setBox").classList.remove("open"); toast("設定を保存しました"); }
+function setMode(m){ mode = m; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("shotTitle").textContent = MODE[m].title; $("hint").placeholder = MODE[m].hint; $("resCard").style.display = "none"; try { localStorage.setItem("isoPhotoMode", m); } catch(e){} }
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+/* 写真を小さくする（長い辺1600ピクセル・JPEG・だいたい300KBまで） */
+function shrink(file){ return new Promise((ok, ng) => { const fr = new FileReader(); fr.onerror = ng; fr.onload = () => { const im = new Image(); im.onerror = ng; im.onload = () => {
+  let w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h);
+  let q = .8, d = c.toDataURL("image/jpeg", q); while (d.length > 400000 && q > .4){ q -= .1; d = c.toDataURL("image/jpeg", q); } ok(d); }; im.src = fr.result; }; fr.readAsDataURL(file); }); }
+async function onFile(e){ const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { img = await shrink(f); $("pvImg").src = img; $("pv").style.display = "block"; $("goBtn").disabled = false; $("resCard").style.display = "none"; } catch(er){ toast("写真を読めませんでした"); } e.target.value = ""; }
+$("cam").onchange = onFile; $("pick").onchange = onFile;
+$("goBtn").onclick = ask;
+async function ask(){
+  if (!mode){ toast("上の3つから、どれを見てもらうか選んでください"); return; }
+  const s = getSet(); if (!s.key){ $("setBox").classList.add("open"); $("sUrl").value = s.url; toast("先にスタックの通信キーを入れてください"); return; }
+  const rc = $("resCard"); rc.style.display = "block"; rc.innerHTML = '<div class="wait"><i></i>AIが写真を見ています…（10〜20秒ほど）</div>'; $("goBtn").disabled = true;
+  rc.scrollIntoView({ behavior:"smooth", block:"start" });
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 60000);
+    const r = await fetch(s.url.replace(/\/+$/, "") + "/ai/photo", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ key:s.key, mode, image:img, hint:$("hint").value.trim() }), signal:ctl.signal });
+    clearTimeout(tm); let j = null; try { j = await r.json(); } catch(e){}
+    if (!j || !j.ok){ rc.innerHTML = '<div class="err">⚠️ '+esc((j && j.reason) || (r.status === 429 ? "今日の回数の上限に達しました。明日また使えます。" : "AIにつながりませんでした（番号 " + r.status + "）"))+'</div>'; return; }
+    last = j; show(j);
+  } catch(e){ rc.innerHTML = '<div class="err">⚠️ '+(e.name === "AbortError" ? "時間がかかりすぎたので止めました。もう一度ためしてください。" : "通信できませんでした。電波を確かめて、もう一度ためしてください。")+'</div>'; }
+  finally { $("goBtn").disabled = !img; }
+}
+function show(j){
+  const r = j.result || {}, rc = $("resCard"), note = '<div class="ainote">🤖 '+esc(j.note || "AIの推測です。必ず目で確かめてから使ってください。")+'</div>', left = j.left != null ? '<div class="left">今日あと '+esc(j.left)+' 枚</div>' : '';
+  if (j.mode === "doc"){
+    const F = r.fields || {}, uns = r.unsure || [], keys = DOC_KEYS.filter(k => k in F).concat(Object.keys(F).filter(k => !DOC_KEYS.includes(k)));
+    rc.innerHTML = '<h2>📄 読み取った中身</h2>' + note + '<span class="kind">'+esc(r.kind || "書類")+'</span>'+
+      '<div class="fl">'+(keys.length ? keys : DOC_KEYS.slice(0, 5)).map(k => '<label>'+esc(k)+(uns.includes(k) ? " ⚠️" : "")+'</label><input data-k="'+esc(k)+'" value="'+esc(F[k] ?? "")+'"'+(uns.includes(k) ? ' class="unsure"' : '')+'>').join("")+'</div>'+
+      (uns.length ? '<div class="note">⚠️ の項目は、AIが読みにくかったところです。写真と見くらべて直してください。</div>' : '')+
+      '<div class="row"><button class="btn sub" onclick="copyDoc()">📋 写す（台帳にはり付ける）</button><button class="btn ok" onclick="saveDoc()">✅ これでよい・下書きに残す</button></div>' + left;
+  } else if (j.mode === "metal"){
+    const C = r.candidates || [];
+    rc.innerHTML = '<h2>🔩 品目の候補</h2>' + note + (C.length ? C.map((c, i) => '<div class="cand"><b>'+(i + 1)+'. '+esc(c.name)+'</b><span class="lv '+esc(c.sure || "")+'">'+esc(c.sure ? "見こみ " + c.sure : "")+'</span><p>'+esc(c.why || "")+'</p></div>').join("") : '<div class="err">候補が出ませんでした。明るいところで、近くから撮り直してください。</div>')+
+      (r.tips ? '<div class="tips"><b>確かめ方</b><br>'+esc(r.tips)+'</div>' : '') + '<div class="note">最後は、磁石・色・重さ・削った面などで、人が確かめて決めてください。</div>' + left;
+  } else {
+    const N = r.notes || [];
+    rc.innerHTML = '<h2>🦺 気づきの候補</h2>' + note + (N.length ? '<div class="note" style="margin-top:0;">パトロールの記録に入れたいものに ✓ を付けてください。</div>' + N.map((n, i) => '<label class="nt"><input type="checkbox" data-i="'+i+'"'+(n.level !== "よい" ? " checked" : "")+'><span class="lvb '+esc(n.level || "")+'">'+esc(n.level || "")+'</span><div>'+esc(n.what || "")+'<small>'+esc(n.where || "")+'</small></div></label>').join("") : '<div class="tips">AIは気になるところを見つけませんでした。</div>')+
+      (N.length ? '<div class="row"><button class="btn ok" onclick="toPatrol()">✅ 安全衛生パトロールの記録に入れる</button></div>' : '') + left;
+  }
+}
+const docText = () => [...document.querySelectorAll("#resCard .fl input")].map(i => i.dataset.k + "：" + i.value).join("\n");
+async function copyDoc(){ try { await navigator.clipboard.writeText(docText()); toast("写しました。台帳にはり付けてください"); } catch(e){ toast("写せませんでした"); } }
+async function saveDoc(){
+  const f = {}; document.querySelectorAll("#resCard .fl input").forEach(i => f[i.dataset.k] = i.value.trim());
+  const t = new Date(), ymd = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  try { await db.collection("isoPhotoDrafts").add({ kind:(last && last.result && last.result.kind) || "書類", fields:f, date:ymd, ms:Date.now(), createdAt:firebase.firestore.FieldValue.serverTimestamp() }); toast("下書きに残しました"); $("drafts").innerHTML = '<button class="btn sub" onclick="loadDrafts()">残した下書きを見る（新しい10件）</button>'; }
+  catch(e){ toast("⚠️ 保存できませんでした"); }
+}
+async function loadDrafts(){
+  const el = $("drafts"); el.innerHTML = '<div class="wait"><i></i>読んでいます…</div>';
+  try { const sn = await db.collection("isoPhotoDrafts").orderBy("ms", "desc").limit(10).get();
+    el.innerHTML = sn.empty ? '<div class="note">まだありません。</div>' : sn.docs.map(d => { const x = d.data(), F = x.fields || {};
+      return '<div class="d"><b>'+esc(x.kind)+'</b>　<small>'+esc(x.date)+'</small><br>'+Object.keys(F).filter(k => F[k]).slice(0, 4).map(k => esc(k) + "：" + esc(F[k])).join("　")+'</div>'; }).join(""); }
+  catch(e){ el.innerHTML = '<div class="err">読めませんでした</div>'; }
+}
+/* 安全衛生パトロール：✓を付けた気づきを、ISO管理の「安全衛生パトロールを追加」の「その他の記載」に入れて開く */
+function toPatrol(){
+  const N = (last && last.result && last.result.notes) || [], pick = [...document.querySelectorAll("#resCard .nt input:checked")].map(i => N[+i.dataset.i]).filter(Boolean);
+  if (!pick.length){ toast("入れるものに ✓ を付けてください"); return; }
+  const txt = "【写真AIの気づき（人が確かめた）】\n" + pick.map(n => "・" + (n.level ? "［" + n.level + "］" : "") + n.what + (n.where ? "（" + n.where + "）" : "")).join("\n");
+  try { localStorage.setItem("isoPatrolDraft", JSON.stringify({ ms:Date.now(), text:txt })); } catch(e){}
+  location.href = "index.html#sec=safety:add";
+}
+(function(){ let m = ""; try { m = localStorage.getItem("isoPhotoMode") || ""; } catch(e){} const h = location.hash.slice(1); setMode(MODE[h] ? h : (MODE[m] ? m : "doc")); const s = getSet(); $("sUrl").value = s.url; $("sKey").value = s.key; })();
+</script>
+</body>
+</html>
