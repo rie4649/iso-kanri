@@ -39,6 +39,8 @@
   .nt .lvb { flex-shrink:0; font-size:12px; font-weight:800; border-radius:8px; padding:3px 8px; }
   .lvb.すぐ直す { background:#fee2e2; color:#b91c1c; } .lvb.気をつける { background:#fef3c7; color:#b45309; } .lvb.よい { background:#dcfce7; color:#15803d; }
   .nt div { font-size:14.5px; line-height:1.55; } .nt small { color:#64748b; display:block; }
+  .pkw { margin-top:12px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:10px 12px; } .pkw b { font-size:14px; color:#166534; }
+  .pks { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; } .pk { border:1.5px solid #16a34a; background:#fff; color:#166534; border-radius:999px; padding:8px 14px; font-size:14.5px; font-weight:800; font-family:inherit; cursor:pointer; } .pk.on { background:#16a34a; color:#fff; }
   .left { font-size:12.5px; color:#64748b; text-align:right; margin-top:8px; }
   .set { display:none; } .set.open { display:block; }
   .set input { width:100%; padding:10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:15px; margin:4px 0 10px; box-sizing:border-box; }
@@ -51,7 +53,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-7</span></h1>
   <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
@@ -70,6 +72,7 @@
     <div id="pv"><img id="pvImg" alt="撮った写真"></div>
     <input class="hint" id="hint" placeholder="">
     <div class="row"><button class="btn main" id="goBtn" disabled>🤖 AIに見てもらう</button></div>
+    <div class="note" id="logSt"></div>
     <div class="note">写真はAIに見せたらすぐに捨て、どこにも残りません。人の顔・車のナンバー・人の名前は、答えに書かないようにしてあります。1日に3つ合わせて30枚まで使えます。</div>
   </div>
 
@@ -82,6 +85,9 @@
       <label>スタックのアドレス</label><input id="sUrl" placeholder="https://stack-brain-….run.app">
       <label>通信キー</label><input id="sKey" type="password" placeholder="通信キー">
       <button class="btn ok" onclick="saveSet()">保存する</button>
+      <div class="note" style="margin-top:16px;">📒 <b>記録を残すスプレッドシート</b>（「関根レーダー」の「写真AIの記録」）のアドレスです。会社で1回入れれば、どの端末も使えます。写真は残さず、AIの答えと人が決めたものを文字で残します。</div>
+      <label>記録のアドレス</label><input id="sLog" placeholder="https://script.google.com/macros/s/…/exec">
+      <button class="btn ok" onclick="saveLog()">記録のアドレスを保存する</button>
     </div>
   </div>
 
@@ -123,6 +129,27 @@ let mode = "", img = "", last = null;
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 function getSet(){ try { return { url:(localStorage.getItem("isoStackUrl") || "").trim() || DEF_URL, key:(localStorage.getItem("isoStackKey") || "").trim() }; } catch(e){ return { url:DEF_URL, key:"" }; } }
 function saveSet(){ try { localStorage.setItem("isoStackUrl", $("sUrl").value.trim()); localStorage.setItem("isoStackKey", $("sKey").value.trim()); } catch(e){} $("setBox").classList.remove("open"); toast("設定を保存しました"); }
+/* 版 12/14-7：写真AIの記録（スプレッドシート「関根レーダー」→「写真AIの記録」）。文字だけ送る。読み込みは7日に1回(isoSettings/photoLog)だけ */
+let LOG_URL = "", curId = "";
+async function logUrl(){ if (LOG_URL) return LOG_URL;
+  try { const c = JSON.parse(localStorage.getItem("isoPhotoLogUrl") || "null"); if (c && Date.now() - c.ms < 7 * 864e5){ LOG_URL = c.url || ""; return LOG_URL; } } catch(e){}
+  try { const d = await db.collection("isoSettings").doc("photoLog").get(); LOG_URL = d.exists ? (d.data().url || "") : ""; localStorage.setItem("isoPhotoLogUrl", JSON.stringify({ ms:Date.now(), url:LOG_URL })); } catch(e){}
+  return LOG_URL; }
+async function saveLog(){ const u = $("sLog").value.trim();
+  if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){ toast("アドレスの形がちがいます（最後が /exec）"); return; }
+  try { await db.collection("isoSettings").doc("photoLog").set({ url:u, ms:Date.now() }); LOG_URL = u; localStorage.setItem("isoPhotoLogUrl", JSON.stringify({ ms:Date.now(), url:u })); toast(u ? "記録のアドレスを保存しました" : "記録を止めました"); logShow(); } catch(e){ toast("⚠️ 保存できませんでした"); } }
+async function logShow(){ const u = await logUrl(); $("logSt").innerHTML = u ? "📒 見てもらった内容は、スプレッドシートに文字で記録されます" : "📒 記録はまだ設定されていません（下の⚙️で設定）"; if ($("sLog")) $("sLog").value = u; }
+async function logSend(o){ const u = await logUrl(); if (!u) return; try { await fetch(u, { method:"POST", mode:"no-cors", keepalive:true, headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(o) }); } catch(e){} }
+const KIND_JA = { doc:"書類", metal:"金属", patrol:"パトロール" };
+function logAnswer(j){ curId = "p" + Date.now() + Math.random().toString(36).slice(2, 6); const r = j.result || {}; let ai = "";
+  if (j.mode === "doc") ai = (r.kind || "書類") + "｜" + Object.entries(r.fields || {}).map(([k, v]) => k + "：" + v).join("／") + ((r.unsure || []).length ? "｜読みにくい：" + r.unsure.join("・") : "");
+  else if (j.mode === "metal") ai = (r.candidates || []).map((c, i) => (i + 1) + "." + c.name + "（" + (c.sure || "") + "）" + (c.why || "")).join("／");
+  else ai = (r.notes || []).map(n => "［" + (n.level || "") + "］" + n.what + (n.where ? "（" + n.where + "）" : "")).join("／");
+  logSend({ id:curId, kind:KIND_JA[j.mode] || j.mode, hint:$("hint").value.trim(), ai }); }
+function logDecide(t){ if (curId) logSend({ id:curId, decide:t }); }
+function metalPick(n){ let t = n;
+  if (n === "__other"){ t = prompt("何の品目でしたか？"); if (!t) return; }
+  logDecide(t); document.querySelectorAll("#resCard .pk").forEach(b => b.classList.toggle("on", b.dataset.n === n)); toast("「" + (n === "__other" ? t : n) + "」と記録しました"); }
 function setMode(m){ mode = m; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
   $("shotTitle").textContent = MODE[m].title; $("hint").placeholder = MODE[m].hint; $("resCard").style.display = "none"; try { localStorage.setItem("isoPhotoMode", m); } catch(e){} }
 document.querySelectorAll("#modes button").forEach(b => b.onclick = () => setMode(b.dataset.m));
@@ -145,7 +172,7 @@ async function ask(){
     const r = await fetch(s.url.replace(/\/+$/, "") + "/ai/photo", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ key:s.key, mode, image:img, hint:$("hint").value.trim() }), signal:ctl.signal });
     clearTimeout(tm); let j = null; try { j = await r.json(); } catch(e){}
     if (!j || !j.ok){ rc.innerHTML = '<div class="err">⚠️ '+esc((j && j.reason) || (r.status === 429 ? "今日の回数の上限に達しました。明日また使えます。" : "AIにつながりませんでした（番号 " + r.status + "）"))+'</div>'; return; }
-    last = j; show(j);
+    last = j; show(j); logAnswer(j);
   } catch(e){ rc.innerHTML = '<div class="err">⚠️ '+(e.name === "AbortError" ? "時間がかかりすぎたので止めました。もう一度ためしてください。" : "通信できませんでした。電波を確かめて、もう一度ためしてください。")+'</div>'; }
   finally { $("goBtn").disabled = !img; }
 }
@@ -160,7 +187,8 @@ function show(j){
   } else if (j.mode === "metal"){
     const C = r.candidates || [];
     rc.innerHTML = '<h2>🔩 品目の候補</h2>' + note + (C.length ? C.map((c, i) => '<div class="cand"><b>'+(i + 1)+'. '+esc(c.name)+'</b><span class="lv '+esc(c.sure || "")+'">'+esc(c.sure ? "見こみ " + c.sure : "")+'</span><p>'+esc(c.why || "")+'</p></div>').join("") : '<div class="err">候補が出ませんでした。明るいところで、近くから撮り直してください。</div>')+
-      (r.tips ? '<div class="tips"><b>確かめ方</b><br>'+esc(r.tips)+'</div>' : '') + '<div class="note">最後は、磁石・色・重さ・削った面などで、人が確かめて決めてください。</div>' + left;
+      (r.tips ? '<div class="tips"><b>確かめ方</b><br>'+esc(r.tips)+'</div>' : '') + '<div class="note">最後は、磁石・色・重さ・削った面などで、人が確かめて決めてください。</div>'+
+      '<div class="pkw"><b>確かめたら、何だったかを押してください（記録に残ります）</b><div class="pks">'+C.map(c => '<button class="pk" data-n="'+esc(c.name)+'" onclick="metalPick(this.dataset.n)">'+esc(c.name)+'</button>').join("")+'<button class="pk" data-n="__other" onclick="metalPick(\'__other\')">ほかの品目</button><button class="pk" data-n="わからない" onclick="metalPick(\'わからない\')">わからない</button></div></div>' + left;
   } else {
     const N = r.notes || [];
     rc.innerHTML = '<h2>🦺 気づきの候補</h2>' + note + (N.length ? '<div class="note" style="margin-top:0;">パトロールの記録に入れたいものに ✓ を付けてください。</div>' + N.map((n, i) => '<label class="nt"><input type="checkbox" data-i="'+i+'"'+(n.level !== "よい" ? " checked" : "")+'><span class="lvb '+esc(n.level || "")+'">'+esc(n.level || "")+'</span><div>'+esc(n.what || "")+'<small>'+esc(n.where || "")+'</small></div></label>').join("") : '<div class="tips">AIは気になるところを見つけませんでした。</div>')+
@@ -168,10 +196,11 @@ function show(j){
   }
 }
 const docText = () => [...document.querySelectorAll("#resCard .fl input")].map(i => i.dataset.k + "：" + i.value).join("\n");
-async function copyDoc(){ try { await navigator.clipboard.writeText(docText()); toast("写しました。台帳にはり付けてください"); } catch(e){ toast("写せませんでした"); } }
+async function copyDoc(){ logDecide("写して台帳へ：" + docText().replace(/\n/g, "／")); try { await navigator.clipboard.writeText(docText()); toast("写しました。台帳にはり付けてください"); } catch(e){ toast("写せませんでした"); } }
 async function saveDoc(){
   const f = {}; document.querySelectorAll("#resCard .fl input").forEach(i => f[i.dataset.k] = i.value.trim());
   const t = new Date(), ymd = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  logDecide("下書きに残した：" + docText().replace(/\n/g, "／"));
   try { await db.collection("isoPhotoDrafts").add({ kind:(last && last.result && last.result.kind) || "書類", fields:f, date:ymd, ms:Date.now(), createdAt:firebase.firestore.FieldValue.serverTimestamp() }); toast("下書きに残しました"); $("drafts").innerHTML = '<button class="btn sub" onclick="loadDrafts()">残した下書きを見る（新しい10件）</button>'; }
   catch(e){ toast("⚠️ 保存できませんでした"); }
 }
@@ -190,10 +219,11 @@ function toPatrol(){
   const N = (last && last.result && last.result.notes) || [], pick = [...document.querySelectorAll("#resCard .nt input:checked")].map(i => N[+i.dataset.i]).filter(Boolean);
   if (!pick.length){ toast("入れるものに ✓ を付けてください"); return; }
   const txt = "【写真AIの気づき（人が確かめた）】\n" + pick.map(n => "・" + (n.level ? "［" + n.level + "］" : "") + n.what + (n.where ? "（" + n.where + "）" : "")).join("\n");
+  logDecide("パトロールの記録へ：" + pick.map(n => n.what).join("／"));
   try { localStorage.setItem("isoPatrolDraft", JSON.stringify({ ms:Date.now(), text:txt })); } catch(e){}
   location.href = "index.html#sec=safety:add";
 }
-(function(){ let m = ""; try { m = localStorage.getItem("isoPhotoMode") || ""; } catch(e){} const h = location.hash.slice(1); setMode(MODE[h] ? h : (MODE[m] ? m : "doc")); const s = getSet(); $("sUrl").value = s.url; $("sKey").value = s.key; })();
+(function(){ let m = ""; try { m = localStorage.getItem("isoPhotoMode") || ""; } catch(e){} const h = location.hash.slice(1); setMode(MODE[h] ? h : (MODE[m] ? m : "doc")); const s = getSet(); $("sUrl").value = s.url; $("sKey").value = s.key; logShow(); })();
 </script>
 </body>
 </html>
