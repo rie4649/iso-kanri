@@ -19,6 +19,15 @@
   .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
   .acts button { border:1.5px solid #cbd5e1; background:#f8fafc; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:800; cursor:pointer; color:#334155; }
   .acts button:hover { border-color:#2563eb; color:#2563eb; }
+  .sumb { display:flex; gap:14px; flex-wrap:wrap; margin:0 2px 10px; font-size:14px; color:#334155; } .sumb b { font-size:18px; }
+  .tbl { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .tr { display:grid; grid-template-columns:38px minmax(90px,1fr) 1.5fr 1.1fr 250px; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid #f1f5f9; font-size:14px; }
+  .tr.h { background:#f8fafc; border-top:none; font-size:12.5px; color:#64748b; font-weight:800; }
+  .tr .no { color:#94a3b8; font-size:12px; } .tr .nm { font-weight:800; font-size:16px; }
+  .tr .chip { margin:0 6px 0 0; } .tr .sm { font-size:12px; color:#64748b; margin-top:2px; line-height:1.5; }
+  .tr .acts { margin:0; justify-content:flex-end; flex-wrap:nowrap; } .tr .acts button { padding:5px 8px; font-size:12.5px; }
+  @media (max-width:760px){ .tr { grid-template-columns:28px 1fr 1fr; } .tr.h > div:nth-child(4), .tr.h > div:nth-child(5) { display:none; } .tr > .dcol { grid-column:2 / -1; } .tr > .acts { grid-column:1 / -1; justify-content:flex-start; } }
+  @media print { .tr { grid-template-columns:38px 1fr 1.5fr 1.2fr; } .tr .acts, .tr.h > div:nth-child(5) { display:none !important; } }
   label.lb { display:block; font-size:13px; font-weight:700; color:#334155; margin:10px 0 4px; }
   .modal input, .modal select { width:100%; box-sizing:border-box; padding:8px 10px; font-size:15px; border:1px solid var(--line); border-radius:6px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; } .chips button { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 12px; font-size:14px; font-weight:700; cursor:pointer; }
@@ -31,8 +40,8 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-2</span></h1>
-  <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り）。ヘルメットの交換が近い人から順にならびます</div></div>
+  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-4</span></h1>
+  <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り）。名簿の順にならびます</div></div>
 </header>
 <div class="wrap">
   <details class="help noPrint"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）</summary>
@@ -48,7 +57,7 @@
     <button class="btn" onclick="openBulk()">👥 まとめて入れる</button>
     <button class="btn" onclick="window.print()">🖨️ 印刷</button>
   </div>
-  <div id="list" class="cards"><div class="empty">読み込み中…</div></div>
+  <div id="sum" class="sumb"></div><div id="list"><div class="empty">読み込み中…</div></div>
 </div>
 
 <div class="bg" id="edBg" onclick="if(event.target===this)closeEd()"><div class="modal">
@@ -63,7 +72,7 @@
 <script src="iso-cache.js?v=1"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="history.js"></script>
-<script src="bihin-rule.js?v=1"></script>
+<script src="bihin-rule.js?v=2"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
@@ -77,28 +86,27 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 /* 保存先：isoBihin/all の1件だけ（people の配列）。点検ラクラクも、この1件を1日1回読むだけ */
 const REF = db.collection("isoBihin").doc("all");
-let people = [], staff = null;
+let people = [], staff = null; const ORD = {};
 const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const nowYM = () => { const d = new Date(); return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
 const ymOk = s => /^\d{4}\/(0[1-9]|1[0-2])$/.test(String(s || ""));
 const normYM = s => { const m = String(s || "").trim().replace(/[年\-\.]/g, "/").replace(/月/, "").match(/^(\d{4})\/(\d{1,2})/); return m ? m[1] + "/" + String(+m[2]).padStart(2, "0") : ""; };
 function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2600); }
 
+/* 版 12/15-4：1人1行の表(見本の案A)。ならびは名簿(マスタ管理の従業員)の順 */
 function render(){
-  const L = document.getElementById("list");
-  if (!people.length){ L.innerHTML = '<div class="empty">まだだれも入っていません。「＋ 人を足す」から入れてください。</div>'; return; }
-  L.innerHTML = BihinRule.sorted(people).map(p => {
-    const [c, t] = BihinRule.rest(p);
-    const hh = (p.hHist || []).slice(-3).map(x => '<b>' + esc(x.d) + '</b> ' + esc(x.why)).join("、");
-    const dh = (p.dHist || []).slice(-3).map(x => '<b>' + esc(x.d) + '</b> ' + esc(x.why)).join("、");
-    const nm = esc(p.name), q = encodeURIComponent(p.name);
-    return '<div class="pc"><h3>' + nm + '<button class="ed noPrint" onclick="openEdit(\'' + q + '\')">✏️ 直す</button></h3>' +
-      '<div class="ln"><span class="ic">⛑️</span><div><div class="nm">ヘルメット（' + esc(p.hMat || "ABS") + '）</div><div class="dt">' + (p.hStart ? esc(p.hStart) + ' から　交換 ' + BihinRule.limitYM(p) : '使い始めが入っていません') + '</div></div><span class="chip ' + c + '">' + t + '</span></div>' +
-      (hh ? '<div class="hist">これまで：' + hh + '</div>' : '') +
-      '<div class="ln"><span class="ic">🛢️</span><div><div class="nm">ドラム缶吊り</div><div class="dt">' + (p.dStart ? '支給 ' + esc(p.dStart) : 'まだ支給していません') + '</div></div><span class="chip n">' + (p.dStart ? '支給中' : 'なし') + '</span></div>' +
-      (dh ? '<div class="hist">これまで：' + dh + '</div>' : '') +
-      '<div class="acts"><button onclick="openChg(\'' + q + '\',\'h\')">⛑️ 交換した</button><button onclick="openChg(\'' + q + '\',\'d\')">🛢️ ' + (p.dStart ? '交換・修理した' : '支給した') + '</button></div></div>';
-  }).join("");
+  const L = document.getElementById("list"), S = document.getElementById("sum");
+  if (!people.length){ S.innerHTML = ""; L.innerHTML = '<div class="empty">まだだれも入っていません。「＋ 人を足す」から入れてください。</div>'; return; }
+  const P = BihinRule.byRoster(people), cnt = k => P.filter(p => BihinRule.rest(p)[0] === k).length;
+  S.innerHTML = '全員 <b>' + P.length + '人</b>　・交換の時期 <b style="color:#dc2626">' + cnt("r") + '人</b>　・半年以内 <b style="color:#d97706">' + cnt("y") + '人</b>　<span style="color:#64748b">名簿の順にならんでいます</span>';
+  L.innerHTML = '<div class="tbl"><div class="tr h"><div>順</div><div>名前</div><div>⛑️ ヘルメット（交換）</div><div>🛢️ ドラム缶吊り</div><div></div></div>' + P.map((p, i) => {
+    const [c, t] = BihinRule.rest(p), q = encodeURIComponent(p.name);
+    const hh = (p.hHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、"), dh = (p.dHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、");
+    return '<div class="tr"><div class="no">' + (i + 1) + '</div><div class="nm">' + esc(p.name) + '</div>' +
+      '<div><span class="chip ' + c + '">' + t + '</span>' + (p.hStart ? BihinRule.limitYM(p) : '') + '<div class="sm">' + esc(p.hMat || "ABS") + '・' + esc(p.hStart || "") + 'から' + (hh ? '　これまで：' + hh : '') + '</div></div>' +
+      '<div class="dcol"><span class="chip n">' + (p.dStart ? '支給中' : 'なし') + '</span>' + esc(p.dStart || "") + (dh ? '<div class="sm">これまで：' + dh + '</div>' : '') + '</div>' +
+      '<div class="acts"><button onclick="openChg(\'' + q + '\',\'h\')">⛑️ 交換</button><button onclick="openChg(\'' + q + '\',\'d\')">🛢️ ' + (p.dStart ? '交換・修理' : '支給') + '</button><button onclick="openEdit(\'' + q + '\')">✏️</button></div></div>';
+  }).join("") + '</div>';
 }
 async function save(msg){
   try { await REF.set({ people, ms: Date.now() }); try { localStorage.removeItem("isoBihinHome"); } catch(e){} toast(msg || "台帳に入れました"); render(); }
@@ -112,12 +120,17 @@ async function load(){
       if (st.length){ people = st.map(n => ({ name: n, hMat: "ABS", hStart: FIRST_H, dStart: "", hHist: [], dHist: [] })); await REF.set({ people, ms: Date.now(), seeded: FIRST_H }); try { localStorage.removeItem("isoBihinHome"); } catch(e){} toast("名簿の" + people.length + "人を入れました（ヘルメットは 2026/06 から）"); }
       else people = [];
     } else people = d.data().people || [];
+    render();
+    /* 名簿の順(ord)を台帳にも書く(点検ラクラクが名簿を読まずに同じ順でならべられるように)。変わったときだけ保存 */
+    await loadStaff(); let ch = false; people.forEach(p => { const o = ORD[p.name] || 999; if (p.ord !== o){ p.ord = o; ch = true; } });
+    if (ch && people.length){ try { await REF.set({ people, ms: Date.now() }); try { localStorage.removeItem("isoBihinHome"); } catch(e){} } catch(e){} }
     render(); }
   catch(e){ document.getElementById("list").innerHTML = '<div class="empty">読み込みエラー：' + esc(e.message) + '</div>'; }
 }
 async function loadStaff(){
   if (staff) return staff;
-  try { const s = await db.collection("employees").get(); staff = s.docs.map(d => d.data()).filter(v => v.name && v.name !== "未選択" && !v.retired && !v.leftDate).map(v => v.name); }
+  try { const s = await db.collection("employees").get(); const L = s.docs.map(d => d.data()).filter(v => v.name && v.name !== "未選択" && !v.retired && !v.leftDate).sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+    staff = L.map(v => v.name); L.forEach((v, i) => ORD[v.name] = i + 1); }
   catch(e){ staff = []; }
   return staff;
 }
@@ -146,7 +159,7 @@ async function openAdd(){
       if (people.some(p => p.name === name)) return toast("その人はもう入っています");
       const h = normYM(document.getElementById("fH").value), d = normYM(document.getElementById("fD").value);
       if (!ymOk(h)) return toast("使い始めは 2026/12 のように入れてください");
-      people.push({ name, hMat: pick("fMat") || "ABS", hStart: h, dStart: d, hHist: [], dHist: [] });
+      people.push({ name, hMat: pick("fMat") || "ABS", hStart: h, dStart: d, hHist: [], dHist: [], ord: ORD[name] || 999 });
       closeEd(); save(name + "さんを入れました");
     });
 }

@@ -1,5 +1,5 @@
 /* =====================================================================
-   備品管理の決まり(版 12/15-1)：ISO管理の bihin.html・ホーム・点検ラクラクで同じ計算をする
+   備品管理の決まり(版 12/15-4：名簿の順 byRoster を足した)：ISO管理の bihin.html・ホーム・点検ラクラクで同じ計算をする
    ・ヘルメットの交換の目安：日本ヘルメット工業会の目安（ABS・PCなどの樹脂は使い始めから3年、FRPは5年）。法律の決まりではない
    ・色：緑＝まだ先、黄＝半年以内、赤＝交換の時期
    ・台帳は sekine-store の isoBihin/all の1件(people の配列)
@@ -24,6 +24,7 @@
     rest: rest,
     limitYM: function(p){ var L = lim(p); return L ? ym(L) : ""; },
     left: function(p){ var L = lim(p); return L ? L - now() : 999; },
+    byRoster: function(a){ return (a || []).slice().sort(function(x, y){ return (x.ord || 999) - (y.ord || 999) || String(x.name).localeCompare(String(y.name), "ja"); }); },
     sorted: function(a){ return (a || []).slice().sort(function(x, y){ return (lim(x) || 1e9) - (lim(y) || 1e9) || String(x.name).localeCompare(String(y.name), "ja"); }); }
   };
 })();
