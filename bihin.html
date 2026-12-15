@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>備品管理 | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:12px; }
+  .pc { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .pc h3 { margin:0 0 6px; font-size:20px; letter-spacing:.04em; display:flex; align-items:center; gap:8px; }
+  .pc h3 .ed { margin-left:auto; font-size:12px; font-weight:700; color:#64748b; background:none; border:1px solid var(--line); border-radius:8px; padding:3px 8px; cursor:pointer; }
+  .ln { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #f1f5f9; }
+  .ln .ic { font-size:20px; width:26px; text-align:center; }
+  .ln .nm { font-size:14px; font-weight:800; } .ln .dt { font-size:12.5px; color:#64748b; margin-top:1px; }
+  .chip { margin-left:auto; flex:none; border-radius:999px; padding:4px 11px; font-size:12.5px; font-weight:800; white-space:nowrap; }
+  .chip.g { background:#dcfce7; color:#166534; } .chip.y { background:#fef3c7; color:#92400e; } .chip.r { background:#ef4444; color:#fff; } .chip.n { background:#f1f5f9; color:#64748b; }
+  .hist { font-size:12px; color:#64748b; line-height:1.6; padding:0 0 6px 36px; } .hist b { color:#334155; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .acts button { border:1.5px solid #cbd5e1; background:#f8fafc; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:800; cursor:pointer; color:#334155; }
+  .acts button:hover { border-color:#2563eb; color:#2563eb; }
+  label.lb { display:block; font-size:13px; font-weight:700; color:#334155; margin:10px 0 4px; }
+  .modal input, .modal select { width:100%; box-sizing:border-box; padding:8px 10px; font-size:15px; border:1px solid var(--line); border-radius:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chips button { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 12px; font-size:14px; font-weight:700; cursor:pointer; }
+  .chips button.on { background:#1e3a5f; color:#fff; border-color:#1e3a5f; }
+  .row2 { display:flex; gap:10px; } .row2 > div { flex:1; }
+  @media print { header, .noPrint, details.help, .acts, .pc h3 .ed { display:none !important; } body { background:#fff; } .pc { break-inside:avoid; } }
+</style>
+<script src="show-mode.js"></script>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-2</span></h1>
+  <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り）。ヘルメットの交換が近い人から順にならびます</div></div>
+</header>
+<div class="wrap">
+  <details class="help noPrint"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）</summary>
+    <div style="margin-top:6px;line-height:1.8;">
+    <b>■ 支給したら</b>：「＋ 人を足す」で名前を選び、ヘルメットの材質・使い始めの年月、ドラム缶吊りを渡した年月を入れます。<br>
+    <b>■ 交換・修理したら</b>：その人のカードの「⛑️ 交換した」「🛢️ 交換・修理した」を押して、理由と年月を入れます。使い始めが新しくなり、前のものは「これまで」に残ります。<br>
+    <b>■ 色の札</b>：緑＝まだ先、黄＝半年以内、赤＝交換の時期。交換の目安は、日本ヘルメット工業会の目安（ABSなどの樹脂は使い始めから3年、FRPは5年）です。法律の決まりではありません。割れた・強くぶつけたときは、年数にかかわらず交換します。<br>
+    <b>■ 点検ラクラク</b>：ホームの「🧰 備品管理」で、だれでも見られます（入力はここだけ）。
+    </div>
+  </details>
+  <div class="bar noPrint" style="margin-bottom:10px;">
+    <button class="btn pri" onclick="openAdd()">＋ 人を足す</button>
+    <button class="btn" onclick="openBulk()">👥 まとめて入れる</button>
+    <button class="btn" onclick="window.print()">🖨️ 印刷</button>
+  </div>
+  <div id="list" class="cards"><div class="empty">読み込み中…</div></div>
+</div>
+
+<div class="bg" id="edBg" onclick="if(event.target===this)closeEd()"><div class="modal">
+  <h2 id="edTtl"></h2>
+  <div id="edBody"></div>
+  <div class="bar" style="margin-top:14px;"><button class="btn pri" id="edOk">台帳に入れる</button><button class="btn" onclick="closeEd()">やめる</button><button class="btn" id="edDel" style="margin-left:auto;color:#b91c1c;display:none;">この人をはずす</button></div>
+</div></div>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:99;"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="iso-cache.js?v=1"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="history.js"></script>
+<script src="bihin-rule.js?v=1"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+  authDomain: "sekine-store.firebaseapp.com",
+  projectId: "sekine-store",
+  storageBucket: "sekine-store.firebasestorage.app",
+  messagingSenderId: "781856496751",
+  appId: "1:781856496751:web:e2e1e5de4cd803415a819a"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+/* 保存先：isoBihin/all の1件だけ（people の配列）。点検ラクラクも、この1件を1日1回読むだけ */
+const REF = db.collection("isoBihin").doc("all");
+let people = [], staff = null;
+const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nowYM = () => { const d = new Date(); return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+const ymOk = s => /^\d{4}\/(0[1-9]|1[0-2])$/.test(String(s || ""));
+const normYM = s => { const m = String(s || "").trim().replace(/[年\-\.]/g, "/").replace(/月/, "").match(/^(\d{4})\/(\d{1,2})/); return m ? m[1] + "/" + String(+m[2]).padStart(2, "0") : ""; };
+function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2600); }
+
+function render(){
+  const L = document.getElementById("list");
+  if (!people.length){ L.innerHTML = '<div class="empty">まだだれも入っていません。「＋ 人を足す」から入れてください。</div>'; return; }
+  L.innerHTML = BihinRule.sorted(people).map(p => {
+    const [c, t] = BihinRule.rest(p);
+    const hh = (p.hHist || []).slice(-3).map(x => '<b>' + esc(x.d) + '</b> ' + esc(x.why)).join("、");
+    const dh = (p.dHist || []).slice(-3).map(x => '<b>' + esc(x.d) + '</b> ' + esc(x.why)).join("、");
+    const nm = esc(p.name), q = encodeURIComponent(p.name);
+    return '<div class="pc"><h3>' + nm + '<button class="ed noPrint" onclick="openEdit(\'' + q + '\')">✏️ 直す</button></h3>' +
+      '<div class="ln"><span class="ic">⛑️</span><div><div class="nm">ヘルメット（' + esc(p.hMat || "ABS") + '）</div><div class="dt">' + (p.hStart ? esc(p.hStart) + ' から　交換 ' + BihinRule.limitYM(p) : '使い始めが入っていません') + '</div></div><span class="chip ' + c + '">' + t + '</span></div>' +
+      (hh ? '<div class="hist">これまで：' + hh + '</div>' : '') +
+      '<div class="ln"><span class="ic">🛢️</span><div><div class="nm">ドラム缶吊り</div><div class="dt">' + (p.dStart ? '支給 ' + esc(p.dStart) : 'まだ支給していません') + '</div></div><span class="chip n">' + (p.dStart ? '支給中' : 'なし') + '</span></div>' +
+      (dh ? '<div class="hist">これまで：' + dh + '</div>' : '') +
+      '<div class="acts"><button onclick="openChg(\'' + q + '\',\'h\')">⛑️ 交換した</button><button onclick="openChg(\'' + q + '\',\'d\')">🛢️ ' + (p.dStart ? '交換・修理した' : '支給した') + '</button></div></div>';
+  }).join("");
+}
+async function save(msg){
+  try { await REF.set({ people, ms: Date.now() }); try { localStorage.removeItem("isoBihinHome"); } catch(e){} toast(msg || "台帳に入れました"); render(); }
+  catch(e){ toast("保存できませんでした：" + e.message); }
+}
+/* 版 12/15-2：はじめて開いたとき(台帳がまだないとき)だけ、名簿の全員を入れる。ヘルメットは 2026/6/1 に全員が新しくした */
+const FIRST_H = "2026/06";
+async function load(){
+  try { const d = await REF.get();
+    if (!d.exists){ const st = await loadStaff();
+      if (st.length){ people = st.map(n => ({ name: n, hMat: "ABS", hStart: FIRST_H, dStart: "", hHist: [], dHist: [] })); await REF.set({ people, ms: Date.now(), seeded: FIRST_H }); try { localStorage.removeItem("isoBihinHome"); } catch(e){} toast("名簿の" + people.length + "人を入れました（ヘルメットは 2026/06 から）"); }
+      else people = [];
+    } else people = d.data().people || [];
+    render(); }
+  catch(e){ document.getElementById("list").innerHTML = '<div class="empty">読み込みエラー：' + esc(e.message) + '</div>'; }
+}
+async function loadStaff(){
+  if (staff) return staff;
+  try { const s = await db.collection("employees").get(); staff = s.docs.map(d => d.data()).filter(v => v.name && v.name !== "未選択" && !v.retired && !v.leftDate).map(v => v.name); }
+  catch(e){ staff = []; }
+  return staff;
+}
+/* 小さな画面 */
+let edOk = null;
+function closeEd(){ document.getElementById("edBg").classList.remove("show"); }
+function openModal(ttl, body, ok, del){
+  document.getElementById("edTtl").textContent = ttl; document.getElementById("edBody").innerHTML = body;
+  edOk = ok; document.getElementById("edOk").onclick = () => edOk();
+  const db_ = document.getElementById("edDel"); db_.style.display = del ? "" : "none"; db_.onclick = del || null;
+  document.querySelectorAll("#edBody .chips button").forEach(b => b.onclick = () => { b.parentNode.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); });
+  document.getElementById("edBg").classList.add("show");
+}
+const chips = (id, arr, on) => '<div class="chips" id="' + id + '">' + arr.map(a => '<button type="button" class="' + (a === on ? "on" : "") + '">' + a + '</button>').join("") + '</div>';
+const pick = id => { const b = document.querySelector("#" + id + " .on"); return b ? b.textContent : ""; };
+async function openAdd(){
+  const st = (await loadStaff()).filter(n => !people.some(p => p.name === n));
+  openModal("人を足す",
+    '<label class="lb">名前</label><select id="fName"><option value="">選ぶ</option>' + st.map(n => '<option>' + esc(n) + '</option>').join("") + '</select>' +
+    '<label class="lb">または名前を書く（一覧にないとき）</label><input id="fName2" placeholder="例：関根 太郎">' +
+    '<label class="lb">ヘルメットの材質（ヘルメットの内側のラベル）</label>' + chips("fMat", BihinRule.MATS, "ABS") +
+    '<div class="row2"><div><label class="lb">ヘルメットの使い始め（年/月）</label><input id="fH" value="' + nowYM() + '"></div><div><label class="lb">ドラム缶吊りを渡した（年/月・まだなら空）</label><input id="fD" value="' + nowYM() + '"></div></div>',
+    () => {
+      const name = (document.getElementById("fName2").value.trim() || document.getElementById("fName").value).trim();
+      if (!name) return toast("名前を選んでください");
+      if (people.some(p => p.name === name)) return toast("その人はもう入っています");
+      const h = normYM(document.getElementById("fH").value), d = normYM(document.getElementById("fD").value);
+      if (!ymOk(h)) return toast("使い始めは 2026/12 のように入れてください");
+      people.push({ name, hMat: pick("fMat") || "ABS", hStart: h, dStart: d, hHist: [], dHist: [] });
+      closeEd(); save(name + "さんを入れました");
+    });
+}
+function openEdit(q){
+  const name = decodeURIComponent(q), p = people.find(x => x.name === name); if (!p) return;
+  openModal(name + "さんを直す",
+    '<label class="lb">ヘルメットの材質</label>' + chips("fMat", BihinRule.MATS, p.hMat || "ABS") +
+    '<div class="row2"><div><label class="lb">ヘルメットの使い始め（年/月）</label><input id="fH" value="' + esc(p.hStart || "") + '"></div><div><label class="lb">ドラム缶吊りを渡した（年/月）</label><input id="fD" value="' + esc(p.dStart || "") + '"></div></div>' +
+    '<div style="font-size:12.5px;color:#64748b;margin-top:8px;">入れまちがいを直すところです。交換したときは、カードの「交換した」を使ってください（これまでに残ります）。</div>',
+    () => {
+      const h = normYM(document.getElementById("fH").value), d = normYM(document.getElementById("fD").value);
+      if (!ymOk(h)) return toast("使い始めは 2026/12 のように入れてください");
+      p.hMat = pick("fMat") || p.hMat; p.hStart = h; p.dStart = d; closeEd(); save("直しました");
+    },
+    () => { if (!confirm(name + "さんを台帳からはずしますか？（やめた人など）")) return; people = people.filter(x => x.name !== name); closeEd(); save(name + "さんをはずしました"); });
+}
+function openChg(q, k){
+  const name = decodeURIComponent(q), p = people.find(x => x.name === name); if (!p) return;
+  const W = k === "h" ? BihinRule.WHY_H : (p.dStart ? BihinRule.WHY_D : ["はじめて支給"]);
+  openModal(name + "さんの" + (k === "h" ? "ヘルメットを交換した" : (p.dStart ? "ドラム缶吊りを交換・修理した" : "ドラム缶吊りを支給した")),
+    '<label class="lb">どうして</label>' + chips("fWhy", W, W[0]) +
+    '<label class="lb">' + (k === "h" ? "交換した" : "") + '年/月</label><input id="fYM" value="' + nowYM() + '">' +
+    (k === "h" ? '<label class="lb">新しいヘルメットの材質</label>' + chips("fMat", BihinRule.MATS, p.hMat || "ABS") : '') +
+    (k === "d" && p.dStart ? '<label class="lb" style="margin-top:12px;"><input type="checkbox" id="fNew" checked style="width:auto;"> 新しいものに交換した（修理だけならはずす）</label>' : ''),
+    () => {
+      const ym = normYM(document.getElementById("fYM").value); if (!ymOk(ym)) return toast("年/月は 2026/12 のように入れてください");
+      const why = pick("fWhy");
+      if (k === "h"){ (p.hHist = p.hHist || []).push({ d: ym, why, old: (p.hMat || "") + " " + (p.hStart || "") + "から" }); p.hStart = ym; p.hMat = pick("fMat") || p.hMat; }
+      else if (!p.dStart){ p.dStart = ym; }
+      else { const nw = document.getElementById("fNew") && document.getElementById("fNew").checked; (p.dHist = p.dHist || []).push({ d: ym, why: why + (nw ? "（交換）" : "（修理）") }); if (nw) p.dStart = ym; }
+      closeEd(); save("台帳に入れました");
+    });
+}
+function openBulk(){
+  openModal("みんなにまとめて入れる",
+    '<label class="lb">ヘルメットの材質（全員を同じにする）</label>' + chips("fMat", ["そのまま"].concat(BihinRule.MATS), "そのまま") +
+    '<label class="lb">ヘルメットの使い始め（全員を同じにする・空ならそのまま）</label><input id="fH" placeholder="例：2026/06">' +
+    '<label class="lb">ドラム缶吊りを渡した年/月（まだの人だけに入る・空ならそのまま）</label><input id="fD" placeholder="例：2026/12">' +
+    '<label class="lb" style="margin-top:12px;"><input type="checkbox" id="fAdd" checked style="width:auto;"> 名簿にいて、まだ入っていない人も足す</label>',
+    async () => {
+      const m = pick("fMat"), h = normYM(document.getElementById("fH").value), d = normYM(document.getElementById("fD").value);
+      if (document.getElementById("fH").value.trim() && !ymOk(h)) return toast("使い始めは 2026/06 のように入れてください");
+      if (document.getElementById("fD").value.trim() && !ymOk(d)) return toast("年/月は 2026/12 のように入れてください");
+      if (document.getElementById("fAdd").checked) (await loadStaff()).forEach(n => { if (!people.some(p => p.name === n)) people.push({ name: n, hMat: "ABS", hStart: h || FIRST_H, dStart: "", hHist: [], dHist: [] }); });
+      people.forEach(p => { if (m && m !== "そのまま") p.hMat = m; if (h) p.hStart = h; if (d && !p.dStart) p.dStart = d; });
+      closeEd(); save("まとめて入れました");
+    });
+}
+load();
+</script>
+<script src="help-toggle.js"></script>
+</body>
+</html>
