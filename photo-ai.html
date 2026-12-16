@@ -53,7 +53,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-1</span></h1>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-3</span></h1>
   <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
@@ -172,7 +172,7 @@ async function ask(){
     const r = await fetch(s.url.replace(/\/+$/, "") + "/ai/photo", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ key:s.key, mode, image:img, hint:$("hint").value.trim() }), signal:ctl.signal });
     clearTimeout(tm); let j = null; try { j = await r.json(); } catch(e){}
     if (!j || !j.ok){ rc.innerHTML = '<div class="err">⚠️ '+esc((j && j.reason) || (r.status === 429 ? "今日の回数の上限に達しました。明日また使えます。" : "AIにつながりませんでした（番号 " + r.status + "）"))+'</div>'; return; }
-    last = j; show(j); logAnswer(j);
+    last = j; show(j); logAnswer(j); if (j.mode === "metal") zukanSend(j);   /* 版 12/16-3：品名図鑑に自動で記録 */
   } catch(e){ rc.innerHTML = '<div class="err">⚠️ '+(e.name === "AbortError" ? "時間がかかりすぎたので止めました。もう一度ためしてください。" : "通信できませんでした。電波を確かめて、もう一度ためしてください。")+'</div>'; }
   finally { $("goBtn").disabled = !img; }
 }
@@ -190,13 +190,43 @@ function show(j){
     const C = r.candidates || [];
     rc.innerHTML = '<h2>🔩 品目の候補</h2>' + note + (C.length ? C.map((c, i) => '<div class="cand"><b>'+(i + 1)+'. '+esc(c.name)+'</b><span class="lv '+esc(c.sure || "")+'">'+esc(c.sure ? "見こみ " + c.sure : "")+'</span><p>'+esc(c.why || "")+'</p></div>').join("") : '<div class="err">候補が出ませんでした。明るいところで、近くから撮り直してください。</div>')+
       (r.tips ? '<div class="tips"><b>確かめ方</b><br>'+esc(r.tips)+'</div>' : '') + '<div class="note">最後は、磁石・色・重さ・削った面などで、人が確かめて決めてください。</div>'+
-      '<div class="pkw"><b>確かめたら、何だったかを押してください（記録に残ります）</b><div class="pks">'+C.map(c => '<button class="pk" data-n="'+esc(c.name)+'" onclick="metalPick(this.dataset.n)">'+esc(c.name)+'</button>').join("")+'<button class="pk" data-n="__other" onclick="metalPick(\'__other\')">ほかの品目</button><button class="pk" data-n="わからない" onclick="metalPick(\'わからない\')">わからない</button></div></div>' + left;
+      '<div id="zkSt" style="font-size:12.5px;color:#64748b;text-align:right;margin:6px 0 0;"></div>'+'<div class="pkw"><b>確かめたら、何だったかを押してください（記録に残ります）</b><div class="pks">'+C.map(c => '<button class="pk" data-n="'+esc(c.name)+'" onclick="metalPick(this.dataset.n)">'+esc(c.name)+'</button>').join("")+'<button class="pk" data-n="__other" onclick="metalPick(\'__other\')">ほかの品目</button><button class="pk" data-n="わからない" onclick="metalPick(\'わからない\')">わからない</button></div></div><div style="margin-top:8px;text-align:right;"><a href="kinzoku-kiroku.html" style="color:#1F3A5F;font-weight:700;">📒 品名図鑑の記録を見る ›</a></div>' + left;
   } else {
     const N = r.notes || [];
     rc.innerHTML = '<h2>🦺 気づきの候補</h2>' + note + (N.length ? '<div class="note" style="margin-top:0;">パトロールの記録に入れたいものに ✓ を付けてください。</div>' + N.map((n, i) => '<label class="nt"><input type="checkbox" data-i="'+i+'"'+(n.level !== "よい" ? " checked" : "")+'><span class="lvb '+esc(n.level || "")+'">'+esc(n.level || "")+'</span><div>'+esc(n.what || "")+'<small>'+esc(n.where || "")+'</small></div></label>').join("") : '<div class="tips">AIは気になるところを見つけませんでした。</div>')+
       (N.length ? '<div class="row"><button class="btn ok" onclick="toPatrol()">✅ 安全衛生パトロールの記録に入れる</button></div>' : '') + left;
   }
 }
+/* 版 12/16-3：品名図鑑（スプレッドシート）に、金属の判定の結果を自動で1回送る。Firestore は使わない。
+   品名を決めるのは人（ここでは「確認待ち」の候補として送るだけ）。一覧は kinzoku-kiroku.html */
+const ZUKAN_URL = "https://script.google.com/macros/s/AKfycbwSMxJU3QgQSqEpNa3AToyzPALUJoOB0OKL5AWUL5S29aDdx3MAfPsZX587LwXF2K8HNg/exec";
+let zkNames = null, zkSentImg = "";
+function zkLoadNames(){   /* ページを開いたときに1回だけ（1日はこの端末に覚えておく） */
+  try { const c = JSON.parse(localStorage.getItem("zukanNames") || "null"); if (c && Date.now() - c.ms < 864e5 && Array.isArray(c.names)){ zkNames = c.names; return; } } catch(e){}
+  fetch(ZUKAN_URL).then(r => r.json()).then(d => { if (d && d.ok && Array.isArray(d.names)){ zkNames = d.names; try { localStorage.setItem("zukanNames", JSON.stringify({ ms:Date.now(), names:zkNames })); } catch(e){} } }).catch(() => {});
+}
+function zkNear(n){   /* 図鑑の品名の中から、いちばん近いもの。合うものがなければそのまま */
+  n = String(n || "").trim(); const L = zkNames || []; if (!n || !L.length) return n;
+  const norm = t => String(t).replace(/[\s（）()・\-ー]/g, "").toLowerCase(), a = norm(n);
+  let hit = L.find(x => norm(x) === a); if (hit) return hit;
+  hit = L.filter(x => norm(x) && (a.includes(norm(x)) || norm(x).includes(a))).sort((x, y) => Math.abs(norm(x).length - a.length) - Math.abs(norm(y).length - a.length))[0]; if (hit) return hit;
+  let best = "", bs = 0; L.forEach(x => { const b = norm(x); if (!b) return; let k = 0; for (const ch of new Set(a)) if (b.includes(ch)) k++; const sc = k / Math.max(new Set(a).size, new Set(b).size); if (sc > bs){ bs = sc; best = x; } });
+  return bs >= .6 ? best : n;
+}
+function zkSmall(d){ return new Promise(ok => { const im = new Image(); im.onload = () => { let w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 800 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h); ok(c.toDataURL("image/jpeg", .7)); }; im.onerror = () => ok(""); im.src = d; }); }
+async function zukanSend(j){ const st = () => $("zkSt");
+  if (!img || img === zkSentImg) return;   /* 同じ写真で2回送らない */
+  const r = j.result || {}, C = r.candidates || []; if (!C.length) return;
+  zkSentImg = img; if (st()) st().textContent = "品名図鑑に記録しています…";
+  try {
+    const photo = await zkSmall(img);
+    const res = await fetch(ZUKAN_URL, { method:"POST", body:JSON.stringify({ from:"ISO管理", photo, candidate:zkNear(C[0].name), howto:r.tips || C[0].why || "" }) });
+    const d = await res.json(); if (!d || !d.ok) throw new Error((d && d.msg) || "");
+    if (st()) st().innerHTML = '📒 品名図鑑に記録しました（確認待ち）';
+  } catch(e){ zkSentImg = ""; if (st()) st().textContent = "品名図鑑に記録できませんでした"; }
+}
+zkLoadNames();
 const docText = () => [...document.querySelectorAll("#resCard .fl input")].map(i => i.dataset.k + "：" + i.value).join("\n");
 async function copyDoc(){ logDecide("写して台帳へ：" + docText().replace(/\n/g, "／")); try { await navigator.clipboard.writeText(docText()); toast("写しました。台帳にはり付けてください"); } catch(e){ toast("写せませんでした"); } }
 async function saveDoc(){

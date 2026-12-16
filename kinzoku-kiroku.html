@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写真で判定した金属の記録</title>
+<style>
+:root{--navy:#1F3A5F;--line:#D6DEE8;--bg:#F4F7FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:var(--bg);color:#1B2733}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 10px}
+header h1{font-size:18px;margin:0;flex:1}
+.ver{font-size:12px;opacity:.8}
+main{max-width:900px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip b{margin-left:4px}
+.reload{margin-left:auto;border:1px solid var(--navy);color:var(--navy);background:#fff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:none}
+.row:hover{background:#F8FAFC}
+.ph{width:72px;height:56px;border-radius:8px;background:#E8EDF3;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7A8796}
+.mid{flex:1;min-width:0}
+.nm{font-size:16px;font-weight:bold}
+.sub{font-size:13px;color:#5B6B7C;margin-top:2px}
+.st{flex:none;font-size:13px;border-radius:6px;padding:4px 10px;font-weight:bold}
+.st.w{background:#FFF1D6;color:#8A5A00}
+.st.k{background:#DDEBFF;color:#0C447C}
+.st.n{background:#EDEFF2;color:#555}
+.detail{display:none;padding:12px 12px 16px 96px;border-top:1px dashed var(--line);background:#FAFCFE}
+.detail.open{display:block}
+.detail img{max-width:100%;max-height:320px;border-radius:8px;display:block;margin-bottom:10px}
+.detail .how{font-size:14px;margin-bottom:12px}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form select,.form input{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.form select{min-width:220px}
+.btn{font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--navy);cursor:pointer}
+.btn.ok{background:var(--navy);color:#fff}
+.btn.ng{background:#fff;color:var(--navy)}
+.msg{font-size:13px;color:#B91C1C;width:100%}
+.empty{padding:40px 16px;text-align:center;color:#5B6B7C}
+.note{font-size:13px;color:#5B6B7C;margin-top:10px}
+@media(max-width:600px){.detail{padding-left:12px}.form select{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← ISO管理</a>
+  <h1>写真で判定した金属の記録</h1>
+  <span class="ver">版 12/16-1</span>
+</header>
+<main>
+  <div class="bar" id="bar">
+    <button class="chip on" data-f="">すべて<b id="c0">0</b></button>
+    <button class="chip" data-f="確認待ち">確認待ち<b id="c1">0</b></button>
+    <button class="chip" data-f="決定">決定<b id="c2">0</b></button>
+    <button class="chip" data-f="ちがった">ちがった<b id="c3">0</b></button>
+    <button class="reload" id="reload">読み直す</button>
+  </div>
+  <div class="list" id="list"><div class="empty">読み込んでいます…</div></div>
+  <p class="note">新しい順に、最近の50件を出しています。記録は「品名図鑑」スプレッドシートにたまります。行を押すと、写真を大きく見て「決定」できます。</p>
+</main>
+<script>
+const URL_ZUKAN = 'https://script.google.com/macros/s/AKfycbwSMxJU3QgQSqEpNa3AToyzPALUJoOB0OKL5AWUL5S29aDdx3MAfPsZX587LwXF2K8HNg/exec';
+let data = { list: [], names: [] }, filt = '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stClass = s => s === '決定' ? 'k' : s === 'ちがった' ? 'n' : 'w';
+
+async function load() {
+  document.getElementById('list').innerHTML = '<div class="empty">読み込んでいます…</div>';
+  try {
+    const r = await fetch(URL_ZUKAN);
+    data = await r.json();
+    if (!data.ok) throw new Error(data.msg || '');
+  } catch (e) {
+    document.getElementById('list').innerHTML = '<div class="empty">記録を読めませんでした。少し待って「読み直す」を押してください。</div>';
+    return;
+  }
+  draw();
+}
+
+function draw() {
+  const L = data.list || [];
+  const cnt = s => L.filter(x => (x.state || '確認待ち') === s).length;
+  document.getElementById('c0').textContent = L.length;
+  document.getElementById('c1').textContent = cnt('確認待ち');
+  document.getElementById('c2').textContent = cnt('決定');
+  document.getElementById('c3').textContent = cnt('ちがった');
+  const rows = L.filter(x => !filt || (x.state || '確認待ち') === filt);
+  if (!rows.length) { document.getElementById('list').innerHTML = '<div class="empty">記録はまだありません。</div>'; return; }
+  const opts = '<option value="">品名を選ぶ</option>' + (data.names || []).map(n => '<option>' + esc(n) + '</option>').join('');
+  document.getElementById('list').innerHTML = rows.map(x => {
+    const st = x.state || '確認待ち';
+    const title = st === '決定' && x.name ? x.name : (x.candidate || '（候補なし）') + (st === '確認待ち' ? '？' : '');
+    const img = x.photo ? '<img class="ph" src="' + esc(x.photo) + '" alt="" loading="lazy">' : '<div class="ph">写真なし</div>';
+    const done = st !== '確認待ち'
+      ? '<div class="how">' + esc(st) + (x.name ? '：' + esc(x.name) : '') + (x.who ? '（' + esc(x.who) + '）' : '') + (x.day ? '　' + esc(x.day) : '') + '</div>'
+      : '';
+    return '<div class="row" data-r="' + x.row + '">' + img +
+      '<div class="mid"><div class="nm">' + esc(title) + '</div><div class="sub">' + esc(x.date) + '　' + esc(x.from) + '</div></div>' +
+      '<span class="st ' + stClass(st) + '">' + esc(st) + '</span></div>' +
+      '<div class="detail" id="d' + x.row + '">' +
+      (x.photo ? '<img src="' + esc(x.photo.replace('sz=w400', 'sz=w1000')) + '" alt="">' : '') +
+      '<div class="how"><b>候補：</b>' + esc(x.candidate) + '<br><b>確かめ方：</b>' + esc(x.howto) + '</div>' + done +
+      '<div class="form"><select id="n' + x.row + '">' + opts + '</select>' +
+      '<input id="w' + x.row + '" placeholder="確認した人" size="8">' +
+      '<button class="btn ok" data-k="決定" data-r="' + x.row + '">決定</button>' +
+      '<button class="btn ng" data-k="ちがった" data-r="' + x.row + '">ちがった</button>' +
+      '<div class="msg" id="m' + x.row + '"></div></div></div>';
+  }).join('');
+  rows.forEach(x => {
+    const s = document.getElementById('n' + x.row);
+    const v = x.name || x.candidate;
+    if (s && v && (data.names || []).includes(v)) s.value = v;
+    const w = document.getElementById('w' + x.row);
+    try { if (w && !x.who) w.value = localStorage.getItem('zukanWho') || ''; else if (w) w.value = x.who; } catch (e) {}
+  });
+}
+
+document.getElementById('list').addEventListener('click', async e => {
+  const b = e.target.closest('.btn');
+  if (b) {
+    const r = b.dataset.r, k = b.dataset.k;
+    const name = document.getElementById('n' + r).value, who = document.getElementById('w' + r).value.trim();
+    const m = document.getElementById('m' + r);
+    if (k === '決定' && !name) { m.textContent = '品名を選んでください'; return; }
+    if (!who) { m.textContent = '確認した人を入れてください'; return; }
+    m.textContent = '';
+    try { localStorage.setItem('zukanWho', who); } catch (e) {}
+    b.disabled = true; b.textContent = '送っています…';
+    try {
+      const res = await fetch(URL_ZUKAN, { method: 'POST', body: JSON.stringify({ action: 'kettei', row: Number(r), name: k === '決定' ? name : '', who: who, state: k }) });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.msg || '');
+      await load();
+    } catch (err) {
+      b.disabled = false; b.textContent = k;
+      m.textContent = '送れませんでした。もう一度押してください。';
+    }
+    return;
+  }
+  if (e.target.closest('.detail')) return;
+  const row = e.target.closest('.row');
+  if (row) document.getElementById('d' + row.dataset.r).classList.toggle('open');
+});
+
+document.getElementById('bar').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  filt = c.dataset.f;
+  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+  draw();
+});
+document.getElementById('reload').onclick = load;
+load();
+</script>
+</body>
+</html>
