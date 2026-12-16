@@ -34,23 +34,30 @@ main{max-width:900px;margin:0 auto;padding:14px}
 .detail.open{display:block}
 .detail img{max-width:100%;max-height:320px;border-radius:8px;display:block;margin-bottom:10px}
 .detail .how{font-size:14px;margin-bottom:12px}
-.form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form{display:grid;grid-template-columns:110px minmax(0,320px);gap:8px 10px;align-items:center}
+.form label{font-size:14px;color:#5B6B7C}
+.form .btns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zen{font-size:13px;color:#0C447C;margin-left:8px}
+.tanka{display:flex;align-items:center;gap:6px}
 .form select,.form input{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px}
-.form select{min-width:220px}
+.form input{width:100%}
+.tanka input{width:120px}
 .btn{font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--navy);cursor:pointer}
 .btn.ok{background:var(--navy);color:#fff}
 .btn.ng{background:#fff;color:var(--navy)}
+.btn.del{background:#fff;color:#B91C1C;border-color:#B91C1C;margin-left:auto}
+.btn.del.sure{background:#B91C1C;color:#fff}
 .msg{font-size:13px;color:#B91C1C;width:100%}
 .empty{padding:40px 16px;text-align:center;color:#5B6B7C}
 .note{font-size:13px;color:#5B6B7C;margin-top:10px}
-@media(max-width:600px){.detail{padding-left:12px}.form select{min-width:0;width:100%}}
+@media(max-width:600px){.detail{padding-left:12px}.form{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <a href="index.html">← ISO管理</a>
   <h1>写真で判定した金属の記録</h1>
-  <span class="ver">版 12/16-1</span>
+  <span class="ver">版 12/16-3</span>
 </header>
 <main>
   <div class="bar" id="bar">
@@ -61,7 +68,7 @@ main{max-width:900px;margin:0 auto;padding:14px}
     <button class="reload" id="reload">読み直す</button>
   </div>
   <div class="list" id="list"><div class="empty">読み込んでいます…</div></div>
-  <p class="note">新しい順に、最近の50件を出しています。記録は「品名図鑑」スプレッドシートにたまります。行を押すと、写真を大きく見て「決定」できます。</p>
+  <p class="note">新しい順に、最近の50件を出しています。記録は「品名図鑑」スプレッドシートにたまります。行を押すと、写真を大きく見て「決定」「ちがった」「この記録を消す」ができます。図鑑にない品名で決定すると、図鑑に自動で足されます。</p>
 </main>
 <script>
 const URL_ZUKAN = 'https://script.google.com/macros/s/AKfycbwSMxJU3QgQSqEpNa3AToyzPALUJoOB0OKL5AWUL5S29aDdx3MAfPsZX587LwXF2K8HNg/exec';
@@ -91,54 +98,85 @@ function draw() {
   document.getElementById('c3').textContent = cnt('ちがった');
   const rows = L.filter(x => !filt || (x.state || '確認待ち') === filt);
   if (!rows.length) { document.getElementById('list').innerHTML = '<div class="empty">記録はまだありません。</div>'; return; }
-  const opts = '<option value="">品名を選ぶ</option>' + (data.names || []).map(n => '<option>' + esc(n) + '</option>').join('');
-  document.getElementById('list').innerHTML = rows.map(x => {
+  const opts = '<datalist id="dlNames">' + (data.names || []).map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>' +
+    '<datalist id="dlToris">' + (data.toris || []).map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>';
+  document.getElementById('list').innerHTML = opts + rows.map(x => {
     const st = x.state || '確認待ち';
     const title = st === '決定' && x.name ? x.name : (x.candidate || '（候補なし）') + (st === '確認待ち' ? '？' : '');
     const img = x.photo ? '<img class="ph" src="' + esc(x.photo) + '" alt="" loading="lazy">' : '<div class="ph">写真なし</div>';
     const done = st !== '確認待ち'
-      ? '<div class="how">' + esc(st) + (x.name ? '：' + esc(x.name) : '') + (x.who ? '（' + esc(x.who) + '）' : '') + (x.day ? '　' + esc(x.day) : '') + '</div>'
+      ? '<div class="how">' + esc(st) + (x.name ? '：' + esc(x.name) : '') + (x.who ? '（' + esc(x.who) + '）' : '') + (x.day ? '　' + esc(x.day) : '') +
+        (x.tori ? '<br><b>取引先：</b>' + esc(x.tori) : '') + (x.tanka !== '' && x.tanka != null ? '　<b>単価：</b>' + esc(x.tanka) + '円/kg' : '') + '</div>'
       : '';
+    const subTori = st === '決定' && x.tori ? '　' + esc(x.tori) + (x.tanka !== '' && x.tanka != null ? ' ' + esc(x.tanka) + '円' : '') : '';
     return '<div class="row" data-r="' + x.row + '">' + img +
-      '<div class="mid"><div class="nm">' + esc(title) + '</div><div class="sub">' + esc(x.date) + '　' + esc(x.from) + '</div></div>' +
+      '<div class="mid"><div class="nm">' + esc(title) + '</div><div class="sub">' + esc(x.date) + '　' + esc(x.from) + subTori + '</div></div>' +
       '<span class="st ' + stClass(st) + '">' + esc(st) + '</span></div>' +
       '<div class="detail" id="d' + x.row + '">' +
       (x.photo ? '<img src="' + esc(x.photo.replace('sz=w400', 'sz=w1000')) + '" alt="">' : '') +
       '<div class="how"><b>候補：</b>' + esc(x.candidate) + '<br><b>確かめ方：</b>' + esc(x.howto) + '</div>' + done +
-      '<div class="form"><select id="n' + x.row + '">' + opts + '</select>' +
-      '<input id="w' + x.row + '" placeholder="確認した人" size="8">' +
+      '<div class="form">' +
+      '<label for="n' + x.row + '">品名</label><input id="n' + x.row + '" list="dlNames" placeholder="選ぶか、ないときは書く" data-z="' + x.row + '">' +
+      '<label for="t' + x.row + '">取引先</label><input id="t' + x.row + '" list="dlToris" placeholder="選ぶか、ないときは書く" data-z="' + x.row + '">' +
+      '<label for="p' + x.row + '">単価</label><div class="tanka"><input id="p' + x.row + '" type="number" inputmode="decimal" step="0.1" placeholder="0">' +
+      '<span>円/kg</span><span class="zen" id="z' + x.row + '"></span></div>' +
+      '<label for="w' + x.row + '">確認した人</label><input id="w' + x.row + '" placeholder="名前">' +
+      '<div class="btns">' +
       '<button class="btn ok" data-k="決定" data-r="' + x.row + '">決定</button>' +
       '<button class="btn ng" data-k="ちがった" data-r="' + x.row + '">ちがった</button>' +
-      '<div class="msg" id="m' + x.row + '"></div></div></div>';
+      '<button class="btn del" data-k="消す" data-r="' + x.row + '">この記録を消す</button>' +
+      '<div class="msg" id="m' + x.row + '"></div></div></div></div>';
   }).join('');
   rows.forEach(x => {
     const s = document.getElementById('n' + x.row);
-    const v = x.name || x.candidate;
-    if (s && v && (data.names || []).includes(v)) s.value = v;
+    if (s) s.value = x.name || x.candidate || '';
+    const t = document.getElementById('t' + x.row); if (t) t.value = x.tori || '';
+    const p = document.getElementById('p' + x.row); if (p && x.tanka !== '' && x.tanka != null) p.value = x.tanka;
+    zen(x.row);
     const w = document.getElementById('w' + x.row);
     try { if (w && !x.who) w.value = localStorage.getItem('zukanWho') || ''; else if (w) w.value = x.who; } catch (e) {}
   });
 }
 
+function zen(r) {
+  const n = (document.getElementById('n' + r) || {}).value || '', t = (document.getElementById('t' + r) || {}).value || '';
+  const z = document.getElementById('z' + r); if (!z) return;
+  const v = (data.zenkai || {})[n.trim() + '｜' + t.trim()];
+  z.textContent = v ? '前回 ' + v.tanka + '円（' + String(v.day).slice(0, 10) + '）' : '';
+}
+document.getElementById('list').addEventListener('input', e => { if (e.target.dataset.z) zen(e.target.dataset.z); });
+
 document.getElementById('list').addEventListener('click', async e => {
   const b = e.target.closest('.btn');
   if (b) {
     const r = b.dataset.r, k = b.dataset.k;
-    const name = document.getElementById('n' + r).value, who = document.getElementById('w' + r).value.trim();
+    const rec = (data.list || []).find(x => String(x.row) === String(r)) || {};
+    const name = document.getElementById('n' + r).value.trim(), who = document.getElementById('w' + r).value.trim();
+    const tori = document.getElementById('t' + r).value.trim(), tanka = document.getElementById('p' + r).value.trim();
     const m = document.getElementById('m' + r);
-    if (k === '決定' && !name) { m.textContent = '品名を選んでください'; return; }
+    if (k === '消す' && !b.classList.contains('sure')) {
+      if (!who) { m.textContent = '消した人を「確認した人」の所に入れてください'; return; }
+      b.classList.add('sure'); b.textContent = 'もう一度押すと消えます';
+      m.textContent = '消した記録は、品名図鑑の「消した記録」タブに残ります';
+      return;
+    }
+    if (k === '決定' && !name) { m.textContent = '品名を選ぶか、書いてください'; return; }
     if (!who) { m.textContent = '確認した人を入れてください'; return; }
     m.textContent = '';
     try { localStorage.setItem('zukanWho', who); } catch (e) {}
     b.disabled = true; b.textContent = '送っています…';
     try {
-      const res = await fetch(URL_ZUKAN, { method: 'POST', body: JSON.stringify({ action: 'kettei', row: Number(r), name: k === '決定' ? name : '', who: who, state: k }) });
+      const body = k === '消す'
+        ? { action: 'sakujo', row: Number(r), date: rec.date, who: who }
+        : { action: 'kettei', row: Number(r), date: rec.date, name: k === '決定' ? name : '', who: who, state: k,
+            tori: k === '決定' ? tori : '', tanka: k === '決定' ? tanka : '' };
+      const res = await fetch(URL_ZUKAN, { method: 'POST', body: JSON.stringify(body) });
       const j = await res.json();
       if (!j.ok) throw new Error(j.msg || '');
       await load();
     } catch (err) {
-      b.disabled = false; b.textContent = k;
-      m.textContent = '送れませんでした。もう一度押してください。';
+      b.disabled = false; b.classList.remove('sure'); b.textContent = k === '消す' ? 'この記録を消す' : k;
+      m.textContent = (err && err.message) ? err.message : '送れませんでした。もう一度押してください。';
     }
     return;
   }
