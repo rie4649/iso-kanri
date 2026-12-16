@@ -402,5 +402,8 @@ async function renderMaster(el, db, opt){ css(); radCss(); if (!el) return; el.c
     center:{ kicker:"共通の台帳", title:"マスタ管理", sub:"1か所で入れる" }, R:112,
     caption:["マスタを直すと、使うアプリ全部に自動で反映", "札を押すと、つながる先が光ります"] };
   el.innerHTML = '<h3 class="sub">マスタ管理とアプリのつながり</h3>' + radial(o); radialBind(el, o); }
-window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
+/* 版 12/16-2：点検ラクラクの中のしくみ（点検ラクラクの shikumi.html をそのまま中に出す。読み込みなし） */
+function renderTenken(el){ css(); if (!el) return; el.classList.add("tsg");
+  el.innerHTML = '<h3 class="sub">点検ラクラクの中のしくみ</h3><div style="aspect-ratio:1000/690;width:100%;border-radius:14px;overflow:hidden;background:#0a1222;"><iframe src="https://rie4649.github.io/tenken-rakuraku/shikumi.html?embed=1" title="点検ラクラクのしくみ" loading="lazy" style="width:100%;height:100%;border:0;display:block;"></iframe></div>'; }
+window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
 })();

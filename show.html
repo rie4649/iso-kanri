@@ -571,7 +571,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
 <script src="iso-map.js"></script>
-<script src="tsunagari.js?v=15"></script>
+<script src="tsunagari.js?v=16"></script>
 <script src="week-note.js"></script>
 <script>
 /* =====================================================================
@@ -850,7 +850,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/16-1</div></div>';
+    '<div class="ever">版 12/16-2</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -2177,7 +2177,7 @@ const TK_URL = "https://rie4649.github.io/tenken-rakuraku/";
 // [画像ファイル名, ボタンの名前, 実際の画面か, 開くページ, 開くボタンの文字]
 const TENKEN_IMGS = [
   ["01", "表紙", false, "index.html", "点検ラクラクを開く"],
-  ["tk-shikumi", "しくみの図", true, "shikumi.html", "しくみの図を開く"],   // 版 12/16-1
+  ["tk-shikumi", "しくみの図", true, "shikumi.html", "しくみの図を開く"],   // 版 12/16-2：押すと動く図が出る
   ["02", "QRで開く画面", false, "qr.html?vehicle=340", "340のQR点検ページを開く"],
   ["03", "日常点検", false, "qr.html?vehicle=340", "340のQR点検ページを開く"],
   ["tk-daily", "点検記録(32項目)", true, "search.html", "点検データ検索を開く"],
@@ -2227,7 +2227,9 @@ function tkOpen(i){
     bg.onclick = e => { if (e.target === bg) bg.remove(); }; document.body.appendChild(bg); }
   const nav = "width:56px;height:56px;border-radius:50%;border:none;font-size:22px;cursor:pointer;flex:0 0 auto;";
   bg.innerHTML = '<button style="'+nav+'" onclick="tkOpen('+(tkIdx-1)+')" aria-label="前">◀</button>'+
-    '<div style="text-align:center;min-width:0;">'+tkImg(x[0], x[1], "max-width:100%;max-height:80vh;border-radius:10px;background:#fff;")+
+    '<div style="text-align:center;min-width:0;'+(x[0] === "tk-shikumi" ? 'flex:1;max-width:1100px;' : '')+'">'+(x[0] === "tk-shikumi"   /* 版 12/16-2：しくみの図は、動く図をそのまま出す */
+      ? '<div style="aspect-ratio:1000/690;width:min(100%,calc(80vh*1000/690));margin:0 auto;border-radius:12px;overflow:hidden;background:#0a1222;"><iframe src="'+TK_URL+'shikumi.html?embed=1" title="点検ラクラクのしくみ" style="width:100%;height:100%;border:0;display:block;"></iframe></div>'
+      : tkImg(x[0], x[1], "max-width:100%;max-height:80vh;border-radius:10px;background:#fff;"))+
     '<div style="color:#fff;font-size:17px;margin-top:8px;">'+(tkIdx+1)+' / '+n+'　'+esc(x[1])+(x[2] ? '（実際の画面）' : '')+'　<a href="'+TK_URL+x[3]+'" target="_blank" rel="noopener" style="color:#86efac;">'+esc(x[4])+' ↗</a></div></div>'+
     '<button style="'+nav+'" onclick="tkOpen('+(tkIdx+1)+')" aria-label="次">▶</button>'+
     '<button style="position:absolute;top:14px;right:18px;'+nav+'width:48px;height:48px;" onclick="document.getElementById(\'tkLb\').remove()" aria-label="閉じる">✕</button>';

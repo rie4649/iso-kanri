@@ -87,7 +87,7 @@ function draw(){
   const lk = x => x && x.link ? ' <a class="lk" href="'+esc(x.link)+'" target="_blank" rel="noopener">よその事例：'+esc(x.linkT || "職場のあんぜんサイト")+'</a>' : '';
   const items = (DOC.items || []), fromSheet = items.some(x => x.sheet);
   document.getElementById("body").innerHTML =
-    (fromSheet ? '<div class="card" style="border-left:4px solid #16a34a;"><h3>📄 文はスプレッドシートで直します</h3><div style="font-size:14px;line-height:1.7;">スプレッドシート「点検の記録」の「今週のひとこと」に1行ずつ書くと、毎晩2時ごろここに入ります。<br>使わない文は「使う」の○を消す、季節の文は「出す月」、急ぎで出したい週は「この週に出す」に日付を書きます。</div></div>' : '')+
+    (fromSheet ? '<div class="card" style="border-left:4px solid #16a34a;"><h3>📄 文はスプレッドシートで直します</h3><div style="font-size:14px;line-height:1.7;">スプレッドシート「車両点検の記録」の「今週のひとこと」に1行ずつ書くと、毎晩2時ごろここに入ります。<br>使わない文は「使う」の○を消す、季節の文は「出す月」、急ぎで出したい週は「この週に出す」に日付を書きます。</div></div>' : '')+
     '<div class="card"><h3>今週（'+md(now)+'〜）出ている1行</h3>'+
       (cur ? '<div class="note"><small>今週のひとこと（'+esc(cur.cat || "")+'・'+esc(cur.why)+'で選びました）</small>'+esc(cur.text)+'</div>'+(lk(cur) ? '<div style="margin-top:6px;">'+lk(cur)+'</div>' : '') : '<div class="empty">出す文がありません。下の「文の一覧」に足してください。</div>')+
       '<div style="margin-top:10px;font-size:13px;color:#475569;">点検ラクラクでは、日常点検の「保存する」の上に、この黄色い枠がそのまま出ます。</div></div>'+
