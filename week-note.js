@@ -1,4 +1,5 @@
-/* 版 12/12-19：今週のひとこと周知（ヒヤリ予報を含む）
+/* 版 12/16-1：今週のひとこと周知（ヒヤリ予報を含む）。文はスプレッドシート「点検の記録」の「今週のひとこと」から毎晩入る(sheet:true)
+   版 12/12-19 からの続き
    ・入れ物は isoSettings/weekNote の1件だけ（点検ラクラクはこれを1件読むだけ）
      { items:[{id,cat,text,months:[月],link,linkT,auto,off}], pins:{ 週:{id,cat,text,why,link,linkT,src} }, used:{元の記録のid:週}, upd }
    ・週は月曜はじまり("2026-12-14")。決め方：その週の「急ぎ」(pins) → 季節のもの → 順番に回す
@@ -97,20 +98,10 @@ WN.refresh = async function(db, regs, force){
       doc.pins[wk] = { id:"u_" + src, cat:"点検で見つかった", text:"点検で「" + x.name + "」が見つかりました（" + x.vehicle + "）。" + (oil ? "地面に油が落ちていないか見て、落ちていたら吸着マットで止める" : "走る前にネットと荷台をもう一度確かめる"), src:src, link:"", linkT:"" };
       doc.used[src] = wk;
     }); } } catch(e){ console.warn("点検の見張り", e); }
-  /* 版 12/12-12：機械作業(関根カレンダー・機械作業アプリの calendarEvents の kind:"machine")がある週に、重機の注意を出す。
-     急ぎが入っていない週だけ。毎週にならないよう、前に出してから3週あける */
-  try {
-    const ms = await db.collection("calendarEvents").where("kind", "==", "machine").get();
-    const jobs = ms.docs.map(d => d.data());
-    [now, WN.addWeeks(now, 1)].forEach(wk => {
-      if (doc.pins[wk]) return;
-      if (doc.lastMachine && WN.addWeeks(doc.lastMachine, 3) > wk) return;
-      const we = WN.addWeeks(wk, 1), n = jobs.filter(v => { const s = String(v.date || ""), e = String(v.endDate || v.date || ""); return s && s < we && e >= wk; }).length;
-      if (!n) return;
-      doc.pins[wk] = { id:"k_" + wk, cat:"機械作業", text:"今週は現場での機械作業が" + n + "件あります。重機の下の油もれを確認し、吸着マットを積んでいくこと", link:WN.ANZEN[3].u, linkT:WN.ANZEN[3].t };
-      doc.lastMachine = wk;
-    });
-  } catch(e){ console.warn("機械作業", e); }
+  /* 版 12/16-1：機械作業の自動の文はやめた（だれにでも起こりうる文にするため。カレンダーを毎日読むのもやめて軽くした）。
+     前に入った機械作業の文(k_)は、今週より先の分を外す */
+  Object.keys(doc.pins).forEach(w => { if (w >= now && String((doc.pins[w] || {}).id || "").indexOf("k_") === 0) delete doc.pins[w]; });
+  delete doc.lastMachine;
   if (JSON.stringify(doc) !== before){ doc.upd = Date.now(); await ref.set(doc); }
   try { localStorage.setItem("weekNoteDay", day); } catch(e){}
   return doc;

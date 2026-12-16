@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>点検のまとめ | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .st { border-radius:12px; padding:12px 14px; margin-bottom:10px; font-size:15px; line-height:1.7; background:#fff; border:1px solid #dbe3ec; }
+  .st.ng { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+  .st.ok { border-left:4px solid #16a34a; }
+  .tb { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; font-size:15px; }
+  .tb th { background:#0f2a4a; color:#fff; padding:8px 6px; font-weight:700; }
+  .tb td { border-top:1px solid #eef2f7; padding:8px 6px; text-align:center; }
+  .tb td:first-child { text-align:left; font-weight:700; }
+  .bar2 { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; min-width:80px; }
+  .bar2 i { display:block; height:100%; background:#1565c0; }
+  .low td { background:#fff7ed; }
+</style>
+<script src="show-mode.js"></script>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>🚚 点検のまとめ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-1</span></h1>
+  <div class="sub">車ごとの点検率。スプレッドシート「点検の記録」が毎晩まとめたものを読むだけ（ここでは入力しません）</div></div>
+</header>
+<div class="wrap">
+  <details class="help"><summary class="ttl" style="cursor:pointer;">📘 数え方（ここを押すと開きます）</summary>
+    <div style="margin-top:6px;line-height:1.8;">
+    点検率 ＝ 点検済み ÷（点検済み＋点検記録なし）。関根カレンダーで乗る予定だった車に、点検ラクラクの日常点検の記録があるかで数えます。<br>
+    配車確認待ち（予定に車が入っていない）・集計できていない日は、数に入れません。3日前までの分を、毎晩2時ごろにまとめます。<br>
+    毎日の記録・月のまとめ・PDFは、スプレッドシート「点検の記録」にあります（月のPDFは毎月4日以降に自動）。
+    </div>
+  </details>
+  <div id="st" class="st">読み込み中…</div>
+  <div id="tbl"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+/* 版 12/16-1：点検ラクラクのデータベースの tenkenSummary（毎晩スプレッドシートが書く小さいまとめ）を2つ読むだけ */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const app = firebase.initializeApp({ apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA", authDomain:"tenken-rakuraku.firebaseapp.com",
+  databaseURL:"https://tenken-rakuraku-default-rtdb.firebaseio.com", projectId:"tenken-rakuraku" }, "tenken");
+async function go(){
+  try { await app.auth().signInAnonymously(); } catch(e){}
+  const db = app.database();
+  const [st, cars] = await Promise.all([db.ref("tenkenSummary/status").once("value"), db.ref("tenkenSummary/cars").once("value")]).then(r => r.map(x => x.val()));
+  const box = document.getElementById("st");
+  if (!st){ box.className = "st"; box.innerHTML = "まだ集計がありません。スプレッドシート「点検の記録」の準備がすんで、「書きこみ：はい」にすると出ます。"; return; }
+  const last = String(st.lastOk || ""), t = new Date(last.replace(/\//g, "-").replace(" ", "T"));
+  const late = isNaN(t) || (Date.now() - t.getTime()) > 30 * 3600 * 1000;
+  const fails = st.failDays || [];
+  box.className = "st " + (late ? "ng" : "ok");
+  box.innerHTML = (late ? "⚠️ 昨夜の集計がありません（最後に正常に終わったのは " + esc(last || "―") + "）。スプレッドシートの「実行の記録」を見てください。" : "✅ 昨夜の集計：正常に終わりました（" + esc(last) + "・" + esc(st.to ? st.to.slice(5).replace("-", "/") + "までの分" : "") + "）") +
+    (fails.length ? "<br><span style='color:#b91c1c;'>集計できていない日：" + fails.map(d => esc(d.slice(5).replace("-", "/"))).join("・") + "（その日の点検率には入れていません）</span>" : "");
+  const L = cars && cars.list ? Object.keys(cars.list).map(k => Object.assign({ car:k }, cars.list[k])) : [];
+  if (!L.length){ document.getElementById("tbl").innerHTML = '<div class="empty">今月の分はまだありません</div>'; return; }
+  L.sort((a, b) => (a.rate == null ? 999 : a.rate) - (b.rate == null ? 999 : b.rate) || a.car.localeCompare(b.car, "ja"));
+  let ok = 0, none = 0; L.forEach(x => { ok += x.ok || 0; none += x.none || 0; });
+  const tot = ok + none ? Math.round(ok / (ok + none) * 1000) / 10 : null;
+  document.getElementById("tbl").innerHTML = '<div style="font-size:15px;margin:0 0 8px;"><b>' + esc(String(cars.ym).replace("-", "年")) + '月</b>　全部の車の点検率：<b style="font-size:20px;color:#1565c0;">' + (tot == null ? "―" : tot + "%") + '</b>（点検済み ' + ok + '日・点検記録なし ' + none + '日）</div>' +
+    '<table class="tb"><tr><th>車</th><th>点検率</th><th></th><th>点検済み</th><th>点検記録なし</th><th>予定外の点検</th></tr>' +
+    L.map(x => '<tr class="' + (x.rate != null && x.rate < 90 ? "low" : "") + '"><td>' + esc(x.car) + '</td><td>' + (x.rate == null ? "―" : x.rate + "%") + '</td><td><div class="bar2"><i style="width:' + (x.rate || 0) + '%"></i></div></td><td>' + (x.ok || 0) + '</td><td>' + (x.none || 0) + '</td><td>' + (x.extra || 0) + '</td></tr>').join("") + '</table>';
+}
+go().catch(e => { document.getElementById("st").className = "st ng"; document.getElementById("st").textContent = "読み込めませんでした：" + e.message; });
+</script>
+</body>
+</html>

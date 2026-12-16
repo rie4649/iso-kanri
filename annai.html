@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会社案内 | 株式会社関根商店</title>
+
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#e2e8f0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:52px 10px 64px;transition:transform .7s cubic-bezier(.6,0,.2,1),opacity .7s,filter .7s}
+.stage.away{transform:scale(1.25);opacity:0;filter:blur(6px);pointer-events:none}
+.stage .tsg{width:100%;height:100%;display:flex;align-items:center;justify-content:center}.stage .rdw{margin:0 auto}.stage .rdw svg{width:100%;height:auto;display:block}.stage h3.sub{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:12px;z-index:6;display:flex;justify-content:center;gap:10px}
+.tabs button{border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.85);color:#94a3b8;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer}.tabs button.on{color:#fde68a;border-color:#f59e0b;background:#3a2408}
+.hint{position:fixed;left:0;right:0;top:14px;text-align:center;z-index:5;font-size:14px;font-weight:800;color:#fde68a;letter-spacing:.15em;animation:hb 2s ease-in-out infinite}@keyframes hb{50%{opacity:.45}}
+/* 章の画面：図と同じ紺の地・同じ札の形・同じ光 */
+.ch{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,rgba(59,130,246,.16),transparent 60%),#0b0f17;opacity:0;pointer-events:none;transition:opacity .6s .2s}
+.ch::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(147,197,253,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(147,197,253,.045) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.ch.on{opacity:1;pointer-events:auto}
+.chTop{position:relative;display:flex;align-items:center;gap:12px;padding:14px 18px}
+.back{border:1px solid rgba(147,197,253,.45);background:rgba(15,23,42,.8);color:#e2e8f0;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 0 12px rgba(96,165,250,.35)}
+.crumb{color:#64748b;font-size:12.5px;letter-spacing:.12em}
+.auto{margin-left:auto;font-size:12.5px;color:#fde68a;letter-spacing:.1em}.auto i{display:inline-block;width:80px;height:3px;background:#1e293b;border-radius:2px;margin-left:8px;vertical-align:middle;overflow:hidden;position:relative}.auto i b{position:absolute;left:0;top:0;bottom:0;width:0;background:#f59e0b;box-shadow:0 0 6px #f59e0b}
+.chIn{position:relative;flex:1;overflow:auto;padding:4px clamp(16px,5vw,64px) 30px}
+.hero{display:flex;align-items:center;gap:0;margin:6px 0 4px}
+.mini{flex:none;width:96px;height:96px;border-radius:50%;background:#111c30;border:2px solid #7c8cf8;box-shadow:0 0 18px rgba(124,140,248,.6),inset 0 0 14px rgba(124,140,248,.25);display:grid;place-items:center;text-align:center;opacity:0;transform:scale(.6)}
+.mini small{display:block;font-size:10px;color:#fde68a;letter-spacing:.3em}.mini b{font-size:17px;font-weight:800;color:#fff;letter-spacing:.06em}
+.ch.on .mini{animation:pop .5s .2s forwards}
+.wire{flex:0 0 clamp(60px,10vw,140px);height:4px;position:relative;background:rgba(147,197,253,.25);overflow:hidden}
+.wire::after{content:"";position:absolute;top:-2px;bottom:-2px;width:46px;background:linear-gradient(90deg,transparent,#fde68a,transparent);filter:drop-shadow(0 0 6px #f59e0b);animation:wr 1.6s linear infinite}
+@keyframes wr{from{left:-50px}to{left:100%}}
+.big{border-radius:14px;padding:14px 26px;background:#3a2408;border:1.5px solid #f59e0b;box-shadow:0 0 22px rgba(245,158,11,.55);opacity:0;transform:translateX(-30px)}
+.ch.on .big{animation:sl .55s .45s forwards}
+.big .k{font-size:12px;color:#fdba74;letter-spacing:.3em}.big .t{font-size:clamp(22px,3.2vw,32px);font-weight:800;color:#fff;letter-spacing:.08em;margin-top:2px}
+.lead{font-size:16.5px;color:#e2e8f0;font-weight:700;line-height:1.8;margin:16px 0 0;opacity:0}.ch.on .lead{animation:up .5s .7s forwards}
+.h{margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}.h b{font-size:17px;font-weight:800;color:#e2e8f0;letter-spacing:.12em}.h small{font-size:12px;color:#64748b;letter-spacing:.08em}
+.rings{display:flex;gap:22px;flex-wrap:wrap}
+.ring{width:132px;height:132px;border-radius:50%;background:#111c30;border:2px solid #7c8cf8;box-shadow:0 0 14px rgba(124,140,248,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;opacity:0;transform:scale(.7)}
+.ch.on .ring{animation:pop .5s forwards}.ring b{font-size:22px;font-weight:800;color:#fde68a;letter-spacing:.04em;line-height:1.2}.ring small{font-size:11.5px;color:#94a3b8;margin-top:4px;line-height:1.4}
+.flw{position:relative;display:flex;align-items:center;flex-wrap:wrap;row-gap:10px}
+.sp{position:relative;border-radius:999px;padding:9px 18px 9px 30px;background:#14213a;border:1px solid rgba(147,197,253,.28);box-shadow:0 0 4px rgba(96,165,250,.18);opacity:0;transition:background .3s,border-color .3s,box-shadow .3s}
+.sp::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#34d399}
+.ch.on .sp{animation:up .45s forwards}.sp b{display:block;font-size:14.5px;font-weight:700;color:#e2e8f0}.sp span{font-size:12px;color:#94a3b8}
+.sp.on{background:#3a2408;border-color:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,.85)}
+.ln{flex:0 0 34px;height:2px;background:rgba(147,197,253,.32);position:relative;overflow:hidden;opacity:0}.ch.on .ln{animation:up .45s forwards}
+.ln.on{background:#f59e0b}.ln.on::after{content:"";position:absolute;top:-2px;bottom:-2px;width:14px;background:#fde68a;filter:drop-shadow(0 0 5px #f59e0b);animation:wr .7s linear infinite}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.ip{position:relative;border-radius:999px;padding:9px 18px 9px 30px;background:#14213a;border:1px solid rgba(147,197,253,.28);font-size:14.5px;font-weight:700;color:#e2e8f0;opacity:0}
+.ip::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#34d399}
+.op{border-radius:12px;padding:8px 16px;background:#1b2b45;border:1px solid rgba(147,197,253,.35);font-size:13.5px;font-weight:700;color:#e2e8f0;opacity:0}
+.ch.on .ip,.ch.on .op{animation:up .45s forwards}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ph div{height:110px;border-radius:12px;border:1px dashed rgba(147,197,253,.3);display:grid;place-items:center;color:#475569;font-size:12.5px}
+.cta{margin-top:26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-radius:14px;padding:16px 22px;background:#3a2408;border:1.5px solid #f59e0b;box-shadow:0 0 18px rgba(245,158,11,.45)}
+.cta b{font-size:16px;font-weight:800;color:#fff;letter-spacing:.08em}.cta span{font-size:13px;color:#fdba74}.cta .tel{margin-left:auto;font-size:22px;font-weight:800;color:#fde68a;letter-spacing:.06em}
+.nav{position:relative;display:flex;justify-content:space-between;gap:10px;padding:0 18px 16px}
+.nav button{border:1px solid rgba(147,197,253,.45);border-radius:999px;padding:10px 20px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;background:rgba(15,23,42,.85);color:#e2e8f0;box-shadow:0 0 12px rgba(96,165,250,.3)}
+.nav button.nx{background:#3a2408;border-color:#f59e0b;color:#fde68a;box-shadow:0 0 14px rgba(245,158,11,.5)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pop{to{opacity:1;transform:none}}@keyframes sl{to{opacity:1;transform:none}}
+@media(max-width:700px){.ph{grid-template-columns:1fr}.ring{width:110px;height:110px}.hero{flex-wrap:wrap}.wire{display:none}.big{margin-left:12px}}
+#dg .tsgPlay{display:none}
+</style></head><body>
+<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/15-1</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
+<div class="stage" id="stg"><div id="dg" style="width:100%;height:100%"></div></div>
+
+<div class="ch" id="ch"><div class="chTop"><button class="back" id="bk">← 図にもどる</button><span class="crumb" id="cr"></span><span class="auto" id="au"></span></div><div class="chIn" id="chIn"></div><div class="nav"><button id="pv">‹ 前の話</button><button class="nx" id="nx">次の話 ›</button></div></div>
+<script src="tsunagari.js?v=15"></script>
+<script>
+{
+/* 版 見本：案B。左（会社概要）は図の中で説明。右（業務内容）を押すと、くわしい案内へ */
+const D={
+ metal:{k:"業務内容 1",t:"金属・非鉄金属",l:"製造業などから出る金属スクラップを、買い取り・回収します。",n:[["多品目","鉄・銅・アルミ・ステンレスなど"],["36台","回収に向かう車両"],["計量証明","正しく量る登録あり"]],
+  f:[["ご連絡","お電話で量と場所を"],["回収","車両で引き取りに"],["見分け・計量","材質ごとに分けて量る"],["買い取り","相場にあわせて"],["原料へ","製鉄所・メーカーへ"]],
+  q:["工場の切りくず・端材がたまる","定期的に回収してほしい","材質がまざっていて分からない"],pm:["古物商","金属くず商","特定金属くず買受業","計量証明事業"],ph:["置き場","計量","回収車"]},
+ rare:{k:"業務内容 2",t:"レアメタル回収",l:"基板・超硬・金・銀・パラジウム。捨てれば失われる「都市鉱山」を資源にもどします。",n:[["都市鉱山","身近な機械の中の資源"],["貴金属","金・銀・パラジウム"]],
+  f:[["ご相談","品物と量を"],["確認","中身を見て判断"],["回収","引き取り"],["買い取り","価値にあわせて"],["資源へ","ふたたび製品に"]],
+  q:["使わなくなった基板がある","超硬の工具がたまっている","価値があるか分からない"],pm:["古物商","金属くず商"],ph:["基板","超硬","選別"]},
+ kikai:{k:"業務内容 3　いま力を入れている仕事",t:"機械の移動・レイアウト",l:"工場の機械の配置変更から、設備の搬出・撤去まで。重い機械も安全に動かします。",n:[["一社で","移動・撤去・金属回収まで"],["とび・土工","一般建設業の許可"]],
+  f:[["下見","現場を見て段取り"],["計画","配置と日程を決める"],["移動・据付","重量物を安全に"],["撤去・搬出","古い設備を運び出す"],["回収","出た金属はそのまま資源に"]],
+  q:["工場のレイアウトを変えたい","古い機械を撤去したい","中古機械を引き取ってほしい"],pm:["一般建設業（とび・土工工事業）","古物商"],ph:["移動","据付","撤去"]},
+ sanpai:{k:"業務内容 4",t:"産業廃棄物の収集運搬",l:"事業所から出る産業廃棄物を、許可を持って正しく運び、最後まで見届けます。",n:[["5県","長野・新潟・群馬・山梨・埼玉"],["6市町","一般廃棄物の収集運搬"],["中間処理","廃プラスチック"]],
+  f:[["ご契約","委託契約を結ぶ"],["収集","車両で引き取り"],["運搬・積替保管","効率よく運ぶ"],["処理","中間処理・処分先へ"],["記録","マニフェストで見届け"]],
+  q:["事業所の産業廃棄物を任せたい","マニフェストの管理が不安","県をまたいで運んでほしい"],pm:["産業廃棄物収集運搬業（5県）","産業廃棄物処分業（長野県）","一般廃棄物収集運搬業（6市町）","さんぱいくん登録済み"],ph:["収集","積替保管","マニフェスト"]},
+ env:{k:"業務内容 5",t:"環境への取り組み",l:"2004年から環境方針を定め、ISO14001を続けて22年。仕事そのものが環境を守ることにつながっています。",n:[["22年","ISO14001を続けて"],["7つ","環境方針の柱"]],
+  f:[["計画","目標を決める"],["実行","毎日の仕事で"],["確認","記録で確かめる"],["見直し","次の年へ"]],
+  q:["取引先の環境の取り組みを知りたい","委託先調査に答えてほしい","SDGsへの取り組みを知りたい"],pm:["ISO14001:2015","JIS Q 14001:2015"],ph:["点検","地域の美化","研修"]},
+};
+const INS=[["設立","1974年9月","52年",[0,3],["昭和49年に設立","昭和・平成・令和を見てきた会社"]],["社員","33名","33名",[2,3],["男性29名・女性4名","機械作業も運搬も自社の社員で"]],["車両","36台","36台",[0,3],["キャブオーバー29台・塵芥車4台","コンテナ専用車ほか"]],["許可","5県・6市町","許可",[3,0],["産業廃棄物の収集運搬・処分","古物商・金属くず商・計量証明"]],["ISO14001","2004年から","ISO",[4],["環境マネジメントシステム","続けて22年"]],["アプリとAI","近未来へ","AI",[4,3],["点検・回収・環境の記録を","アプリとスタックで管理"]]];
+const KEYS=["metal","rare","kikai","sanpai","env"];
+const B={live:true,noAuto:true,aria:"会社案内",R:122,
+ ins:INS.map(x=>({label:x[0],sub:x[1],pkt:x[2],to:x[3],detail:x[4]})),
+ outs:KEYS.map((k,i)=>({label:D[k].t,sub:["買い取り・回収","都市鉱山","いま力を入れている","積替保管・中間処理","環境方針・SDGs"][i]+"　›",got:"",detail:[D[k].l]})),
+ heads:[["会社概要","関根商店の力"],["株式会社 関根商店","上田市住吉316-2"],["業務内容","光が届くと、くわしい案内へ"]],
+ center:{kicker:"1974年設立",title:"関根商店",sub:"一社で回せる"},caption:["機械作業・金属回収・産業廃棄物を一社で","右の業務内容を押すと、くわしい案内へ"]};
+let cur=-1,tm=null;const stg=document.getElementById("stg"),ch=document.getElementById("ch"),dg=document.getElementById("dg");
+function fit(){const W=stg.clientWidth-20,H=stg.clientHeight-60;const r=dg.querySelector(".rdw");if(!r)return;const v=r.querySelector("svg").viewBox.baseVal;if(v&&v.width)r.style.width=Math.min(W,H*v.width/v.height)+"px"}
+function draw(o){TSG.css();TSG.radCss();dg.classList.add("tsg");dg.innerHTML=TSG.radial(o);TSG.radialBind(dg,o);setTimeout(fit,50);
+ dg.querySelectorAll('.rc[data-k^="o"]').forEach(g=>{g.style.cursor="pointer";g.addEventListener("click",()=>{clearTimeout(tm);tm=setTimeout(()=>openCh(+g.dataset.k.slice(1)),2000)})})}
+let flT=null;
+function openCh(i){cur=(i+KEYS.length)%KEYS.length;const c=D[KEYS[cur]],sub=B.outs[cur].sub.replace("　›","");
+ document.getElementById("cr").textContent="会社案内　›　業務内容 "+(cur+1)+" / "+KEYS.length;
+ let d=.9;const dl=s=>'style="animation-delay:'+(d+=(s||.08)).toFixed(2)+'s"';
+ document.getElementById("chIn").innerHTML=
+  '<div class="hero"><div class="mini"><div><small>関根商店</small><b>業務'+(cur+1)+'</b></div></div><div class="wire"></div><div class="big"><div class="k">'+sub+'</div><div class="t">'+c.t+'</div></div></div>'+
+  '<div class="lead">'+c.l+'</div>'+
+  '<div class="h"><b>数字で見る</b></div><div class="rings">'+c.n.map(n=>'<div class="ring" '+dl(.12)+'><b>'+n[0]+'</b><small>'+n[1]+'</small></div>').join("")+'</div>'+
+  '<div class="h"><b>お仕事の流れ</b><small>光が順番に進みます</small></div><div class="flw" id="fl">'+c.f.map((f,j)=>(j?'<div class="ln" '+dl()+'></div>':'')+'<div class="sp" '+dl()+'><b>'+(j+1)+'　'+f[0]+'</b><span>'+f[1]+'</span></div>').join("")+'</div>'+
+  '<div class="h"><b>こんなときに</b><small>お客さまのお困りごと</small></div><div class="pills">'+c.q.map(x=>'<div class="ip" '+dl()+'>'+x+'</div>').join("")+'</div>'+
+  '<div class="h"><b>許可・認証</b></div><div class="pills">'+c.pm.map(x=>'<div class="op" '+dl()+'>'+x+'</div>').join("")+'</div>'+
+  '<div class="h"><b>現場の写真</b></div><div class="ph">'+c.ph.map(x=>'<div>（'+x+'の写真）</div>').join("")+'</div>'+
+  '<div class="cta"><div><b>ご相談はお気軽に</b><br><span>株式会社 関根商店　上田市住吉316-2</span></div><div class="tel">0268-24-2292</div></div>';
+ ch.classList.remove("on");void ch.offsetWidth;ch.classList.add("on");stg.classList.add("away");document.getElementById("hint").style.display="none";try{TSG.play(false)}catch(e){}
+ const sp=[...document.querySelectorAll("#fl .sp")],ln=[...document.querySelectorAll("#fl .ln")];let k=-1;clearInterval(flT);
+ setTimeout(()=>{flT=setInterval(()=>{k=(k+1)%sp.length;sp.forEach((s,j)=>s.classList.toggle("on",j<=k));ln.forEach((l,j)=>l.classList.toggle("on",j<k))},1600)},2200);
+ document.getElementById("chIn").scrollTop=0}
+function closeCh(){clearInterval(flT);ch.classList.remove("on");stg.classList.remove("away");document.getElementById("hint").style.display=""}
+/* 自動で回る：入力の札が光る → まん中 → 業務内容に光が届く → そのまま中身へ → しばらくして図にもどる → 次の業務 */
+let AUTO=true,step=0,AT=[],idle=null;const later=(f,ms)=>AT.push(setTimeout(f,ms));const stopAuto=()=>{AT.forEach(clearTimeout);AT=[];document.getElementById("au").innerHTML=""};
+const tap=k=>{const g=dg.querySelector('.rc[data-k="'+k+'"]');if(g)g.dispatchEvent(new MouseEvent("click",{bubbles:true}))};
+function tour(){if(!AUTO)return;const j=step%KEYS.length;step++;closeCh();
+ const fromIn=B.ins.findIndex(x=>x.to.includes(j));
+ later(()=>tap("i"+(fromIn<0?0:fromIn)),1500);
+ later(()=>{tap("o"+j)},6500);   /* 業務内容に届いた → 札が光って、1.3秒後に中身へ(clickの動き) */
+ later(()=>{const au=document.getElementById("au");au.innerHTML='自動で案内中<i><b id="aub"></b></i>';const bb=document.getElementById("aub");bb.style.transition="none";bb.style.width="0";void bb.offsetWidth;bb.style.transition="width 32s linear";bb.style.width="100%"},8000);
+ later(tour,40000)}
+function userTouch(){AUTO=false;stopAuto();clearTimeout(idle);idle=setTimeout(()=>{AUTO=true;tour()},25000)}
+document.addEventListener("pointerdown",userTouch,true);
+document.getElementById("bk").onclick=closeCh;document.getElementById("nx").onclick=()=>openCh(cur+1);document.getElementById("pv").onclick=()=>openCh(cur-1);
+document.getElementById("nx").textContent="次の業務 ›";document.getElementById("pv").textContent="‹ 前の業務";
+new ResizeObserver(fit).observe(stg);draw(B);setTimeout(tour,800);
+}
+</script></body></html>

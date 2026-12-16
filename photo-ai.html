@@ -53,7 +53,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-7</span></h1>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-1</span></h1>
   <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
@@ -129,7 +129,7 @@ let mode = "", img = "", last = null;
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 function getSet(){ try { return { url:(localStorage.getItem("isoStackUrl") || "").trim() || DEF_URL, key:(localStorage.getItem("isoStackKey") || "").trim() }; } catch(e){ return { url:DEF_URL, key:"" }; } }
 function saveSet(){ try { localStorage.setItem("isoStackUrl", $("sUrl").value.trim()); localStorage.setItem("isoStackKey", $("sKey").value.trim()); } catch(e){} $("setBox").classList.remove("open"); toast("設定を保存しました"); }
-/* 版 12/14-7：写真AIの記録（スプレッドシート「関根レーダー」→「写真AIの記録」）。文字だけ送る。読み込みは7日に1回(isoSettings/photoLog)だけ */
+/* 版 12/15-1：写真AIの記録（スプレッドシート「関根レーダー」→「写真AIの記録」）。文字だけ送る。読み込みは7日に1回(isoSettings/photoLog)だけ */
 let LOG_URL = "", curId = "";
 async function logUrl(){ if (LOG_URL) return LOG_URL;
   try { const c = JSON.parse(localStorage.getItem("isoPhotoLogUrl") || "null"); if (c && Date.now() - c.ms < 7 * 864e5){ LOG_URL = c.url || ""; return LOG_URL; } } catch(e){}
@@ -180,7 +180,9 @@ function show(j){
   const r = j.result || {}, rc = $("resCard"), note = '<div class="ainote">🤖 '+esc(j.note || "AIの推測です。必ず目で確かめてから使ってください。")+'</div>', left = j.left != null ? '<div class="left">今日あと '+esc(j.left)+' 枚</div>' : '';
   if (j.mode === "doc"){
     const F = r.fields || {}, uns = r.unsure || [], keys = DOC_KEYS.filter(k => k in F).concat(Object.keys(F).filter(k => !DOC_KEYS.includes(k)));
-    rc.innerHTML = '<h2>📄 読み取った中身</h2>' + note + '<span class="kind">'+esc(r.kind || "書類")+'</span>'+
+    const empty = !Object.values(F).some(v => String(v ?? "").trim());   /* 版 12/15-1：全部の欄が空＝書類が写っていない */
+    const noDoc = empty ? '<div style="background:#fff7ed;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:8px 0 10px;font-size:15px;line-height:1.7;color:#7c2d12;"><b>📄 書類が写っていないようです</b><br>文字が読めませんでした。書類なら、明るい所で、書類全体が入るように撮り直してください。<br>金属なら、上の「<a href="#" onclick="setMode(\'metal\');return false;" style="color:#c2410c;font-weight:800;">金属を見分ける</a>」を選んで、もう一度見てもらってください。</div>' : '';
+    rc.innerHTML = '<h2>📄 読み取った中身</h2>' + note + noDoc + '<span class="kind">'+esc(r.kind || "書類")+'</span>'+
       '<div class="fl">'+(keys.length ? keys : DOC_KEYS.slice(0, 5)).map(k => '<label>'+esc(k)+(uns.includes(k) ? " ⚠️" : "")+'</label><input data-k="'+esc(k)+'" value="'+esc(F[k] ?? "")+'"'+(uns.includes(k) ? ' class="unsure"' : '')+'>').join("")+'</div>'+
       (uns.length ? '<div class="note">⚠️ の項目は、AIが読みにくかったところです。写真と見くらべて直してください。</div>' : '')+
       '<div class="row"><button class="btn sub" onclick="copyDoc()">📋 写す（台帳にはり付ける）</button><button class="btn ok" onclick="saveDoc()">✅ これでよい・下書きに残す</button></div>' + left;

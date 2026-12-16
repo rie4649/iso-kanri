@@ -27,7 +27,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>今週のひとこと周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1>
+  <div><h1>今週のひとこと周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-1</span></h1>
   <div class="sub">点検ラクラクの日常点検で、「保存する」ボタンのすぐ上に毎週1行を出します。保存すると、誰に伝わったかが自動で残ります（規格 7.3 認識・7.4 コミュニケーション）</div></div>
 </header>
 <div class="wrap">
@@ -50,7 +50,7 @@
 <script src="iso-cache.js?v=1"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tenken-stats.js"></script>
-<script src="week-note.js"></script>
+<script src="week-note.js?v=1216"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
@@ -85,8 +85,9 @@ function draw(){
   const total = STAFF.length || new Set(SEEN.map(x => x.staff)).size || 1;
   const thisSeen = seenW(now), notYet = STAFF.filter(n => !thisSeen[n]);
   const lk = x => x && x.link ? ' <a class="lk" href="'+esc(x.link)+'" target="_blank" rel="noopener">よその事例：'+esc(x.linkT || "職場のあんぜんサイト")+'</a>' : '';
-  const items = (DOC.items || []);
+  const items = (DOC.items || []), fromSheet = items.some(x => x.sheet);
   document.getElementById("body").innerHTML =
+    (fromSheet ? '<div class="card" style="border-left:4px solid #16a34a;"><h3>📄 文はスプレッドシートで直します</h3><div style="font-size:14px;line-height:1.7;">スプレッドシート「点検の記録」の「今週のひとこと」に1行ずつ書くと、毎晩2時ごろここに入ります。<br>使わない文は「使う」の○を消す、季節の文は「出す月」、急ぎで出したい週は「この週に出す」に日付を書きます。</div></div>' : '')+
     '<div class="card"><h3>今週（'+md(now)+'〜）出ている1行</h3>'+
       (cur ? '<div class="note"><small>今週のひとこと（'+esc(cur.cat || "")+'・'+esc(cur.why)+'で選びました）</small>'+esc(cur.text)+'</div>'+(lk(cur) ? '<div style="margin-top:6px;">'+lk(cur)+'</div>' : '') : '<div class="empty">出す文がありません。下の「文の一覧」に足してください。</div>')+
       '<div style="margin-top:10px;font-size:13px;color:#475569;">点検ラクラクでは、日常点検の「保存する」の上に、この黄色い枠がそのまま出ます。</div></div>'+
@@ -100,9 +101,10 @@ function draw(){
     '<div class="card"><h3>文の一覧（ここから順番・季節で選びます）</h3>'+
       '<div style="font-size:12.5px;color:#64748b;margin-bottom:6px;">赤＝急ぎ　黄＝季節（その月だけ）　緑＝台帳から自動で作った文　青＝いつもの文。出したくない文は「休む」にします。</div>'+
       items.map((x, i) => '<div class="row'+(x.off ? ' off' : '')+'"><span class="cat '+catCls(x)+'">'+esc(x.cat || "")+((x.months || []).length ? '（'+x.months.join("・")+'月）' : '')+'</span><span class="tx">'+esc(x.text)+'</span>'+
+        (x.sheet ? '<span style="font-size:12px;color:#16a34a;white-space:nowrap;">シートで直す</span>' :
         (x.auto ? '' : '<button class="btn" onclick="edit('+i+')">直す</button>')+
-        '<button class="btn" onclick="toggle('+i+')">'+(x.off ? '出す' : '休む')+'</button>'+(x.auto ? '' : '<button class="btn" onclick="del('+i+')">消す</button>')+'</div>').join("")+
-      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn pri" onclick="add()">＋ 文を足す</button><button class="btn" onclick="rebuild()">台帳から今すぐ作り直す</button></div>'+
+        '<button class="btn" onclick="toggle('+i+')">'+(x.off ? '出す' : '休む')+'</button>'+(x.auto ? '' : '<button class="btn" onclick="del('+i+')">消す</button>'))+'</div>').join("")+
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">'+(fromSheet ? '' : '<button class="btn pri" onclick="add()">＋ 文を足す</button>')+'<button class="btn" onclick="rebuild()">台帳から今すぐ作り直す</button></div>'+
     '</div>';
 }
 async function save(msg){ DOC.upd = Date.now(); try { await ref.set(DOC); toast(msg || "保存しました"); draw(); } catch(e){ alert("保存できませんでした: " + e.message); } }
