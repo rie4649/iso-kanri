@@ -244,7 +244,7 @@ function radialBind(el, o){
     if (oo.length || ii.length) later(pulse, 750);
     oo.forEach((j, m) => later(() => { lit("o" + j, 0); tag(w.querySelector('path.rl[data-k="o'+j+'"]'), o.outs[j].got || "", 0, 1); }, 1050 + m * 120));
     const names = L => L.map(j => o.outs[j].label.replace(/へ$/, "").replace(/（.*?）/, "")).join("・"), from = ii.map(i => o.ins[i].label).join("・");
-    if (isI) setCap([x.label + (oo.length ? "　→　" + names(oo) : "")].concat(x.detail || []), o.live || auto ? "" : x.go);
+    if (isI) setCap([x.label + (oo.length ? "　→　" + (o.shortCap && oo.length > 2 ? oo.length + "つの届け先" : names(oo)) : "")].concat(x.detail || []), o.live || auto ? "" : x.go);
     else setCap([(from ? from + "　→　" : "") + x.label].concat(x.detail || []), o.live || auto ? "" : x.go);
   }
   /* 版 12/14-8：画面に見えている間は、自動で1つずつ光が進む。人が札を押したら止まり、20秒さわらなければまた動き出す */
@@ -402,8 +402,44 @@ async function renderMaster(el, db, opt){ css(); radCss(); if (!el) return; el.c
     center:{ kicker:"共通の台帳", title:"マスタ管理", sub:"1か所で入れる" }, R:112,
     caption:["マスタを直すと、使うアプリ全部に自動で反映", "札を押すと、つながる先が光ります"] };
   el.innerHTML = '<h3 class="sub">マスタ管理とアプリのつながり</h3>' + radial(o); radialBind(el, o); }
+/* 版 12/17-1：関根レーダーのしくみ（アプリのつながりと同じ形。まん中は ISO管理 × スタック。6つの窓口が順に光り、最後に線と丸がいっせいに光る）。読み込みなし */
+const RDR_OUT = [["法規制一覧","管理｜順守評価に入る"],["変更管理記録","管理｜いつ・何を・どこへ"],["本日の要注意","管理｜期限・大事な知らせ"],["今週のひとこと","発信｜現場のみんなへ"],["スタックの朝の声","発信｜声と図で伝える"],["教育・訓練","実施｜知らせを教育に"],["手順書・点検項目","実施｜直して守る"]];
+const RDR_IN = [["国の法令・意見募集","法令の改正・パブコメ",[0,1,2,3,5],"法令の改正"],["長野県警・警察庁","金属盗・防犯",[1,2,3,4,5],"盗難の注意"],["国交省・運輸局","トラック・整備",[1,2,4,6],"整備の通知"],["厚労省・労基署","安全衛生・働き方",[1,3,5,6],"安全衛生"],["長野県の産廃","資源循環保全協会",[0,1,6],"産廃の通知"],["気象庁・道路","警報・通行止め",[2,4],"警報"]];
+const RDR_CSS = `
+.tsg .rdr .tsgPlay{display:none!important}
+.tsg .rdr .ct{font-size:25px!important;letter-spacing:0!important}.tsg .rdr .cap .c1{font-size:15px!important}.tsg .rdr .cap .c2{font-size:13px!important}
+.tsg .rdr.fin .rc rect{fill:#3a2408!important;stroke:#fbbf24!important;filter:drop-shadow(0 0 6px #f59e0b)}.tsg .rdr.fin .rc text{fill:#fef3c7!important}
+.tsg .rdr.fin .rl{stroke:#fbbf24!important;stroke-width:3!important;filter:drop-shadow(0 0 4px #f59e0b)}
+.tsg .rdr.fin .ring{stroke:#fde68a!important;stroke-width:6;filter:drop-shadow(0 0 14px #f59e0b)}.tsg .rdr.fin .core{fill:#3a2408!important}.tsg .rdr.fin .glow{opacity:1}
+.tsg .rdr .burst{fill:none;stroke:#fde68a;stroke-width:5;opacity:0;pointer-events:none}
+.tsg .rdr.fin .burst{animation:rdrBu 1.6s ease-out 2}@keyframes rdrBu{0%{opacity:1;r:110}100%{opacity:0;r:330}}`;
+function renderRadar(el, opt){ css(); radCss(); if (!el) return; el.classList.add("tsg");
+  if (!document.getElementById("rdrCss")){ const st = document.createElement("style"); st.id = "rdrCss"; st.textContent = RDR_CSS; document.head.appendChild(st); }
+  const o = { live:true, noAuto:true, shortCap:true, aria:"関根レーダーのしくみ",
+    ins:RDR_IN.map(x => ({ label:x[0], sub:x[1], to:x[2], pkt:x[3], detail:["読むもの：" + x[1], "届く先：" + x[2].map(j => RDR_OUT[j][0]).join("・")] })),
+    outs:RDR_OUT.map(x => ({ label:x[0], sub:x[1], got:x[0], detail:[x[1].split("｜")[1], "区分：" + x[1].split("｜")[0]] })),
+    heads:[["インプット","国・県・警察の窓口"],["ISO管理＋スタック","集めて、考えて、伝える"],["アウトプット","管理・発信・実施"]],
+    center:{ kicker:"関根レーダー", title:"ISO管理 × スタック", sub:"毎朝5時台に見張る" }, R:124,
+    caption:["国・県・警察の知らせを、ISO管理とスタックが受けとめる", "管理・発信・実施に、自動で書きこむ", "札を押すと、くわしく出ます"] };
+  el.innerHTML = '<h3 class="sub">関根レーダーのしくみ</h3>' + radial(o); radialBind(el, o);
+  const W = el.querySelector(".rdw"); if (!W) return; W.classList.add("rdr");
+  const ring = W.querySelector("circle.ring"), bu = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  if (ring){ bu.setAttribute("cx", ring.getAttribute("cx")); bu.setAttribute("cy", ring.getAttribute("cy")); bu.setAttribute("r", 110); bu.setAttribute("class", "burst"); ring.parentNode.appendChild(bu); }
+  const D = TSG_D[TSG_D.length - 1], C = W.querySelectorAll(".cap text");
+  let idx = 0, T = null, last = 0, seen = false;
+  const cap = a => { for (let k = 0; k < 3; k++) if (C[k]) C[k].textContent = a[k] || ""; };
+  const finale = () => { W.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); W.classList.add("fin");
+    cap(["国・県・警察の知らせが、ぜんぶ形になりました", "窓口 " + RDR_IN.length + "つ　→　管理・発信・実施 " + RDR_OUT.length + "つ", "すべて証拠つきで残っています"]); };
+  const step = () => { clearTimeout(T); if (!document.body.contains(W)) return;
+    if (!seen || document.hidden || Date.now() - last < 20000){ T = setTimeout(step, 1500); return; }
+    if (idx < RDR_IN.length){ W.classList.remove("fin"); D.select("i" + idx, true); idx++; T = setTimeout(step, 4200); }
+    else { finale(); idx = 0; T = setTimeout(step, 7000); } };
+  el.addEventListener("click", () => { last = Date.now(); W.classList.remove("fin"); }, true);
+  try { new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; })).observe(W); } catch(e){ seen = true; }
+  T = setTimeout(step, 1200);
+}
 /* 版 12/16-2：点検ラクラクの中のしくみ（点検ラクラクの shikumi.html をそのまま中に出す。読み込みなし） */
 function renderTenken(el){ css(); if (!el) return; el.classList.add("tsg");
   el.innerHTML = '<h3 class="sub">点検ラクラクの中のしくみ</h3><div style="aspect-ratio:1000/690;width:100%;border-radius:14px;overflow:hidden;background:#0a1222;"><iframe src="https://rie4649.github.io/tenken-rakuraku/shikumi.html?embed=1" title="点検ラクラクのしくみ" loading="lazy" style="width:100%;height:100%;border:0;display:block;"></iframe></div>'; }
-window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
+window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, renderRadar, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
 })();

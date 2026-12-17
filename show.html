@@ -321,12 +321,14 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 @media (prefers-reduced-motion:reduce){ .rx2 .rxp { display:none; } }
 /* 版 12/15-1：入口の右の札「速報」と、ISO14001の横の年数 */
 .eiso .eyr { margin-left:8px; font-size:13px; color:#c4b5fd; letter-spacing:.05em; } .eiso .eyr b { font-size:16px; color:#fff; margin:0 2px; background:none; padding:0; }
-.nwP .nwH { display:flex; align-items:center; gap:8px; } .nwP .nwH b { font-size:15px; color:#fff; letter-spacing:.2em; }
+.nwP .nwH { display:flex; align-items:center; gap:8px; } .nwP .nwH b { font-size:15px; color:#fff; letter-spacing:.08em; white-space:nowrap; }
+.nwP .nwN { margin-left:auto; font-style:normal; font-size:12px; color:#7dd3fc; white-space:nowrap; }   /* 版 12/17-1：速報 → 関根レーダーの札（短く1行ずつ） */
+.nwP .nwF { font-size:11px; color:#64748b; margin-top:6px; } .nwP .nwF i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#22c55e; margin-right:5px; box-shadow:0 0 6px #22c55e; }
 .nwP .nwL { font-size:11px; font-weight:900; color:#fff; background:#dc2626; border-radius:4px; padding:1px 7px; animation:nwBl 1.4s infinite; } @keyframes nwBl { 50% { opacity:.35; } }
-.nwP .nwT { margin-top:8px; height:92px; overflow:hidden; position:relative; -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent); mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent); }
+.nwP .nwT { margin-top:8px; height:66px; overflow:hidden; position:relative; -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent); mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent); }
 .nwP .nwI.run { animation:nwUp 16s linear infinite; } @keyframes nwUp { to { transform:translateY(-50%); } }
-.nwP .nwLn { font-size:13px; line-height:1.5; padding:5px 0; border-bottom:1px dashed rgba(148,163,184,.15); color:#e2e8f0; text-align:left; }
-.nwP .nwC { display:inline-block; font-size:11px; font-weight:900; border-radius:5px; padding:0 6px; margin-right:6px; } .nwC.cL { background:#fef3c7; color:#92400e; } .nwC.cI { background:#ede9fe; color:#5b21b6; }
+.nwP .nwLn { font-size:13px; line-height:1.5; padding:5px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-bottom:1px dashed rgba(148,163,184,.15); color:#e2e8f0; text-align:left; }
+.nwP .nwC { display:inline-block; font-size:11px; font-weight:900; border-radius:5px; padding:0 6px; margin-right:6px; } .nwC.cL { background:#fef3c7; color:#92400e; } .nwC.cI { background:#ede9fe; color:#5b21b6; } .nwC.cP { background:#fee2e2; color:#991b1b; } .nwC.cU { background:#dcfce7; color:#166534; } .nwC.cR { background:#dbeafe; color:#1e40af; }
 @media (prefers-reduced-motion:reduce){ .nwP .nwI.run { animation:none; } .nwP .nwT { overflow-y:auto; } }
 /* 版 12/12-20：入口の大きなボタン3つ(案B1) */
 .bigBtns { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin:26px auto 10px; max-width:980px; }
@@ -571,7 +573,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
 <script src="iso-map.js"></script>
-<script src="tsunagari.js?v=16"></script>
+<script src="tsunagari.js?v=17"></script>
 <script src="week-note.js"></script>
 <script>
 /* =====================================================================
@@ -845,24 +847,27 @@ async function renderCover(p){
         '<div class="ein er" style="--a:#93c5fd;animation-delay:1.2s"><div class="ck"><span id="eT"></span><small id="eS"></small></div><div class="sb" id="eD"></div>'+
           '<div class="eday"><div class="etrk"><div class="efil" id="eFil"></div><div id="eDots"></div><i class="emk" style="left:33.3%"></i><i class="emk" style="left:70.8%"></i><div class="ehd" id="eHd"></div></div><div class="elbl"><span>0時</span><span style="left:33.3%">8時</span><span style="left:70.8%">17時</span><span style="left:100%">24時</span></div><div class="ecap" id="eCap">きょうの記録</div></div></div>'+
         '<div class="ein er" style="--a:#fcd34d;animation-delay:1.3s"><div class="h">上田市</div><div class="wx" id="eW">—</div><svg class="sp" id="eSp" viewBox="0 0 120 24" preserveAspectRatio="none"></svg></div>'+
-        '<div class="ein er nwP" style="--a:#38bdf8;animation-delay:1.4s"><div class="nwH"><b>速報</b><span class="nwL">いま</span></div><div class="nwT"><div class="nwI" id="eNw"><div class="nwLn" style="color:#64748b">受信しています…</div></div></div></div>'+   // 版 12/15-1：右の札は速報の帯(見本の案3)
+        '<div class="ein er nwP" style="--a:#38bdf8;animation-delay:1.4s"><div class="nwH"><b>関根レーダー</b><span class="nwL">NOW</span><em class="nwN" id="eNwN"></em></div><div class="nwT"><div class="nwI" id="eNw"><div class="nwLn" style="color:#64748b">見張っています…</div></div></div><div class="nwF"><i></i>毎朝5時台に見張り</div></div>'+   // 版 12/15-1：右の札は速報の帯(見本の案3)
       '</div>'+
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/16-2</div></div>';
+    '<div class="ever">版 12/17-1</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
-  let csv = ""; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv && Date.now() - c.ms < 7 * 864e5) csv = c.csv; } catch(e){}
-  if (!csv){ const d = await docGet("isoSettings", "radar"); csv = (d && d.csv) || ""; try { localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv })); } catch(e){} }
+  let csv = "", hide = {}; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv && Date.now() - c.ms < 864e5){ csv = c.csv; hide = c.hide || {}; } } catch(e){}
+  if (!csv){ const d = await docGet("isoSettings", "radar"); csv = (d && d.csv) || ""; hide = (d && d.hide) || {}; try { localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv, hide })); } catch(e){} }   /* 版 12/17-1：消した知らせ(hide)も覚える */
   if (!csv) return null;
   const t = await (await fetch(csv, { cache:"no-store" })).text(), A = [], row = []; let f = "", q = false;
   for (let i = 0; i < t.length; i++){ const c = t[i]; if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; A.push(row.splice(0)); } else if (c !== "\r") f += c; }
   if (f || row.length){ row.push(f); A.push(row.splice(0)); }
   const H = A.shift() || [], ix = n => H.indexOf(n), done = {};
   try { (await db.collection("isoRegisters").get()).docs.forEach(d => { const x = d.data(); if (x.reg === "changes" && x.radarKey) done[x.radarKey] = 1; }); } catch(e){}
-  const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金" && !done[r[ix("見分け")]]).map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:r[ix("大事さ")] || "" }))
+  const toD = s => { const m = String(s || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }, age = s => { const t = toD(s); return t ? (Date.now() - t) / 864e5 : 99; }, fr = r => (ix("どこから") >= 0 ? r[ix("どこから")] : "") || "";
+  const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金" && !done[r[ix("見分け")]] && !hide[r[ix("見分け")]] && age(r[ix("見つけた日")]) <= 30 &&
+      (/国の法令|意見募集/.test(fr(r) || "国の法令") || /法令|意見募集/.test(r[ix("種類")]) || !toD(r[ix("施行日・締切")]) || age(r[ix("施行日・締切")]) <= 30))
+    .map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], from:fr(r), area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:ix("大事") >= 0 ? (r[ix("大事")] === "○" ? "高" : "") : (r[ix("大事さ")] || "") }))
     .sort((p, q) => ((q.lv === "高") - (p.lv === "高")) || String(q.day).localeCompare(String(p.day)));
   return { n:rows.length, top:rows[0] || null, rows };
 }
@@ -883,7 +888,7 @@ async function entrStart(){
   try { const x = window.TenkenStats ? await TenkenStats.latest().catch(() => null) : null;
     if (x){ const [h, m] = x.time.split(":").map(Number), n = new Date(), mins = n.getHours() * 60 + n.getMinutes() - (h * 60 + m); add("点検ラクラク", "届いた記録 " + x.vehicle, x.time, "", mins >= 0 && mins <= 30); } } catch(e){}
   try { if (window.TenkenStats) add("点検ラクラク", "けさ点検した車両", await TenkenStats.today().catch(() => null), "台"); } catch(e){}
-  try { const r = await radarNews(); if (r){ add("関根レーダー", "新しい法令の知らせ", r.n, "件", r.n > 0); if (r.top) add("関根レーダー", r.top.kind === "法令の改正" ? "改正 " + r.top.area : "意見募集 " + r.top.area, r.top.title.replace(/の一部を改正する.*$/, "の改正").slice(0, 16), "", r.n > 0); } } catch(e){}   /* 版 12/14-3：関根レーダー */
+  try { const r = await radarNews(); if (r){ add("関根レーダー", "待機中の知らせ", r.n, "件", r.n > 0); if (r.top) add("関根レーダー", r.top.kind === "法令の改正" ? "改正 " + r.top.area : r.top.kind === "意見募集" ? "意見募集 " + r.top.area : (r.top.from || r.top.kind || "知らせ"), r.top.title.replace(/の一部を改正する.*$/, "の改正").slice(0, 16), "", r.n > 0); } } catch(e){}   /* 版 12/14-3：関根レーダー */
   let NS = null;   // 版 12/13-2：入口の案内板から「しくみの稼働率 %」を外し、「今週のひとこと 伝わった人」に
   try { const N = window.TSG ? await TSG.count(db) : {}; NS = N.seen; add("点検ラクラク", "今月の日常点検", N.tenkenDaily, "件"); } catch(e){}
   try { if (window.WN){ const d = await docGet("isoSettings", "weekNote"), x = d && WN.pick(d); if (x && x.text) F.push(["今週のひとこと", x.text.replace(/[。、\s].*$/, "").slice(0, 12) || x.text.slice(0, 12), "", "", false]); } } catch(e){}
@@ -913,14 +918,13 @@ async function entrStart(){
 }
 /* 版 12/15-1：右の札「速報」。関根レーダーの知らせと、認証(次の審査・有効期限)を、ニュースのように下から流す。
    外の情報(天気・道路)・司令室の要注意は、スプレッドシートとスタックからもらえるようになったら足す */
-async function entrNews(){
+async function entrNews(){   /* 版 12/17-1：関根レーダーの知らせだけを、短く1行ずつ流す（くわしくは関根レーダーの画面で） */
   const el = document.getElementById("eNw"); if (!el) return;
-  const L = [], chip = (c, t) => '<span class="nwC '+c+'">'+esc(t)+'</span>';
-  try { const r = await radarNews(); if (r && r.rows) r.rows.slice(0, 5).forEach(x => L.push(chip("cL", x.kind === "法令の改正" ? "法令" : (x.kind || "知らせ")) + esc(String(x.title || "").replace(/の一部を改正する.*$/, "の改正").slice(0, 34)))); } catch(e){}
-  try { const pf = window.__entrPf || {}, ex = pf.certExpiry ? new Date(pf.certExpiry) : null, m = String(pf.nextAudit || "").match(/(\d{4})年\s*(\d{1,2})月(?:\s*(\d{1,2})日)?/);
-    if (m){ const dd = Math.ceil((new Date(+m[1], +m[2] - 1, +(m[3] || 1)) - new Date()) / 864e5); if (dd >= 0) L.push(chip("cI", "認証") + "次の審査まで あと" + dd + "日"); }
-    if (ex) L.push(chip("cI", "認証") + "ISO14001 有効期限 " + ex.getFullYear() + "年" + (ex.getMonth() + 1) + "月" + ex.getDate() + "日"); } catch(e){}
-  if (!L.length) L.push(chip("cI", "速報") + "いま、新しい知らせはありません");
+  const L = [], chip = (c, t) => '<span class="nwC '+c+'">'+esc(t)+'</span>', nn = document.getElementById("eNwN");
+  const kindOf = x => /県警|警察/.test(x.from) ? ["cP", "警察"] : /国の法令|意見募集/.test(x.from) || /法令|意見募集/.test(x.kind) ? ["cL", "法令"] : /労働|労基|労政/.test(x.from) ? ["cL", "安全衛生"] : /国土交通|運輸/.test(x.from) ? ["cR", "運輸"] : /資源循環|長野県/.test(x.from) ? ["cU", "産廃"] : /気象|天気/.test(x.from + x.kind) ? ["cR", "天気"] : ["cI", "知らせ"];
+  try { const r = await radarNews(); if (r && r.rows){ if (nn) nn.textContent = "待機中 " + r.rows.length;
+    r.rows.slice(0, 4).forEach(x => { const k = kindOf(x); L.push(chip(k[0], x.lv === "高" ? "大事" : k[1]) + esc(String(x.title || "").replace(/の一部を改正する.*$/, "の改正").replace(/^[「『]|[」』]$/g, "").slice(0, 24))); }); } } catch(e){}
+  if (!L.length) L.push(chip("cI", "いま") + "新しい知らせはありません");
   const H = L.map(x => '<div class="nwLn">' + x + '</div>').join("");
   el.innerHTML = H + (L.length > 2 ? H : ""); el.classList.toggle("run", L.length > 2); el.style.animationDuration = Math.max(10, L.length * 4) + "s";
 }
@@ -1049,8 +1053,9 @@ async function renderToc(p){
 /* 下の帯：このしくみ(アプリのつながり)。見せる側なので、ISO管理の中の画面へは飛ばない */
 async function renderTsunagari(p){
   const go2 = () => { const e = document.getElementById("tsgShow"); if (e && window.TSG){ TSG.render(e, db, { show:true }).then(() => { if (STKS.on && TSG.play) setTimeout(() => TSG.play(), 1500); });   /* 版 12/14-1：スタックとつないでいるときは、流れを自動で光らせる */
+    if (TSG.renderRadar) TSG.renderRadar(document.getElementById("tsgRd")); if (TSG.renderTenken) TSG.renderTenken(document.getElementById("tsgTk"));   /* 版 12/17-1：関根レーダーのしくみ・点検ラクラクのしくみ */
     if (TSG.renderMaster) TSG.renderMaster(document.getElementById("tsgMas"), db, { show:true }); if (TSG.renderStack) TSG.renderStack(document.getElementById("tsgStk"), { show:true }); } else if (go2.n++ < 40) setTimeout(go2, 100); }; go2.n = 0; setTimeout(go2, 0);
-  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div><div id="tsgMas"></div><div id="tsgStk"></div>';   // 版 12/13-7：下にスタックとのつながり
+  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div><div id="tsgRd"></div><div id="tsgTk"></div><div id="tsgMas"></div><div id="tsgStk"></div>';   // 版 12/13-7：下にスタックとのつながり
 }
 
 /* 書類の置き場(library.html)で「使う場所」に選んだ書類・写真を、そのページの下に並べる(写真は小さく表示) */
