@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関根レーダー</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#02050a;color:#e2e8f0;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+.back{display:inline-block;color:#7dd3fc;text-decoration:none;font-size:14px;border:1px solid #1e3a5f;border-radius:8px;padding:6px 12px;margin-bottom:10px}
+.ver{font-size:11px;color:#475569;margin-left:8px}
+.hero{display:flex;align-items:center;gap:20px;border:1px solid #12304f;background:#030c1a;border-radius:16px;padding:12px 20px;margin-bottom:14px;flex-wrap:wrap}
+.hero canvas{width:130px;height:130px;flex:none}
+.hero h1{margin:0;font-size:26px;letter-spacing:.3em;color:#e0f2fe}
+.hero .s{font-size:14px;color:#7dd3fc;margin-top:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;margin-right:6px;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.3}}
+.cnt{margin-left:auto;display:flex;gap:10px}
+.cnt div{border:1px solid #1e3a5f;border-radius:12px;padding:8px 14px;text-align:center;min-width:80px}
+.cnt b{display:block;font-size:26px;color:#38bdf8}.cnt small{font-size:12px;color:#7dd3fc}.cnt .r{border-color:#7f1d1d}.cnt .r b{color:#f87171}
+.two{display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.cnt{margin-left:0}}
+.lh{font-size:12px;letter-spacing:.25em;color:#64748b;margin:2px 0 8px}
+.sb{position:relative;border:1px solid #16304f;background:#081224;border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer}
+.sb b{display:block;font-size:15px;color:#e2e8f0}.sb small{font-size:12px;color:#7a8aa3}
+.sb em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;padding:2px 9px;border-radius:999px;background:#111827;color:#64748b}
+.sb em.n{background:#0c2340;color:#7dd3fc}.sb em.r{background:#3b0d0d;color:#f87171}
+.sb.rd{border-color:#7f1d1d}.sb.z b{color:#94a3b8}.sb.on{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+.row{display:grid;grid-template-columns:52px 1fr 130px 70px;gap:10px;align-items:center;font-size:14px;padding:10px 12px;border:1px solid #0f2340;border-radius:10px;margin-bottom:7px;background:#050d1a;cursor:pointer}
+.row:hover{border-color:#38bdf8}
+.row small{display:block;color:#64748b;font-size:12px}.row .ai{display:block;color:#a5b4fc;font-size:12px;margin-top:2px}
+.tag{font-size:11.5px;text-align:center;border-radius:6px;padding:2px 0}.hi{background:#3b0d0d;color:#fca5a5}.lo{background:#111827;color:#94a3b8}
+.st{font-size:11.5px;text-align:center;border-radius:999px;padding:3px 0}.s0{background:#3a2a05;color:#facc15}.s1{background:#0c2340;color:#7dd3fc}.s2{background:#052e1a;color:#4ade80}
+.rf{font-size:12.5px;color:#94a3b8}
+.empty{padding:30px;text-align:center;color:#64748b;border:1px dashed #16304f;border-radius:10px}
+.out{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.out span{font-size:12px;border:1px solid #16304f;border-radius:999px;padding:4px 10px;color:#94a3b8}
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}.mb.on{display:flex}
+.md{background:#0b1426;border:1px solid #1e3a5f;border-radius:14px;width:100%;max-width:520px;padding:16px;max-height:90vh;overflow:auto}
+.md h3{margin:0 0 6px;font-size:16px;color:#e0f2fe;line-height:1.6}.md p{font-size:13px;color:#94a3b8;margin:4px 0 10px}
+.md label{display:block;font-size:13px;color:#7dd3fc;margin:10px 0 4px}
+.md input,.md select{width:100%;font-size:15px;padding:8px;border-radius:8px;border:1px solid #1e3a5f;background:#050d1a;color:#e2e8f0;font-family:inherit}
+.md .ch{display:flex;flex-wrap:wrap;gap:6px}.md .ch button{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #1e3a5f;background:#050d1a;color:#cbd5e1;cursor:pointer;font-family:inherit}
+.md .ch button.on{border-color:#38bdf8;background:#0c4a6e;color:#fff}
+.md .bt{display:flex;gap:8px;margin-top:14px}.md .bt button{flex:1;font-size:15px;padding:10px;border-radius:10px;border:1px solid #1e3a5f;background:#050d1a;color:#e2e8f0;cursor:pointer;font-family:inherit}
+.md .bt .ok{background:#0369a1;border-color:#0ea5e9}.md .msg{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
+.md a{color:#7dd3fc}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
+</style></head><body><div class="w">
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-1</span>
+<div class="hero"><canvas id="cv" width="260" height="260"></canvas>
+<div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
+<div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>まだ</small></div></div></div>
+<div class="two"><div><div class="lh">どこから</div><div id="srcs"></div></div>
+<div><div class="lh">とどいた知らせ（30日分）</div><div id="list"></div>
+<div class="out"><span>証拠として残る</span><span>順守評価</span><span>スタックの朝のあいさつ</span><span>今週のひとこと</span><span>本日の要注意</span></div></div></div>
+</div>
+<div class="mb" id="mb"><div class="md" id="md"></div></div><div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* 版 12/17-1：関根レーダー。会社のスプレッドシート「関根レーダー」のレーダーのシート（公開CSV）を読むだけ。
+   確認・反映した先は、今までどおり変更管理記録（isoRegisters・reg=changes・radarKey）に残す。読み込みは、設定1件＋変更管理記録だけ */
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store" });
+const db = firebase.firestore();
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2500); };
+const GR = [
+  ["", "すべて", ""],
+  ["国", "国の法令・意見募集", "法令・意見募集の国の窓口", f => /国の法令|意見募集/.test(f)],
+  ["県警", "長野県警・警察庁", "金属盗・防犯", f => /長野県警|警察庁/.test(f)],
+  ["運輸", "国土交通省・運輸局", "トラック・整備", f => /国土交通省|運輸局/.test(f)],
+  ["労働", "厚生労働省・労基署", "安全衛生・働き方", f => /厚生労働省|労働基準監督署|労政事務所/.test(f)],
+  ["産廃", "長野県の産廃", "資源循環保全協会・県", f => /資源循環|長野県$/.test(f)],
+  ["天気", "気象庁・道路", "天気・警報・通行止め", (f, k) => /気象庁/.test(f) || /災害・道路|天気/.test(k)],
+  ["レター", "レター", "郵送・FAXの案内を写真で取りこむ", f => /レター/.test(f)]
+];
+const HANEI = ["手順書を直した", "点検の項目に入れた", "今週のひとことに出した", "教育で伝えた", "順守評価に入れた", "影響なし（確認のみ）"];
+const R = { rows:[], done:{}, f:"" };
+function csv(t){ const out = [], row = []; let f = "", q = false;
+  for (let i = 0; i < t.length; i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; out.push(row.splice(0)); } else if (c !== "\r") f += c; }
+  if (f || row.length){ row.push(f); out.push(row.splice(0)); } return out; }
+const grpOf = x => (GR.slice(1).find(g => g[3](x.from || "", x.kind || "")) || [""])[0];
+const st = x => { const d = R.done[x.key]; return !d ? 0 : d.status === "完了" ? 2 : 1; };
+const age = s => { const t = new Date(String(s).replace(/\//g, "-")); return isNaN(t) ? 99 : Math.floor((Date.now() - t) / 864e5); };
+async function load(){
+  let url = ""; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv) url = c.csv; } catch(e){}
+  try { if (!url){ const s = await db.collection("isoSettings").doc("radar").get(); url = s.exists ? (s.data().csv || "") : ""; } } catch(e){}
+  if (!url){ document.getElementById("list").innerHTML = '<div class="empty">レーダーのシートのアドレスがまだ入っていません。法規制一覧の「法令レーダー」で、はじめに1回だけ入れてください。<br><a href="horei.html" style="color:#7dd3fc">法規制一覧を開く</a></div>'; return; }
+  try {
+    const [res, ch] = await Promise.all([fetch(url, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get()]);
+    ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) R.done[x.radarKey] = Object.assign({ _id:d.id }, x); });
+    const A = csv(await res.text()), H = A.shift() || [], ix = n => H.indexOf(n);
+    R.rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")], key:r[ix("見分け")], from:(ix("どこから") >= 0 ? r[ix("どこから")] : "") || (r[ix("種類")] === "意見募集" ? "意見募集" : "国の法令"), big:ix("大事") >= 0 ? r[ix("大事")] === "○" : false }))
+      .filter(x => age(x.day) <= 30).reverse();
+    const last = R.rows.length ? R.rows[0].day : "";
+    document.getElementById("when").textContent = "毎朝5時台に見張り（いちばん新しい知らせ " + (last || "なし") + "）";
+    draw();
+  } catch(e){ document.getElementById("list").innerHTML = '<div class="empty">レーダーのシートを読めませんでした。通信を確かめて、もう一度開いてください。</div>'; }
+}
+function draw(){
+  const N = R.rows.filter(x => age(x.day) <= 3 && st(x) === 0).length, B = R.rows.filter(x => x.big && st(x) !== 2).length, M = R.rows.filter(x => st(x) === 0).length;
+  document.getElementById("cN").textContent = N; document.getElementById("cB").textContent = B; document.getElementById("cM").textContent = M;
+  document.getElementById("srcs").innerHTML = GR.map(g => { const L = g[0] ? R.rows.filter(x => grpOf(x) === g[0]) : R.rows, nb = L.filter(x => x.big && st(x) !== 2).length;
+    return '<div class="sb'+(R.f === g[0] ? ' on' : '')+(nb ? ' rd' : '')+(L.length ? '' : ' z')+'" onclick="R.f=\''+g[0]+'\';draw()"><b>'+esc(g[1])+'</b>'+(g[2] ? '<small>'+esc(g[2])+'</small>' : '')+
+      '<em class="'+(nb ? 'r' : L.length ? 'n' : '')+'">'+(nb ? '大事'+nb : L.length)+'</em></div>'; }).join("");
+  const L = R.rows.filter(x => !R.f || grpOf(x) === R.f);
+  document.getElementById("list").innerHTML = L.length ? L.map(x => { const i = R.rows.indexOf(x), s = st(x), d = R.done[x.key];
+    return '<div class="row" onclick="openAck('+i+')"><span class="tag '+(x.big ? 'hi' : 'lo')+'">'+(x.big ? '大事' : '参考')+'</span><span>'+esc(x.title)+'（'+esc(x.from)+'）<small>'+esc(x.day)+' 受信'+(x.when ? '　'+esc(x.when) : '')+'</small>'+(x.ai ? '<span class="ai">'+esc(x.ai)+'</span>' : '')+'</span>'+
+      '<span class="rf">反映先：'+esc(d && d.hanei ? d.hanei : d ? '―' : 'まだ')+'</span><span class="st s'+s+'">'+['まだ','確認中','完了'][s]+'</span></div>'; }).join("")
+    : '<div class="empty">この30日で、ここからの知らせはありません。毎朝見張っています。</div>';
+}
+let cur = -1, pick = "";
+function openAck(i){ cur = i; const x = R.rows[i], d = R.done[x.key] || {}; pick = d.hanei || "";
+  let nm = ""; try { nm = localStorage.getItem("isoRadarName") || ""; } catch(e){}
+  document.getElementById("md").innerHTML = '<h3>'+esc(x.title)+'</h3><p>'+esc(x.from)+'　'+esc(x.day)+' 受信'+(x.big ? '　<b style="color:#f87171">大事な知らせ</b>' : '')+'</p>'+
+    (x.url ? '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">もとのページを見る ›</a>' : '')+
+    '<label>確認した人</label><input id="aNm" value="'+esc(d.by || nm)+'">'+
+    '<label>反映した先'+(x.big ? '（大事な知らせは、これを選ばないと完了にできません）' : '')+'</label><div class="ch" id="aCh">'+HANEI.map(h => '<button class="'+(pick === h ? 'on' : '')+'" onclick="pick=\''+h+'\';[...this.parentNode.children].forEach(b=>b.classList.toggle(\'on\',b===this))">'+h+'</button>').join("")+'</div>'+
+    '<label>くわしく（任意）</label><input id="aMemo" value="'+esc(d.memo || "")+'" placeholder="たとえば 手順書34 を改訂">'+
+    '<div class="msg" id="aMsg"></div><div class="bt"><button onclick="closeAck()">とじる</button><button onclick="saveAck(\'対応中\')">確認中にする</button><button class="ok" onclick="saveAck(\'完了\')">完了にする</button></div>';
+  document.getElementById("mb").classList.add("on"); }
+function closeAck(){ document.getElementById("mb").classList.remove("on"); }
+async function saveAck(status){
+  const x = R.rows[cur], nm = document.getElementById("aNm").value.trim(), memo = document.getElementById("aMemo").value.trim(), m = document.getElementById("aMsg");
+  if (!nm){ m.textContent = "確認した人を入れてください"; return; }
+  if (status === "完了" && x.big && !pick){ m.textContent = "大事な知らせは、反映した先を選んでから完了にしてください"; return; }
+  if (status === "完了" && !pick){ pick = "影響なし（確認のみ）"; }
+  try { localStorage.setItem("isoRadarName", nm); } catch(e){}
+  const t = new Date(), ymd = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2, "0")+"-"+String(t.getDate()).padStart(2, "0"), old = R.done[x.key];
+  const d = { reg:"changes", date:ymd, kind:"法改正", content:"【関根レーダー】"+x.kind+"："+x.title+(x.when ? "（"+x.when+"）" : ""), effect:(x.ai ? x.ai+"\n" : "")+(pick ? "反映した先："+pick : "確認中")+(memo ? "\n"+memo : ""),
+    update:"", training:"", review:"", status, by:nm, hanei:pick, memo, big:!!x.big, radarKey:x.key, radarUrl:x.url || "", radarFrom:x.from || "", updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
+  try {
+    if (old && old._id) await db.collection("isoRegisters").doc(old._id).set(d, { merge:true });
+    else { d.createdAt = firebase.firestore.FieldValue.serverTimestamp(); const ref = await db.collection("isoRegisters").add(d); d._id = ref.id; }
+    R.done[x.key] = Object.assign({}, old || {}, d); closeAck(); draw(); toast(status === "完了" ? "完了にしました（変更管理記録に残りました）" : "確認中にしました");
+  } catch(e){ m.textContent = "保存できませんでした。もう一度押してください。"; }
+}
+/* 左上のレーダー（イメージ） */
+(function(){ const cv = document.getElementById("cv"), c = cv.getContext("2d"), cx = 130, cy = 130, Rr = 120, B = [[.6,-1],[.35,2.6],[.75,1.9],[.5,4.2],[.82,5.3]], gl = B.map(() => 0); let a = 0, last = performance.now();
+  function f(now){ const dt = (now - last) / 1000; last = now; const p = a; a = (a + dt * 1.4) % (Math.PI * 2);
+    c.clearRect(0, 0, 260, 260); c.save(); c.beginPath(); c.arc(cx, cy, Rr, 0, 7); c.fillStyle = "#031426"; c.fill(); c.clip();
+    c.strokeStyle = "rgba(56,189,248,.25)"; c.lineWidth = 1; for (let k = 1; k <= 4; k++){ c.beginPath(); c.arc(cx, cy, Rr * k / 4, 0, 7); c.stroke(); }
+    for (let i = 0; i < 12; i++){ const t = i * Math.PI / 6; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(t) * Rr, cy + Math.sin(t) * Rr); c.stroke(); }
+    if (c.createConicGradient){ const g = c.createConicGradient(a - 1.2, cx, cy); g.addColorStop(0, "rgba(56,189,248,0)"); g.addColorStop(.19, "rgba(56,189,248,.45)"); g.addColorStop(.191, "rgba(56,189,248,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, Rr, 0, 7); c.fill(); }
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * Rr, cy + Math.sin(a) * Rr); c.strokeStyle = "rgba(186,230,253,.9)"; c.lineWidth = 2; c.stroke();
+    B.forEach((b, i) => { const ang = ((b[1] % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), d = (ang - p + Math.PI * 4) % (Math.PI * 2); if (d <= dt * 1.4 + .001) gl[i] = 1; gl[i] = Math.max(0, gl[i] - dt * .5);
+      const x = cx + Math.cos(ang) * Rr * b[0], y = cy + Math.sin(ang) * Rr * b[0]; c.beginPath(); c.arc(x, y, 4 + gl[i] * 3, 0, 7); c.fillStyle = "rgba(186,230,253,"+(.25 + gl[i] * .75)+")"; c.fill(); });
+    c.restore(); c.beginPath(); c.arc(cx, cy, Rr, 0, 7); c.strokeStyle = "rgba(56,189,248,.6)"; c.lineWidth = 2; c.stroke();
+    if (!document.hidden) requestAnimationFrame(f); else setTimeout(() => requestAnimationFrame(f), 1000); }
+  requestAnimationFrame(f); })();
+load();
+</script></body></html>

@@ -53,7 +53,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-3</span></h1>
+  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
   <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
@@ -71,6 +71,7 @@
     </div>
     <div id="pv"><img id="pvImg" alt="撮った写真"></div>
     <input class="hint" id="hint" placeholder="">
+    <button type="button" id="ltrBtn" onclick="(function(){var h=document.getElementById('hint');if(!/^レター/.test(h.value))h.value='レター '+h.value;h.focus();})()" style="margin-top:6px;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid #1e3a5f;background:#fff;color:#1e3a5f;cursor:pointer;">✉️ レター（郵送・FAXの案内）として関根レーダーに入れる</button>
     <div class="row"><button class="btn main" id="goBtn" disabled>🤖 AIに見てもらう</button></div>
     <div class="note" id="logSt"></div>
     <div class="note">写真はAIに見せたらすぐに捨て、どこにも残りません。人の顔・車のナンバー・人の名前は、答えに書かないようにしてあります。1日に3つ合わせて30枚まで使えます。</div>
@@ -150,7 +151,7 @@ function logDecide(t){ if (curId) logSend({ id:curId, decide:t }); }
 function metalPick(n){ let t = n;
   if (n === "__other"){ t = prompt("何の品目でしたか？"); if (!t) return; }
   logDecide(t); document.querySelectorAll("#resCard .pk").forEach(b => b.classList.toggle("on", b.dataset.n === n)); toast("「" + (n === "__other" ? t : n) + "」と記録しました"); }
-function setMode(m){ mode = m; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+function setMode(m){ mode = m; document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); var lb = document.getElementById("ltrBtn"); if (lb) lb.style.display = m === "doc" ? "" : "none";   /* 版 12/17-1：レターは書類のときだけ */
   $("shotTitle").textContent = MODE[m].title; $("hint").placeholder = MODE[m].hint; $("resCard").style.display = "none"; try { localStorage.setItem("isoPhotoMode", m); } catch(e){} }
 document.querySelectorAll("#modes button").forEach(b => b.onclick = () => setMode(b.dataset.m));
 /* 写真を小さくする（長い辺1600ピクセル・JPEG・だいたい300KBまで） */

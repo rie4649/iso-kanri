@@ -44,7 +44,7 @@
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
   <div class="sub">株式会社関根商店に適用される法令。改正情報はe-Gov法令APIから自動取得</div>
 </header>
 
@@ -65,7 +65,7 @@
     <label style="display:block;font-size:13px;font-weight:bold;color:#52525b;margin:8px 0 4px;">評価日</label>
     <input type="date" id="evalDate" style="width:100%;padding:10px;font-size:15px;border:1px solid #d4d4d8;border-radius:10px;">
     <label style="display:block;font-size:13px;font-weight:bold;color:#52525b;margin:8px 0 4px;">評価者</label>
-    <input type="text" id="evalUser" placeholder="例: 理絵" style="width:100%;padding:10px;font-size:15px;border:1px solid #d4d4d8;border-radius:10px;">
+    <input type="text" id="evalUser" placeholder="例: 社員A" style="width:100%;padding:10px;font-size:15px;border:1px solid #d4d4d8;border-radius:10px;">
     <label style="display:block;font-size:13px;font-weight:bold;color:#52525b;margin:10px 0 4px;">各法令の順守状況(タップで○⇔×)</label>
     <div id="evalList"></div>
     <div style="display:flex;gap:8px;margin-top:14px;">
@@ -392,7 +392,7 @@ async function rdLoad(){
     const A = rdCsv(await res.text()), H = A.shift() || [], ix = n => H.indexOf(n);
     RD.rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")] || "", lv:r[ix("大事さ")] || "", key:r[ix("見分け")] })).reverse().sort((p, q) => String(q.day).localeCompare(String(p.day)));
     rdDraw();
-  } catch(e){ box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2></div><div class="rdEmpty">レーダーのシートを読めませんでした（通信を確かめてください）</div>'; }
+  } catch(e){ box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2><a href="radar.html" style="font-size:13px;color:#1e3a8a;font-weight:700;margin-left:8px;">関根レーダーの画面で見る ›</a></div><div class="rdEmpty">レーダーのシートを読めませんでした（通信を確かめてください）</div>'; }
 }
 const rdIsDone = x => !!RD.done[x.key];
 function rdDraw(){

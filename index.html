@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6047,6 +6047,7 @@ const FIND_INDEX = [
   ["備品 ヘルメット 保護帽 ドラム缶吊り 支給 交換 保護具", "🧰 備品管理（ヘルメット・ドラム缶吊り）", "bihin"],
   ["点検 点検率 未点検 車両点検 日常点検 まとめ 集計 点検ラクラク", "🚚 点検のまとめ（車ごとの点検率）", "tkmatome"],   // 版 12/16-1
   ["金属 非鉄 品名 品名図鑑 図鑑 写真 判定 見分ける 金属の記録 決定", "📒 品名図鑑（写真で判定した金属の記録）", "kinzokukiroku"],   // 版 12/16-2
+  ["レーダー 関根レーダー 法令 改正 意見募集 警察 県警 金属盗 運輸局 労働基準監督署 天気 警報 レター 知らせ お知らせ 反映", "📡 関根レーダー（国・県・警察などの知らせ）", "radar"],   // 版 12/17-1
   ["承認 確認 承認者 確認者 ハンコ", "❓ 使い方：承認のしかた", "help"],
   ["カレンダー 予定", "カレンダー", "calendar"]
 ];
@@ -6427,7 +6428,7 @@ const FIND_TOPICS = [
     ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
   ["ai", "🤖", "AI・自動で集める", "写真AI・関根レーダー・スタック", [   /* 版 12/14-3 */
-    ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["kinzokukiroku", "📒 品名図鑑", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
+    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["kinzokukiroku", "📒 品名図鑑", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
     ["photoai:patrol", "📷 写真でパトロール", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"], ["horei", "📡 関根レーダー", "法令の改正・意見募集を毎朝自動で確認（AIの見立てつき）→ 法規制一覧"],
     ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"], ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか（光る図）"]]],
   ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
@@ -6618,6 +6619,7 @@ window.openSection = function(sec) {
   if (sec === "audit") { location.href = "audit.html"; return; }
   if (sec === "reports") { location.href = "reports.html"; return; }
   if (sec === "bihin") { location.href = "bihin.html"; return; }
+  if (sec === "radar") { location.href = "radar.html"; return; }   // 版 12/17-1：関根レーダー
   if (sec === "kinzokukiroku") { location.href = "kinzoku-kiroku.html"; return; }   // 版 12/16-2：品名図鑑(写真で判定した金属の記録)
   if (sec === "tkmatome") { location.href = "tenken-matome.html"; return; }   // 版 12/16-1：点検のまとめ(スプレッドシートの毎晩のまとめを読む)   // 版 12/15-1：備品管理(ヘルメット・ドラム缶吊り)
   if (sec === "edithist") { location.href = "history.html"; return; }
