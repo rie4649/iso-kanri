@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-3</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-4</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6089,12 +6089,15 @@ function hrCsv(t){ const out = [], row = [], push = () => { out.push(row.splice(
   if (f || row.length){ row.push(f); push(); } return out; }
 async function renderHomeRadar(rg){
   const box = document.getElementById("hmRadar"); if (!box) return;
-  let csv = ""; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv && Date.now() - c.ms < 7 * 864e5) csv = c.csv; } catch(e){}
-  if (!csv){ try { const d = await db.collection("isoSettings").doc("radar").get(); csv = d.exists ? (d.data().csv || "") : ""; localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv })); } catch(e){} }
+  /* 版 12/17-4：関根レーダーの画面で「消す」を押したもの(hide)も一緒に覚える。1日1回だけ読み直す */
+  let csv = "", hide = {}; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv && Date.now() - c.ms < 864e5){ csv = c.csv; hide = c.hide || {}; } } catch(e){}
+  if (!csv){ try { const d = await db.collection("isoSettings").doc("radar").get(), v = d.exists ? d.data() : {}; csv = v.csv || ""; hide = v.hide || {}; localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv, hide })); } catch(e){} }
   if (!csv) return;
   let A; try { A = hrCsv(await (await fetch(csv, { cache:"no-store" })).text()); } catch(e){ return; }
   const H = A.shift() || [], ix = n => H.indexOf(n), done = {}; (rg || []).forEach(r => { if (r.reg === "changes" && r.radarKey) done[r.radarKey] = 1; });
-  const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:(ix("大事") >= 0 ? (r[ix("大事")] === "○" ? "高" : "") : (r[ix("大事さ")] || "")),   /* 版 12/17-2：大事は関根レーダーの決まり（大事の列）で */ key:r[ix("見分け")] }))
+  const toD = s => { const m = String(s || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }, age = s => { const t = toD(s); return t ? (Date.now() - t) / 864e5 : 99; };
+  const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金" && !hide[r[ix("見分け")]] && age(r[ix("見つけた日")]) <= 30 &&
+      (/国の法令|意見募集/.test((ix("どこから") >= 0 ? r[ix("どこから")] : "") || "国の法令") || /法令|意見募集/.test(r[ix("種類")]) || !toD(r[ix("施行日・締切")]) || age(r[ix("施行日・締切")]) <= 30)).map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:(ix("大事") >= 0 ? (r[ix("大事")] === "○" ? "高" : "") : (r[ix("大事さ")] || "")),   /* 版 12/17-2：大事は関根レーダーの決まり（大事の列）で */ key:r[ix("見分け")] }))
     .sort((p, q) => String(q.day).localeCompare(String(p.day)) || ((q.lv === "高") - (p.lv === "高")));
   const N = rows.filter(x => !done[x.key]), last = rows.length ? rows[0].day : "";
   /* 版 12/14-7：案1「レーダーの画面」。ない日は緑で「なし」、ある日は点が光って件数と中身 */

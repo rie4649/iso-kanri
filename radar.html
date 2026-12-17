@@ -21,11 +21,18 @@
 .sb em{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;padding:2px 9px;border-radius:999px;background:#111827;color:#64748b}
 .sb em.n{background:#0c2340;color:#7dd3fc}.sb em.r{background:#3b0d0d;color:#f87171}
 .sb.rd{border-color:#7f1d1d}.sb.z b{color:#94a3b8}.sb.on{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.15)}
-.row{display:grid;grid-template-columns:52px 1fr 130px 70px;gap:10px;align-items:center;font-size:14px;padding:10px 12px;border:1px solid #0f2340;border-radius:10px;margin-bottom:7px;background:#050d1a;cursor:pointer}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px;padding:10px 12px;border:1px solid #0f2340;border-radius:10px;margin-bottom:7px;background:#050d1a;cursor:pointer}
+.dt{text-align:center;border-right:1px solid #16304f;padding-right:10px}.dt small{display:block;font-size:11px;color:#64748b}.dt b{display:block;font-size:19px;color:#7dd3fc;font-weight:600;line-height:1.3}.dt i{display:block;font-style:normal;font-size:10.5px;color:#64748b}
+.tt{line-height:1.55;word-break:break-all}.tt .tag{display:inline-block;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.fr{display:block;font-size:12px;color:#7a8aa3;margin-top:3px}
+.acts{display:flex;align-items:center;gap:6px}
+.acts button{font-size:12.5px;padding:6px 10px;border-radius:8px;border:1px solid #1e3a5f;background:#081224;color:#cbd5e1;cursor:pointer;font-family:inherit;white-space:nowrap}
+.acts .go{border-color:#0ea5e9;color:#7dd3fc}.acts .dl:hover{border-color:#f87171;color:#fca5a5}
+@media(max-width:760px){.row{grid-template-columns:56px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-end}}
 .row:hover{border-color:#38bdf8}
 .row small{display:block;color:#64748b;font-size:12px}.row .ai{display:block;color:#a5b4fc;font-size:12px;margin-top:2px}
 .tag{font-size:11.5px;text-align:center;border-radius:6px;padding:2px 0}.hi{background:#3b0d0d;color:#fca5a5}.lo{background:#111827;color:#94a3b8}
-.st{font-size:11.5px;text-align:center;border-radius:999px;padding:3px 0}.s0{background:#3a2a05;color:#facc15}.s1{background:#0c2340;color:#7dd3fc}.s2{background:#052e1a;color:#4ade80}
+.st{font-size:11.5px;text-align:center;border-radius:999px;padding:3px 10px;white-space:nowrap}.s0{background:#3a2a05;color:#facc15}.s1{background:#0c2340;color:#7dd3fc}.s2{background:#052e1a;color:#4ade80}
 .rf{font-size:12.5px;color:#94a3b8}
 .empty{padding:30px;text-align:center;color:#64748b;border:1px dashed #16304f;border-radius:10px}
 .out{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.out span{font-size:12px;border:1px solid #16304f;border-radius:999px;padding:4px 10px;color:#94a3b8}
@@ -37,17 +44,18 @@
 .md .ch{display:flex;flex-wrap:wrap;gap:6px}.md .ch button{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #1e3a5f;background:#050d1a;color:#cbd5e1;cursor:pointer;font-family:inherit}
 .md .ch button.on{border-color:#38bdf8;background:#0c4a6e;color:#fff}
 .md .bt{display:flex;gap:8px;margin-top:14px}.md .bt button{flex:1;font-size:15px;padding:10px;border-radius:10px;border:1px solid #1e3a5f;background:#050d1a;color:#e2e8f0;cursor:pointer;font-family:inherit}
-.md .bt .ok{background:#0369a1;border-color:#0ea5e9}.md .msg{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
+.md .bt .ok{background:#0369a1;border-color:#0ea5e9}.md .bt .del{border-color:#7f1d1d;color:#fca5a5}
+.md ul{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.8;color:#e2e8f0}.md .pl{border:1px solid #16304f;border-radius:10px;padding:10px 12px;background:#050d1a;margin-top:10px}.md .pl b{font-size:13px;color:#7dd3fc}.md .msg{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
 .md a{color:#7dd3fc}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
 </style></head><body><div class="w">
-<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-1</span>
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-2</span>
 <div class="hero"><canvas id="cv" width="260" height="260"></canvas>
 <div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
-<div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>まだ</small></div></div></div>
+<div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>待機中</small></div></div></div>
 <div class="two"><div><div class="lh">どこから</div><div id="srcs"></div></div>
 <div><div class="lh">とどいた知らせ（30日分）</div><div id="list"></div>
-<div class="out"><span>証拠として残る</span><span>順守評価</span><span>スタックの朝のあいさつ</span><span>今週のひとこと</span><span>本日の要注意</span></div></div></div>
+</div></div>
 </div>
 <div class="mb" id="mb"><div class="md" id="md"></div></div><div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -69,69 +77,120 @@ const GR = [
   ["天気", "気象庁・道路", "天気・警報・通行止め", (f, k) => /気象庁/.test(f) || /災害・道路|天気/.test(k)],
   ["レター", "レター", "郵送・FAXの案内を写真で取りこむ", f => /レター/.test(f)]
 ];
-const HANEI = ["手順書を直した", "点検の項目に入れた", "今週のひとことに出した", "教育で伝えた", "順守評価に入れた", "影響なし（確認のみ）"];
-const R = { rows:[], done:{}, f:"" };
+/* 版 12/17-2：「ISOに反映」を押すと、知らせの出どころで、書きこむ先を自動で決める（下の PLAN）。
+   「消す」は、いらない知らせを isoSettings/radar の hide に入れて、この画面とホームから見えなくする（シートはそのまま） */
+const isLaw = x => /国の法令|意見募集/.test(x.from || "") || /法令|意見募集/.test(x.kind || "");
+function PLAN(x){
+  const g = grpOf(x), P = [];
+  if (isLaw(x)){
+    P.push(["changes", "変更管理記録", "法改正として残す"]);
+    P.push(["legal", "法規制一覧", "下書きで1行足す（会社で中身を確かめて、No.と順守方法を入れる）"]);
+    P.push(["note0", "今週のひとこと", "「法律が変わりました」として自動で出る"]);
+  } else if (g === "県警"){
+    P.push(["changes", "変更管理記録", "警察からの注意として残す"]);
+    P.push(["note", "今週のひとこと", "「警察から」として、空いている週に出す"]);
+  } else if (g === "天気"){
+    P.push(["changes", "変更管理記録", "確かめた記録として残す"]);
+  } else {
+    P.push(["changes", "変更管理記録", "国・県からの知らせとして残す"]);
+    if (x.big) P.push(["note", "今週のひとこと", "大事な知らせなので、空いている週に出す"]);
+  }
+  return P;
+}
+const R = { rows:[], done:{}, f:"", hide:{} };
 function csv(t){ const out = [], row = []; let f = "", q = false;
   for (let i = 0; i < t.length; i++){ const c = t[i];
     if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
     else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; out.push(row.splice(0)); } else if (c !== "\r") f += c; }
   if (f || row.length){ row.push(f); out.push(row.splice(0)); } return out; }
 const grpOf = x => (GR.slice(1).find(g => g[3](x.from || "", x.kind || "")) || [""])[0];
-const st = x => { const d = R.done[x.key]; return !d ? 0 : d.status === "完了" ? 2 : 1; };
-const age = s => { const t = new Date(String(s).replace(/\//g, "-")); return isNaN(t) ? 99 : Math.floor((Date.now() - t) / 864e5); };
+/* 0=待機中 1=確認済み（読んだだけ） 2=反映済み */
+const st = x => { const d = R.done[x.key]; if (!d || d.status !== "完了") return 0; return /影響なし|読んだだけ/.test(d.hanei || "") ? 1 : 2; };
+const ST = ["待機中", "確認済み", "反映済み"];
+const toD = s => { const m = String(s || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const age = s => { const t = toD(s); return t ? Math.floor((Date.now() - t) / 864e5) : 99; };
+/* 左の日付：法令は「とどいた日」、それ以外は発表の日（なければ、とどいた日） */
+function dateBox(x){
+  const pub = !isLaw(x) && toD(x.when) ? x.when : "", d = toD(pub || x.day), y = new Date().getFullYear();
+  if (!d) return '<div class="dt"><small>とどいた</small><b>―</b></div>';
+  return '<div class="dt"><small>'+(pub ? '発表' : 'とどいた')+'</small><b>'+(d.getMonth() + 1)+'/'+d.getDate()+'</b>'+(d.getFullYear() !== y ? '<i>'+d.getFullYear()+'年</i>' : '')+'</div>';
+}
 async function load(){
-  let url = ""; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv) url = c.csv; } catch(e){}
-  try { if (!url){ const s = await db.collection("isoSettings").doc("radar").get(); url = s.exists ? (s.data().csv || "") : ""; } } catch(e){}
+  let url = "", set = null;
+  try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "null"); if (c && c.csv) url = c.csv; } catch(e){}
+  try { const s = await db.collection("isoSettings").doc("radar").get(); set = s.exists ? s.data() : {}; if (set.csv) url = set.csv; R.hide = set.hide || {};
+    localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv:url, hide:R.hide })); } catch(e){}
   if (!url){ document.getElementById("list").innerHTML = '<div class="empty">レーダーのシートのアドレスがまだ入っていません。法規制一覧の「法令レーダー」で、はじめに1回だけ入れてください。<br><a href="horei.html" style="color:#7dd3fc">法規制一覧を開く</a></div>'; return; }
   try {
     const [res, ch] = await Promise.all([fetch(url, { cache:"no-store" }), db.collection("isoRegisters").where("reg", "==", "changes").get()]);
     ch.docs.forEach(d => { const x = d.data(); if (x.radarKey) R.done[x.radarKey] = Object.assign({ _id:d.id }, x); });
     const A = csv(await res.text()), H = A.shift() || [], ix = n => H.indexOf(n);
     R.rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金").map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], when:r[ix("施行日・締切")], url:r[ix("リンク")], ai:r[ix("AIの見立て")], key:r[ix("見分け")], from:(ix("どこから") >= 0 ? r[ix("どこから")] : "") || (r[ix("種類")] === "意見募集" ? "意見募集" : "国の法令"), big:ix("大事") >= 0 ? r[ix("大事")] === "○" : false }))
-      .filter(x => age(x.day) <= 30).reverse();
+      .filter(x => age(x.day) <= 30 && !R.hide[x.key] && (isLaw(x) || !toD(x.when) || age(x.when) <= 30)).reverse();
     const last = R.rows.length ? R.rows[0].day : "";
     document.getElementById("when").textContent = "毎朝5時台に見張り（いちばん新しい知らせ " + (last || "なし") + "）";
     draw();
   } catch(e){ document.getElementById("list").innerHTML = '<div class="empty">レーダーのシートを読めませんでした。通信を確かめて、もう一度開いてください。</div>'; }
 }
 function draw(){
-  const N = R.rows.filter(x => age(x.day) <= 3 && st(x) === 0).length, B = R.rows.filter(x => x.big && st(x) !== 2).length, M = R.rows.filter(x => st(x) === 0).length;
+  const N = R.rows.filter(x => age(x.day) <= 3 && st(x) === 0).length, B = R.rows.filter(x => x.big && st(x) === 0).length, M = R.rows.filter(x => st(x) === 0).length;
   document.getElementById("cN").textContent = N; document.getElementById("cB").textContent = B; document.getElementById("cM").textContent = M;
-  document.getElementById("srcs").innerHTML = GR.map(g => { const L = g[0] ? R.rows.filter(x => grpOf(x) === g[0]) : R.rows, nb = L.filter(x => x.big && st(x) !== 2).length;
+  document.getElementById("srcs").innerHTML = GR.map(g => { const L = g[0] ? R.rows.filter(x => grpOf(x) === g[0]) : R.rows, nb = L.filter(x => x.big && st(x) === 0).length;
     return '<div class="sb'+(R.f === g[0] ? ' on' : '')+(nb ? ' rd' : '')+(L.length ? '' : ' z')+'" onclick="R.f=\''+g[0]+'\';draw()"><b>'+esc(g[1])+'</b>'+(g[2] ? '<small>'+esc(g[2])+'</small>' : '')+
       '<em class="'+(nb ? 'r' : L.length ? 'n' : '')+'">'+(nb ? '大事'+nb : L.length)+'</em></div>'; }).join("");
   const L = R.rows.filter(x => !R.f || grpOf(x) === R.f);
   document.getElementById("list").innerHTML = L.length ? L.map(x => { const i = R.rows.indexOf(x), s = st(x), d = R.done[x.key];
-    return '<div class="row" onclick="openAck('+i+')"><span class="tag '+(x.big ? 'hi' : 'lo')+'">'+(x.big ? '大事' : '参考')+'</span><span>'+esc(x.title)+'（'+esc(x.from)+'）<small>'+esc(x.day)+' 受信'+(x.when ? '　'+esc(x.when) : '')+'</small>'+(x.ai ? '<span class="ai">'+esc(x.ai)+'</span>' : '')+'</span>'+
-      '<span class="rf">反映先：'+esc(d && d.hanei ? d.hanei : d ? '―' : 'まだ')+'</span><span class="st s'+s+'">'+['まだ','確認中','完了'][s]+'</span></div>'; }).join("")
+    return '<div class="row" onclick="openAck('+i+')">'+dateBox(x)+
+      '<div class="tt"><span class="tag '+(x.big ? 'hi' : 'lo')+'">'+(x.big ? '大事' : '参考')+'</span>'+esc(x.title)+
+        '<span class="fr">'+esc(x.from)+(isLaw(x) && x.when ? '　施行・締切 '+esc(x.when) : '')+(s === 2 && d && d.hanei ? '　→ '+esc(d.hanei) : '')+'</span></div>'+
+      '<div class="acts"><span class="st s'+s+'">'+ST[s]+'</span>'+
+        (s === 0 ? '<button class="dl" onclick="event.stopPropagation();hideIt('+i+')">消す</button><button class="go" onclick="event.stopPropagation();openAck('+i+')">ISOに反映</button>' : '')+'</div></div>'; }).join("")
     : '<div class="empty">この30日で、ここからの知らせはありません。毎朝見張っています。</div>';
 }
-let cur = -1, pick = "";
-function openAck(i){ cur = i; const x = R.rows[i], d = R.done[x.key] || {}; pick = d.hanei || "";
-  let nm = ""; try { nm = localStorage.getItem("isoRadarName") || ""; } catch(e){}
-  document.getElementById("md").innerHTML = '<h3>'+esc(x.title)+'</h3><p>'+esc(x.from)+'　'+esc(x.day)+' 受信'+(x.big ? '　<b style="color:#f87171">大事な知らせ</b>' : '')+'</p>'+
+let cur = -1;
+function openAck(i){ cur = i; const x = R.rows[i], s = st(x), d = R.done[x.key] || {}, P = PLAN(x);
+  document.getElementById("md").innerHTML = '<h3>'+esc(x.title)+'</h3><p>'+esc(x.from)+'　'+esc(x.day)+' にとどいた'+(x.big ? '　<b style="color:#f87171">大事な知らせ</b>' : '')+'</p>'+
     (x.url ? '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">もとのページを見る ›</a>' : '')+
-    '<label>確認した人</label><input id="aNm" value="'+esc(d.by || nm)+'">'+
-    '<label>反映した先'+(x.big ? '（大事な知らせは、これを選ばないと完了にできません）' : '')+'</label><div class="ch" id="aCh">'+HANEI.map(h => '<button class="'+(pick === h ? 'on' : '')+'" onclick="pick=\''+h+'\';[...this.parentNode.children].forEach(b=>b.classList.toggle(\'on\',b===this))">'+h+'</button>').join("")+'</div>'+
-    '<label>くわしく（任意）</label><input id="aMemo" value="'+esc(d.memo || "")+'" placeholder="たとえば 手順書34 を改訂">'+
-    '<div class="msg" id="aMsg"></div><div class="bt"><button onclick="closeAck()">とじる</button><button onclick="saveAck(\'対応中\')">確認中にする</button><button class="ok" onclick="saveAck(\'完了\')">完了にする</button></div>';
+    (s ? '<div class="pl"><b>'+ST[s]+'</b><ul><li>'+esc(d.hanei || "")+'</li><li>'+esc(d.date || "")+'</li></ul></div>'
+       : '<div class="pl"><b>「ISOに反映する」を押すと、ここに自動で書きこみます</b><ul>'+P.map(p => '<li>'+esc(p[1])+'：'+esc(p[2])+'</li>').join("")+'</ul></div>')+
+    '<div class="msg" id="aMsg"></div><div class="bt">'+
+    (s ? '<button onclick="closeAck()">とじる</button>'
+       : '<button class="del" onclick="hideIt('+i+')">いらない（消す）</button><button onclick="doIt(true)">読んだだけ</button><button class="ok" onclick="doIt(false)">ISOに反映する</button>')+'</div>';
   document.getElementById("mb").classList.add("on"); }
 function closeAck(){ document.getElementById("mb").classList.remove("on"); }
-async function saveAck(status){
-  const x = R.rows[cur], nm = document.getElementById("aNm").value.trim(), memo = document.getElementById("aMemo").value.trim(), m = document.getElementById("aMsg");
-  if (!nm){ m.textContent = "確認した人を入れてください"; return; }
-  if (status === "完了" && x.big && !pick){ m.textContent = "大事な知らせは、反映した先を選んでから完了にしてください"; return; }
-  if (status === "完了" && !pick){ pick = "影響なし（確認のみ）"; }
-  try { localStorage.setItem("isoRadarName", nm); } catch(e){}
-  const t = new Date(), ymd = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2, "0")+"-"+String(t.getDate()).padStart(2, "0"), old = R.done[x.key];
-  const d = { reg:"changes", date:ymd, kind:"法改正", content:"【関根レーダー】"+x.kind+"："+x.title+(x.when ? "（"+x.when+"）" : ""), effect:(x.ai ? x.ai+"\n" : "")+(pick ? "反映した先："+pick : "確認中")+(memo ? "\n"+memo : ""),
-    update:"", training:"", review:"", status, by:nm, hanei:pick, memo, big:!!x.big, radarKey:x.key, radarUrl:x.url || "", radarFrom:x.from || "", updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
+async function hideIt(i){
+  const x = R.rows[i]; if (!confirm("「" + String(x.title).slice(0, 30) + "」を、いらない知らせとして消しますか？\n（この画面とホームに出なくなります）")) return;
+  try { await db.collection("isoSettings").doc("radar").set({ hide:{ [x.key]:new Date().toISOString().slice(0, 10) } }, { merge:true });
+    R.hide[x.key] = 1; try { const c = JSON.parse(localStorage.getItem("isoRadarCsv") || "{}"); c.hide = Object.assign(c.hide || {}, { [x.key]:1 }); localStorage.setItem("isoRadarCsv", JSON.stringify(c)); } catch(e){}
+    R.rows.splice(i, 1); closeAck(); draw(); toast("消しました");
+  } catch(e){ toast("消せませんでした。もう一度押してください。"); }
+}
+const ymdOf = t => t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2, "0")+"-"+String(t.getDate()).padStart(2, "0");
+function weekKey(d){ d = new Date(d || Date.now()); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymdOf(d); }
+async function doIt(onlyRead){
+  const x = R.rows[cur], m = document.getElementById("aMsg"), P = onlyRead ? [] : PLAN(x), ymd = ymdOf(new Date()), old = R.done[x.key];
+  let by = ""; try { by = localStorage.getItem("isoRadarName") || ""; } catch(e){}
+  const law = isLaw(x), where = onlyRead ? "読んだだけ（影響なし）" : P.filter(p => p[0] !== "changes").map(p => p[1]).join("・") || "変更管理記録";
+  m.style.color = "#7dd3fc"; m.textContent = "書きこんでいます…";
   try {
+    if (!onlyRead && P.some(p => p[0] === "legal")){
+      await db.collection("isoRegisters").add({ reg:"legal", draft:true, no:"", name:x.title, clause:"", content:(x.when ? "施行・締切："+x.when+"\n" : "")+(x.ai || ""), target:"", method:"", eval:"",
+        radarKey:x.key, radarUrl:x.url || "", memo:"関根レーダーから自動で入れた下書き。会社で中身を確かめて、No.と順守方法を入れてください", createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    }
+    if (!onlyRead && P.some(p => p[0] === "note")){
+      const ref = db.collection("isoSettings").doc("weekNote"), sn = await ref.get(), doc = sn.exists ? sn.data() : {}, pins = doc.pins || {}, used = doc.used || {}, src = "r_" + x.key;
+      if (!used[src]){ let w = weekKey(); for (let k = 0; k < 20 && pins[w]; k++){ const d = new Date(w + "T00:00:00"); d.setDate(d.getDate() + 7); w = weekKey(d); }
+        await ref.set({ pins:{ [w]:{ id:"u_" + src, cat:grpOf(x) === "県警" ? "警察からの注意" : "国・県からの知らせ", text:(grpOf(x) === "県警" ? "警察から：" : "知らせ：") + String(x.title).slice(0, 60), src, link:x.url || "", linkT:x.from || "" } }, used:{ [src]:w }, upd:Date.now() }, { merge:true }); }
+    }
+    const d = { reg:"changes", date:ymd, kind:law ? "法改正" : "外部の知らせ", content:"【関根レーダー】"+(x.from ? x.from+"：" : "")+x.title+(x.when ? "（"+x.when+"）" : ""),
+      effect:(x.ai ? x.ai+"\n" : "")+"反映した先："+where, update:"", training:"", review:"", status:"完了", by, hanei:where, memo:"", big:!!x.big, radarKey:x.key, radarUrl:x.url || "", radarFrom:x.from || "", updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
     if (old && old._id) await db.collection("isoRegisters").doc(old._id).set(d, { merge:true });
     else { d.createdAt = firebase.firestore.FieldValue.serverTimestamp(); const ref = await db.collection("isoRegisters").add(d); d._id = ref.id; }
-    R.done[x.key] = Object.assign({}, old || {}, d); closeAck(); draw(); toast(status === "完了" ? "完了にしました（変更管理記録に残りました）" : "確認中にしました");
-  } catch(e){ m.textContent = "保存できませんでした。もう一度押してください。"; }
+    R.done[x.key] = Object.assign({}, old || {}, d); closeAck(); draw();
+    toast(onlyRead ? "確認済みにしました" : "反映しました（" + where + "）");
+  } catch(e){ m.style.color = "#f87171"; m.textContent = "書きこめませんでした。もう一度押してください。"; }
 }
+
 /* 左上のレーダー（イメージ） */
 (function(){ const cv = document.getElementById("cv"), c = cv.getContext("2d"), cx = 130, cy = 130, Rr = 120, B = [[.6,-1],[.35,2.6],[.75,1.9],[.5,4.2],[.82,5.3]], gl = B.map(() => 0); let a = 0, last = performance.now();
   function f(now){ const dt = (now - last) / 1000; last = now; const p = a; a = (a + dt * 1.4) % (Math.PI * 2);
