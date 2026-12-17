@@ -50,12 +50,15 @@ const IN = [
   ["master", "共通マスタ管理", "従業員・車両・契約・就業カレンダー", G+"sekine-master/renkei.html", 0, "従業員・車両・委託先", "名前・契約の数・休みの日", "plan.html#vendors"],
   ["tire", "タイヤ管理", "履き替え・交換", G+"sekine-tire/", 0, "車両の管理の記録", "環境への取り組みに件数が出る", "show.html#tenkenNum"],
   ["truck", "トラック管理", "社員研修・置き場・社内案内", G+"truck-kanri/", 0, "教育訓練の資料", "研修の中身をそのまま印刷", "kit.html"],
-  ["soto", "外の情報シート", "法令・天気・道路・産廃・非鉄", "", 0, "法令レーダー", "新しい法令・通知を自動で拾う", "horei.html"]
+  ["mani", "マニフェスト台帳", "紙・電子のマニフェスト", "", 0, "収集運搬・処分の実績", "実績報告・委託先の確かめ", "reports.html"],   /* 版 12/17-3：スタックの図とまとめた */
+  ["tanka", "単価管理", "処分先・取引先の単価", G+"tanka-kanri/", 0, "処分先の単価", "委託先の確かめ・スタックの答え", "survey.html"],
+  ["photo", "スマホの写真", "書類・金属・現場", "photo-ai.html", 0, "写真AIの下書き", "書類を読む・金属の候補・パトロールの気づき", "photo-ai.html"],
+  ["soto", "関根レーダー", "国・県・警察・天気", "radar.html", 0, "法令・警察・天気の知らせ", "毎朝見張って、管理・発信・実施へ", "radar.html"]
 ];
 /* 版 12/14-1：札の2行目（何が来るか）を短く */
-const IN_SUB = { tenken:"毎朝の車両点検", cal:"回収の予定と実績", denwa:"お客さまの依頼・苦情", kikai:"機械作業の予定", gyomu:"許可証・資格の期限", master:"社員・車両・契約", tire:"タイヤ交換の記録", truck:"研修・社内案内", soto:"法令の改正・意見募集" };
+const IN_SUB = { soto:"国・県・警察・天気", mani:"紙・電子", tanka:"処分先・取引先の単価", photo:"書類・金属・現場", tenken:"毎朝の車両点検", cal:"回収の予定と実績", denwa:"お客さまの依頼・苦情", kikai:"機械作業の予定", gyomu:"許可証・資格の期限", master:"社員・車両・契約", tire:"タイヤ交換の記録", truck:"研修・社内案内", sotoX:"法令の改正・意見募集" };
 /* 版 12/14-3：インプットが、どのアウトプットにつながるか(OUT の番号) */
-const IN_TO = { tenken:[0, 1, 2, 5], cal:[1, 2, 5], denwa:[3, 1], kikai:[0], gyomu:[4, 2, 5], master:[3, 4], tire:[2], truck:[0, 6], soto:[4, 5] };
+const IN_TO = { tenken:[0, 1, 2, 5], cal:[1, 2, 5], denwa:[3, 1], kikai:[0], gyomu:[4, 2, 5], master:[3, 4], tire:[2], truck:[0, 6], mani:[4, 1], tanka:[1, 5], photo:[0, 7], soto:[0, 4, 7] };
 /* 伝える相手：[相手, いつ, [[名前, 開く先], …]] */
 const OUT = [
   ["現場のみんなへ", "毎日・毎週", [["今週のひとこと","shuchi.html"],["確認しました（手順書）","index.html#sec=manual"],["ひとこと問題","quiz.html"],["自覚教育","jikaku.html"],["新入社員研修","newhire.html"],["関根カレンダーにISOの予定",G+"denwa-irai/calendar.html"]]],
@@ -63,8 +66,9 @@ const OUT = [
   ["視察・監査の人へ", "いつでも", [["環境への取り組み","show.html"],["規格マップ","show.html#isoMap"],["審査モード","show.html#shinsa"]]],
   ["お客さま・取引先へ", "聞かれたとき", [["委託先調査票の回答","survey.html"],["苦情への回答と記録","custlog.html"]]],
   ["行政へ", "期限のたびに", [["届出・報告の期限","reports.html"],["許可一覧","kyoka.html"],["法令の順守評価","horei.html"]]],
-  ["スタック（司令室）へ", "毎月・見せるとき", [["月の任務報告","tsuki.html"],["見る側の連動","live.html"]]],
-  ["次の担当者へ", "引き継ぐとき", [["ISOの引き継ぎ手帳","handover.html"],["直した履歴","history.html"]]]
+  ["司令室へ", "毎月・見せるとき", [["月の任務報告","tsuki.html"],["見る側の連動","live.html"]]],
+  ["次の担当者へ", "引き継ぐとき", [["ISOの引き継ぎ手帳","handover.html"],["直した履歴","history.html"]]],
+  ["スタック本体へ", "毎朝・聞かれたとき", [["本日の要注意・声で答える","radar.html"]]]   /* 版 12/17-3 */
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const pad = n => String(n).padStart(2, "0");
@@ -126,7 +130,7 @@ async function count(db){
   N.master = [emp != null ? "従業員 " + emp + "人" : "", veh != null ? "車両 " + veh + "台" : "", cl ? "契約 " + (cl.contracts || 0) + "件" : ""].filter(Boolean).join("・");
   N.tire = tire != null ? "今年度の記録 " + tire + "件" : "";
   N.truck = les && les.lessons ? "社員研修 " + les.lessons.length + "本" : "";
-  N.soto = "シートの新しい情報を、毎朝自動で拾う";
+  N.soto = "国・県・警察の知らせを、毎朝自動で見張る";
   N.seen = seen; N.note = seen != null ? "今週のひとこと：" + seen + "人に伝わった" : "";
   N.tenkenDaily = tk ? tk.daily : null;
   try { localStorage.setItem(ck, JSON.stringify(N)); } catch(e){}
@@ -135,7 +139,8 @@ async function count(db){
 function css(){ if (document.getElementById("tsgCss")) return; const s = document.createElement("style"); s.id = "tsgCss"; s.textContent = CSS; document.head.appendChild(s); }
 async function render(el, db, opt){
   opt = opt || {}; css(); radCss(); if (!el) return; el.classList.add("tsg");
-  const draw = N => { const o = mainOpt(N, opt.show); el.innerHTML = radial(o); radialBind(el, o); };   /* 版 12/14-8：下の説明の表はやめた(説明は図の中に出る) */   /* 版 12/14-1：下に読み方と一覧 */   /* 版 12/13-9：まん中にISO管理の放射の図 */
+  const draw = N => { const o = mainOpt(N, opt.show); el.innerHTML = radial(o); radialBind(el, o);
+    attachFinale(el, o, ["関根商店のアプリが、ぜんぶつながりました", "インプット " + o.ins.length + "つ　→　アウトプット " + o.outs.length + "つ", "すべて証拠つきで残っています"]); };   /* 版 12/17-3：最後にいっせいに光る */   /* 版 12/14-8：下の説明の表はやめた(説明は図の中に出る) */   /* 版 12/14-1：下に読み方と一覧 */   /* 版 12/13-9：まん中にISO管理の放射の図 */
   draw(null);
   try { const N = await count(db); draw(N); return N; } catch(e){ console.error(e); }
 }
@@ -346,14 +351,14 @@ function radCss(){ if (document.getElementById("rdCss")) return; const st = docu
 function mainOpt(N, show){
   N = N || {};
   const ins = IN.map(([k, a, ad, au, both, i, idesc, iu]) => ({ label:a, go:au, detail:[...wrapT("アプリ：" + ad + "　→　ISO管理：" + i, 26), (show && k === "kikai") ? "" : (N[k] || "")].filter(Boolean).slice(0, 2).concat((N[k] && !(show && k === "kikai")) ? [] : []) }));
-  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4];
+  ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4]; x.ext = k === "soto";
     { const m = String(N[k] || "").match(/(\d[\d,]*)\s*(件|台|回|人|%|本)/); x.num = m ? m[1] + m[2] : ""; x.pkt = (IN_SUB[k] || IN[j][2]).split("・")[0] + (x.num ? " " + x.num : ""); }   /* 版 12/14-9：線を流れる荷札・札の数字 */ x.to = IN_TO[k] || []; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
   if (!show) ins.push({ label:"引取先管理・社内掲示板", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理から開ける", to:[0, 3], detail:["ISO管理の画面から開けるアプリ", "記録はISO管理に集めない"] });
   const outs = OUT.map(([who, when, items], j) => ({ label:who, sub:when, got:items.slice(0, 2).map(x => x[0].replace(/（.*?）/, "")).join("・"), go:(show && !/^https?:/.test(items[0][1])) ? "" : items[0][1], detail:[...wrapT(items.map(x => x[0]).join("・"), 26), j === 0 && N.note ? N.note : ""].filter(Boolean).slice(0, 2) }));
   return { ins, outs, live:!!show, aria:"アプリのつながり",
-    heads:[["インプット","現場のアプリ（動線）"],["ISO管理","集めて、形にする"],["アウトプット","伝える相手"]],
-    center:{ kicker:"ISO14001", title:"ISO管理", sub:"規格マップ・やること" }, R:118,
-    caption:["集まった記録で、自動で判定する", show ? "札を押すと、くわしく出ます" : "札を押すとくわしく、もう一度押すと開きます"] };
+    heads:[["インプット","会社のアプリと外の知らせ"],["ISO管理 × スタック","集めて、考えて、伝える"],["アウトプット","伝える相手・伝え方"]],
+    center:{ img:STK_IMG, pill:"ISO管理 × スタック" }, R:124, noAuto:true, shortCap:true,   /* 版 12/17-3：ISO管理・スタックの図を1枚に。まん中はスタック */
+    caption:["会社のアプリが、ISO管理に集まり、スタックが伝える", show ? "札を押すと、くわしく出ます" : "札を押すとくわしく、もう一度押すと開きます"] };
 }
 /* 版 12/14-1：図の下の「読み方」と「何をつないでいるか」 */
 function keyMain(show){
@@ -413,33 +418,48 @@ const RDR_CSS = `
 .tsg .rdr.fin .ring{stroke:#fde68a!important;stroke-width:6;filter:drop-shadow(0 0 14px #f59e0b)}.tsg .rdr.fin .core{fill:#3a2408!important}.tsg .rdr.fin .glow{opacity:1}
 .tsg .rdr .burst{fill:none;stroke:#fde68a;stroke-width:5;opacity:0;pointer-events:none}
 .tsg .rdr.fin .burst{animation:rdrBu 1.6s ease-out 2}@keyframes rdrBu{0%{opacity:1;r:110}100%{opacity:0;r:330}}`;
-function renderRadar(el, opt){ css(); radCss(); if (!el) return; el.classList.add("tsg");
+/* 版 12/17-2：インプットが1つずつ光り、全部終わると線と丸がいっせいに光る図（関根レーダー・点検ラクラクで使う） */
+function finaleDiagram(el, title, o, finCap){ css(); radCss(); if (!el) return; el.classList.add("tsg");
   if (!document.getElementById("rdrCss")){ const st = document.createElement("style"); st.id = "rdrCss"; st.textContent = RDR_CSS; document.head.appendChild(st); }
-  const o = { live:true, noAuto:true, shortCap:true, aria:"関根レーダーのしくみ",
-    ins:RDR_IN.map(x => ({ label:x[0], sub:x[1], to:x[2], pkt:x[3], detail:["読むもの：" + x[1], "届く先：" + x[2].map(j => RDR_OUT[j][0]).join("・")] })),
-    outs:RDR_OUT.map(x => ({ label:x[0], sub:x[1], got:x[0], detail:[x[1].split("｜")[1], "区分：" + x[1].split("｜")[0]] })),
-    heads:[["インプット","国・県・警察の窓口"],["ISO管理＋スタック","集めて、考えて、伝える"],["アウトプット","管理・発信・実施"]],
-    center:{ kicker:"関根レーダー", title:"ISO管理 × スタック", sub:"毎朝5時台に見張る" }, R:124,
-    caption:["国・県・警察の知らせを、ISO管理とスタックが受けとめる", "管理・発信・実施に、自動で書きこむ", "札を押すと、くわしく出ます"] };
-  el.innerHTML = '<h3 class="sub">関根レーダーのしくみ</h3>' + radial(o); radialBind(el, o);
-  const W = el.querySelector(".rdw"); if (!W) return; W.classList.add("rdr");
+  el.innerHTML = '<h3 class="sub">' + esc(title) + '</h3>' + radial(o); radialBind(el, o);
+  attachFinale(el, o, finCap);
+}
+function attachFinale(el, o, finCap){ const W = el.querySelector(".rdw"); if (!W) return; W.classList.add("rdr");
+  if (!document.getElementById("rdrCss")){ const st = document.createElement("style"); st.id = "rdrCss"; st.textContent = RDR_CSS; document.head.appendChild(st); }
   const ring = W.querySelector("circle.ring"), bu = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   if (ring){ bu.setAttribute("cx", ring.getAttribute("cx")); bu.setAttribute("cy", ring.getAttribute("cy")); bu.setAttribute("r", 110); bu.setAttribute("class", "burst"); ring.parentNode.appendChild(bu); }
   const D = TSG_D[TSG_D.length - 1], C = W.querySelectorAll(".cap text");
   let idx = 0, T = null, last = 0, seen = false;
   const cap = a => { for (let k = 0; k < 3; k++) if (C[k]) C[k].textContent = a[k] || ""; };
-  const finale = () => { W.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); W.classList.add("fin");
-    cap(["国・県・警察の知らせが、ぜんぶ形になりました", "窓口 " + RDR_IN.length + "つ　→　管理・発信・実施 " + RDR_OUT.length + "つ", "すべて証拠つきで残っています"]); };
+  const finale = () => { W.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); W.classList.add("fin"); cap(finCap); };
   const step = () => { clearTimeout(T); if (!document.body.contains(W)) return;
     if (!seen || document.hidden || Date.now() - last < 20000){ T = setTimeout(step, 1500); return; }
-    if (idx < RDR_IN.length){ W.classList.remove("fin"); D.select("i" + idx, true); idx++; T = setTimeout(step, 4200); }
+    if (idx < o.ins.length){ W.classList.remove("fin"); D.select("i" + idx, true); idx++; T = setTimeout(step, 4200); }
     else { finale(); idx = 0; T = setTimeout(step, 7000); } };
   el.addEventListener("click", () => { last = Date.now(); W.classList.remove("fin"); }, true);
   try { new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; })).observe(W); } catch(e){ seen = true; }
   T = setTimeout(step, 1200);
 }
-/* 版 12/16-2：点検ラクラクの中のしくみ（点検ラクラクの shikumi.html をそのまま中に出す。読み込みなし） */
-function renderTenken(el){ css(); if (!el) return; el.classList.add("tsg");
-  el.innerHTML = '<h3 class="sub">点検ラクラクの中のしくみ</h3><div style="aspect-ratio:1000/690;width:100%;border-radius:14px;overflow:hidden;background:#0a1222;"><iframe src="https://rie4649.github.io/tenken-rakuraku/shikumi.html?embed=1" title="点検ラクラクのしくみ" loading="lazy" style="width:100%;height:100%;border:0;display:block;"></iframe></div>'; }
+function renderRadar(el, opt){
+  finaleDiagram(el, "関根レーダーのしくみ", { live:true, noAuto:true, shortCap:true, aria:"関根レーダーのしくみ",
+    ins:RDR_IN.map(x => ({ label:x[0], sub:x[1], to:x[2], pkt:x[3], detail:["読むもの：" + x[1], "届く先：" + x[2].map(j => RDR_OUT[j][0]).join("・")] })),
+    outs:RDR_OUT.map(x => ({ label:x[0], sub:x[1], got:x[0], detail:[x[1].split("｜")[1], "区分：" + x[1].split("｜")[0]] })),
+    heads:[["インプット","国・県・警察の窓口"],["ISO管理＋スタック","集めて、考えて、伝える"],["アウトプット","管理・発信・実施"]],
+    center:{ kicker:"関根レーダー", title:"ISO管理 × スタック", sub:"毎朝5時台に見張る" }, R:124,
+    caption:["国・県・警察の知らせを、ISO管理とスタックが受けとめる", "管理・発信・実施に、自動で書きこむ", "札を押すと、くわしく出ます"] },
+    ["国・県・警察の知らせが、ぜんぶ形になりました", "窓口 " + RDR_IN.length + "つ　→　管理・発信・実施 " + RDR_OUT.length + "つ", "すべて証拠つきで残っています"]);
+}
+/* 版 12/17-2：点検ラクラクのしくみも、同じ線・同じ光の図にした（点検ラクラクの shikumi.html と同じ中身） */
+const TKS_IN = [["車のQR","運転手がスマホで読む",[0,2],"QRを読む","車に貼ったQRを読むと、その車の点検画面がすぐ開く"],["点検した人","社員の一覧（マスタ）",[0,4],"点検した人","社員の一覧から選ぶ（1日1回だけ読む）"],["関根カレンダー","だれがどの車に乗る予定か",[1,2,3],"乗る予定","乗る予定の車と、点検の記録を見くらべる"],["不具合の報告","写真もつけられる",[5,3],"不具合","事務所の一覧に届き、何日たったかも出る"],["今週のひとこと","スプレッドシートの文",[4],"ひとこと","保存ボタンの上に出て、伝わった記録が残る"]];
+const TKS_OUT = [["今日の点検","出発ボードが光る"],["未点検車両一覧","予定の車に記録なし"],["毎日の記録","スプレッドシートに自動"],["月のまとめ・PDF","月1回 自動"],["ISO管理へ報告","車ごとの点検率"],["整備へ","直っていない不具合"]];
+function renderTenken(el){
+  finaleDiagram(el, "点検ラクラクのしくみ", { live:true, noAuto:true, shortCap:true, aria:"点検ラクラクのしくみ",
+    ins:TKS_IN.map(x => ({ label:x[0], sub:x[1], to:x[2], pkt:x[3], detail:[x[4], "届く先：" + x[2].map(j => TKS_OUT[j][0]).join("・")] })),
+    outs:TKS_OUT.map(x => ({ label:x[0], sub:x[1], got:x[0], detail:[x[1]] })),
+    heads:[["インプット","読むもの・選ぶもの"],["点検ラクラク","QRを読むだけ"],["アウトプット","自動でできるもの"]],
+    center:{ kicker:"車両点検", title:"点検ラクラク", sub:"QRを読むだけ" }, R:124,
+    caption:["QRを読んで点検するだけで、記録と報告が自動でできる", "手入力・手で作るPDFはいらない", "札を押すと、くわしく出ます"] },
+    ["点検の記録が、ぜんぶ形になりました", "インプット " + TKS_IN.length + "つ　→　アウトプット " + TKS_OUT.length + "つ", "手入力なしで、毎日つながっています"]);
+}
 window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, renderRadar, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
 })();

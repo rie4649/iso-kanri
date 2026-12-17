@@ -12,7 +12,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>アプリのつながり<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
+  <div><h1>アプリのつながり<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-3</span></h1>
   <div class="sub">現場のアプリで毎日入れたものが、ISO管理に自動で集まり、相手ごとに伝わります</div></div>
 </header>
 <div class="wrap">
@@ -21,7 +21,6 @@
   <div id="tsgRd" style="margin-top:8px;"></div>
   <div id="tsgTk" style="margin-top:8px;"></div>
   <div id="tsgMas" style="margin-top:8px;"></div>
-  <div id="tsgStk" style="margin-top:8px;"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -29,7 +28,7 @@
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tenken-stats.js"></script>
 <script src="tk-lessons.js"></script>
-<script src="tsunagari.js?v=17"></script>
+<script src="tsunagari.js?v=19"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
@@ -43,7 +42,7 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 TSG.render(document.getElementById("tsg"), db, { show:false });
 TSG.renderMaster(document.getElementById("tsgMas"), db);   // 版 12/14-3：マスタ管理の図
-TSG.renderStack(document.getElementById("tsgStk"));   // 版 12/13-7
+/* 版 12/17-3：スタックの図は、上のアプリのつながりにまとめた */   // 版 12/13-7
 TSG.renderTenken(document.getElementById("tsgTk"));
 TSG.renderRadar(document.getElementById("tsgRd"));   // 版 12/17-1：関根レーダーのしくみ   // 版 12/16-2：点検ラクラクの中のしくみ
 </script>
