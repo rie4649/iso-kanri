@@ -24,6 +24,7 @@
   .tr { display:grid; grid-template-columns:38px minmax(90px,1fr) 1.5fr 1.1fr 1.1fr; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid #f1f5f9; font-size:14px; }
   .tr.h { background:#f8fafc; border-top:none; font-size:12.5px; color:#64748b; font-weight:800; }
   .tr .no { color:#94a3b8; font-size:12px; } .tr .nm { font-weight:800; font-size:16px; }
+  .tr .big { font-size:16px; font-weight:800; color:#1e3a5f; } .tr .big small { font-size:11.5px; color:#64748b; font-weight:normal; margin-left:5px; } .tr .big.none { color:#a1a1aa; font-size:13px; }
   .tr .chip { margin:0 6px 0 0; } .tr .sm { font-size:12px; color:#64748b; margin-top:2px; line-height:1.5; }
   .tr .acts { margin:0; justify-content:flex-end; flex-wrap:nowrap; } .tr .acts button { padding:5px 8px; font-size:12.5px; }
   @media (max-width:760px){ .tr { grid-template-columns:28px 1fr 1fr; } .tr.h > div:nth-child(4), .tr.h > div:nth-child(5) { display:none; } .tr > .dcol { grid-column:2 / -1; } .tr > .acts { grid-column:1 / -1; justify-content:flex-start; } }
@@ -40,7 +41,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-1</span></h1>
+  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-2</span></h1>
   <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り・安全靴）の一覧。入力はマスタ管理の「🧰 備品」でします</div></div>
 </header>
 <div class="wrap">
@@ -48,7 +49,7 @@
     <button class="btn pri" onclick="location.href='https://rie4649.github.io/sekine-master/bihin.html'">✏️ 入力する（マスタ管理の備品を開く）</button>
     <button class="btn" onclick="window.print()">🖨️ 印刷</button>
   </div>
-  <div class="note noPrint" style="margin:0 2px 10px;font-size:12.5px;color:#64748b;">版 12/18-1：ここは見るだけです。支給・交換はマスタ管理で入れると、ここと点検ラクラクに自動で出ます（安全靴は点検ラクラクには出ません）。色の札：緑＝まだ先、黄＝半年以内、赤＝ヘルメット交換の時期（日本ヘルメット工業会の目安。法律の決まりではありません）。</div>
+  <div class="note noPrint" style="margin:0 2px 10px;font-size:12.5px;color:#64748b;">版 12/18-2：ここは見るだけです。支給・交換はマスタ管理で入れると、ここと点検ラクラクに自動で出ます（安全靴は点検ラクラクには出ません）。色の札：緑＝まだ先、黄＝半年以内、赤＝ヘルメット交換の時期（日本ヘルメット工業会の目安。法律の決まりではありません）。</div>
   <div id="sum" class="sumb"></div><div id="list"><div class="empty">読み込み中…</div></div>
 </div>
 
@@ -83,6 +84,14 @@ const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 const nowYM = () => { const d = new Date(); return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
 const ymOk = s => /^\d{4}\/(0[1-9]|1[0-2])$/.test(String(s || ""));
 const normYM = s => { const m = String(s || "").trim().replace(/[年\-\.]/g, "/").replace(/月/, "").match(/^(\d{4})\/(\d{1,2})/); return m ? m[1] + "/" + String(+m[2]).padStart(2, "0") : ""; };
+/* 版 12/18-2：「何か月前に交換」を大きく出す(マスタ管理と同じ案A) */
+function ago(s){
+  const m = String(s || "").match(/^(\d{4})[\/-](\d{1,2})/); if (!m) return "";
+  const d = new Date(), n = (d.getFullYear() * 12 + d.getMonth() + 1) - (+m[1] * 12 + +m[2]);
+  if (n <= 0) return "今月"; const y = Math.floor(n / 12), mo = n % 12;
+  return (y ? y + "年" : "") + (mo ? mo + "か月" : "") + "前";
+}
+const big = (s, label, none) => s ? '<div class="big">' + ago(s) + '<small>' + esc(String(s).replace(/-/g, "/")) + ' に' + label + '</small></div>' : '<div class="big none">' + (none || 'まだ入っていません') + '</div>';
 function toast(m){ const t = document.getElementById("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(window._tt); window._tt = setTimeout(() => t.style.display = "none", 2600); }
 
 /* 版 12/15-4：1人1行の表(見本の案A)。ならびは名簿(マスタ管理の従業員)の順 */
@@ -95,9 +104,9 @@ function render(){
     const [c, t] = BihinRule.rest(p), q = encodeURIComponent(p.name);
     const hh = (p.hHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、"), dh = (p.dHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、");
     return '<div class="tr"><div class="no">' + (i + 1) + '</div><div class="nm">' + esc(p.name) + '</div>' +
-      '<div><span class="chip ' + c + '">' + t + '</span>' + (p.hStart ? BihinRule.limitYM(p) : '') + '<div class="sm">' + esc(p.hMat || "ABS") + '・' + esc(p.hStart || "") + 'から' + (hh ? '　これまで：' + hh : '') + '</div></div>' +
-      '<div class="dcol"><span class="chip n">' + (p.dStart ? '支給中' : 'なし') + '</span>' + esc(p.dStart || "") + (dh ? '<div class="sm">これまで：' + dh + '</div>' : '') + '</div>' +
-      '<div class="dcol"><span class="chip n">' + (p.sStart ? '支給中' : 'なし') + '</span>' + esc(String(p.sStart || "").replace(/-/g, "/")) + ((p.sHist || []).length ? '<div class="sm">これまで：' + (p.sHist || []).slice(-2).map(x => esc(String(x.d).replace(/-/g, "/"))).join("、") + '</div>' : '') + '</div></div>';
+      '<div>' + big(p.hStart, (p.hHist || []).length ? "交換" : "使い始め") + '<div class="sm"><span class="chip ' + c + '">' + t + '</span> 次の交換 ' + (p.hStart ? BihinRule.limitYM(p) : "―") + (hh ? '　これまで：' + hh : '') + '</div></div>' +
+      '<div class="dcol">' + big(p.dStart, (p.dHist || []).length ? "交換" : "支給") + (dh ? '<div class="sm">これまで：' + dh + '</div>' : '') + '</div>' +
+      '<div class="dcol">' + big(p.sStart, "交換", "支給中（交換はまだ）") + ((p.sHist || []).length ? '<div class="sm">これまで：' + (p.sHist || []).slice(-2).map(x => esc(String(x.d).replace(/-/g, "/"))).join("、") + '</div>' : '') + '</div></div>';
   }).join("") + '</div>';
 }
 async function save(msg){
