@@ -21,13 +21,13 @@
   .acts button:hover { border-color:#2563eb; color:#2563eb; }
   .sumb { display:flex; gap:14px; flex-wrap:wrap; margin:0 2px 10px; font-size:14px; color:#334155; } .sumb b { font-size:18px; }
   .tbl { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .tr { display:grid; grid-template-columns:38px minmax(90px,1fr) 1.5fr 1.1fr 250px; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid #f1f5f9; font-size:14px; }
+  .tr { display:grid; grid-template-columns:38px minmax(90px,1fr) 1.5fr 1.1fr 1.1fr; align-items:center; gap:10px; padding:9px 14px; border-top:1px solid #f1f5f9; font-size:14px; }
   .tr.h { background:#f8fafc; border-top:none; font-size:12.5px; color:#64748b; font-weight:800; }
   .tr .no { color:#94a3b8; font-size:12px; } .tr .nm { font-weight:800; font-size:16px; }
   .tr .chip { margin:0 6px 0 0; } .tr .sm { font-size:12px; color:#64748b; margin-top:2px; line-height:1.5; }
   .tr .acts { margin:0; justify-content:flex-end; flex-wrap:nowrap; } .tr .acts button { padding:5px 8px; font-size:12.5px; }
   @media (max-width:760px){ .tr { grid-template-columns:28px 1fr 1fr; } .tr.h > div:nth-child(4), .tr.h > div:nth-child(5) { display:none; } .tr > .dcol { grid-column:2 / -1; } .tr > .acts { grid-column:1 / -1; justify-content:flex-start; } }
-  @media print { .tr { grid-template-columns:38px 1fr 1.5fr 1.2fr; } .tr .acts, .tr.h > div:nth-child(5) { display:none !important; } }
+  @media print { .tr { grid-template-columns:38px 1fr 1.5fr 1.1fr 1.1fr; } }
   label.lb { display:block; font-size:13px; font-weight:700; color:#334155; margin:10px 0 4px; }
   .modal input, .modal select { width:100%; box-sizing:border-box; padding:8px 10px; font-size:15px; border:1px solid var(--line); border-radius:6px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; } .chips button { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:7px 12px; font-size:14px; font-weight:700; cursor:pointer; }
@@ -40,23 +40,15 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/15-4</span></h1>
-  <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り）。名簿の順にならびます</div></div>
+  <div><h1>🧰 備品管理<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-1</span></h1>
+  <div class="sub">ひとりずつ支給している備品（ヘルメット・ドラム缶吊り・安全靴）の一覧。入力はマスタ管理の「🧰 備品」でします</div></div>
 </header>
 <div class="wrap">
-  <details class="help noPrint"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）</summary>
-    <div style="margin-top:6px;line-height:1.8;">
-    <b>■ 支給したら</b>：「＋ 人を足す」で名前を選び、ヘルメットの材質・使い始めの年月、ドラム缶吊りを渡した年月を入れます。<br>
-    <b>■ 交換・修理したら</b>：その人のカードの「⛑️ 交換した」「🛢️ 交換・修理した」を押して、理由と年月を入れます。使い始めが新しくなり、前のものは「これまで」に残ります。<br>
-    <b>■ 色の札</b>：緑＝まだ先、黄＝半年以内、赤＝交換の時期。交換の目安は、日本ヘルメット工業会の目安（ABSなどの樹脂は使い始めから3年、FRPは5年）です。法律の決まりではありません。割れた・強くぶつけたときは、年数にかかわらず交換します。<br>
-    <b>■ 点検ラクラク</b>：ホームの「🧰 備品管理」で、だれでも見られます（入力はここだけ）。
-    </div>
-  </details>
   <div class="bar noPrint" style="margin-bottom:10px;">
-    <button class="btn pri" onclick="openAdd()">＋ 人を足す</button>
-    <button class="btn" onclick="openBulk()">👥 まとめて入れる</button>
+    <button class="btn pri" onclick="location.href='https://rie4649.github.io/sekine-master/bihin.html'">✏️ 入力する（マスタ管理の備品を開く）</button>
     <button class="btn" onclick="window.print()">🖨️ 印刷</button>
   </div>
+  <div class="note noPrint" style="margin:0 2px 10px;font-size:12.5px;color:#64748b;">版 12/18-1：ここは見るだけです。支給・交換はマスタ管理で入れると、ここと点検ラクラクに自動で出ます（安全靴は点検ラクラクには出ません）。色の札：緑＝まだ先、黄＝半年以内、赤＝ヘルメット交換の時期（日本ヘルメット工業会の目安。法律の決まりではありません）。</div>
   <div id="sum" class="sumb"></div><div id="list"><div class="empty">読み込み中…</div></div>
 </div>
 
@@ -99,13 +91,13 @@ function render(){
   if (!people.length){ S.innerHTML = ""; L.innerHTML = '<div class="empty">まだだれも入っていません。「＋ 人を足す」から入れてください。</div>'; return; }
   const P = BihinRule.byRoster(people), cnt = k => P.filter(p => BihinRule.rest(p)[0] === k).length;
   S.innerHTML = '全員 <b>' + P.length + '人</b>　・交換の時期 <b style="color:#dc2626">' + cnt("r") + '人</b>　・半年以内 <b style="color:#d97706">' + cnt("y") + '人</b>　<span style="color:#64748b">名簿の順にならんでいます</span>';
-  L.innerHTML = '<div class="tbl"><div class="tr h"><div>順</div><div>名前</div><div>⛑️ ヘルメット（交換）</div><div>🛢️ ドラム缶吊り</div><div></div></div>' + P.map((p, i) => {
+  L.innerHTML = '<div class="tbl"><div class="tr h"><div>順</div><div>名前</div><div>⛑️ ヘルメット（交換）</div><div>🛢️ ドラム缶吊り</div><div>👢 安全靴</div></div>' + P.map((p, i) => {
     const [c, t] = BihinRule.rest(p), q = encodeURIComponent(p.name);
     const hh = (p.hHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、"), dh = (p.dHist || []).slice(-2).map(x => esc(x.d) + " " + esc(x.why)).join("、");
     return '<div class="tr"><div class="no">' + (i + 1) + '</div><div class="nm">' + esc(p.name) + '</div>' +
       '<div><span class="chip ' + c + '">' + t + '</span>' + (p.hStart ? BihinRule.limitYM(p) : '') + '<div class="sm">' + esc(p.hMat || "ABS") + '・' + esc(p.hStart || "") + 'から' + (hh ? '　これまで：' + hh : '') + '</div></div>' +
       '<div class="dcol"><span class="chip n">' + (p.dStart ? '支給中' : 'なし') + '</span>' + esc(p.dStart || "") + (dh ? '<div class="sm">これまで：' + dh + '</div>' : '') + '</div>' +
-      '<div class="acts"><button onclick="openChg(\'' + q + '\',\'h\')">⛑️ 交換</button><button onclick="openChg(\'' + q + '\',\'d\')">🛢️ ' + (p.dStart ? '交換・修理' : '支給') + '</button><button onclick="openEdit(\'' + q + '\')">✏️</button></div></div>';
+      '<div class="dcol"><span class="chip n">' + (p.sStart ? '支給中' : 'なし') + '</span>' + esc(String(p.sStart || "").replace(/-/g, "/")) + ((p.sHist || []).length ? '<div class="sm">これまで：' + (p.sHist || []).slice(-2).map(x => esc(String(x.d).replace(/-/g, "/"))).join("、") + '</div>' : '') + '</div></div>';
   }).join("") + '</div>';
 }
 async function save(msg){
