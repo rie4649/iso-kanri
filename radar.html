@@ -49,7 +49,7 @@
 .md a{color:#7dd3fc}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
 </style></head><body><div class="w">
-<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-2</span>
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-3</span>
 <div class="hero"><canvas id="cv" width="260" height="260"></canvas>
 <div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
 <div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>待機中</small></div></div></div>
@@ -84,7 +84,7 @@ function PLAN(x){
   const g = grpOf(x), P = [];
   if (isLaw(x)){
     P.push(["changes", "変更管理記録", "法改正として残す"]);
-    P.push(["legal", "法規制一覧", "下書きで1行足す（会社で中身を確かめて、No.と順守方法を入れる）"]);
+    P.push(["legal", "法的要求事項特定書（EMS-A-05）", "下書きで1行足す（会社で中身を確かめて、No.と順守方法を入れて確定する）"]);
     P.push(["note0", "今週のひとこと", "「法律が変わりました」として自動で出る"]);
   } else if (g === "県警"){
     P.push(["changes", "変更管理記録", "警察からの注意として残す"]);
@@ -174,7 +174,7 @@ async function doIt(onlyRead){
   m.style.color = "#7dd3fc"; m.textContent = "書きこんでいます…";
   try {
     if (!onlyRead && P.some(p => p[0] === "legal")){
-      await db.collection("isoRegisters").add({ reg:"legal", draft:true, no:"", name:x.title, clause:"", content:(x.when ? "施行・締切："+x.when+"\n" : "")+(x.ai || ""), target:"", method:"", eval:"",
+      await db.collection("isoRegisters").add({ reg:"legal", draft:true, sub:0, createdMs:Date.now(), no:"", name:x.title, clause:"", content:(x.when ? "施行・締切："+x.when+"\n" : "")+(x.ai || ""), target:"", method:"", eval:"",
         radarKey:x.key, radarUrl:x.url || "", memo:"関根レーダーから自動で入れた下書き。会社で中身を確かめて、No.と順守方法を入れてください", createdAt:firebase.firestore.FieldValue.serverTimestamp() });
     }
     if (!onlyRead && P.some(p => p[0] === "note")){
@@ -182,10 +182,10 @@ async function doIt(onlyRead){
       if (!used[src]){ let w = weekKey(); for (let k = 0; k < 20 && pins[w]; k++){ const d = new Date(w + "T00:00:00"); d.setDate(d.getDate() + 7); w = weekKey(d); }
         await ref.set({ pins:{ [w]:{ id:"u_" + src, cat:grpOf(x) === "県警" ? "警察からの注意" : "国・県からの知らせ", text:(grpOf(x) === "県警" ? "警察から：" : "知らせ：") + String(x.title).slice(0, 60), src, link:x.url || "", linkT:x.from || "" } }, used:{ [src]:w }, upd:Date.now() }, { merge:true }); }
     }
-    const d = { reg:"changes", date:ymd, kind:law ? "法改正" : "外部の知らせ", content:"【関根レーダー】"+(x.from ? x.from+"：" : "")+x.title+(x.when ? "（"+x.when+"）" : ""),
+    const d = { reg:"changes", draft:false, date:ymd, kind:law ? "法改正" : "外部の知らせ", content:"【関根レーダー】"+(x.from ? x.from+"：" : "")+x.title+(x.when ? "（"+x.when+"）" : ""),
       effect:(x.ai ? x.ai+"\n" : "")+"反映した先："+where, update:"", training:"", review:"", status:"完了", by, hanei:where, memo:"", big:!!x.big, radarKey:x.key, radarUrl:x.url || "", radarFrom:x.from || "", updatedAt:firebase.firestore.FieldValue.serverTimestamp() };
     if (old && old._id) await db.collection("isoRegisters").doc(old._id).set(d, { merge:true });
-    else { d.createdAt = firebase.firestore.FieldValue.serverTimestamp(); const ref = await db.collection("isoRegisters").add(d); d._id = ref.id; }
+    else { d.createdAt = firebase.firestore.FieldValue.serverTimestamp(); d.createdMs = Date.now(); const ref = await db.collection("isoRegisters").add(d); d._id = ref.id; }
     R.done[x.key] = Object.assign({}, old || {}, d); closeAck(); draw();
     toast(onlyRead ? "確認済みにしました" : "反映しました（" + where + "）");
   } catch(e){ m.style.color = "#f87171"; m.textContent = "書きこめませんでした。もう一度押してください。"; }

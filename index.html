@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-4</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-5</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6094,7 +6094,7 @@ async function renderHomeRadar(rg){
   if (!csv){ try { const d = await db.collection("isoSettings").doc("radar").get(), v = d.exists ? d.data() : {}; csv = v.csv || ""; hide = v.hide || {}; localStorage.setItem("isoRadarCsv", JSON.stringify({ ms:Date.now(), csv, hide })); } catch(e){} }
   if (!csv) return;
   let A; try { A = hrCsv(await (await fetch(csv, { cache:"no-store" })).text()); } catch(e){ return; }
-  const H = A.shift() || [], ix = n => H.indexOf(n), done = {}; (rg || []).forEach(r => { if (r.reg === "changes" && r.radarKey) done[r.radarKey] = 1; });
+  const H = A.shift() || [], ix = n => H.indexOf(n), done = {}; (rg || []).forEach(r => { if (r.reg === "changes" && r.radarKey && r.status === "完了") done[r.radarKey] = 1; });   /* 版 12/17-5：関根レーダーの画面と同じ数え方（完了したものだけ済み） */
   const toD = s => { const m = String(s || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }, age = s => { const t = toD(s); return t ? (Date.now() - t) / 864e5 : 99; };
   const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金" && !hide[r[ix("見分け")]] && age(r[ix("見つけた日")]) <= 30 &&
       (/国の法令|意見募集/.test((ix("どこから") >= 0 ? r[ix("どこから")] : "") || "国の法令") || /法令|意見募集/.test(r[ix("種類")]) || !toD(r[ix("施行日・締切")]) || age(r[ix("施行日・締切")]) <= 30)).map(r => ({ day:r[ix("見つけた日")], kind:r[ix("種類")], area:r[ix("関係する法令・分野")], title:r[ix("件名")], lv:(ix("大事") >= 0 ? (r[ix("大事")] === "○" ? "高" : "") : (r[ix("大事さ")] || "")),   /* 版 12/17-2：大事は関根レーダーの決まり（大事の列）で */ key:r[ix("見分け")] }))
@@ -6103,7 +6103,7 @@ async function renderHomeRadar(rg){
   /* 版 12/14-7：案1「レーダーの画面」。ない日は緑で「なし」、ある日は点が光って件数と中身 */
   const md = d => { const m = String(d || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? (+m[2]) + "/" + (+m[3]) : escapeHtml(d || ""); };
   box.innerHTML = '<div class="hm-find hrBox" onclick="location.href=\'radar.html\'"><div class="hrHd"><div class="hrRad'+(N.length ? ' al' : '')+'">'+(N.length ? '<i style="left:20px;top:22px"></i><i style="left:46px;top:42px;animation-delay:.5s"></i>' : '')+'</div><div class="hrT"><div class="hrLb">関根レーダー　法令・行政のお知らせ</div>'+
-    (N.length ? '<div class="hrBig">確かめてほしい知らせ<b>'+N.length+'</b>件</div>' : '<div class="hrBig ok">きょうは新しい知らせなし</div>')+
+    (N.length ? '<div class="hrBig">待機中の知らせ<b>'+N.length+'</b>件</div>' : '<div class="hrBig ok">待機中の知らせはありません</div>')+
     '<div class="hrSm">毎朝5時台に、国・県・警察などの発表を自動で見ています</div></div></div>'+
     (N.length ? '<div class="hrL">' + N.slice(0, 3).map(x => '<div><i'+(x.lv === "高" ? ' class="H"' : '')+'>'+escapeHtml(x.lv === "高" ? "大事" : (x.kind === "法令の改正" ? "法令" : (x.kind || "知らせ")))+'</i><span>'+escapeHtml(x.title)+'</span><small>'+md(x.day)+'</small></div>').join("") + (N.length > 3 ? '<div class="more">ほか ' + (N.length - 3) + '件</div>' : '') + '</div><span class="hrGo">確かめる ›</span>' : '') + '</div>';
 }

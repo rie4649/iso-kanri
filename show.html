@@ -573,7 +573,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
 <script src="iso-map.js"></script>
-<script src="tsunagari.js?v=19"></script>
+<script src="tsunagari.js?v=20"></script>
 <script src="week-note.js"></script>
 <script>
 /* =====================================================================
@@ -852,7 +852,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/17-3</div></div>';
+    '<div class="ever">版 12/17-5</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -863,7 +863,7 @@ async function radarNews(){
   for (let i = 0; i < t.length; i++){ const c = t[i]; if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ","){ row.push(f); f = ""; } else if (c === "\n"){ row.push(f); f = ""; A.push(row.splice(0)); } else if (c !== "\r") f += c; }
   if (f || row.length){ row.push(f); A.push(row.splice(0)); }
   const H = A.shift() || [], ix = n => H.indexOf(n), done = {};
-  try { (await db.collection("isoRegisters").get()).docs.forEach(d => { const x = d.data(); if (x.reg === "changes" && x.radarKey) done[x.radarKey] = 1; }); } catch(e){}
+  try { (await col(ISO_REG_COL)).forEach(x => { if (x.reg === "changes" && x.radarKey && x.status === "完了") done[x.radarKey] = 1; }); } catch(e){}   /* 版 12/17-5：読み込みを1回にまとめる・完了したものだけ済み */
   const toD = s => { const m = String(s || "").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }, age = s => { const t = toD(s); return t ? (Date.now() - t) / 864e5 : 99; }, fr = r => (ix("どこから") >= 0 ? r[ix("どこから")] : "") || "";
   const rows = A.filter(r => r[ix("見分け")] && r[ix("種類")] !== "補助金" && !done[r[ix("見分け")]] && !hide[r[ix("見分け")]] && age(r[ix("見つけた日")]) <= 30 &&
       (/国の法令|意見募集/.test(fr(r) || "国の法令") || /法令|意見募集/.test(r[ix("種類")]) || !toD(r[ix("施行日・締切")]) || age(r[ix("施行日・締切")]) <= 30))
@@ -1055,7 +1055,7 @@ async function renderTsunagari(p){
   const go2 = () => { const e = document.getElementById("tsgShow"); if (e && window.TSG){ TSG.render(e, db, { show:true }).then(() => { if (STKS.on && TSG.play) setTimeout(() => TSG.play(), 1500); });   /* 版 12/14-1：スタックとつないでいるときは、流れを自動で光らせる */
     if (TSG.renderRadar) TSG.renderRadar(document.getElementById("tsgRd")); if (TSG.renderTenken) TSG.renderTenken(document.getElementById("tsgTk"));   /* 版 12/17-1：関根レーダーのしくみ・点検ラクラクのしくみ */
     if (TSG.renderMaster) TSG.renderMaster(document.getElementById("tsgMas"), db, { show:true }); }   /* 版 12/17-3：スタックの図は、アプリのつながりにまとめた */ else if (go2.n++ < 40) setTimeout(go2, 100); }; go2.n = 0; setTimeout(go2, 0);
-  return await head(p, "現場のアプリで入れるだけで、ISO管理に集まり、相手ごとに伝わります") + '<div id="tsgShow"></div><div id="tsgRd"></div><div id="tsgTk"></div><div id="tsgMas"></div>';   // 版 12/13-7：下にスタックとのつながり
+  return await head(p, "会社のアプリと外の知らせがISO管理に集まり、スタックが相手ごとに伝えます") + '<div id="tsgShow"></div><div id="tsgRd"></div><div id="tsgTk"></div><div id="tsgMas"></div>';   // 版 12/13-7：下にスタックとのつながり
 }
 
 /* 書類の置き場(library.html)で「使う場所」に選んだ書類・写真を、そのページの下に並べる(写真は小さく表示) */
@@ -2967,10 +2967,10 @@ async function stkSay(p, F){
     stkV(F, "tenkenToday") ? "けさは" + stkV(F, "tenkenToday") + "の車両が、点検ラクラクで点検を終えています。" : "", "ここの数字は、すべてそれぞれの台帳から自動で数えています。下の表は、毎月の記録が12か月そろっているかを見るものです。"]);
   if (p.key === "toc"){ const chs = new Set(cp.filter(x => x.ch > 0).map(x => x.ch)).size, n = cp.filter(x => x.ch > 0).length;
     return "環境への取り組みです。ISO14001の流れどおりに、" + chs + "つのまとまり、" + n + "ページに並べています。気になるところがあれば、ページの名前で呼んでください。"; }
-  if (p.key === "tsunagari") return j(["アプリのつながりです。左のインプットは、現場の人がふだん使うアプリです。入れるだけで、記録が自動でまん中のISO管理に集まります。",
-    "ISO管理が規格に合っているかを判定して、右のアウトプット、現場のみんな、社長、視察の人、行政などに、相手ごとの形で届けます。",
+  if (p.key === "tsunagari") return j(["アプリのつながりです。左のインプットは、現場の人がふだん使うアプリと、関根レーダーが見張る外の知らせです。入れるだけで、記録が自動でまん中に集まります。",
+    "まん中は、ISO管理とスタックです。ISO管理が規格に合っているかを判定して、スタックが右のアウトプット、現場のみんな、社長、視察の人、行政などに、相手ごとの形で届けます。",
     stkV(F, "tenkenMonth") ? "たとえば点検ラクラクからは、今月" + stkV(F, "tenkenMonth") + "の日常点検が届いています。" : "たとえば点検ラクラクの毎朝の点検は、ISO管理に集まり、年間のまとめや、視察の人への説明になります。",
-    "下には、マスタ管理とのつながり、わたしスタックとのつながりも並んでいます。光が流れている札の名前を呼んでもらえれば、くわしく説明します。"]);
+    "下には、関根レーダーのしくみ、点検ラクラクのしくみ、マスタ管理とのつながりも並んでいます。光が流れている札の名前を呼んでもらえれば、くわしく説明します。"]);
   const sl = document.querySelector("#stage .slide"), t = sl ? sl.innerText.replace(/\s+/g, " ").trim() : "";
   return p.name + "のページです。" + (t ? t.replace(p.name, "").slice(0, 120) : "");
 }
