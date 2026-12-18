@@ -10,7 +10,8 @@ const MR_CO2_DIESEL = 2.58;   // 軽油1Lあたりの CO₂(kg)。環境省の�
 function mrFyRange(fy){ return { from: fy+"-08-01", to: (fy+1)+"-07-31", fromM: fy+"-08", toM: (fy+1)+"-07" }; }
 async function mrCollect(fy){
   const R = mrFyRange(fy), P = mrFyRange(fy - 1);
-  const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ id:d.id, ...d.data() }))).catch(() => []);
+  const phFrom = new Date(fy - 1, 7, 1).getTime();   /* 版 12/18-1：電話依頼の控えは前年度の8月から読む */
+  const get = c => (c === "phoneRequestLog" ? db.collection(c).where("createdMs", ">=", phFrom) : db.collection(c)).get().then(s => s.docs.map(d => ({ id:d.id, ...d.data() }))).catch(() => []);
   const names = ["isoAudits","isoCorrectives","waterTests","noiseChecks","freonRecords","dieselRecords","cleanlinessChecks","metalRecords","trainingRecords","safetyPatrols","phoneRequestLog","isoSurveySubmits","isoHoreiEval","emsDocReviews","lifelineRecords","isoVolumes","isoEvents","activityTypes","eventMarks"];   // 版 12/11-12：地域貢献・行政照会のため3つ足す(レビューを書くときだけ読む)
   const L = {}; (await Promise.all(names.map(get))).forEach((v, i) => L[names[i]] = v);
   const inR = (v, r) => { const s = String(v || ""); return s.length >= 10 ? s.slice(0,10) >= r.from && s.slice(0,10) <= r.to : s.length === 7 ? s >= r.fromM && s <= r.toM : false; };

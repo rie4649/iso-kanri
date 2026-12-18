@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -543,7 +543,7 @@ function renderSheet(top){
       (codes.length > 1 ? codes.map(c => '<button class="btn sm'+(c === shCode ? ' pri' : '')+'" onclick="openSheet(\''+c+'\','+y+')">EMS-'+esc(c)+' '+esc((EMS.docs.find(d => d.id === c) || {}).name || "")+'</button>').join("") : '')+
       '<span style="flex:1;"></span><b style="color:'+(done === units.length && units.length ? '#15803d' : '#b45309')+';">'+y+'年度の点検 '+done+' / '+units.length+'</b>'+
       (!ro ? '<label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:700;font-size:13px;">確認日<input type="date" value="'+esc(shDate)+'" onchange="shDate=this.value||today();renderSheet()" style="width:auto;padding:4px 6px;"></label>'+
-        '<label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:700;font-size:13px;">確認者<input value="'+esc(shBy)+'" placeholder="例: 川村" onchange="shBy=this.value.trim();try{localStorage.setItem(\'isoShBy\',shBy)}catch(e){}" style="width:110px;padding:4px 6px;"></label>'+
+        '<label style="display:flex;align-items:center;gap:4px;margin:0;font-weight:700;font-size:13px;">確認者<input value="'+esc(shBy)+'" placeholder="例: 社員A" onchange="shBy=this.value.trim();try{localStorage.setItem(\'isoShBy\',shBy)}catch(e){}" style="width:110px;padding:4px 6px;"></label>'+
         '<button class="btn pri" onclick="shSave2()">💾 保存</button>' : '')+
       (()=>{ const f = shCode && EMS.filesOf(shCode)[0]; return f ? '<button class="btn sm" onclick="EMS.view(\''+f.id+'\')" title="今登録されている原本">📄 原本(PDF)を見る</button>' : ''; })()+
       (!ro && done < units.length ? '<button class="btn" style="background:#15803d;border-color:#15803d;color:#fff;font-weight:700;" onclick="shAll()">✓ まだの'+(units.length - done)+'件をまとめて「'+esc((yc.opts.find(o => o[0] === yc.all) || [,""])[1]).replace("✓ ", "")+'」にする</button>' : '')+
@@ -958,7 +958,7 @@ async function aspGone(id){
   try { await addChange("「"+r.aspect+"」は会社にないため、環境側面の一覧から外した", "該当する物・作業がないため、環境への影響はなくなった"+(aspectScore(r).sig ? "（◎著しい環境側面だったもの）" : ""), (r.srcDoc || "EMS-A-06")+(aspectScore(r).sig ? "・EMS-A-08" : "")+"。新しい版のPDFを作ったら「完了」にする");
     await db.collection(ISO_REG_COL).doc(id).delete(); toast("一覧から外して、変更管理記録に残しました"); } catch(e){ toast("できませんでした: "+e.message); }
 }
-/* PCBは2023年7月・10月に処分済み(コミュニケーション記録)、スレートの扱いなし(2026/12/10 川村さん確認)。4か所をまとめてそろえる */
+/* PCBは2023年7月・10月に処分済み(コミュニケーション記録)、スレートの扱いなし(2026/12/10 確認)。4か所をまとめてそろえる */
 const PCB_NOTE = "【2023年10月に処分が終わり、今は保管していない】";
 function pcbTodo(){
   const R = k => rows.filter(r => r.reg === k && !r.draft), hit = [];
@@ -1073,10 +1073,11 @@ async function tkSync(){
   try { const reps = await TenkenStats.allReports(); const n = await TenkenStats.syncRepairs(db, rows, reps); if (n) toast("点検ラクラクの不具合報告を写しました（" + n + "件）"); }
   catch(e){ console.error(e); toast("点検ラクラクを読めませんでした"); }
 }
+const PH_FROM = (() => { const d = new Date(), y = (d.getMonth()+1 >= 8 ? d.getFullYear() : d.getFullYear() - 1) - 1; return { ymd: y+"-08-01", ms: new Date(y, 7, 1).getTime() }; })();   /* 版 12/18-1：電話依頼は前年度の8月から読む（それより前はスプレッドシート「電話依頼の記録」に残す） */
 async function phoneCand(){
   const el = document.getElementById("phoneCand"); if (!el || !window.PhoneComplaint) return;
   try {
-    const [live, log, st] = await Promise.all([db.collection("phoneRequests").get(), db.collection("phoneRequestLog").get().catch(() => ({ docs:[] })), db.collection("isoSettings").doc("phoneComplaint").get().catch(() => null)]);
+    const [live, log, st] = await Promise.all([db.collection("phoneRequests").where("requestDate", ">=", PH_FROM.ymd).get(), db.collection("phoneRequestLog").where("createdMs", ">=", PH_FROM.ms).get().catch(() => ({ docs:[] })), db.collection("isoSettings").doc("phoneComplaint").get().catch(() => null)]);
     phoneC = PhoneComplaint.find(live.docs, log.docs, rows, st && st.exists ? (st.data().skip || []) : [], 120);
   } catch(e){ el.innerHTML = ""; return; }
   if (!document.getElementById("phoneCand")) return;
@@ -1952,7 +1953,7 @@ async function addExamples(){
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit(); });
 render();
 </script>
-<script src="mr-report.js?v=121112"></script>
+<script src="mr-report.js?v=121801"></script>
 <script src="mr-form.js?v=121112"></script>
 </body>
 </html>

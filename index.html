@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-5</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6142,7 +6142,9 @@ async function renderHomeTasks0() {
   const now = new Date(), ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   const thisM = ym(now), prevM = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1)), y = String(now.getFullYear());
   const fyStart = now.getMonth() + 1 >= 8 ? now.getFullYear() + "-08" : (now.getFullYear() - 1) + "-08";
-  const get = c => db.collection(c).get().then(s => s.docs.map(d => ({ _id: d.id, ...d.data() }))).catch(() => []);
+  const PH_FROM = (() => { const d = new Date(), y = (d.getMonth()+1 >= 8 ? d.getFullYear() : d.getFullYear() - 1) - 1; return { ymd: y+"-08-01", ms: new Date(y, 7, 1).getTime() }; })();   /* 版 12/18-1：電話依頼は前年度の8月から読む（それより前はスプレッドシート「電話依頼の記録」に残す） */
+  const phQ = c => c === "phoneRequests" ? db.collection(c).where("requestDate", ">=", PH_FROM.ymd) : c === "phoneRequestLog" ? db.collection(c).where("createdMs", ">=", PH_FROM.ms) : db.collection(c);
+  const get = c => phQ(c).get().then(s => s.docs.map(d => ({ _id: d.id, ...d.data() }))).catch(() => []);
   const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, plog, plive, cmo, cor, cp] = await homeData(["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"], get);
   renderHomeCal(ev);
   renderHomeRadar(rg).catch(e => console.error(e));   /* 版 12/14-3 */

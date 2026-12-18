@@ -852,7 +852,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/17-5</div></div>';
+    '<div class="ever">版 12/18-1</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -2507,7 +2507,9 @@ async function renderTrends(p){
     '<div class="noPrint" style="text-align:center;margin-top:12px;"><a href="trends.html" style="display:inline-block;background:#1e3a5f;color:#fff;font-weight:700;border-radius:8px;padding:8px 18px;text-decoration:none;">📊 12か月の表・考察・PDF・Excel を見る ›</a></div>';
 }
 async function renderCustlog(p){
-  const [live, log, mo] = await Promise.all([col("phoneRequests").catch(() => []), col("phoneRequestLog").catch(() => []), col("isoCustMonthly").catch(() => [])]);
+  const PH_FROM = (() => { const d = new Date(), y = (d.getMonth()+1 >= 8 ? d.getFullYear() : d.getFullYear() - 1) - 1; return { ymd: y+"-08-01", ms: new Date(y, 7, 1).getTime() }; })();   /* 版 12/18-1：電話依頼は前年度の8月から読む（それより前はスプレッドシート「電話依頼の記録」に残す） */
+  const qd = q => q.get().then(s => s.docs.map(d => ({ id:d.id, ...d.data() })));
+  const [live, log, mo] = await Promise.all([qd(db.collection("phoneRequests").where("requestDate", ">=", PH_FROM.ymd)).catch(() => []), qd(db.collection("phoneRequestLog").where("createdMs", ">=", PH_FROM.ms)).catch(() => []), col("isoCustMonthly").catch(() => [])]);
   const msOf = v => !v ? 0 : typeof v.toMillis === "function" ? v.toMillis() : typeof v === "number" ? v : (Date.parse(v) || 0);
   const ym = t => { const d = new Date(t); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
   const by = {}; log.forEach(x => by[x.id] = { c:x.createdMs || 0, r:x.respondedMs || 0, done:true });
