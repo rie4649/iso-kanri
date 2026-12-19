@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手順書をだれが見たか</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+/* 版 12/19-1：手順書をだれが見たか（点検ラクラクの資料室で、PDFを開いた記録） */
+body{background:#02050a!important;color:#e2e8f0}
+header.bz{background:#030c1a!important;border-bottom:1px solid #12304f}
+.wrap{max-width:900px}
+.top{border:1px solid #12304f;background:#030c1a;border-radius:14px;padding:12px 14px;display:flex;gap:16px;align-items:center;margin:0 0 12px}
+.big small{display:block;font-size:12px;color:#94a3b8}.big b{font-size:40px;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6);line-height:1.1}.big b span{font-size:15px;color:#64748b;text-shadow:none;margin-left:3px}
+.top .ex{font-size:12.5px;color:#94a3b8;line-height:1.7}
+.card{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:13.5px;color:#7dd3fc;letter-spacing:.1em}
+.d{display:grid;grid-template-columns:64px 1fr 54px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #0f2340;font-size:14px}
+.d:first-of-type{border-top:none}
+.d .dt{font-weight:800;color:#e0f2fe}.d .dt small{display:block;font-size:11px;color:#64748b;font-weight:400}
+.src{font-size:11.5px;font-weight:800;color:#7dd3fc;margin-right:6px;white-space:nowrap}.src.pol{color:#f87171}.src.hi{color:#facc15}
+.d .n{text-align:right;color:#7dd3fc;font-weight:800}
+.w{display:grid;grid-template-columns:76px 1fr 70px;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.w small{color:#facc15;font-size:11px;margin-left:4px}
+.bar{height:9px;background:#0f2340;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+.nt{font-size:12.5px;color:#64748b;margin-top:6px;line-height:1.6}.nt b{color:#86efac}
+.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #0f2340;flex-wrap:wrap}
+.cat{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px;border:1px solid #1e3a5f;color:#7dd3fc;white-space:nowrap}
+.cat.u{color:#f87171;border-color:#7f1d1d}.cat.s{color:#facc15;border-color:#5b4510}.cat.a{color:#86efac;border-color:#14532d}
+.tx{flex:1;min-width:200px;line-height:1.5;font-size:13.5px}
+.off .tx{color:#475569;text-decoration:line-through}
+.btn{padding:5px 10px;border-radius:8px;border:1px solid #1e3a5f;background:#081224;color:#cbd5e1;cursor:pointer;font-size:12.5px;font-family:inherit}
+.btn.pri{border-color:#0ea5e9;color:#e0f2fe}
+.wk{width:76px;font-weight:700;color:#cbd5e1;font-size:13px}
+details.more{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+details.more summary{cursor:pointer;color:#94a3b8;font-size:13.5px;font-weight:700}
+details.help{background:#050d1a!important;border:1px solid #0f2340!important;color:#cbd5e1}details.help .ttl,details.help summary{color:#cbd5e1!important}
+.empty{color:#94a3b8;text-align:center;padding:24px 0}
+a.lk{font-size:12.5px;color:#7dd3fc}
+
+.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.b3 div{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:8px;text-align:center;background:#030c1a}.b3 small{font-size:12px;color:#94a3b8}.b3 b{display:block;font-size:30px;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.5);font-variant-numeric:tabular-nums}.b3 .y b{color:#facc15;text-shadow:0 0 12px rgba(250,204,21,.45)}
+.pr{display:grid;grid-template-columns:110px 70px 1fr 64px;gap:8px;align-items:center;font-size:13.5px;padding:6px 0;border-top:1px solid #0f2340}
+.pr:first-of-type{border-top:none}.pr .nm{font-weight:700}.pr .c{color:#7dd3fc;font-weight:800;text-align:right}.pr .ld{color:#94a3b8;font-size:12px;text-align:right}
+.pr.z .nm,.pr.z .c{color:#64748b}
+.ml{font-size:13.5px;padding:5px 0;border-top:1px solid #0f2340}.ml:first-of-type{border-top:none}.ml b{color:#7dd3fc;margin-right:6px}
+.ml .rs{float:right;color:#94a3b8;font-size:12px}
+.card h3.y3{color:#facc15}
+</style></head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>手順書をだれが見たか<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-1</span></h1>
+  <div class="sub">点検ラクラクの「環境手順書（資料室）」で、名前を押してPDFを開いた記録です。見る人の手間はありません（規格 7.3 認識・7.4 コミュニケーション）</div></div>
+</header>
+<div class="wrap">
+  <details class="help"><summary class="ttl" style="cursor:pointer;">使い方（ここを押すと開きます）<span class="cl">7.3・7.4</span></summary>
+    <div style="margin-top:6px;line-height:1.8;">
+    <b>■ 記録のされ方</b>：点検ラクラクの資料室で手順書を押し、名前を選んで「PDFを開く」を押すと、その人の記録に「どの手順書を・いつ」が足されます（1人1件にまとめて残します）。<br>
+    <b>■ 見どころ</b>：だれも見ていない手順書は、朝礼や環境教育で取り上げる候補です。改定した手順書は、何人が見たかで周知できたかを確かめられます（改定日から60日以内のもの）。<br>
+    <b>■ 審査で</b>：「手順書は現場の人に周知していますか？」と聞かれたら、この画面を見せます。
+    </div>
+  </details>
+  <div id="body"><div class="empty">読み込み中…</div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="iso-cache.js?v=1"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+const cfg={apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"};
+if(!firebase.apps.length) firebase.initializeApp(cfg);
+const db=firebase.firestore();
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=no=>{const n=parseInt(String(no).replace(/[^0-9]/g,""),10);return isNaN(n)?999:n;};
+const md=s=>{const m=String(s||"").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?(+m[2])+"/"+(+m[3]):"―";};
+function countTo(el,n,suf){let v=0;if(!n){el.textContent="0"+(suf||"");return;}const g=Math.max(25,900/n);(function s(){v++;el.textContent=v+(suf||"");if(v<n)setTimeout(s,g);})();}
+(async function(){
+  try{
+    // 読み込み：手順書・記録・社員（ISO管理の中では3時間おぼえる）
+    const [ms,rs,es]=await Promise.all([db.collection("envManuals").get(),db.collection("manualReads").get(),db.collection("employees").get()]);
+    const M=ms.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(((a.category==="emergency")?1000:0)+num(a.no))-(((b.category==="emergency")?1000:0)+num(b.no)));
+    const R=rs.docs.map(d=>d.data()).filter(x=>x&&x.name);
+    const emp=[];es.forEach(d=>{const v=d.data();const td=new Date().toISOString().slice(0,10);if(v.name&&v.name!=="未選択"&&!(v.leaveDate&&String(v.leaveDate)<td))emp.push({name:v.name,order:v.order!=null?v.order:9999});});emp.sort((a,b)=>a.order-b.order);
+    const byName={};R.forEach(r=>byName[r.name]=r);
+    const names=emp.map(e=>e.name);R.forEach(r=>{if(names.indexOf(r.name)<0)names.push(r.name);});
+    const tot=M.length, ym=new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0");
+    const viewers=R.filter(r=>Object.keys(r.nos||{}).length).length;
+    const monthN=R.reduce((s,r)=>s+((r.months||{})[ym]||0),0);
+    const seenAny=new Set();R.forEach(r=>Object.keys(r.nos||{}).forEach(k=>seenAny.add(k)));
+    const unseen=M.filter(m=>!seenAny.has(String(m.no)));
+    const isRev=m=>{const d=new Date(String(m.revDate||"").replace(/[.\/]/g,"-"));return !isNaN(d)&&(Date.now()-d.getTime())<60*864e5;};
+    const revs=M.filter(isRev);
+    let h='<div class="b3"><div><small>見た人</small><b id="n1">0</b></div><div><small>見た回数（今月）</small><b id="n2">0</b></div><div class="y"><small>だれも見ていない手順書</small><b id="n3">0</b></div></div>';
+    h+='<div class="card"><h3>人ごと（全部で '+tot+' 冊）</h3>'+names.map(n=>{const r=byName[n]||{},c=Object.keys(r.nos||{}).length,p=tot?Math.round(c/tot*100):0;
+      return '<div class="pr'+(c?'':' z')+'"><span class="nm">'+esc(n)+'</span><span class="c">'+c+' / '+tot+'</span><div class="bar"><i style="width:'+p+'%"></i></div><span class="ld">'+md(r.lastDate)+'</span></div>';}).join("")+'<div class="nt">右は最後に見た日。灰色はまだ1冊も見ていない人です。</div></div>';
+    h+='<div class="card"><h3 class="y3">だれも見ていない手順書（朝礼で取り上げる候補）　'+unseen.length+'冊</h3>'+(unseen.length?unseen.map(m=>'<div class="ml"><b>'+(m.category==="emergency"?"緊急":"No.")+esc(m.no)+'</b>'+esc(m.name||"")+'</div>').join(""):'<div class="empty">全部の手順書を、だれかが見ています</div>')+'</div>';
+    h+='<div class="card"><h3>改定した手順書を見た人（改定日から60日以内）</h3>'+(revs.length?revs.map(m=>{const who=R.filter(r=>{const x=(r.nos||{})[String(m.no)];if(!x||!x.last)return false;const rd=new Date(String(m.revDate).replace(/[.\/]/g,"-"));return new Date(x.last)>=rd;}).map(r=>r.name);
+      return '<div class="ml"><b>No.'+esc(m.no)+'</b>'+esc(m.name||"")+'<span class="rs">'+esc(m.revDate||"")+' 改定　見た人 '+who.length+' / '+names.length+'人</span>'+(who.length?'<div style="font-size:12px;color:#94a3b8;margin-top:2px">'+who.map(esc).join("・")+'</div>':'')+'</div>';}).join(""):'<div class="empty">最近改定した手順書はありません</div>')+'</div>';
+    document.getElementById("body").innerHTML=h;
+    countTo(document.getElementById("n1"),viewers,"人");countTo(document.getElementById("n2"),monthN,"回");countTo(document.getElementById("n3"),unseen.length,"冊");
+  }catch(e){console.error(e);document.getElementById("body").innerHTML='<div class="empty">読み込めませんでした。通信を確かめて、開き直してください。</div>';}
+})();
+</script>
+</body>
+</html>

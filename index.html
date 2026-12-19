@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-3</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-4</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5886,6 +5886,7 @@ const SECTION_DEFS = [
   { key: "skills", grp: "sup", cl: "7.2", name: "力量（資格の一覧）" },
   { key: "quiz", grp: "sup", cl: "7.3", name: "現場のひとこと問題（みんなが分かっているか）" },
   { key: "shuchi", grp: "sup", cl: "7.3 / 7.4", name: "関根レーダーの知らせ周知（点検の保存ボタンの上に流す知らせ）" },
+  { key: "mreads", grp: "sup", cl: "7.3 / 7.4", name: "手順書をだれが見たか（点検ラクラクの資料室）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "renshu", grp: "mon", cl: "9.2", name: "審査の練習（よく聞かれること）" },
   { key: "seika", grp: "imp", cl: "9.3 / 10", name: "できたこと（数字で見る）" },
@@ -6012,6 +6013,7 @@ const FIND_INDEX = [
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
   ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
   ["周知 伝える ひとこと ヒヤリ予報 今週の注意 方針 認識 関根レーダー 知らせ 7.3 7.4", "関根レーダーの知らせ周知", "shuchi"],
+  ["手順書 見た 閲覧 だれが見た 資料室 周知 認識 改定 7.3 7.4", "手順書をだれが見たか", "mreads"],
   ["つながり 連動 アプリ 図 全体 流れ 4.4", "アプリのつながり", "tsunagari"],
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
@@ -6589,7 +6591,8 @@ window.openSection = function(sec) {
   if (sec === "survey") { location.href = "survey.html"; return; }
   if (sec === "omukae") { location.href = "omukae.html"; return; }   // 版 12/12-22
   if (sec === "tsunagari") { location.href = "tsunagari.html"; return; }   // 版 12/12-12
-  if (sec === "shuchi") { location.href = "shuchi.html"; return; }   // 版 12/12-10
+  if (sec === "shuchi") { location.href = "shuchi.html"; return; }
+  if (sec === "mreads") { location.href = "manual-reads.html"; return; }   // 版 12/19-4：手順書をだれが見たか   // 版 12/12-10
   if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
   if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
   if (sec === "imozuru") { location.href = "imozuru.html"; return; }   // 版 12/12-9
