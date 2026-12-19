@@ -87,7 +87,7 @@ function html(N, show){
       '<div class="box iso'+ck(show ? "" : iu)+' style="grid-column:3;'+r(j)+'position:relative;"><b>'+esc(i)+'</b></div>';
   });
   h += '<div class="box hub'+ck(show ? "" : "show.html#isoMap")+' style="grid-column:3;grid-row:'+(n + 2)+';position:relative;"><b>規格マップ・やること</b><small>集まった記録で、自動で判定</small></div>';
-  if (!show) h += '<div class="box gray ck" onclick="tsgGo(\''+G+'hikitorisaki-kanri/\')" style="grid-column:1;grid-row:'+(n + 2)+';"><b>開くだけのアプリ</b><small>引取先管理・社内掲示板</small></div>';
+  if (!show) h += '<div class="box gray ck" onclick="tsgGo(\''+G+'hikitorisaki-kanri/\')" style="grid-column:1;grid-row:'+(n + 2)+';"><b>開くだけのアプリ</b><small>引取先管理</small></div>';
   h += '<div class="arw" style="grid-column:4;grid-row:2 / '+(n + 3)+';">→</div>'+
     '<div class="outCol" style="grid-column:5;grid-row:2 / '+(n + 3)+';">'+
     OUT.map(([who, when, items], j) => { const u = items[0][1], go = (show && !/^https?:/.test(u)) ? "" : u;
@@ -353,7 +353,7 @@ function mainOpt(N, show){
   const ins = IN.map(([k, a, ad, au, both, i, idesc, iu]) => ({ label:a, go:au, detail:[...wrapT("アプリ：" + ad + "　→　ISO管理：" + i, 26), (show && k === "kikai") ? "" : (N[k] || "")].filter(Boolean).slice(0, 2).concat((N[k] && !(show && k === "kikai")) ? [] : []) }));
   ins.forEach((x, j) => { const k = IN[j][0], L = wrapT("アプリ：" + IN[j][2] + "　→　" + IN[j][5], 26); x.detail = [L[0] || "", (N[k] && !(show && k === "kikai")) ? N[k] : (L[1] || "")]; x.sub = IN_SUB[k] || ""; x.back = !!IN[j][4]; x.ext = k === "soto";
     { const m = String(N[k] || "").match(/(\d[\d,]*)\s*(件|台|回|人|%|本)/); x.num = m ? m[1] + m[2] : ""; x.pkt = (IN_SUB[k] || IN[j][2]).split("・")[0] + (x.num ? " " + x.num : ""); }   /* 版 12/14-9：線を流れる荷札・札の数字 */ x.to = IN_TO[k] || []; if (show && !/^https?:/.test(x.go || "")) x.go = ""; });
-  if (!show) ins.push({ label:"引取先管理・社内掲示板", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理から開ける", to:[0, 3], detail:["ISO管理の画面から開けるアプリ", "記録はISO管理に集めない"] });
+  if (!show) ins.push({ label:"引取先管理", ext:true, go:G + "hikitorisaki-kanri/", sub:"ISO管理から開ける", to:[0, 3], detail:["ISO管理の画面から開けるアプリ", "記録はISO管理に集めない"] });
   const outs = OUT.map(([who, when, items], j) => ({ label:who, sub:when, got:items.slice(0, 2).map(x => x[0].replace(/（.*?）/, "")).join("・"), go:(show && !/^https?:/.test(items[0][1])) ? "" : items[0][1], detail:[...wrapT(items.map(x => x[0]).join("・"), 26), j === 0 && N.note ? N.note : ""].filter(Boolean).slice(0, 2) }));
   return { ins, outs, live:!!show, aria:"アプリのつながり",
     heads:[["インプット","会社のアプリと外の知らせ"],["ISO管理 × スタック","集めて、考えて、伝える"],["アウトプット","伝える相手・伝え方"]],
@@ -450,8 +450,8 @@ function renderRadar(el, opt){
     ["国・県・警察の知らせが、ぜんぶ形になりました", "窓口 " + RDR_IN.length + "つ　→　管理・発信・実施 " + RDR_OUT.length + "つ", "すべて証拠つきで残っています"]);
 }
 /* 版 12/17-2：点検ラクラクのしくみも、同じ線・同じ光の図にした（点検ラクラクの shikumi.html と同じ中身） */
-const TKS_IN = [["車のQR","運転手がスマホで読む",[0,2],"QRを読む","車に貼ったQRを読むと、その車の点検画面がすぐ開く"],["点検した人","社員の一覧（マスタ）",[0,4],"点検した人","社員の一覧から選ぶ（1日1回だけ読む）"],["関根カレンダー","だれがどの車に乗る予定か",[1,2,3],"乗る予定","乗る予定の車と、点検の記録を見くらべる"],["不具合の報告","写真もつけられる",[5,3,9],"不具合","事務所の一覧に届き、何日たったかも出る"],["関根レーダー","天気・道路・警察の知らせ",[6,9],"知らせ","毎朝の知らせから1件えらんで、保存の上に流す（版 12/19-1）"],["電話依頼","電話で受けた引き取り",[7,9],"引き取り","引き取り希望だけが届き、未回収がレーダーで光る（ホームは朝と昼に1回ずつ）"],["取引先・契約","マスタ管理の会社とマニフェスト",[8],"取引先","電子か紙か・品名・処分先を、1日1回だけ読む"],["外注・社内掲示板","外注の予定と、きょうの掲示",[9],"外注・掲示板","外注は1日1回、掲示板はお昼に1回だけ読む（版 12/19-7）"]];
-const TKS_OUT = [["本日の点検","出発ボードが光る"],["未点検車両一覧","予定の車に記録なし"],["毎日の記録","スプレッドシートに自動"],["月のまとめ・PDF","月1回 自動"],["ISO管理へ報告","車ごとの点検率"],["不具合報告","直した・対応不可はISO管理へ"],["毎朝の注意","保存の上に1件だけ流れる"],["引き取りの依頼","行きますで本部へ送信"],["取引先とルート","電子か紙か・行き先・地図"],["ホームの今日の情報","不具合・車検などが流れる"],["環境手順書（資料室）","見た記録はISO管理へ"]];
+const TKS_IN = [["車のQR","運転手がスマホで読む",[0,2],"QRを読む","車に貼ったQRを読むと、その車の点検画面がすぐ開く"],["点検した人","社員の一覧（マスタ）",[0,4],"点検した人","社員の一覧から選ぶ（1日1回だけ読む）"],["関根カレンダー","だれがどの車に乗る予定か",[1,2,3],"乗る予定","乗る予定の車と、点検の記録を見くらべる"],["不具合の報告","写真もつけられる",[5,3,9],"不具合","事務所の一覧に届き、何日たったかも出る"],["関根レーダー","天気・道路・警察の知らせ",[6,9],"知らせ","毎朝の知らせから1件えらんで、保存の上に流す（版 12/19-1）"],["電話依頼","電話で受けた引き取り",[7,9],"引き取り","引き取り希望だけが届き、未回収がレーダーで光る（ホームは朝と昼に1回ずつ）"],["取引先・契約","マスタ管理の会社とマニフェスト",[8],"取引先","電子か紙か・品名・処分先を、1日1回だけ読む"],["外注・本日の指令","外注の予定と、電話依頼の指令",[9,6],"外注・指令","外注は1日1回。本日の指令は電話依頼で書き、ホームと保存の上に出る（版 12/19-10）"]];
+const TKS_OUT = [["本日の点検","出発ボードが光る"],["未点検車両一覧","予定の車に記録なし"],["毎日の記録","スプレッドシートに自動"],["月のまとめ・PDF","月1回 自動"],["ISO管理へ報告","車ごとの点検率"],["不具合報告","直した・対応不可はISO管理へ"],["毎朝の注意・指令","保存の上に出る"],["引き取りの依頼","行きますで本部へ送信"],["取引先とルート","電子か紙か・行き先・地図"],["ホームの今日の情報","不具合・車検などが流れる"],["環境手順書（資料室）","見た記録はISO管理へ"]];
 function renderTenken(el){
   finaleDiagram(el, "点検ラクラクのしくみ", { live:true, noAuto:true, shortCap:true, aria:"点検ラクラクのしくみ",
     ins:TKS_IN.map(x => ({ label:x[0], sub:x[1], to:x[2], pkt:x[3], detail:[x[4], "届く先：" + x[2].map(j => TKS_OUT[j][0]).join("・")] })),
@@ -461,5 +461,5 @@ function renderTenken(el){
     caption:["QRを読んで点検するだけで、記録と報告が自動でできる", "手入力・手で作るPDFはいらない", "札を押すと、くわしく出ます"] },
     ["点検の記録が、ぜんぶ形になりました", "インプット " + TKS_IN.length + "つ　→　アウトプット " + TKS_OUT.length + "つ", "手入力なしで、毎日つながっています"]);
 }
-window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, renderRadar, count, IN, OUT, STK_IN, STK_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
+window.TSG = { radial, radialBind, radCss, css, render, renderStack, renderMaster, renderTenken, renderRadar, count, IN, OUT, STK_IN, STK_OUT, TKS_IN, TKS_OUT, select:tsgSelect, play:tsgPlay, story:tsgStory };
 })();
