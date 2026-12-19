@@ -3,43 +3,55 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>今週のひとこと周知</title>
+<title>関根レーダーの知らせ周知</title>
 <link rel="stylesheet" href="biz.css">
 <style>
-  .note { background:#fff8e1; border:3px solid #f9a825; border-radius:14px; padding:14px 16px; font-size:20px; font-weight:800; color:#5d4037; line-height:1.6; }
-  .note small { display:block; font-size:13px; font-weight:700; color:#8d6e63; margin-bottom:4px; }
-  .card { background:#fff; border:1px solid #dbe3ee; border-radius:12px; padding:12px 14px; margin:0 0 12px; }
-  .card h3 { margin:0 0 8px; font-size:16px; color:#1e3a5f; }
-  .row { display:flex; gap:8px; align-items:center; padding:7px 0; border-top:1px solid #eef2f7; flex-wrap:wrap; }
-  .row:first-of-type { border-top:none; }
-  .cat { font-size:12px; font-weight:700; border-radius:6px; padding:1px 8px; background:#e0f2fe; color:#075985; white-space:nowrap; }
-  .cat.u { background:#fee2e2; color:#991b1b; } .cat.s { background:#fef3c7; color:#92400e; } .cat.a { background:#dcfce7; color:#166534; }
-  .tx { flex:1; min-width:220px; line-height:1.5; }
-  .off .tx { color:#94a3b8; text-decoration:line-through; }
-  .btn { padding:6px 11px; border-radius:8px; border:1px solid #94a3b8; background:#f8fafc; cursor:pointer; font-size:13.5px; }
-  .btn.pri { background:#1e3a5f; color:#fff; border-color:#1e3a5f; font-weight:700; }
-  .bar { height:12px; background:#e2e8f0; border-radius:6px; overflow:hidden; flex:1; min-width:120px; } .bar i { display:block; height:100%; background:#16a34a; }
-  .wk { width:92px; font-weight:700; color:#334155; }
-  .names { font-size:12.5px; color:#64748b; width:100%; padding-left:100px; }
-  a.lk { font-size:13px; color:#1d4ed8; }
+/* 版 12/19-1：関根レーダーの見た目（案B）。警察の知らせは赤、要警戒は金色 */
+body{background:#02050a!important;color:#e2e8f0}
+header.bz{background:#030c1a!important;border-bottom:1px solid #12304f}
+.wrap{max-width:900px}
+.top{border:1px solid #12304f;background:#030c1a;border-radius:14px;padding:12px 14px;display:flex;gap:16px;align-items:center;margin:0 0 12px}
+.big small{display:block;font-size:12px;color:#94a3b8}.big b{font-size:40px;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6);line-height:1.1}.big b span{font-size:15px;color:#64748b;text-shadow:none;margin-left:3px}
+.top .ex{font-size:12.5px;color:#94a3b8;line-height:1.7}
+.card{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:13.5px;color:#7dd3fc;letter-spacing:.1em}
+.d{display:grid;grid-template-columns:64px 1fr 54px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #0f2340;font-size:14px}
+.d:first-of-type{border-top:none}
+.d .dt{font-weight:800;color:#e0f2fe}.d .dt small{display:block;font-size:11px;color:#64748b;font-weight:400}
+.src{font-size:11.5px;font-weight:800;color:#7dd3fc;margin-right:6px;white-space:nowrap}.src.pol{color:#f87171}.src.hi{color:#facc15}
+.d .n{text-align:right;color:#7dd3fc;font-weight:800}
+.w{display:grid;grid-template-columns:76px 1fr 70px;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+.w small{color:#facc15;font-size:11px;margin-left:4px}
+.bar{height:9px;background:#0f2340;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+.nt{font-size:12.5px;color:#64748b;margin-top:6px;line-height:1.6}.nt b{color:#86efac}
+.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #0f2340;flex-wrap:wrap}
+.cat{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 8px;border:1px solid #1e3a5f;color:#7dd3fc;white-space:nowrap}
+.cat.u{color:#f87171;border-color:#7f1d1d}.cat.s{color:#facc15;border-color:#5b4510}.cat.a{color:#86efac;border-color:#14532d}
+.tx{flex:1;min-width:200px;line-height:1.5;font-size:13.5px}
+.off .tx{color:#475569;text-decoration:line-through}
+.btn{padding:5px 10px;border-radius:8px;border:1px solid #1e3a5f;background:#081224;color:#cbd5e1;cursor:pointer;font-size:12.5px;font-family:inherit}
+.btn.pri{border-color:#0ea5e9;color:#e0f2fe}
+.wk{width:76px;font-weight:700;color:#cbd5e1;font-size:13px}
+details.more{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+details.more summary{cursor:pointer;color:#94a3b8;font-size:13.5px;font-weight:700}
+details.help{background:#050d1a!important;border:1px solid #0f2340!important;color:#cbd5e1}details.help .ttl,details.help summary{color:#cbd5e1!important}
+.empty{color:#94a3b8;text-align:center;padding:24px 0}
+a.lk{font-size:12.5px;color:#7dd3fc}
 </style>
 </head>
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>今週のひとこと周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/16-1</span></h1>
-  <div class="sub">点検ラクラクの日常点検で、「保存する」ボタンのすぐ上に毎週1行を出します。保存すると、誰に伝わったかが自動で残ります（規格 7.3 認識・7.4 コミュニケーション）</div></div>
+  <div><h1>関根レーダーの知らせ周知<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-2</span></h1>
+  <div class="sub">点検ラクラクの日常点検で、「保存する」のすぐ上に関根レーダーの知らせを1件流します。保存すると、誰にどの知らせが伝わったかが自動で残ります（規格 7.3 認識・7.4 コミュニケーション）</div></div>
 </header>
 <div class="wrap">
-  <details class="help"><summary class="ttl" style="cursor:pointer;">📘 使い方（ここを押すと開きます）<span class="cl">7.3・7.4</span></summary>
+  <details class="help"><summary class="ttl" style="cursor:pointer;">使い方（ここを押すと開きます）<span class="cl">7.3・7.4</span></summary>
     <div style="margin-top:6px;line-height:1.8;">
-    <b>■ 決め方（自動）</b>：①その週の<b>急ぎ</b>（新しいヒヤリハット・苦情・法改正）→ ②<b>季節</b>のもの → ③ほかを<b>順番</b>に。1年で全部が一回りします。<br>
-    <b>■ 急ぎ</b>：ISO管理を開いたとき（1日1回）、この2週間に入ったヒヤリハット・苦情・法改正を見つけて、空いている週に自動で入れます。<br>
-    <b>■ 点検で見つかったこと</b>：点検ラクラクの日常点検で「オイル漏れ・にじみ」や飛散防止ネットなどに「否」が出たら、自動で急ぎとして出します。<br>
-    <b>■ 機械作業</b>：関根カレンダー・機械作業アプリで、その週に現場での機械作業があれば、重機の注意を自動で出します（急ぎがない週だけ。3週あけて）。<br>
-    <b>■ 環境方針・環境目標・著しい環境側面</b>：本物の環境方針（会社情報）と台帳から、自動で文を作ります。方針は理念と7つの項目を1つずつ順番に出すので、1年で全部が伝わります（方針を改定すれば、文も変わります）。<br>
-    <b>■ 運転手さんの手間</b>：ありません。いつもどおり「保存する」を押すだけです。<br>
-    <b>■ よその事例</b>：ヒヤリのときは、厚生労働省「職場のあんぜんサイト」の似た事例の題名とリンクを付けます（中身はサイトで読みます）。
+    <b>■ 出す知らせ（自動）</b>：毎朝5時台に関根レーダーが集めた知らせから、気象庁・道路・長野県警・警察庁・国土交通省・運輸局のものを1件えらびます。順番は ①大事 → ②天気・道路 → ③警察 → ④国土交通省・運輸局。7日より古いものは出しません。<br>
+    <b>■ 要警戒</b>：関根レーダーの表で「大事」に○が付いた知らせは、点検ラクラクで金色の札になります。<br>
+    <b>■ 月曜日</b>：かならず下の「今週のひとこと」（環境方針・著しい環境側面・ヒヤリ・季節など）を出します。現場の人が環境方針を知っていることを、毎週の記録で見せるためです（7.3 認識）。<br><b>■ 知らせがない日</b>：月曜日と同じ「今週のひとこと」を出します。<br>
+    <b>■ 記録</b>：日常点検で「保存する」を押した人に、その日に出ていた知らせが伝わったとして、日ごとに残ります。運転手さんの手間はありません。
     </div>
   </details>
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -77,35 +89,37 @@ async function load(){
   STAFF = e ? e.docs.map(x => x.data()).filter(v => v.name && v.name !== "未選択" && !v.retired && !v.off).map(v => v.name) : [];
   draw();
 }
+const isPol = f => /長野県警|警察庁|警察/.test(f || "");
 function draw(){
-  const now = WN.weekKey(), cur = WN.pick(DOC, now);
-  const next = [1, 2, 3, 4].map(i => { const w = WN.addWeeks(now, i); return { w, x: WN.pick(DOC, w) }; });
-  const weeks = [0, -1, -2, -3, -4, -5, -6, -7].map(i => WN.addWeeks(now, i));
+  const now = WN.weekKey(), weeks = [0, -1, -2, -3, -4, -5, -6, -7].map(i => WN.addWeeks(now, i));
   const seenW = w => { const m = {}; SEEN.filter(x => x.week === w).forEach(x => m[x.staff] = x); return m; };
   const total = STAFF.length || new Set(SEEN.map(x => x.staff)).size || 1;
   const thisSeen = seenW(now), notYet = STAFF.filter(n => !thisSeen[n]);
-  const lk = x => x && x.link ? ' <a class="lk" href="'+esc(x.link)+'" target="_blank" rel="noopener">よその事例：'+esc(x.linkT || "職場のあんぜんサイト")+'</a>' : '';
-  const items = (DOC.items || []), fromSheet = items.some(x => x.sheet);
+  /* 今週出た知らせ：記録の seen を日ごとにまとめる（前の形の記録は、週の文として1行） */
+  const byDay = {};
+  SEEN.filter(x => x.week === now).forEach(x => {
+    const list = (x.seen && x.seen.length) ? x.seen : [{ ds:"", from:x.cat || "", text:x.text || "", hi:false }];
+    list.forEach(v => { const k = (v.ds || "") + "|" + (v.text || ""); const o = byDay[k] || (byDay[k] = { ds:v.ds || "", from:v.from || "", text:v.text || "", hi:!!v.hi, st:{} }); o.st[x.staff] = 1; });
+  });
+  const days = Object.values(byDay).sort((a, b) => String(b.ds).localeCompare(String(a.ds)));
+  const WDJ = "日月火水木金土", dLab = ds => { if (!ds) return "今週"; const t = new Date(ds + "T00:00:00"); return (t.getMonth()+1) + "/" + t.getDate() + "<small>（" + WDJ[t.getDay()] + "）</small>"; };
+  const items = (DOC.items || []), fromSheet = items.some(x => x.sheet), cur = WN.pick(DOC, now);
   document.getElementById("body").innerHTML =
-    (fromSheet ? '<div class="card" style="border-left:4px solid #16a34a;"><h3>📄 文はスプレッドシートで直します</h3><div style="font-size:14px;line-height:1.7;">スプレッドシート「車両点検の記録」の「今週のひとこと」に1行ずつ書くと、毎晩2時ごろここに入ります。<br>使わない文は「使う」の○を消す、季節の文は「出す月」、急ぎで出したい週は「この週に出す」に日付を書きます。</div></div>' : '')+
-    '<div class="card"><h3>今週（'+md(now)+'〜）出ている1行</h3>'+
-      (cur ? '<div class="note"><small>今週のひとこと（'+esc(cur.cat || "")+'・'+esc(cur.why)+'で選びました）</small>'+esc(cur.text)+'</div>'+(lk(cur) ? '<div style="margin-top:6px;">'+lk(cur)+'</div>' : '') : '<div class="empty">出す文がありません。下の「文の一覧」に足してください。</div>')+
-      '<div style="margin-top:10px;font-size:13px;color:#475569;">点検ラクラクでは、日常点検の「保存する」の上に、この黄色い枠がそのまま出ます。</div></div>'+
-    '<div class="card"><h3>伝わった人（保存ボタンを押した人）</h3>'+
-      weeks.map(w => { const m = seenW(w), n = Object.keys(m).length, pc = Math.min(100, Math.round(n / total * 100)), x = (SEEN.find(v => v.week === w) || {});
-        return '<div class="row"><span class="wk">'+md(w)+'〜'+(w === now ? '<br><small style="color:#b45309;">今週</small>' : '')+'</span><span class="bar"><i style="width:'+pc+'%"></i></span><b style="width:90px;">'+n+'人'+(STAFF.length ? ' / '+STAFF.length+'人' : '')+'</b>'+
-          (x.text ? '<div class="names">'+esc(String(x.text).slice(0, 50))+'</div>' : '')+'</div>'; }).join("")+
-      (STAFF.length ? '<div style="margin-top:8px;font-size:13px;color:#475569;">今週まだの人：'+(notYet.length ? esc(notYet.join("、")) : '<b style="color:#15803d;">全員に伝わりました</b>')+'<br><small>点検をしない人（事務など）は、点検ラクラクを通らないので数に入りません。</small></div>' : '')+
-    '</div>'+
-    '<div class="card"><h3>これから出る予定</h3>'+next.map(({ w, x }) => '<div class="row"><span class="wk">'+md(w)+'〜</span>'+(x ? '<span class="cat '+catCls(x)+'">'+esc(x.why)+'</span><span class="tx">'+esc(x.text)+'</span>' : '<span class="tx">なし</span>')+(DOC.pins && DOC.pins[w] ? '<button class="btn" onclick="unpin(\''+w+'\')">急ぎを外す</button>' : '')+'</div>').join("")+'</div>'+
-    '<div class="card"><h3>文の一覧（ここから順番・季節で選びます）</h3>'+
-      '<div style="font-size:12.5px;color:#64748b;margin-bottom:6px;">赤＝急ぎ　黄＝季節（その月だけ）　緑＝台帳から自動で作った文　青＝いつもの文。出したくない文は「休む」にします。</div>'+
+    '<div class="top"><div class="big"><small>今週伝わった人</small><b>'+Object.keys(thisSeen).length+'<span>/ '+(STAFF.length || total)+'人</span></b></div><div class="ex">点検ラクラクの日常点検で<br>「保存する」を押した人に<br>伝わった記録です</div></div>'+
+    '<div class="card"><h3>今週出た知らせ</h3>'+(days.length ? days.map(v => '<div class="d"><span class="dt">'+dLab(v.ds)+'</span><span><span class="src'+(v.hi ? ' hi' : isPol(v.from) ? ' pol' : '')+'">'+(v.hi ? '要警戒・' : '')+esc(v.from || "安全のひとこと")+'</span>'+esc(v.text)+'</span><span class="n">'+Object.keys(v.st).length+'人</span></div>').join("") : '<div class="empty">今週はまだ、保存を押した人がいません</div>')+
+      '<div class="nt">右の人数は、その日に保存を押した人（その知らせを見た人）です。</div></div>'+
+    '<div class="card"><h3>週ごと</h3>'+weeks.map(w => { const n = Object.keys(seenW(w)).length, pc = Math.min(100, Math.round(n / total * 100));
+        return '<div class="w"><span>'+md(w)+'〜'+(w === now ? '<small>今週</small>' : '')+'</span><span class="bar"><i style="width:'+pc+'%"></i></span><span>'+n+(STAFF.length ? ' / '+STAFF.length : '')+'人</span></div>'; }).join("")+
+      (STAFF.length ? '<div class="nt">今週まだの人：'+(notYet.length ? esc(notYet.join("、")) : '<b>全員に伝わりました</b>')+'<br>点検をしない人（事務など）は、点検ラクラクを通らないので数に入りません。</div>' : '')+'</div>'+
+    '<details class="more"><summary>月曜日と、知らせがない日に出す「今週のひとこと」（環境方針・ヒヤリ・季節など／文の一覧・急ぎ）</summary>'+
+      (fromSheet ? '<div class="nt">文はスプレッドシート「車両点検の記録」の「今週のひとこと」で直します。毎晩2時ごろここに入ります。</div>' : '')+
+      '<div class="row"><span class="wk">今週の文</span><span class="tx">'+(cur ? esc(cur.text) : 'なし')+'</span></div>'+
       items.map((x, i) => '<div class="row'+(x.off ? ' off' : '')+'"><span class="cat '+catCls(x)+'">'+esc(x.cat || "")+((x.months || []).length ? '（'+x.months.join("・")+'月）' : '')+'</span><span class="tx">'+esc(x.text)+'</span>'+
-        (x.sheet ? '<span style="font-size:12px;color:#16a34a;white-space:nowrap;">シートで直す</span>' :
+        (x.sheet ? '<span style="font-size:12px;color:#86efac;white-space:nowrap;">シートで直す</span>' :
         (x.auto ? '' : '<button class="btn" onclick="edit('+i+')">直す</button>')+
         '<button class="btn" onclick="toggle('+i+')">'+(x.off ? '出す' : '休む')+'</button>'+(x.auto ? '' : '<button class="btn" onclick="del('+i+')">消す</button>'))+'</div>').join("")+
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">'+(fromSheet ? '' : '<button class="btn pri" onclick="add()">＋ 文を足す</button>')+'<button class="btn" onclick="rebuild()">台帳から今すぐ作り直す</button></div>'+
-    '</div>';
+    '</details>';
 }
 async function save(msg){ DOC.upd = Date.now(); try { await ref.set(DOC); toast(msg || "保存しました"); draw(); } catch(e){ alert("保存できませんでした: " + e.message); } }
 function ask(x){

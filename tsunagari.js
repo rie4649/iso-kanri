@@ -61,7 +61,7 @@ const IN_SUB = { soto:"国・県・警察・天気", mani:"紙・電子", tanka:
 const IN_TO = { tenken:[0, 1, 2, 5], cal:[1, 2, 5], denwa:[3, 1], kikai:[0], gyomu:[4, 2, 5], master:[3, 4], tire:[2], truck:[0, 6], mani:[4, 1], tanka:[1, 5], photo:[0, 7], soto:[0, 4, 7] };
 /* 伝える相手：[相手, いつ, [[名前, 開く先], …]] */
 const OUT = [
-  ["現場のみんなへ", "毎日・毎週", [["今週のひとこと","shuchi.html"],["確認しました（手順書）","index.html#sec=manual"],["ひとこと問題","quiz.html"],["自覚教育","jikaku.html"],["新入社員研修","newhire.html"],["関根カレンダーにISOの予定",G+"denwa-irai/calendar.html"]]],
+  ["現場のみんなへ", "毎日・毎週", [["関根レーダーの知らせ","shuchi.html"],["確認しました（手順書）","index.html#sec=manual"],["ひとこと問題","quiz.html"],["自覚教育","jikaku.html"],["新入社員研修","newhire.html"],["関根カレンダーにISOの予定",G+"denwa-irai/calendar.html"]]],
   ["社長・会社へ", "毎月・年1回", [["見直しの会議の資料","plan.html#review"],["年間サマリー","summary.html"],["軽油の分析報告書","dieselreport.html"],["毎月の記録の年間まとめ","trends.html"]]],
   ["視察・監査の人へ", "いつでも", [["環境への取り組み","show.html"],["規格マップ","show.html#isoMap"],["審査モード","show.html#shinsa"]]],
   ["お客さま・取引先へ", "聞かれたとき", [["委託先調査票の回答","survey.html"],["苦情への回答と記録","custlog.html"]]],
@@ -131,7 +131,7 @@ async function count(db){
   N.tire = tire != null ? "今年度の記録 " + tire + "件" : "";
   N.truck = les && les.lessons ? "社員研修 " + les.lessons.length + "本" : "";
   N.soto = "国・県・警察の知らせを、毎朝自動で見張る";
-  N.seen = seen; N.note = seen != null ? "今週のひとこと：" + seen + "人に伝わった" : "";
+  N.seen = seen; N.note = seen != null ? "関根レーダーの知らせ：" + seen + "人に伝わった" : "";
   N.tenkenDaily = tk ? tk.daily : null;
   try { localStorage.setItem(ck, JSON.stringify(N)); } catch(e){}
   return N;
@@ -408,7 +408,7 @@ async function renderMaster(el, db, opt){ css(); radCss(); if (!el) return; el.c
     caption:["マスタを直すと、使うアプリ全部に自動で反映", "札を押すと、つながる先が光ります"] };
   el.innerHTML = '<h3 class="sub">マスタ管理とアプリのつながり</h3>' + radial(o); radialBind(el, o); }
 /* 版 12/17-1：関根レーダーのしくみ（アプリのつながりと同じ形。まん中は ISO管理 × スタック。6つの窓口が順に光り、最後に線と丸がいっせいに光る）。読み込みなし */
-const RDR_OUT = [["法規制一覧","管理｜順守評価に入る"],["変更管理記録","管理｜いつ・何を・どこへ"],["本日の要注意","管理｜期限・大事な知らせ"],["今週のひとこと","発信｜現場のみんなへ"],["スタックの朝の声","発信｜声と図で伝える"],["教育・訓練","実施｜知らせを教育に"],["手順書・点検項目","実施｜直して守る"]];
+const RDR_OUT = [["法規制一覧","管理｜順守評価に入る"],["変更管理記録","管理｜いつ・何を・どこへ"],["本日の要注意","管理｜期限・大事な知らせ"],["点検ラクラクの札","発信｜現場のみんなへ"],["スタックの朝の声","発信｜声と図で伝える"],["教育・訓練","実施｜知らせを教育に"],["手順書・点検項目","実施｜直して守る"]];
 const RDR_IN = [["国の法令・意見募集","法令の改正・パブコメ",[0,1,2,3,5],"法令の改正"],["長野県警・警察庁","金属盗・防犯",[1,2,3,4,5],"盗難の注意"],["国交省・運輸局","トラック・整備",[1,2,4,6],"整備の通知"],["厚労省・労基署","安全衛生・働き方",[1,3,5,6],"安全衛生"],["長野県の産廃","資源循環保全協会",[0,1,6],"産廃の通知"],["気象庁・道路","警報・通行止め",[2,4],"警報"]];
 const RDR_CSS = `
 .tsg .rdr .tsgPlay{display:none!important}

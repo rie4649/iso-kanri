@@ -49,7 +49,7 @@
 .md a{color:#7dd3fc}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
 </style></head><body><div class="w">
-<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/17-3</span>
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/19-1</span>
 <div class="hero"><canvas id="cv" width="260" height="260"></canvas>
 <div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
 <div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>待機中</small></div></div></div>
@@ -85,15 +85,19 @@ function PLAN(x){
   if (isLaw(x)){
     P.push(["changes", "変更管理記録", "法改正として残す"]);
     P.push(["legal", "法的要求事項特定書（EMS-A-05）", "下書きで1行足す（会社で中身を確かめて、No.と順守方法を入れて確定する）"]);
-    P.push(["note0", "今週のひとこと", "「法律が変わりました」として自動で出る"]);
+    P.push(["note0", "安全のひとこと", "知らせがない日に「法律が変わりました」として出る"]);
   } else if (g === "県警"){
     P.push(["changes", "変更管理記録", "警察からの注意として残す"]);
-    P.push(["note", "今週のひとこと", "「警察から」として、空いている週に出す"]);
+    P.push(["tk", "点検ラクラクの札", "毎朝、日常点検の「保存する」の上に自動で流れる（伝わった記録も残る）"]);
   } else if (g === "天気"){
     P.push(["changes", "変更管理記録", "確かめた記録として残す"]);
+    P.push(["tk", "点検ラクラクの札", "毎朝、日常点検の「保存する」の上に自動で流れる（伝わった記録も残る）"]);
+  } else if (g === "運輸"){
+    P.push(["changes", "変更管理記録", "国・県からの知らせとして残す"]);
+    P.push(["tk", "点検ラクラクの札", "毎朝、日常点検の「保存する」の上に自動で流れる（伝わった記録も残る）"]);
   } else {
     P.push(["changes", "変更管理記録", "国・県からの知らせとして残す"]);
-    if (x.big) P.push(["note", "今週のひとこと", "大事な知らせなので、空いている週に出す"]);
+    /* 版 12/19-1：点検ラクラクの札は、天気・道路・警察・国土交通省・運輸局の知らせだけ(今週のひとことに入れるのはやめた) */
   }
   return P;
 }
