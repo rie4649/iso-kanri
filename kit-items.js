@@ -42,5 +42,5 @@ window.KIT_APPS = [
   ["点検ラクラク", "https://rie4649.github.io/tenken-rakuraku/", "車の日常点検。車のQRを読み取って使います"],
   ["引取先管理", "https://rie4649.github.io/hikitorisaki-kanri/", "引取先の会社の情報を見ます"],
   ["トラック管理", "https://rie4649.github.io/truck-kanri/", "置き場・車のカルテ・社内案内・社員研修"],
-  ["社内掲示板", "https://rie4649.github.io/shanai-keijiban/", "お知らせ・予定"]
+  ["電話依頼（本日の指令）", "https://rie4649.github.io/denwa-irai/", "事務所からの指令・お知らせ"]
 ];
