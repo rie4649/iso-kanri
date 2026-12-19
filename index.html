@@ -22,7 +22,7 @@
 <script src="clean-items.js"></script>
 <script src="phone-complaint.js"></script>
 <script src="permit-sync.js"></script>
-<script src="tenken-stats.js"></script>
+<script src="tenken-stats.js?v=1219"></script>
 <script src="diesel-2025.js"></script>
 <script src="week-note.js?v=1216"></script>
 <script>
@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-3</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6255,7 +6255,7 @@ async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
     const rp = all.filter(r => r.status !== "対応済" && r.status !== "取消");
     try { await TenkenStats.syncRepairs(db, rg, all); } catch (e) { console.error(e); }   // ISOの「車両の不具合と修理」に写す・直したものは「直した」に
     if (rp.length) add(2, "車両の不具合（点検ラクラク）：" + rp.length + "件", rp.slice(0, 2).map(r => (r.vehicle || "") + " " + (r.content || "")).join("／").slice(0, 40), "plan:vehRepair", "まだ直していない", "ng"); } } catch (e) {}
-  R("vehRepair").filter(x => !x.tkReportId && x.status !== "直した").forEach(x => add(2, "車両の不具合：" + (x.vehicle || ""), (x.content || "").slice(0, 40), "plan:vehRepair", "未対応", "ng"));
+  R("vehRepair").filter(x => !x.tkReportId && x.status !== "直した" && x.status !== "対応不可").forEach(x => add(2, "車両の不具合：" + (x.vehicle || ""), (x.content || "").slice(0, 40), "plan:vehRepair", "未対応", "ng"));
   // 届出・報告の期限(届出・報告の期限一覧)：期限切れと、知らせる日数に入ったもの
   try { const rs = await db.collection("isoReports").get();
     rs.docs.map(d => d.data()).forEach(x => { if (!window.ReportDue) return; const st = ReportDue.status(x, today);

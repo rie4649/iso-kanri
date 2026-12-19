@@ -92,7 +92,7 @@
     Object.values(v).forEach(x => { if (!x || typeof x !== "object") return; ["morningTime", "dailyTime", "afternoonTime"].forEach(k => { const t = String(x[k] || ""); if (/^\d{1,2}:\d{2}$/.test(t)) out.push(t); }); });
     return out; }
   async function openReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
-    return Object.keys(v).map(k => ({ id: k, ...v[k] })).filter(r => r.status !== "対応済" && r.status !== "取消").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
+    return Object.keys(v).map(k => ({ id: k, ...v[k] })).filter(r => r.status !== "対応済" && r.status !== "対応不可" && r.status !== "取消").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); }
   async function allReports(){ const db = await rtdb(); const s = await db.ref("reports").once("value"); const v = s.val() || {};
     return Object.keys(v).map(k => ({ id: k, ...v[k] })); }
   function total(list){ const t = { days: 0, daily: 0, am: 0, pm: 0, bad: 0, byVehicle: {}, envChk: 0, envBad: 0, envList: [] }, vs = new Set();
@@ -108,20 +108,20 @@
     if (!rows) { const s = await db.collection("isoRegisters").get(); rows = s.docs.map(d => ({ _id: d.id, ...d.data() })); }
     const today = (() => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); })();
     const toY = (s, ms) => { const m = String(s || "").match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); if (m) return m[1] + "-" + pad(m[2]) + "-" + pad(m[3]); if (ms) { const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); } return today; };
-    const stOf = r => r.status === "対応済" ? "直した" : r.status === "検討中" ? "検討中" : "未対応";
+    const stOf = r => r.status === "対応済" ? "直した" : r.status === "対応不可" ? "対応不可" : r.status === "検討中" ? "検討中" : "未対応";   // 版 12/19-1：対応不可(直さないと決めたもの)も写す。その日を「直した日」の欄に入れる
     const mine = rows.filter(x => x.reg === "vehRepair" && x.tkReportId), byId = new Map(mine.map(x => [x.tkReportId, x])), seen = new Set(reps.map(r => r.id));
     const col = db.collection("isoRegisters");
     let n = 0;
     for (const r of reps) {
       const x = byId.get(r.id);
       if (r.status === "取消") { if (x) { await col.doc(x._id || x.id).delete(); n++; } continue; }
-      const st = stOf(r), fd = st === "直した" ? toY(r.fixDate, r.statusAt) : "", fh = st === "直した" ? (r.fixHow || "") : "";
+      const st = stOf(r), fd = st === "直した" ? toY(r.fixDate, r.statusAt) : st === "対応不可" ? toY("", r.statusAt) : "", fh = st === "直した" ? (r.fixHow || "") : "";
       if (!x) { await col.doc("tk_" + r.id).set({ reg: "vehRepair", draft: false, date: toY(r.date, r.createdAt), vehicle: r.vehicle || "", content: r.content || "", reporter: r.staff || "",
           status: st, fixDate: fd, fixHow: fh, fixBy: "", tkReportId: r.id, source: "点検ラクラク", recBy: "点検ラクラクから自動", recDate: today, createdMs: Date.now() }); n++; continue; }
       if ((x.status || "未対応") !== st || (x.fixDate || "") !== fd || (st === "直した" && (x.fixHow || "") !== fh)) {
         await col.doc(x._id || x.id).update({ status: st, fixDate: fd, fixHow: st === "直した" ? fh : "", autoFixed: false, recDate: today }); n++; }
     }
-    for (const x of mine) { if (!seen.has(x.tkReportId) && x.status !== "直した") {
+    for (const x of mine) { if (!seen.has(x.tkReportId) && x.status !== "直した" && x.status !== "対応不可") {
       await col.doc(x._id || x.id).update({ status: "直した", fixDate: x.fixDate || today, autoFixed: true, recDate: today }); n++; } }
     return n;
   }

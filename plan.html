@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/18-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -183,7 +183,7 @@
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="history.js"></script>
 <script src="phone-complaint.js"></script>
-<script src="tenken-stats.js"></script>
+<script src="tenken-stats.js?v=1219"></script>
 <script>
 /* ===== Firebase読み取り節約(通信の自動休止・再開) 2026-10 =====
    ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が30分続いたら、リアルタイム監視を止めます
@@ -288,7 +288,7 @@
   };
 })();
 </script>
-<script src="registers.js"></script>
+<script src="registers.js?v=1219"></script>
 <script src="recby.js"></script>
 <script src="ems-seed.js"></script>
 <script src="plan-seed.js"></script>
@@ -1009,7 +1009,7 @@ function hakariHtml(){
 /* 使い方(1か所にまとめる) */
 function planHelp(reg){
   const k = reg.key, rep = RepSheet.has(k), li = k === "aspects" ? ["年に1回（8月）、上の質問に答えます。新しい機械や品物があったら「1件足す」で書きます","なければ「今年の見直しを終える」を押して、確認日と名前を入れて保存します","◎（大事なもの）は、法律に関わる・もれや火事のおそれ・CO₂が多い・近所やお客様から言われやすい・緊急事態、のどれかに当たるものです（環境マニュアル6.1.2）","◎のものは、手順書・点検・目標などで管理します","もう使っていない物は、開いて「会社にもうない」を押します。変更管理記録にも自動で残ります"] : k === "vendors" ? ["会社の名前を押して、①許可 ②事故や違反 ③点数 を確かめます","変わっていたら「変わったところを直す」、変わっていなければ「✓ 確かめた」を押します","全部の会社が終わったら「今年の記録を残す」で、PDFにします","点数の合計で、A（8〜10点）はこのまま、B（5〜7点）はよくしてもらうようお願い、C（0〜4点）は取引を続けるか考えます。したことを「対応」に書きます"] : reg.yearCheck ? ["「今年の点検をする」を押すと、表が開きます","1件ずつ見て、右はしの「今年の点検」をつけます。文字もその場で直せます","終わったら、表の上のボタンで保存・PDFにします"]
-    : k === "vehRepair" ? ["直したら、点検ラクラクの「不具合報告一覧」で「対応済」を押します。ここでは直しません","月に1回「月のまとめをPDFにして保存」を押します","印刷して整備の担当者に見せ、確認者の欄にサインをもらいます"]
+    : k === "vehRepair" ? ["直したら、点検ラクラクの「不具合報告」で「対応済」を押します。直さないと決めたものは「対応不可」を押します。ここでは直しません","月に1回「月のまとめをPDFにして保存」を押します","印刷して整備の担当者に見せ、確認者の欄にサインをもらいます"]
     : k === "review" ? ["年度を選んで「社長への報告資料を作る」を押します","社長に報告して、話し合います","「結果を書く」から、社長の指示や決まったことを書きます"]
     : k === "emergency" ? ["「訓練・テストを記録する」を押すと、チェック式の画面が開きます","参加した人と、できたかどうかを○×でつけます","新しい記録は「安全災害対策」の教育訓練に入ります。下の一覧は、前に入れた記録です"]
     : k === "extAudit" ? ["「編集」で、会社がした対策と、対応した日を入れます","「📷 写真」で、直したあとの写真を残せます","「一覧を印刷」「PDFで見る」で、審査のときに見せられます"]
@@ -1121,9 +1121,9 @@ const sdgBadges = v => sdgNums(v).map(n => '<span style="display:inline-flex;ali
 const condHas = (r, n) => { const t = String(r.condAll || r.cond || ""); return n === "通常" ? t.replace(/非通常/g, "").includes("通常") : t.includes(n); };
 let formMonth = "";   // C-29(車両不具合・修理記録)を作る月 "2026-10"
 const FORM_DEFS = {
-  "C-29": { font:11, filter: r => { const d = String(r.date || ""), f = String(r.fixDate || ""); return d.startsWith(formMonth) || (d && d < formMonth + "-01" && (r.status !== "直した" || f >= formMonth + "-01")); },
+  "C-29": { font:11, filter: r => { const d = String(r.date || ""), f = String(r.fixDate || ""); return d.startsWith(formMonth) || (d && d < formMonth + "-01" && ((r.status !== "直した" && r.status !== "対応不可") || f >= formMonth + "-01")); },
     foot: () => { const L = rows.filter(r => r.reg === "vehRepair" && !r.draft).filter(FORM_DEFS["C-29"].filter), c = k => L.filter(r => (r.status || "未対応") === k).length;
-      return "対象："+formMonth.replace("-", "年")+"月に報告されたもの＋前の月から続いている未対応・検討中（この月に直したものも）　　直した "+c("直した")+"件・検討中 "+c("検討中")+"件・未対応 "+c("未対応")+"件　　（環境マニュアル 8.1 運用の管理・8.2 緊急事態の予防・10.2 不適合と是正処置。油漏れなど環境に関わるものは是正処置 EMS-C-07 にも記録）"; },
+      return "対象："+formMonth.replace("-", "年")+"月に報告されたもの＋前の月から続いている未対応・検討中（この月に直したもの・対応不可にしたものも）　　直した "+c("直した")+"件・対応不可 "+c("対応不可")+"件・検討中 "+c("検討中")+"件・未対応 "+c("未対応")+"件　　（環境マニュアル 8.1 運用の管理・8.2 緊急事態の予防・10.2 不適合と是正処置。油漏れなど環境に関わるものは是正処置 EMS-C-07 にも記録）"; },
     cols:[{v:r => String(r.date || "").replace(/-/g, "."),l:"報告日",w:9,c:1},{k:"vehicle",l:"車両",w:8,c:1},{k:"content",l:"不具合の内容",w:27},{k:"reporter",l:"報告した人",w:9,c:1},
       {v:r => r.status || "未対応",l:"状況",w:8,c:1},{v:r => r.fixDate ? String(r.fixDate).replace(/-/g, ".") : "",l:"直した日",w:9,c:1},{k:"fixHow",l:"どう直したか",w:20},{k:"fixBy",l:"直した人・業者",w:10}] },
   "C-19": { font:11, foot: () => "環境マニュアル 7.4.2(内部コミュニケーション)。環境管理会議・ISO推進委員会などで話し合ったこと・決まったこと・宿題を記録する。",
@@ -1419,7 +1419,7 @@ function vehMonthCard(list){
   const thisM = ym(now), prevM = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1));
   const monthOf = f => (String(f.memo || "").match(/\d{4}年\d{2}月分/) || [""])[0];
   const done = m => fs.find(f => monthOf(f) === m);
-  const ok = done(thisM) || done(prevM), open = list.filter(r => r.status !== "直した").length;
+  const ok = done(thisM) || done(prevM), open = list.filter(r => r.status !== "直した" && r.status !== "対応不可").length;
   return '<div class="card" style="border-left:4px solid '+(ok ? '#16a34a' : '#d97706')+';"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><b style="flex:1;color:var(--navy);">📅 月のまとめ（EMS-C-29 車両不具合・修理記録）　月1回</b>'+
     '<button class="btn pri" onclick="openMakeVer(\'C-29\')">📄 月のまとめをPDFにして保存</button><button class="btn" onclick="previewForm()">🖨️ 印刷だけ</button></div>'+
     (ok ? '<div style="margin-top:4px;font-size:13px;color:#166534;font-weight:700;">✔ '+esc(monthOf(ok))+' 保存済み（EMS-C-29'+(ok.ver ? '-'+esc(ok.ver) : '')+'・'+esc(fdj(ok.date))+'）</div>' : '<div style="margin-top:4px;font-size:13px;color:#b45309;font-weight:700;">'+esc(prevM)+'・'+esc(thisM)+'のまとめは まだです</div>')+
@@ -1693,7 +1693,7 @@ function cardHtml(reg, r){
     (r.tkReportId ? '' : '<div class="rowActs"><button class="btn pri sm" onclick="openEdit(\''+r.id+'\')">✏️ 直す</button><span class="sp"></span><button class="btn sm del" onclick="delRow(\''+r.id+'\')">削除</button></div>')+(r.recBy || r.recDate || (r.updatedAt && r.updatedAt.toDate) ? '<div class="note" style="text-align:right;margin-top:4px;">最終更新 '+esc(r.recDate ? r.recDate.replace(/-/g, "/").replace(/\/0/g, "/") : fdTs(r.updatedAt))+(r.recBy ? '　記録者 '+esc(r.recBy) : '　<span style="color:#b45309;">記録者 未入力</span>')+'</div>' : '')+'</details>';
 }
 /* 対応済み・完了の行は、下の「✅ 対応済み・完了」にたたむ */
-const isDoneRow = r => /完了|対応済|達成|是正済|直した|実施済/.test(String(r.status || r.check2mRes || ""));
+const isDoneRow = r => /完了|対応済|対応不可|達成|是正済|直した|実施済/.test(String(r.status || r.check2mRes || ""));
 /* 同じ題名の行を見分けるための小さい文(版 12/10-10) */
 const ROW_SUB = { risks:"content", aspects:"activity", sigAspects:"impact", objectives:"act", parties:"needs", legal:"content", monitoring:"method", routes:"mid", minutes:"kind", auditCheck:"auditor" };
 /* 一覧が多いとき：はじめの15件だけ出し、残りはたたむ。言葉で探せる */
