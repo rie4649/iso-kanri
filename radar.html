@@ -49,7 +49,7 @@
 .md a{color:#7dd3fc}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
 </style></head><body><div class="w">
-<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/19-1</span>
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/20-1</span>
 <div class="hero"><canvas id="cv" width="260" height="260"></canvas>
 <div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
 <div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>待機中</small></div></div></div>
@@ -60,7 +60,9 @@
 <div class="mb" id="mb"><div class="md" id="md"></div></div><div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script>
+/* 版 12/20-1：ほかの画面と同じ「見えないログイン」（sekine-auth.js）を入れた */
 /* 版 12/17-1：関根レーダー。会社のスプレッドシート「関根レーダー」のレーダーのシート（公開CSV）を読むだけ。
    確認・反映した先は、今までどおり変更管理記録（isoRegisters・reg=changes・radarKey）に残す。読み込みは、設定1件＋変更管理記録だけ */
 firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store" });
