@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISOの完成図</title>
+<!-- 版 12/20-1：ISOの完成図（新しい項目）
+     ・ISOに必要なものをパズルのピースにして、記録から「そろった／少し足りない／まだ」を自動で決める
+     ・まだのピースを「AIがやる」と「あなたがやる」に分けて出す
+     ・読み込み：ホームが覚えている記録（この端末の中）をそのまま使う。覚えていないときだけ読む
+     ・AIの分析：isoSettings/kanseiAI（夜の自動の係が書く）があればそれを出す。なければ記録から自動で決めた最優先を出す
+     ・スタック用：結果の短いまとめを isoSettings/kansei に書く（中身が変わったときだけ） -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;color:#0f172a}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.back{display:inline-block;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;text-decoration:none}
+h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:#94a3b8;font-weight:400;margin-left:8px}
+.lead{font-size:12.5px;color:#64748b;margin-bottom:12px}
+.ai{position:relative;overflow:hidden;background:#0b1a2e;color:#e2e8f0;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.ai .k{font-size:11px;letter-spacing:.25em;color:#7dd3fc;display:flex;justify-content:space-between;gap:8px}
+.ai .k i{font-style:normal;color:#64748b;letter-spacing:.05em}
+.ai .t{font-size:16px;font-weight:800;margin-top:6px;min-height:24px;color:#fff}
+.ai .s{font-size:12.5px;color:#94a3b8;margin-top:4px;min-height:18px;line-height:1.6}
+.ai:after{content:"";position:absolute;left:0;right:0;height:40px;top:-40px;background:linear-gradient(transparent,rgba(125,211,252,.18),transparent);animation:scan 3.2s linear infinite}
+@keyframes scan{to{top:110%}}
+.cur{display:inline-block;width:8px;height:16px;background:#7dd3fc;vertical-align:-2px;margin-left:2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.box{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.sc{display:flex;align-items:flex-end;gap:12px;margin-bottom:10px}.sc .p{font-size:42px;font-weight:900;color:#0f2744;line-height:1}.sc .p span{font-size:16px}
+.sc .l{font-size:12px;color:#64748b;padding-bottom:4px;line-height:1.6}.sc .l b{color:#0f2744}
+.pz{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
+.pc{min-height:58px;border-radius:6px;padding:6px 7px;font-size:11.5px;font-weight:700;line-height:1.3;cursor:pointer;transition:background .6s,color .6s}
+.pc small{display:block;font-size:10px;font-weight:400;opacity:.75}
+.pc.ok{background:#1e3a8a;color:#fff}.pc.half{background:#bfdbfe;color:#1e3a8a}.pc.no{background:#fff;color:#9a3412;border:1.5px dashed #f59e0b}
+.pc.fill{animation:fl 1s ease-out}@keyframes fl{0%{box-shadow:0 0 0 0 rgba(125,211,252,.9)}100%{box-shadow:0 0 0 12px rgba(125,211,252,0)}}
+.leg{display:flex;gap:12px;font-size:11.5px;color:#64748b;margin-top:8px;flex-wrap:wrap}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+.lane h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.lane h2 em{font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px}
+.lane.ai2 h2 em{background:#0b1a2e;color:#7dd3fc}.lane.hu h2 em{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}
+.cd{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;border-left:4px solid #1d4ed8}
+.lane.hu .cd{border-left-color:#f59e0b}
+.cd small{font-size:11px;color:#64748b}.cd b{display:block;font-size:14.5px;margin:2px 0}
+.cd .st{font-size:12px;color:#1e3a8a}.lane.hu .cd .st{color:#9a3412}
+.none{font-size:13px;color:#15803d;font-weight:700;padding:8px 4px}
+.mb{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:16px;z-index:9}.mb.on{display:flex}
+.md{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px;max-height:90vh;overflow:auto}.md h3{margin:2px 0 10px;font-size:18px}.md .c{font-size:12px;color:#64748b}
+.row{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.6}.row b{display:block;font-size:11px;letter-spacing:.1em;margin-bottom:2px}
+.row.a{background:#0b1a2e;color:#e2e8f0}.row.a b{color:#7dd3fc}.row.h{background:#fff7ed;color:#7c2d12;border:1px solid #fed7aa}.row.h b{color:#c2410c}.row.n{background:#f1f5f9;color:#334155}.row.n b{color:#64748b}
+.md button{width:100%;border:none;background:#0f2744;color:#fff;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;cursor:pointer;margin-top:4px}
+.md button.go{background:#1d4ed8}
+.msg{font-size:13px;color:#64748b;padding:20px;text-align:center}
+</style></head><body><div class="wrap">
+<a class="back" href="index.html">← ISO管理</a>
+<h1>ISOの完成図<small>版 12/20-1</small></h1>
+<div class="lead">記録から自動でピースをうめます。この画面は見るだけです。ピースやカードを押すと、AIがすること・あなたがすることが出ます。</div>
+<div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
+<div class="box"><div class="sc"><div class="p" id="pct">0<span>％</span></div><div class="l">ISOの完成度　<b id="cnt"></b><br><span id="fyL"></span></div></div>
+<div class="pz" id="pz"><div class="msg">記録を確かめています…</div></div>
+<div class="leg"><span><i style="background:#1e3a8a"></i>そろった</span><span><i style="background:#bfdbfe"></i>少し足りない・時期がまだ</span><span><i style="border:1.5px dashed #f59e0b"></i>まだ</span></div></div>
+<div class="two"><div class="lane ai2"><h2>AIがやる<em>自動</em></h2><div id="la"></div></div><div class="lane hu"><h2>あなたがやる<em>人の番</em></h2><div id="lh"></div></div></div>
+</div>
+<div class="mb" id="mb" onclick="if(event.target===this)this.classList.remove('on')"><div class="md" id="md"></div></div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
+const db = firebase.firestore();
+const $ = id => document.getElementById(id), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ホームと同じ20の台帳（同じ順番）。ホームが端末に覚えた分をそのまま使う */
+const NAMES = ["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"];
+const SKIP = { phoneRequestLog:1, phoneRequests:1, isoCustMonthly:1 };   /* 完成図には使わないので、自分では読まない */
+function idbGet(k){ return new Promise(ok => { try { const r = indexedDB.open("isoCache", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => { try { const q = r.result.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch(e){ ok(null); } }; r.onerror = () => ok(null); } catch(e){ ok(null); } }); }
+async function loadData(){
+  const c = await idbGet("isoHomeData1");
+  if (c && c.data && c.data.length === NAMES.length && Date.now() - c.ms < 12 * 3600e3) return { data:c.data, ms:c.ms };
+  const data = await Promise.all(NAMES.map(n => SKIP[n] ? Promise.resolve([]) : db.collection(n).get().then(s => s.docs.map(d => ({ _id:d.id, ...d.data() }))).catch(() => [])));
+  return { data, ms:Date.now() };
+}
+/* ===== ピースを決める ===== */
+function build(D){
+  const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, , , , cor, cp] = D;
+  const now = new Date(), m = now.getMonth() + 1, fy = m >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  const from = fy + "-08-01", to = (fy + 1) + "-07-31", FY = String(fy), mAug = (m + 12 - 8) % 12;
+  const passed = mon => ((mon + 12 - 8) % 12) <= mAug;
+  const inFy = (l, k) => (l || []).filter(x => { const d = String(x[k] || ""); return d >= from && d <= to; });
+  const R = k => (rg || []).filter(x => x.reg === k && !x.draft);
+  const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), thisM = ym(now);
+  const regStat = k => { const L = R(k); if (!L.length) return "no"; return L.some(x => (x.checks && x.checks[FY]) || inFy([x], "date").length || inFy([x], "updated").length) ? "ok" : "half"; };
+  const by = (ok, notTime, mon) => ok ? "ok" : (mon && !passed(mon)) || notTime ? "half" : "no";
+  const docRev = inFy(rv, "date"), planRev = docRev.filter(x => /A-1[023]|A-22/.test(x.code || ""));
+  const aspRev = docRev.filter(x => /A-0[678]|A-17|C-20/.test(x.code || "")).concat(R("aspects").filter(x => x.checks && x.checks[FY]));
+  const legal = inFy(hv, "date").concat(docRev.filter(x => /A-05/.test(x.code || ""))).concat(R("legal").filter(x => x.checks && x.checks[FY]));
+  const aware = inFy(tr, "date").filter(x => /自覚|環境方針|全社員|全員/.test((x.theme || "") + " " + (x.participants || "")) && x.kind !== "test");
+  const test = inFy(tr, "date").filter(x => x.kind === "test").concat(inFy(R("emergency"), "date"));
+  const audit = inFy(au, "date"), mrv = inFy(mr, "date").concat(inFy(R("review"), "date"));
+  const survey = inFy(R("auditSurvey"), "date").concat(inFy(R("auditSurvey"), "updated"));
+  const vendors = R("vendors"), vEval = vendors.filter(x => inFy([x], "evalDate").length || ((x.checks || {})[FY] || {}).r);
+  const tp = R("trainPlan").filter(x => String(x.fy || "") === FY);
+  const tpDone = tp.filter(x => x.status === "実施済み").length;
+  const past = []; for (let d = new Date(fy, 7, 1); ym(d) < thisM; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) past.push(ym(d));
+  const miss = (l, k, need) => past.filter(mm => (l || []).filter(x => String(x[k] || "").startsWith(mm)).length < (need || 1));
+  const gaps = [["パトロール", miss(sp, "date")], ["クリーン度", miss(cl, "date", 2)], ["騒音", miss(nc, "date")], ["圧縮機", miss(cp, "date")], ["軽油", miss(dr, "yearMonth")], ["ライフライン", miss(ll, "yearMonth")]].filter(g => g[1].length);
+  const qOf = mm => [8,9,10].includes(mm) ? 0 : [11,12,1].includes(mm) ? 1 : [2,3,4].includes(mm) ? 2 : 3, qMonths = [[8,9,10],[11,12,1],[2,3,4],[5,6,7]][qOf(m)];
+  const frDone = new Set((fr || []).filter(x => { const d = String(x.date || ""); return d >= from && qMonths.includes(Number(d.slice(5, 7))); }).map(x => x.equipment)).size;
+  const calib = R("calib"), tday = now.toISOString().slice(0, 10);
+  const openCor = (cor || []).filter(x => x.status === "open"), openExt = R("extAudit").filter(x => x.status !== "対応済み"), openComms = R("comms").filter(x => x.status === "対応中");
+  const last = l => (l || []).map(x => String(x.date || x.evalDate || "")).filter(Boolean).sort().pop() || "";
+  const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
+  /* [章, 名前, 状態, だれの番(ai/hu), AIがすること, あなたがすること, 開く場所, 証拠の説明] */
+  const P = [
+    ["4.1", "課題", regStat("issues"), "ai", "関根レーダーと今年の記録から、課題のたたき台を作ります。", "たたき台を読んで、年度の確認を押します。", "plan.html#issues", R("issues").length + "件の課題"],
+    ["4.2", "利害関係者の要求", regStat("parties"), "ai", "取引先の調査票・近所・県の許可から、だれが何を求めているかの表を作ります。", "表を見て、足りない相手があれば足します。", "plan.html#parties", R("parties").length + "件"],
+    ["6.1", "リスクと機会", regStat("risks"), "ai", "課題と法令の改正から、困ること・良くなることのたたき台を作ります。", "年に1回見直して、確認を押します。", "plan.html#risks", R("risks").length + "件"],
+    ["6.1.2", "環境側面", by(aspRev.length, 0, 8), "ai", "今年の記録から、変わったところの候補を出します。", "見直して、チェックシートで確認します。", "plan.html#aspects", aspRev.length ? md(last(aspRev)) + " 見直し" : ""],
+    ["6.1.3", "法令の順守評価", legal.length ? "ok" : "half", "ai", "関根レーダーが法令の改正を毎朝見張り、順守評価の表に下書きを入れます。", "下書きを見て、確認します。", "plan.html#legal", legal.length ? md(last(legal)) + " 評価" : ""],
+    ["6.2", "環境目標", regStat("objectives"), "ai", "記録から達成の進み具合を計算します。", "1月末に半分まで進んでいるか見ます。", "plan.html#objectives", ""],
+    ["7.2", "教育訓練の計画", tp.length ? (tpDone >= tp.length ? "ok" : "half") : "no", "hu", "計画と記録を照らし合わせて、まだのものを知らせます。", "計画どおりに教育をして、記録します。", "index.html#sec=safety", tp.length ? tpDone + " / " + tp.length + "件" : "計画なし"],
+    ["7.3", "自覚教育", by(aware.length, 0, 8), "hu", "資料と確認の表を用意します。", "みんなに資料を見てもらい、確認の名前を入れます。", "jikaku.html", aware.length ? md(last(aware)) : ""],
+    ["7.4", "苦情・問い合わせ", openComms.length ? "half" : "ok", "hu", "対応中のものを数えて知らせます。", "対応して、終わったら完了にします。", "plan.html#comms", openComms.length ? "対応中 " + openComms.length + "件" : "対応中なし"],
+    ["7.5", "文書の見直し", planRev.length ? "ok" : docRev.length ? "half" : by(0, 0, 7), "ai", "使っていない書類の候補と、1年たつ書類を見つけます。", "候補を見て、見直しの印をつけます。", "index.html#sec=docs", docRev.length ? docRev.length + "件 見直し" : ""],
+    ["8.1", "取引先チェック", vendors.length ? (vEval.length >= vendors.length ? "ok" : by(0, 0, 8)) : "no", "hu", "まだ確かめていない会社を出します。", "5項目で点数をつけます。", "plan.html#vendors", vendors.length ? vEval.length + " / " + vendors.length + "社" : ""],
+    ["8.2", "緊急事態の訓練", by(test.length, 0, 11), "hu", "訓練の記録用紙を用意します。", "訓練をして、記録します。", "index.html#sec=safety", test.length ? md(last(test)) : ""],
+    ["9.1", "毎月の記録", gaps.length ? "half" : "ok", "hu", "記録が切れている月を見つけて知らせます。", "切れている月の記録を入れます。", "index.html", gaps.length ? gaps.map(g => g[0]).join("・") + " に切れ目" : "切れ目なし"],
+    ["9.1", "フロン点検", (fe || []).length ? (frDone >= fe.length ? "ok" : "half") : "half", "hu", "3か月ごとに、まだの機器を知らせます。", "まだの機器を点検します。", "index.html#sec=freon", frDone + " / " + (fe || []).length + "台"],
+    ["9.1", "水質検査", inFy(wt, "date").length ? "ok" : "half", "hu", "時期が来たら知らせます。", "検査をして、証明書を入れます。", "index.html#sec=waterTest", md(last(inFy(wt, "date")))],
+    ["9.1", "測定機器", calib.length ? (calib.some(x => x.next && x.next < tday) ? "no" : "ok") : "no", "hu", "期限の120日前から知らせます。", "検査・点検をして、記録します。", "plan.html#calib", calib.length ? calib.length + "台" : "まだ登録なし"],
+    ["9.2", "内部監査アンケート", survey.length ? "ok" : "no", "hu", "アンケートの集計と、去年の要望のまとめをします。", "配って、集めて、入れます。", "plan.html#auditSurvey", survey.length ? survey.length + "人分" : ""],
+    ["9.2", "内部監査", by(audit.length, 0, 2), "hu", "アンケートの結果から、監査の下書きを作ります。", "監査の場を開いて、結果を記録します。", "index.html#sec=audit", md(last(audit))],
+    ["9.3", "マネジメントレビュー", mrv.length ? "ok" : "no", "hu", "年間サマリーの数字を、紙の様式（C-05・C-04）の形にまとめます。", "社長に見せる日を決めて、社長の指示を書きます。", "index.html#sec=summary", md(last(mrv))],
+    ["10.2", "是正処置", openCor.length ? "half" : "ok", "hu", "対応中のものを知らせます。", "対策と効果の確認を書きます。", "kiroku.html", openCor.length ? "対応中 " + openCor.length + "件" : "対応中なし"],
+    ["10", "審査の観察事項", openExt.length ? "half" : "ok", "hu", "残りの進み具合を見ます。", "残りの取り組みをして、対策を書きます。", "plan.html#extAudit", openExt.length ? "残り " + openExt.length + "件" : "全部対応済み"]
+  ];
+  return { P, fy };
+}
+/* 最優先（AIの分析がまだないとき、記録から決める） */
+const ORDER = ["マネジメントレビュー", "内部監査アンケート", "内部監査", "測定機器", "自覚教育", "審査の観察事項", "是正処置", "毎月の記録", "緊急事態の訓練", "取引先チェック", "教育訓練の計画"];
+function autoTop(P){
+  const h = P.filter(x => x[2] === "no" && x[3] === "hu").sort((a, b) => (ORDER.indexOf(a[1]) + 99) % 99 - (ORDER.indexOf(b[1]) + 99) % 99)[0] || P.find(x => x[2] !== "ok" && x[3] === "hu");
+  if (!h) return ["今日は、人がやることはありません", "記録はそろっています。期限が近づいたらお知らせします。"];
+  return ["最優先：" + h[1], h[5] + "　AIの準備：" + h[4]];
+}
+let PS = [];
+function op(i){
+  const x = PS[i], st = { ok:"そろった", half:"少し足りない・時期がまだ", no:"まだ" }[x[2]];
+  $("md").innerHTML = '<div class="c">' + esc(x[0]) + '　' + st + '</div><h3>' + esc(x[1]) + '</h3>' +
+    (x[7] ? '<div class="row n"><b>いまの記録</b>' + esc(x[7]) + '</div>' : '') +
+    (x[2] === "ok" ? '<div class="row a"><b>AI</b>記録がそろっています。期限が近づいたらお知らせします。</div>' :
+     '<div class="row a"><b>AIがすること</b>' + esc(x[4]) + '</div><div class="row h"><b>あなたがすること</b>' + esc(x[5]) + '</div>') +
+    '<button class="go" onclick="location.href=\'' + x[6] + '\'">記録の画面を開く</button><button onclick="$(\'mb\').classList.remove(\'on\')">とじる</button>';
+  $("mb").classList.add("on");
+}
+async function type(el, t, ms, cur){ for (let i = 1; i <= t.length; i++){ el.innerHTML = esc(t.slice(0, i)) + (cur ? '<span class="cur"></span>' : ''); await sleep(ms); } el.textContent = t; }
+async function aiText(P){
+  let a = null; try { const c = JSON.parse(localStorage.getItem("isoKanseiAI") || "null"); if (c && Date.now() - c.ms < 12 * 3600e3) a = c.v; } catch(e){}
+  if (!a){ try { const d = await db.collection("isoSettings").doc("kanseiAI").get(); a = d.exists ? d.data() : {}; localStorage.setItem("isoKanseiAI", JSON.stringify({ ms:Date.now(), v:a })); } catch(e){ a = {}; } }
+  let t, s, at;
+  if (a && a.text){ t = a.text; s = a.sub || ""; at = a.at ? "AI　" + a.at + " 更新" : "AI"; }
+  else { [t, s] = autoTop(P); at = "記録から自動"; }
+  $("aiAt").textContent = at; await type($("aiT"), t, 45, true); await type($("aiS"), s, 16);
+}
+/* スタック用の短いまとめ（中身が変わったときだけ書く） */
+function saveSummary(P, pct, fy){
+  const pieces = P.map(x => ({ c:x[0], n:x[1], s:x[2], who:x[3], note:x[7] || "" }));
+  const key = JSON.stringify(pieces);
+  try { if (localStorage.getItem("isoKanseiSent") === key) return; } catch(e){}
+  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, at:new Date().toISOString(), ver:"版 12/20-1" })
+    .then(() => { try { localStorage.setItem("isoKanseiSent", key); } catch(e){} }).catch(e => console.warn("kansei", e));
+}
+(async function(){
+  let D; try { D = await loadData(); } catch(e){ $("pz").innerHTML = '<div class="msg">読み込めませんでした。通信を確かめて、開き直してください。</div>'; return; }
+  const { P, fy } = build(D.data); PS = P;
+  const W = { ok:1, half:.5, no:0 }, pct = Math.round(P.reduce((a, x) => a + W[x[2]], 0) / P.length * 100);
+  $("cnt").textContent = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース";
+  $("fyL").textContent = fy + "年8月〜" + (fy + 1) + "年7月（今年度）";
+  $("pz").innerHTML = P.map((x, i) => '<div class="pc ' + (x[2] === "ok" ? "no" : x[2]) + '" id="pc' + i + '" onclick="op(' + i + ')"><small>' + esc(x[0]) + '</small>' + esc(x[1]) + '</div>').join("");
+  P.forEach((x, i) => { if (x[2] === "ok") setTimeout(() => { $("pc" + i).className = "pc ok fill"; }, 300 + i * 80); });
+  let v = 0; const tg = setInterval(() => { v = Math.min(pct, v + 2); $("pct").innerHTML = v + "<span>％</span>"; if (v >= pct) clearInterval(tg); }, 40);
+  const card = (x, i) => '<div class="cd" onclick="op(' + i + ')"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b><div class="st">' + (x[3] === "ai" ? "AIが準備します" : "あなたの番です") + (x[7] ? "　" + esc(x[7]) : "") + '</div></div>';
+  const rest = P.map((x, i) => [x, i]).filter(a => a[0][2] !== "ok");
+  const la = rest.filter(a => a[0][3] === "ai"), lh = rest.filter(a => a[0][3] === "hu");
+  $("la").innerHTML = la.length ? la.map(a => card(a[0], a[1])).join("") : '<div class="none">AIがやることは全部そろっています</div>';
+  $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">あなたがやることは全部そろっています</div>';
+  aiText(P);
+  saveSummary(P, pct, fy);
+})();
+</script></body></html>
