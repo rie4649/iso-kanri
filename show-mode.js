@@ -112,7 +112,7 @@
   function set(v){ on = !!v; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch(e){} if (!on && role) setRole(""); apply(); if (on) scan(document.body); }
   function toggle(){ set(!on); }
   /* ===================== 連動(ほかの端末に同じページを出す) ===================== */
-  var CFG = { apiKey: "AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" };
+  var CFG = { apiKey: "AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain: "sekine-store.firebaseapp.com", projectId: "sekine-store", storageBucket: "sekine-store.firebasestorage.app", messagingSenderId: "781856496751", appId: "1:781856496751:web:e2e1e5de4cd803415a819a" };
   var lastStKey = "", firstSnap = true;
   var liveRef = null, liveUnsub = null, lastLoc = "", lastSent = "", lastSy = -1, syTimer = null, pollT = null, myId = "";
   try { myId = sessionStorage.getItem("smLiveId") || ""; if (!myId){ myId = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("smLiveId", myId); } } catch(e){ myId = Math.random().toString(36).slice(2, 10); }

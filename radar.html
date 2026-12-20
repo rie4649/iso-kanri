@@ -65,7 +65,7 @@
 /* 版 12/20-1：ほかの画面と同じ「見えないログイン」（sekine-auth.js）を入れた */
 /* 版 12/17-1：関根レーダー。会社のスプレッドシート「関根レーダー」のレーダーのシート（公開CSV）を読むだけ。
    確認・反映した先は、今までどおり変更管理記録（isoRegisters・reg=changes・radarKey）に残す。読み込みは、設定1件＋変更管理記録だけ */
-firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store" });
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store" });
 const db = firebase.firestore();
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2500); };
