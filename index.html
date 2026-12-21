@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/21-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/21-2</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -3042,6 +3042,55 @@ function dieselNick(name){
 }
 function dieselNameHtml(name){ const nk = dieselNick(name); return escapeHtml(name) + (nk ? ' <span style="color:#0369a1;font-weight:700;font-size:.92em;">'+escapeHtml(nk)+'</span>' : ''); }
 function dieselNameText(name){ const nk = dieselNick(name); return name + (nk ? "（"+nk+"）" : ""); }
+/* 版 12/21-2: ラインネットの「2047」のカードは 4422（いすゞ25t）で使っていた → 2026年8月・9月の2047を4422に直す（1回だけ）
+   あわせて 2026年11月のアミコ・ラインネットの分を入れる（まだ入っていない行だけ足す・1回だけ） */
+const DIESEL_2026_11 = [
+  ["440","アミコ",48.86],["576","アミコ",84.27],["950","アミコ",46.19],["1283","アミコ",89.97],["1721","アミコ",47.11],
+  ["3403","アミコ",61.03],["3645","アミコ",35.56],["3935","アミコ",108.43],["5067","アミコ",57.5],["5386","アミコ",76.54],
+  ["5830","アミコ",40.11],["7264","アミコ",50.6],["7845","アミコ",94.1],["8618","アミコ",454.28],["9948","アミコ",91.61],["リフト","アミコ",350.3],
+  ["1443","ラインネット",77],["1845","ラインネット",274],["1941","ラインネット",151],["4422","ラインネット",620],["2216","ラインネット",135.2],
+  ["3025","ラインネット",118.01],["3429","ラインネット",100],["3979","ラインネット",241],["4535","ラインネット",100]
+];
+let dieselFix1221Tried = false;
+async function fixDiesel1221Once(){
+  if (dieselFix1221Tried || !allDieselRecords.length) return; dieselFix1221Tried = true;
+  try {
+    const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+    const done = f.exists ? f.data() : {};
+    const TS = firebase.firestore.FieldValue.serverTimestamp();
+    const tot = vs => Math.round(vs.reduce((a, v) => a + (Number(v.liters) || 0), 0) * 100) / 100;
+    const msgs = [];
+    const b = db.batch(); let any = false;
+    if (!done.diesel2047to4422) {
+      let n = 0;
+      allDieselRecords.filter(r => r.yearMonth === "2026-08" || r.yearMonth === "2026-09").forEach(r => {
+        if (!(r.vehicles || []).some(v => dieselNameNorm(v.name) === "2047")) return;
+        const vs = dieselMergeRows((r.vehicles || []).map(v => dieselNameNorm(v.name) === "2047" ? { ...v, name: "4422" } : v));
+        b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(r.id), { vehicles: vs, totalLiters: tot(vs), updatedAt: TS });
+        n++;
+      });
+      b.set(fr, { diesel2047to4422: true }, { merge: true }); any = true;
+      if (n) msgs.push("2026年8月・9月の2047を4422に直しました");
+    }
+    if (!done.diesel202611) {
+      const add = DIESEL_2026_11.map(([name, stand, liters]) => ({ name, stand, liters }));
+      const cur = allDieselRecords.filter(r => r.yearMonth === "2026-11");
+      if (cur.length) {
+        const keep = { ...cur[0], vehicles: (cur[0].vehicles || []).map(v => dieselNameNorm(v.name) === "2047" ? { ...v, name: "4422" } : v) };
+        const have = new Set((keep.vehicles || []).map(v => dieselNameNorm(v.name) + "|" + dieselStandNorm(v.stand)));
+        const vs = dieselMergeRows((keep.vehicles || []).concat(add.filter(v => !have.has(v.name + "|" + v.stand))));
+        b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(keep.id), { vehicles: vs, totalLiters: tot(vs), updatedAt: TS });
+      } else {
+        b.set(db.collection(DIESEL_RECORD_COLLECTION).doc(), { yearMonth: "2026-11", vehicles: add, totalLiters: tot(add), notes: "アミコ(11/20締め)・ラインネット(11月利用分)の請求書から", createdAt: TS, updatedAt: TS });
+      }
+      b.set(fr, { diesel202611: true }, { merge: true }); any = true;
+      msgs.push("2026年11月のアミコ・ラインネットの分を入れました");
+    }
+    if (!any) return;
+    await b.commit();
+    if (msgs.length) { const t = document.createElement("div"); t.textContent = "軽油：" + msgs.join("／"); t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px;"; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
+  } catch(e){ console.error("軽油の12/21の直しができませんでした", e); dieselFix1221Tried = false; }
+}
 function subscribeDieselRecords() {
   db.collection(DIESEL_RECORD_COLLECTION).onSnapshot(snapshot => {
     allDieselRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -3049,6 +3098,7 @@ function subscribeDieselRecords() {
     maybeImportDiesel2024();
     fixDiesel3Once();
     mergeDieselDupMonths();
+    fixDiesel1221Once();
   }, err => {
     document.getElementById("dieselListContainer").innerHTML = `<div class="empty-state">読み込みエラー: ${err.message}</div>`;
   });
