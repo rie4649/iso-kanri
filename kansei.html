@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISOの完成図</title>
-<!-- 版 12/20-1：ISOの完成図（新しい項目）
+<!-- 版 12/21-2：見た目をホームの「やること」と同じ形に。パズルはガラスの光（章ごとの色）。名前は「準備中」「確認待ち」
+     版 12/20-1：ISOの完成図（新しい項目）
      ・ISOに必要なものをパズルのピースにして、記録から「そろった／少し足りない／まだ」を自動で決める
      ・まだのピースを「AIがやる」と「あなたがやる」に分けて出す
      ・読み込み：ホームが覚えている記録（この端末の中）をそのまま使う。覚えていないときだけ読む
@@ -44,20 +45,52 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .md button{width:100%;border:none;background:#0f2744;color:#fff;border-radius:10px;padding:10px;font-size:14px;font-family:inherit;cursor:pointer;margin-top:4px}
 .md button.go{background:#1d4ed8}
 .msg{font-size:13px;color:#64748b;padding:20px;text-align:center}
+/* 版 12/21-2 */
+.panel{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.ph{font-size:18px;font-weight:800;color:#1e293b}
+.stl{font-size:12px;color:#64748b;margin:6px 0 10px}.stl a{color:#1d4ed8;font-weight:bold}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.tl{border-radius:14px;color:#fff;text-align:center;padding:10px 4px 9px}.tl .ti{font-size:16px}.tl b{display:block;font-size:24px;line-height:1.15}.tl span{font-size:12px;font-weight:bold}
+.glass{border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,#ffffff,#f1f5fb);border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,42,74,.08)}
+.fyl{font-size:12px;color:#64748b;margin-bottom:4px}
+#pz{width:100%;height:auto;display:block;overflow:visible}
+.pq{cursor:pointer}.pq:hover{filter:brightness(1.07)}
+@keyframes snap{0%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.1)}65%{opacity:1}100%{opacity:1;transform:none}}
+.fly{animation:snap 1s cubic-bezier(.2,1.15,.35,1) both}
+@keyframes shim{0%,100%{opacity:.35}50%{opacity:.8}}.slot{animation:shim 2.6s ease-in-out infinite}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:640px){.grid,.tiles{grid-template-columns:repeat(2,1fr)}}
+.kc{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:12px;min-height:150px;display:flex;flex-direction:column;cursor:pointer}
+.kc:hover{border-color:#94a3b8}
+.kc .ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:8px}
+.kc .n{font-size:15.5px;font-weight:800;color:#0f172a;line-height:1.4}.kc .n i{font-style:normal;font-size:11px;color:#94a3b8;font-weight:bold;margin-left:4px}
+.kc .d{font-size:12px;color:#64748b;margin-top:4px;line-height:1.5;flex:1}
+.chip{align-self:flex-start;margin-top:8px;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800}
+.chip.r{background:#fee2e2;color:#991b1b}.chip.b{background:#e0f2fe;color:#075985}
 </style></head><body><div class="wrap">
 <a class="back" href="index.html">← ISO管理</a>
-<h1>ISOの完成図<small>版 12/20-1</small></h1>
-<div class="lead">記録から自動でピースをうめます。この画面は見るだけです。ピースやカードを押すと、AIがすること・あなたがすることが出ます。</div>
+<h1>ISOの完成図<small>版 12/21-2</small></h1>
+<div class="lead">記録から自動でピースがはまります。ピースやカードを押すと、くわしい中身が出ます。</div>
 <div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
-<div class="box"><div class="sc"><div class="p" id="pct">0<span>％</span></div><div class="l">ISOの完成度　<b id="cnt"></b><br><span id="fyL"></span></div></div>
-<div class="pz" id="pz"><div class="msg">記録を確かめています…</div></div>
-<div class="leg"><span><i style="background:#1e3a8a"></i>そろった</span><span><i style="background:#bfdbfe"></i>少し足りない・時期がまだ</span><span><i style="border:1.5px dashed #f59e0b"></i>まだ</span></div></div>
-<div class="two"><div class="lane ai2"><h2>AIがやる<em>自動</em></h2><div id="la"></div></div><div class="lane hu"><h2>あなたがやる<em>人の番</em></h2><div id="lh"></div></div></div>
+<!-- 版 12/21-2：ホームの「やること」と同じ形。パズルはガラスの光 -->
+<div class="panel">
+ <div class="ph">🧩 ISOの完成図</div>
+ <div class="stl"><span id="readAt">記録を確かめています…</span>　<a href="#" onclick="refresh();return false">🔄 最新にする</a></div>
+ <div class="tiles">
+  <div class="tl" style="background:#1e3a8a"><div class="ti">🧩</div><b id="pct">0%</b><span>完成度</span></div>
+  <div class="tl" style="background:#0d9488"><div class="ti">✅</div><b id="nOk">-</b><span>そろった</span></div>
+  <div class="tl" style="background:#93b4f0"><div class="ti">⏳</div><b id="nHf">-</b><span>少し足りない</span></div>
+  <div class="tl" style="background:#dc2626"><div class="ti">⚠️</div><b id="nNo">-</b><span>まだ</span></div>
+ </div>
+ <div class="glass"><div class="fyl" id="fyL"></div><svg id="pz" viewBox="-18 -16 736 346"></svg><div class="leg" id="lg"></div></div>
+</div>
+<div class="panel"><div class="ph">⚙️ 準備中</div><div class="stl">記録から下書き・集計を進めています</div><div class="grid" id="la"></div></div>
+<div class="panel"><div class="ph">✋ 確認待ち</div><div class="stl">目で確かめると、ピースがはまります</div><div class="grid" id="lh"></div></div>
 </div>
 <div class="mb" id="mb" onclick="if(event.target===this)this.classList.remove('on')"><div class="md" id="md"></div></div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="permit-sync.js"></script>
 <script>
 firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
 const db = firebase.firestore();
@@ -67,13 +100,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const NAMES = ["cleanlinessChecks","safetyPatrols","dieselRecords","lifelineRecords","freonRecords","freonEquipments","waterTests","noiseChecks","isoHoreiEval","isoMgmtReviews","isoAudits","trainingRecords","isoRegisters","emsDocReviews","isoEvents","phoneRequestLog","phoneRequests","isoCustMonthly","isoCorrectives","compressorInspections"];
 const SKIP = { phoneRequestLog:1, phoneRequests:1, isoCustMonthly:1 };   /* 完成図には使わないので、自分では読まない */
 function idbGet(k){ return new Promise(ok => { try { const r = indexedDB.open("isoCache", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => { try { const q = r.result.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch(e){ ok(null); } }; r.onerror = () => ok(null); } catch(e){ ok(null); } }); }
-async function loadData(){
-  const c = await idbGet("isoHomeData1");
+async function loadData(force){
+  const c = force ? null : await idbGet("isoHomeData1");
   if (c && c.data && c.data.length === NAMES.length && Date.now() - c.ms < 12 * 3600e3) return { data:c.data, ms:c.ms };
   const data = await Promise.all(NAMES.map(n => SKIP[n] ? Promise.resolve([]) : db.collection(n).get().then(s => s.docs.map(d => ({ _id:d.id, ...d.data() }))).catch(() => [])));
   return { data, ms:Date.now() };
 }
 /* ===== ピースを決める ===== */
+/* 版 12/21-1：大型はかり（台貫）は「許可一覧」に検査証が入っているので、そちらも数える。
+   読みこみを増やさないよう、端末に7日おぼえる（検査は2年に1回なので十分） */
+let HK = [];
+async function loadHakari(){
+  try { const c = JSON.parse(localStorage.getItem("kanseiHakari") || "null"); if (c && Date.now() - c.ms < 7 * 864e5) return c.rows; } catch(e){}
+  try { const r = await PermitSync.load(db); const rows = r.rows.filter(PermitSync.isHakari).map(x => ({ exp: x.exp || "" }));
+    try { localStorage.setItem("kanseiHakari", JSON.stringify({ ms: Date.now(), rows })); } catch(e){} return rows; } catch(e){ return []; }
+}
 function build(D){
   const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, , , , cor, cp] = D;
   const now = new Date(), m = now.getMonth() + 1, fy = m >= 8 ? now.getFullYear() : now.getFullYear() - 1;
@@ -99,7 +140,7 @@ function build(D){
   const gaps = [["パトロール", miss(sp, "date")], ["クリーン度", miss(cl, "date", 2)], ["騒音", miss(nc, "date")], ["圧縮機", miss(cp, "date")], ["軽油", miss(dr, "yearMonth")], ["ライフライン", miss(ll, "yearMonth")]].filter(g => g[1].length);
   const qOf = mm => [8,9,10].includes(mm) ? 0 : [11,12,1].includes(mm) ? 1 : [2,3,4].includes(mm) ? 2 : 3, qMonths = [[8,9,10],[11,12,1],[2,3,4],[5,6,7]][qOf(m)];
   const frDone = new Set((fr || []).filter(x => { const d = String(x.date || ""); return d >= from && qMonths.includes(Number(d.slice(5, 7))); }).map(x => x.equipment)).size;
-  const calib = R("calib"), tday = now.toISOString().slice(0, 10);
+  const tday = now.toISOString().slice(0, 10), calib = R("calib").concat(HK.map(h => ({ name:"大型はかり", next:h.exp })));
   const openCor = (cor || []).filter(x => x.status === "open"), openExt = R("extAudit").filter(x => x.status !== "対応済み"), openComms = R("comms").filter(x => x.status === "対応中");
   const last = l => (l || []).map(x => String(x.date || x.evalDate || "")).filter(Boolean).sort().pop() || "";
   const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
@@ -129,6 +170,45 @@ function build(D){
   ];
   return { P, fy };
 }
+/* ===== 版 12/21-2：パズル（ガラスの光）。章で色を分ける：計画(4〜6)・実行(7〜8)・確認(9)・改善(10) ===== */
+const grp = n => { const c = parseInt(n); return c <= 6 ? "P" : c <= 8 ? "D" : c === 9 ? "C" : "A"; };
+const GN = { P:"計画", D:"実行", C:"確認", A:"改善" };
+const PAL = { P:["#0d9488","#5eead4"], D:["#7c3aed","#c4b5fd"], C:["#2563eb","#93c5fd"], A:["#d97706","#fcd34d"] };
+const BG = { P:"#ccfbf1", D:"#ede9fe", C:"#dbeafe", A:"#fef3c7" };
+const ICON = { "課題":"🧭", "利害関係者の要求":"🤝", "リスクと機会":"⚖️", "環境側面":"🌿", "法令の順守評価":"📜", "環境目標":"🎯", "教育訓練の計画":"🎓", "自覚教育":"💡", "苦情・問い合わせ":"📞", "文書の見直し":"📂",
+  "取引先チェック":"🏢", "緊急事態の訓練":"🚨", "毎月の記録":"📅", "フロン点検":"❄️", "水質検査":"💧", "測定機器":"📏", "内部監査アンケート":"📝", "内部監査":"🔍", "マネジメントレビュー":"📋", "是正処置":"🔧", "審査の観察事項":"👁️" };
+let pzSeed = 7; const pr = () => (pzSeed = (pzSeed * 9301 + 49297) % 233280) / 233280;
+function pEdge(px, py, qx, qy, s){ const dx = qx - px, dy = qy - py, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux;
+  if (!s) return "L" + qx + "," + qy; const k = L * .2 * s, Ax = px + ux * L * .38, Ay = py + uy * L * .38, Bx = px + ux * L * .62, By = py + uy * L * .62, e = L * .14;
+  return "L" + Ax + "," + Ay + " C" + (Ax - ux * e + nx * k * 1.3) + "," + (Ay - uy * e + ny * k * 1.3) + " " + (Bx + ux * e + nx * k * 1.3) + "," + (By + uy * e + ny * k * 1.3) + " " + Bx + "," + By + " L" + qx + "," + qy; }
+function pWrap(s){ if (s.length <= 5) return [s]; const n = Math.ceil(s.length / 5), k = Math.ceil(s.length / n), o = []; for (let i = 0; i < s.length; i += k) o.push(s.slice(i, i + k)); return o; }
+function drawPuzzle(P){
+  const C = 7, R = Math.ceil(P.length / C), W = 100, H = 104; pzSeed = 7; const hT = [], vT = [];
+  for (let r = 0; r < R - 1; r++){ hT[r] = []; for (let c = 0; c < C; c++) hT[r][c] = pr() < .5 ? 1 : -1; }
+  for (let r = 0; r < R; r++){ vT[r] = []; for (let c = 0; c < C - 1; c++) vT[r][c] = pr() < .5 ? 1 : -1; }
+  const last = P.length - 1, has = (r, c) => r * C + c <= last;
+  let h = '<defs>'; Object.keys(PAL).forEach(g => { const [a, b] = PAL[g];
+    h += '<linearGradient id="ok' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b + '"/><stop offset=".55" stop-color="' + a + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient>' +
+      '<linearGradient id="hf' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + b + '" stop-opacity=".55"/><stop offset="1" stop-color="' + b + '" stop-opacity=".3"/></linearGradient>'; });
+  h += '<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f2a4a" flood-opacity=".22"/></filter></defs>';
+  pzSeed = 99;
+  const order = P.map((x, i) => i).sort((a, b) => (P[a][2] === "ok") - (P[b][2] === "ok"));
+  order.forEach(i => { const x = P[i], r = Math.floor(i / C), c = i % C, X = c * W, Y = r * H, st = x[2], g = grp(x[0]), cx = X + 50, cy = Y + 52;
+    const t = r ? -hT[r - 1][c] : 0, b = (r < R - 1 && has(r + 1, c)) ? hT[r][c] : 0, l = c ? -vT[r][c - 1] : 0, rt = (c < C - 1 && has(r, c + 1)) ? vT[r][c] : 0;
+    const d = "M" + X + "," + Y + pEdge(X, Y, X + W, Y, t) + pEdge(X + W, Y, X + W, Y + H, rt) + pEdge(X + W, Y + H, X, Y + H, b) + pEdge(X, Y + H, X, Y, l) + "Z";
+    const body = st === "ok" ? '<path d="' + d + '" fill="url(#ok' + g + ')" filter="url(#sh)" stroke="rgba(255,255,255,.55)"/><path d="' + d + '" fill="url(#gl)"/>'
+      : st === "half" ? '<path d="' + d + '" fill="url(#hf' + g + ')" stroke="' + PAL[g][0] + '" stroke-opacity=".45" stroke-width="1.2"/>'
+      : '<path class="slot" d="' + d + '" fill="rgba(148,163,184,.10)" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.3"/>';
+    const L = pWrap(x[1]), tc = st === "ok" ? "#fff" : st === "half" ? PAL[g][0] : "#94a3b8", nc = st === "ok" ? "rgba(255,255,255,.8)" : tc;
+    const fl = st === "ok" ? ' class="pq fly" style="--dx:' + ((pr() - .5) * 180) + 'px;--dy:' + (-70 - pr() * 90) + 'px;--r:' + ((pr() - .5) * 50) + 'deg;animation-delay:' + (200 + i * 60) + 'ms;transform-origin:' + cx + 'px ' + cy + 'px"' : ' class="pq"';
+    h += '<g' + fl + ' onclick="op(' + i + ')">' + body + '<text x="' + cx + '" y="' + (Y + 36 - (L.length > 2 ? 8 : 0)) + '" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="' + nc + '">' + esc(x[0]) + '</text>' +
+      L.map((tx, j) => '<text x="' + cx + '" y="' + (Y + 62 + j * 16 - (L.length - 1) * 8) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + tc + '">' + esc(tx) + '</text>').join("") + '</g>'; });
+  const sv = $("pz"); sv.setAttribute("viewBox", "-18 -16 736 " + (R * H + 32)); sv.innerHTML = h;
+  $("lg").innerHTML = Object.keys(GN).map(g => '<span><i style="background:linear-gradient(135deg,' + PAL[g][1] + ',' + PAL[g][0] + ')"></i>' + GN[g] + '</span>').join("") +
+    '<span><i style="background:#e2e8f0"></i>少し足りない</span><span><i style="border:1.3px dashed #94a3b8"></i>まだ（空いた穴）</span>';
+}
+async function refresh(){ $("readAt").textContent = "読み直しています…"; try { localStorage.removeItem("kanseiHakari"); } catch(e){} await main(true); }
 /* 最優先（AIの分析がまだないとき、記録から決める） */
 const ORDER = ["マネジメントレビュー", "内部監査アンケート", "内部監査", "測定機器", "自覚教育", "審査の観察事項", "是正処置", "毎月の記録", "緊急事態の訓練", "取引先チェック", "教育訓練の計画"];
 function autoTop(P){
@@ -142,7 +222,7 @@ function op(i){
   $("md").innerHTML = '<div class="c">' + esc(x[0]) + '　' + st + '</div><h3>' + esc(x[1]) + '</h3>' +
     (x[7] ? '<div class="row n"><b>いまの記録</b>' + esc(x[7]) + '</div>' : '') +
     (x[2] === "ok" ? '<div class="row a"><b>AI</b>記録がそろっています。期限が近づいたらお知らせします。</div>' :
-     '<div class="row a"><b>AIがすること</b>' + esc(x[4]) + '</div><div class="row h"><b>あなたがすること</b>' + esc(x[5]) + '</div>') +
+     '<div class="row a"><b>自動で準備すること</b>' + esc(x[4]) + '</div><div class="row h"><b>確かめること</b>' + esc(x[5]) + '</div>') +
     '<button class="go" onclick="location.href=\'' + x[6] + '\'">記録の画面を開く</button><button onclick="$(\'mb\').classList.remove(\'on\')">とじる</button>';
   $("mb").classList.add("on");
 }
@@ -160,24 +240,28 @@ function saveSummary(P, pct, fy){
   const pieces = P.map(x => ({ c:x[0], n:x[1], s:x[2], who:x[3], note:x[7] || "" }));
   const key = JSON.stringify(pieces);
   try { if (localStorage.getItem("isoKanseiSent") === key) return; } catch(e){}
-  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, at:new Date().toISOString(), ver:"版 12/20-1" })
+  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, at:new Date().toISOString(), ver:"版 12/21-2" })
     .then(() => { try { localStorage.setItem("isoKanseiSent", key); } catch(e){} }).catch(e => console.warn("kansei", e));
 }
-(async function(){
-  let D; try { D = await loadData(); } catch(e){ $("pz").innerHTML = '<div class="msg">読み込めませんでした。通信を確かめて、開き直してください。</div>'; return; }
+async function main(force){
+  let D; try { D = await loadData(force); } catch(e){ $("readAt").textContent = "読み込めませんでした。通信を確かめて、開き直してください。"; return; }
+  HK = await loadHakari();
   const { P, fy } = build(D.data); PS = P;
   const W = { ok:1, half:.5, no:0 }, pct = Math.round(P.reduce((a, x) => a + W[x[2]], 0) / P.length * 100);
-  $("cnt").textContent = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース";
-  $("fyL").textContent = fy + "年8月〜" + (fy + 1) + "年7月（今年度）";
-  $("pz").innerHTML = P.map((x, i) => '<div class="pc ' + (x[2] === "ok" ? "no" : x[2]) + '" id="pc' + i + '" onclick="op(' + i + ')"><small>' + esc(x[0]) + '</small>' + esc(x[1]) + '</div>').join("");
-  P.forEach((x, i) => { if (x[2] === "ok") setTimeout(() => { $("pc" + i).className = "pc ok fill"; }, 300 + i * 80); });
-  let v = 0; const tg = setInterval(() => { v = Math.min(pct, v + 2); $("pct").innerHTML = v + "<span>％</span>"; if (v >= pct) clearInterval(tg); }, 40);
-  const card = (x, i) => '<div class="cd" onclick="op(' + i + ')"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b><div class="st">' + (x[3] === "ai" ? "AIが準備します" : "あなたの番です") + (x[7] ? "　" + esc(x[7]) : "") + '</div></div>';
+  const t0 = new Date(D.ms); $("readAt").textContent = "状況は " + t0.getHours() + ":" + String(t0.getMinutes()).padStart(2, "0") + " に読んだもの";
+  $("nOk").textContent = P.filter(x => x[2] === "ok").length; $("nHf").textContent = P.filter(x => x[2] === "half").length; $("nNo").textContent = P.filter(x => x[2] === "no").length;
+  $("fyL").textContent = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース　" + fy + "年8月〜" + (fy + 1) + "年7月（今年度）";
+  drawPuzzle(P);
+  let v = 0; const tg = setInterval(() => { v = Math.min(pct, v + 2); $("pct").textContent = v + "%"; if (v >= pct) clearInterval(tg); }, 30);
+  const card = (x, i) => { const g = grp(x[0]), ai = x[3] === "ai";
+    return '<div class="kc" onclick="op(' + i + ')"><div class="ic" style="background:' + BG[g] + '">' + (ICON[x[1]] || "🧩") + '</div><div class="n">' + esc(x[1]) + '<i>' + esc(x[0]) + '</i></div>' +
+      '<div class="d">' + esc(ai ? x[4] : x[5]) + '</div><div class="chip ' + (ai || x[2] === "half" ? "b" : "r") + '">' + esc(x[7] || (x[2] === "half" ? "時期がまだ" : "まだ")) + '</div></div>'; };
   const rest = P.map((x, i) => [x, i]).filter(a => a[0][2] !== "ok");
   const la = rest.filter(a => a[0][3] === "ai"), lh = rest.filter(a => a[0][3] === "hu");
-  $("la").innerHTML = la.length ? la.map(a => card(a[0], a[1])).join("") : '<div class="none">AIがやることは全部そろっています</div>';
-  $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">あなたがやることは全部そろっています</div>';
-  aiText(P);
+  $("la").innerHTML = la.length ? la.map(a => card(a[0], a[1])).join("") : '<div class="none">準備中のものはありません。全部そろっています</div>';
+  $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">確認待ちのものはありません。全部そろっています</div>';
+  if (!force) aiText(P);
   saveSummary(P, pct, fy);
-})();
+}
+main(false);
 </script></body></html>
