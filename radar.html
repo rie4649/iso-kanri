@@ -34,6 +34,9 @@
 .tag{font-size:11.5px;text-align:center;border-radius:6px;padding:2px 0}.hi{background:#3b0d0d;color:#fca5a5}.lo{background:#111827;color:#94a3b8}
 .st{font-size:11.5px;text-align:center;border-radius:999px;padding:3px 10px;white-space:nowrap}.s0{background:#3a2a05;color:#facc15}.s1{background:#0c2340;color:#7dd3fc}.s2{background:#052e1a;color:#4ade80}
 .rf{font-size:12.5px;color:#94a3b8}
+.fold{display:flex;align-items:center;gap:8px;background:#08111f;border:1px dashed #1e3a5f;border-radius:12px;padding:11px 14px;color:#94a3b8;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:10px}
+.fold b{color:#4ade80}.fold span{margin-left:auto;font-size:12px}
+.lh{font-size:12px;color:#64748b;margin:2px 2px 6px}
 .empty{padding:30px;text-align:center;color:#64748b;border:1px dashed #16304f;border-radius:10px}
 .out{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.out span{font-size:12px;border:1px solid #16304f;border-radius:999px;padding:4px 10px;color:#94a3b8}
 .mb{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}.mb.on{display:flex}
@@ -49,7 +52,7 @@
 .md a{color:#7dd3fc}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:60}
 </style></head><body><div class="w">
-<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/20-1</span>
+<a class="back" href="index.html">← ISO管理</a><span class="ver">版 12/21-1</span>
 <div class="hero"><canvas id="cv" width="260" height="260"></canvas>
 <div><h1>関根レーダー</h1><div class="s"><span class="dot"></span><span id="when">読みこんでいます…</span></div></div>
 <div class="cnt"><div><b id="cN">―</b><small>新着</small></div><div class="r"><b id="cB">―</b><small>大事</small></div><div><b id="cM">―</b><small>待機中</small></div></div></div>
@@ -87,7 +90,7 @@ function PLAN(x){
   if (isLaw(x)){
     P.push(["changes", "変更管理記録", "法改正として残す"]);
     P.push(["legal", "法的要求事項特定書（EMS-A-05）", "下書きで1行足す（会社で中身を確かめて、No.と順守方法を入れて確定する）"]);
-    P.push(["note0", "安全のひとこと", "知らせがない日に「法律が変わりました」として出る"]);
+    /* 版 12/21-1：法律の知らせは作業員の札（安全のひとこと）には出さない */
   } else if (g === "県警"){
     P.push(["changes", "変更管理記録", "警察からの注意として残す"]);
     P.push(["tk", "点検ラクラクの札", "毎朝、日常点検の「保存する」の上に自動で流れる（伝わった記録も残る）"]);
@@ -103,7 +106,7 @@ function PLAN(x){
   }
   return P;
 }
-const R = { rows:[], done:{}, f:"", hide:{} };
+const R = { rows:[], done:{}, f:"", hide:{}, open:false };
 function csv(t){ const out = [], row = []; let f = "", q = false;
   for (let i = 0; i < t.length; i++){ const c = t[i];
     if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
@@ -141,17 +144,22 @@ async function load(){
 function draw(){
   const N = R.rows.filter(x => age(x.day) <= 3 && st(x) === 0).length, B = R.rows.filter(x => x.big && st(x) === 0).length, M = R.rows.filter(x => st(x) === 0).length;
   document.getElementById("cN").textContent = N; document.getElementById("cB").textContent = B; document.getElementById("cM").textContent = M;
-  document.getElementById("srcs").innerHTML = GR.map(g => { const L = g[0] ? R.rows.filter(x => grpOf(x) === g[0]) : R.rows, nb = L.filter(x => x.big && st(x) === 0).length;
+  document.getElementById("srcs").innerHTML = GR.map(g => { const L = (g[0] ? R.rows.filter(x => grpOf(x) === g[0]) : R.rows).filter(x => st(x) === 0), nb = L.filter(x => x.big && st(x) === 0).length;
     return '<div class="sb'+(R.f === g[0] ? ' on' : '')+(nb ? ' rd' : '')+(L.length ? '' : ' z')+'" onclick="R.f=\''+g[0]+'\';draw()"><b>'+esc(g[1])+'</b>'+(g[2] ? '<small>'+esc(g[2])+'</small>' : '')+
       '<em class="'+(nb ? 'r' : L.length ? 'n' : '')+'">'+(nb ? '大事'+nb : L.length)+'</em></div>'; }).join("");
-  const L = R.rows.filter(x => !R.f || grpOf(x) === R.f);
-  document.getElementById("list").innerHTML = L.length ? L.map(x => { const i = R.rows.indexOf(x), s = st(x), d = R.done[x.key];
+  /* 版 12/21-1：まだのものだけ大きく並べる。反映済みは下の「済んだもの」にたたむ。確認済み（読んだだけ）は出さない */
+  const L0 = R.rows.filter(x => !R.f || grpOf(x) === R.f), L = L0.filter(x => st(x) === 0), D = L0.filter(x => st(x) === 2);
+  const one = x => { const i = R.rows.indexOf(x), s = st(x), d = R.done[x.key];
     return '<div class="row" onclick="openAck('+i+')">'+dateBox(x)+
       '<div class="tt"><span class="tag '+(x.big ? 'hi' : 'lo')+'">'+(x.big ? '大事' : '参考')+'</span>'+esc(x.title)+
         '<span class="fr">'+esc(x.from)+(isLaw(x) && x.when ? '　施行・締切 '+esc(x.when) : '')+(s === 2 && d && d.hanei ? '　→ '+esc(d.hanei) : '')+'</span></div>'+
       '<div class="acts"><span class="st s'+s+'">'+ST[s]+'</span>'+
-        (s === 0 ? '<button class="dl" onclick="event.stopPropagation();hideIt('+i+')">消す</button><button class="go" onclick="event.stopPropagation();openAck('+i+')">ISOに反映</button>' : '')+'</div></div>'; }).join("")
-    : '<div class="empty">この30日で、ここからの知らせはありません。毎朝見張っています。</div>';
+        (s === 0 ? '<button class="dl" onclick="event.stopPropagation();hideIt('+i+')">消す</button><button class="go" onclick="event.stopPropagation();openAck('+i+')">ISOに反映</button>' : '')+'</div></div>'; };
+  document.getElementById("list").innerHTML =
+    (L.length ? '<div class="lh">まだ済んでいない知らせ（'+L.length+'）</div>' + L.map(one).join("")
+      : '<div class="empty" style="color:#4ade80;border-color:#14532d">済んでいない知らせはありません。毎朝5時台に見張っています。</div>') +
+    (D.length ? '<div class="fold" onclick="R.open=!R.open;draw()">✓ 済んだもの（ISOに反映した知らせ）　<b>'+D.length+'件</b><span>'+(R.open ? '▲ たたむ' : '▼ 開く')+'</span></div>' +
+      (R.open ? '<div style="margin-top:8px">' + D.map(one).join("") + '</div>' : '') : '');
 }
 let cur = -1;
 function openAck(i){ cur = i; const x = R.rows[i], s = st(x), d = R.done[x.key] || {}, P = PLAN(x);
@@ -161,7 +169,7 @@ function openAck(i){ cur = i; const x = R.rows[i], s = st(x), d = R.done[x.key] 
        : '<div class="pl"><b>「ISOに反映する」を押すと、ここに自動で書きこみます</b><ul>'+P.map(p => '<li>'+esc(p[1])+'：'+esc(p[2])+'</li>').join("")+'</ul></div>')+
     '<div class="msg" id="aMsg"></div><div class="bt">'+
     (s ? '<button onclick="closeAck()">とじる</button>'
-       : '<button class="del" onclick="hideIt('+i+')">いらない（消す）</button><button onclick="doIt(true)">読んだだけ</button><button class="ok" onclick="doIt(false)">ISOに反映する</button>')+'</div>';
+       : '<button class="del" onclick="hideIt('+i+')">いらない（消す）</button><button class="ok" onclick="doIt(false)">ISOに反映する</button>')+'</div>';
   document.getElementById("mb").classList.add("on"); }
 function closeAck(){ document.getElementById("mb").classList.remove("on"); }
 async function hideIt(i){
