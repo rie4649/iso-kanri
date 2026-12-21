@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ISOの完成図</title>
-<!-- 版 12/21-2：見た目をホームの「やること」と同じ形に。パズルはガラスの光（章ごとの色）。名前は「準備中」「確認待ち」
+<!-- 版 12/21-3：パズルの演出（ばらまく→1枚ずつはまる→光が走る・新しくはまったピース・空いた穴の影）。期限のあること(todo)もスタック・夜のAIへ渡す
+     版 12/21-2：見た目をホームの「やること」と同じ形に。パズルはガラスの光（章ごとの色）。名前は「準備中」「確認待ち」
      版 12/20-1：ISOの完成図（新しい項目）
      ・ISOに必要なものをパズルのピースにして、記録から「そろった／少し足りない／まだ」を自動で決める
      ・まだのピースを「AIがやる」と「あなたがやる」に分けて出す
@@ -51,8 +52,13 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .stl{font-size:12px;color:#64748b;margin:6px 0 10px}.stl a{color:#1d4ed8;font-weight:bold}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .tl{border-radius:14px;color:#fff;text-align:center;padding:10px 4px 9px}.tl .ti{font-size:16px}.tl b{display:block;font-size:24px;line-height:1.15}.tl span{font-size:12px;font-weight:bold}
-.glass{border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,#ffffff,#f1f5fb);border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,42,74,.08)}
+.glass{position:relative;overflow:hidden;border-radius:18px;padding:12px 14px;background:linear-gradient(160deg,#ffffff,#f1f5fb);border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,42,74,.08)}
 .fyl{font-size:12px;color:#64748b;margin-bottom:4px}
+#shine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%)}
+#shine.go{animation:sw 1.4s ease-in-out}@keyframes sw{to{transform:translateX(120%)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.ghost{animation:bob 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}.halo{animation:pulse 1.6s ease-in-out infinite;pointer-events:none}
+.pq{transition:filter .25s}.pq:hover{filter:drop-shadow(0 10px 10px rgba(15,42,74,.3)) brightness(1.06)}
 #pz{width:100%;height:auto;display:block;overflow:visible}
 .pq{cursor:pointer}.pq:hover{filter:brightness(1.07)}
 @keyframes snap{0%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.1)}65%{opacity:1}100%{opacity:1;transform:none}}
@@ -68,7 +74,7 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .chip.r{background:#fee2e2;color:#991b1b}.chip.b{background:#e0f2fe;color:#075985}
 </style></head><body><div class="wrap">
 <a class="back" href="index.html">← ISO管理</a>
-<h1>ISOの完成図<small>版 12/21-2</small></h1>
+<h1>ISOの完成図<small>版 12/21-3</small></h1>
 <div class="lead">記録から自動でピースがはまります。ピースやカードを押すと、くわしい中身が出ます。</div>
 <div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
 <!-- 版 12/21-2：ホームの「やること」と同じ形。パズルはガラスの光 -->
@@ -81,7 +87,7 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
   <div class="tl" style="background:#93b4f0"><div class="ti">⏳</div><b id="nHf">-</b><span>少し足りない</span></div>
   <div class="tl" style="background:#dc2626"><div class="ti">⚠️</div><b id="nNo">-</b><span>まだ</span></div>
  </div>
- <div class="glass"><div class="fyl" id="fyL"></div><svg id="pz" viewBox="-18 -16 736 346"></svg><div class="leg" id="lg"></div></div>
+ <div class="glass"><div id="shine"></div><div class="fyl" id="fyL"></div><svg id="pz" viewBox="-18 -16 736 346"></svg><div class="leg" id="lg"></div></div>
 </div>
 <div class="panel"><div class="ph">⚙️ 準備中</div><div class="stl">記録から下書き・集計を進めています</div><div class="grid" id="la"></div></div>
 <div class="panel"><div class="ph">✋ 確認待ち</div><div class="stl">目で確かめると、ピースがはまります</div><div class="grid" id="lh"></div></div>
@@ -201,12 +207,50 @@ function drawPuzzle(P){
       : st === "half" ? '<path d="' + d + '" fill="url(#hf' + g + ')" stroke="' + PAL[g][0] + '" stroke-opacity=".45" stroke-width="1.2"/>'
       : '<path class="slot" d="' + d + '" fill="rgba(148,163,184,.10)" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.3"/>';
     const L = pWrap(x[1]), tc = st === "ok" ? "#fff" : st === "half" ? PAL[g][0] : "#94a3b8", nc = st === "ok" ? "rgba(255,255,255,.8)" : tc;
-    const fl = st === "ok" ? ' class="pq fly" style="--dx:' + ((pr() - .5) * 180) + 'px;--dy:' + (-70 - pr() * 90) + 'px;--r:' + ((pr() - .5) * 50) + 'deg;animation-delay:' + (200 + i * 60) + 'ms;transform-origin:' + cx + 'px ' + cy + 'px"' : ' class="pq"';
+    const fl = st === "ok" ? ' class="pq okp" data-i="' + i + '" data-cx="' + cx + '" data-cy="' + cy + '"' : ' class="pq"';
     h += '<g' + fl + ' onclick="op(' + i + ')">' + body + '<text x="' + cx + '" y="' + (Y + 36 - (L.length > 2 ? 8 : 0)) + '" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="' + nc + '">' + esc(x[0]) + '</text>' +
       L.map((tx, j) => '<text x="' + cx + '" y="' + (Y + 62 + j * 16 - (L.length - 1) * 8) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + tc + '">' + esc(tx) + '</text>').join("") + '</g>'; });
   const sv = $("pz"); sv.setAttribute("viewBox", "-18 -16 736 " + (R * H + 32)); sv.innerHTML = h;
+  PZD = { C, W, H, R, hT, vT, has };
+  pzPlay(sv, P);
   $("lg").innerHTML = Object.keys(GN).map(g => '<span><i style="background:linear-gradient(135deg,' + PAL[g][1] + ',' + PAL[g][0] + ')"></i>' + GN[g] + '</span>').join("") +
     '<span><i style="background:#e2e8f0"></i>少し足りない</span><span><i style="border:1.3px dashed #94a3b8"></i>まだ（空いた穴）</span>';
+}
+/* 版 12/21-3：演出。前に開いたときにそろっていなかったピースを「新しくはまった」にする（この端末だけで覚える） */
+let PZD = null;
+function pzPlay(svg, P){
+  const NS = "http://www.w3.org/2000/svg", reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let prev = null; try { prev = JSON.parse(localStorage.getItem("isoKanseiOkPrev") || "null"); } catch(e){}
+  const okNow = P.filter(x => x[2] === "ok").map(x => x[1]);
+  try { localStorage.setItem("isoKanseiOkPrev", JSON.stringify(okNow)); } catch(e){}
+  const fresh = prev ? P.map((x, i) => [x, i]).filter(a => a[0][2] === "ok" && prev.indexOf(a[0][1]) < 0).map(a => a[1]) : [];
+  /* 空いた穴：うっすらピースの影 */
+  [...svg.querySelectorAll("path.slot")].forEach(p => { const gh = p.cloneNode(); gh.removeAttribute("class"); gh.setAttribute("fill", "rgba(59,130,246,.06)"); gh.setAttribute("stroke", "#60a5fa"); gh.setAttribute("stroke-dasharray", "2 5");
+    const w = document.createElementNS(NS, "g"); w.setAttribute("class", "ghost"); w.appendChild(gh); p.parentNode.insertBefore(w, p.nextSibling); });
+  const okG = [...svg.querySelectorAll("g.okp")];
+  const halo = () => fresh.forEach(i => { const C = PZD.C, r = Math.floor(i / C), c = i % C, X = c * PZD.W, Y = r * PZD.H;
+    const t = r ? -PZD.hT[r - 1][c] : 0, b = (r < PZD.R - 1 && PZD.has(r + 1, c)) ? PZD.hT[r][c] : 0, l = c ? -PZD.vT[r][c - 1] : 0, rt = (c < C - 1 && PZD.has(r, c + 1)) ? PZD.vT[r][c] : 0;
+    const d = "M" + X + "," + Y + pEdge(X, Y, X + PZD.W, Y, t) + pEdge(X + PZD.W, Y, X + PZD.W, Y + PZD.H, rt) + pEdge(X + PZD.W, Y + PZD.H, X, Y + PZD.H, b) + pEdge(X, Y + PZD.H, X, Y, l) + "Z";
+    const hl = document.createElementNS(NS, "path"); hl.setAttribute("d", d); hl.setAttribute("fill", "none"); hl.setAttribute("stroke", "#facc15"); hl.setAttribute("stroke-width", "4"); hl.setAttribute("class", "halo"); svg.appendChild(hl);
+    const tg = document.createElementNS(NS, "g"); tg.style.pointerEvents = "none"; tg.innerHTML = '<rect x="' + (X + 8) + '" y="' + (Y - 12) + '" rx="9" width="84" height="20" fill="#facc15"/><text x="' + (X + 50) + '" y="' + (Y + 2) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#422006">新しくはまった</text>';
+    svg.appendChild(tg); });
+  if (reduce || !okG.length || !okG[0].animate){ halo(); return; }
+  let s2 = 5; const rr = () => (s2 = (s2 * 9301 + 49297) % 233280) / 233280;
+  const meta = okG.map(g => { const cx = +g.dataset.cx, cy = +g.dataset.cy, tx = rr() * 640 + 30 - cx, ty = rr() * 300 - cy, rot = (rr() - .5) * 120;
+    g.style.transformBox = "view-box"; g.style.transformOrigin = cx + "px " + cy + "px"; const tf = "translate(" + tx + "px," + ty + "px) rotate(" + rot + "deg) scale(.9)"; g.style.transform = tf; g.style.opacity = 0; return { g, cx, cy, tf, tx, ty, rot }; });
+  /* 1) ばらまく */
+  meta.forEach((m, k) => m.g.animate([{ opacity:0, transform:"translate(" + m.tx + "px," + (m.ty - 40) + "px) rotate(" + (m.rot * 1.5) + "deg) scale(.7)" }, { opacity:1, transform:m.tf }], { duration:500, delay:k * 30, fill:"forwards", easing:"ease-out" }));
+  /* 2) 1枚ずつはまる */
+  const base = 800, step = Math.max(90, Math.min(170, 2400 / meta.length));
+  meta.forEach((m, k) => setTimeout(() => { m.g.parentNode.appendChild(m.g);
+    m.g.animate([{ transform:m.tf, opacity:1 }, { transform:"translate(0,0) rotate(0) scale(1.08)", offset:.8 }, { transform:"none", opacity:1 }], { duration:520, easing:"cubic-bezier(.3,1.2,.4,1)", fill:"forwards" });
+    setTimeout(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", m.cx); c.setAttribute("cy", m.cy); c.setAttribute("r", 8); c.setAttribute("fill", "none"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", 3); svg.appendChild(c);
+      const a = c.animate([{ r:8, opacity:.95 }, { r:62, opacity:0 }], { duration:600, easing:"ease-out" }); a.onfinish = () => c.remove(); }, 440);
+  }, base + k * step));
+  const end = base + meta.length * step + 500;
+  /* 3) 光が走る　4) 新しくはまったピース */
+  setTimeout(() => { const sh = $("shine"); if (sh){ sh.classList.remove("go"); void sh.offsetWidth; sh.classList.add("go"); } }, end);
+  setTimeout(halo, end + 600);
 }
 async function refresh(){ $("readAt").textContent = "読み直しています…"; try { localStorage.removeItem("kanseiHakari"); } catch(e){} await main(true); }
 /* 最優先（AIの分析がまだないとき、記録から決める） */
@@ -236,11 +280,20 @@ async function aiText(P){
   $("aiAt").textContent = at; await type($("aiT"), t, 45, true); await type($("aiS"), s, 16);
 }
 /* スタック用の短いまとめ（中身が変わったときだけ書く） */
+function yearTodo(){
+  /* ホームが調べた「期限のあること」（迷ったらここと同じ順）。この端末にあるものを使うだけで、読みこみはしない */
+  let Y = null; try { Y = JSON.parse(localStorage.getItem("isoYearState") || "null"); } catch(e){}
+  if (!Y || !Y.items) return [];
+  const IT = Y.items, by = (g, f) => IT.filter(x => x.g === g && (!f || f(x)));
+  return [...by("open", x => /期限切れ/.test(x.badge)), ...by("m", x => x.st === "ng"), ...by("q", x => x.st === "ng"), ...by("y", x => x.st === "ng"), ...by("open", x => !/期限切れ/.test(x.badge))]
+    .slice(0, 10).map(x => ({ name:x.name, badge:x.badge || "", to:x.to || "" }));
+}
 function saveSummary(P, pct, fy){
-  const pieces = P.map(x => ({ c:x[0], n:x[1], s:x[2], who:x[3], note:x[7] || "" }));
-  const key = JSON.stringify(pieces);
+  const pieces = P.map(x => ({ c:x[0], n:x[1], s:x[2], who:x[3], note:x[7] || "", to:x[6] || "" }));
+  const todo = yearTodo();
+  const key = JSON.stringify([pieces, todo]);
   try { if (localStorage.getItem("isoKanseiSent") === key) return; } catch(e){}
-  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, at:new Date().toISOString(), ver:"版 12/21-2" })
+  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, todo, at:new Date().toISOString(), ver:"版 12/21-3" })
     .then(() => { try { localStorage.setItem("isoKanseiSent", key); } catch(e){} }).catch(e => console.warn("kansei", e));
 }
 async function main(force){
@@ -262,6 +315,7 @@ async function main(force){
   $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">確認待ちのものはありません。全部そろっています</div>';
   if (!force) aiText(P);
   saveSummary(P, pct, fy);
+  try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length })); } catch(e){}
 }
 main(false);
 </script></body></html>

@@ -17,15 +17,24 @@
   .ar { position:absolute; font-size:22px; font-weight:900; color:#94a3b8; line-height:1; } .b1 .ar { right:-25px; top:45%; } .b2 .ar { bottom:-25px; left:48%; } .b3 .ar { left:-25px; top:45%; } .b4 .ar { top:-25px; left:48%; } .b3 { order:4; } .b4 { order:3; }
   .grp { font-size:15px; font-weight:800; color:var(--navy); margin:14px 0 6px; } .links { display:flex; flex-wrap:wrap; gap:6px; }
   @media (max-width:640px){ .wh { grid-template-columns:1fr; } .bx { order:0 !important; } .bx .ar { left:48% !important; right:auto !important; top:auto !important; bottom:-25px !important; } .bx .ar i { display:none; } .bx .ar:after { content:"▼"; } .b4 .ar:after { content:"↻ 1へ"; font-size:13px; } .wh { margin-bottom:36px; } .ln { gap:8px; } .ln .m { flex:0 0 56px; } }
+  /* 版 12/21-1：完成図の帯・AIの「これ1つ」 */
+  .pzb { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:10px; cursor:pointer; }
+  .pzb b { font-size:22px; color:#1e3a8a; } .pzb .bar { flex:1; height:10px; border-radius:99px; background:#e2e8f0; overflow:hidden; }
+  .pzb .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#14b8a6,#3b82f6,#a78bfa); border-radius:99px; transition:width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .pzb span { font-size:13px; color:#1d4ed8; font-weight:800; white-space:nowrap; }
+  .why { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 8px; } .why i { font-style:normal; font-size:12.5px; border-radius:999px; padding:3px 10px; font-weight:700; }
+  .why .a { background:#ede9fe; color:#5b21b6; } .why .b { background:#fee2e2; color:#991b1b; }
+  .aiK { color:#7c3aed; font-weight:700; font-size:12.5px; margin-left:6px; }
 </style>
 <script src="show-mode.js"></script>
 </head>
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← もどる</button>
-  <div><h1>🧭 迷ったらここ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/10-15</span></h1></div>
+  <div><h1>🧭 迷ったらここ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/21-1</span></h1></div>
 </header>
 <div class="wrap" style="max-width:860px;">
+  <div id="pzb"></div>
   <div id="next"></div>
   <div class="sHd"><h2>📅 これからの予定<small>来年7月まで</small></h2></div>
   <div id="plan"></div>
@@ -72,6 +81,7 @@ const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 const mon = new Date().getMonth() + 1, idx = m => (m + 4) % 12;   // 8月=0 … 7月=11
 function go(k){
   if (/^https?:/.test(k)) { window.open(k, "_blank"); return; }
+  if (/\.html/.test(k)) { location.href = k; return; }
   // 別のページになっているものは直接開く(ISO管理のトップを通らないので速い・読み取りも少ない)
   if (k.startsWith("plan:")) { location.href = "plan.html#" + k.slice(5); return; }
   if (k.startsWith("volumes:")) { location.href = "volumes.html#cat=" + encodeURIComponent(k.slice(8)); return; }
@@ -103,6 +113,34 @@ const BX = [
  ["4. 社長と見直す","7月",[7],"1年の結果を社長に見せて、<b>来年どうするか</b>を決めます。決まったことが、来年の「1. 決める」になります。","「80％に届かない。機械の動かし方を変えよう」",[["plan:review","社長への報告（資料は自動）"],["summary","年間サマリー"]],"▲"]];
 document.getElementById("wh").innerHTML = BX.map((b, i) => { const on = b[2].includes(mon); return '<div class="bx b'+(i + 1)+(on ? ' now' : '')+'"><h3>'+b[0]+'<small>'+b[1]+'</small>'+(on ? '<span class="here">いまここ</span>' : '')+'</h3><p>'+b[3]+'</p><div class="ex">例：'+b[4]+'</div>'+b[5].map(l => '<button class="btn" onclick="'+go1(l[0])+'">'+l[1]+'</button>').join("")+'<span class="ar"><i style="font-style:normal;">'+b[6]+'</i></span></div>'; }).join("");
 document.getElementById("ring").innerHTML = STEPS.map(s => '<div class="grp">'+esc(s.ttl)+'</div><div class="links">'+s.links.map(([k, n]) => '<button class="btn" onclick="'+go1(k)+'">'+esc(n)+(/^https?:/.test(k) ? ' ↗' : '')+'</button>').join("")+'</div>').join("")+'<div class="sTip" style="margin-top:14px;">アプリどうしのつながりは <a href="https://rie4649.github.io/sekine-store/connections.html">🔗 つながりマップ</a></div>';
+/* ===== 版 12/21-1：完成図と「これ1つ」をそろえる =====
+   ・完成度は、完成図を開いたときにこの端末に置いた数字を出す（読みこみなし）
+   ・「これ1つ」は、夜のAIが期限と完成の両方から選んだもの(isoSettings/kanseiAI の pick)。12時間はこの端末に覚えておく */
+(function(){
+  let K = null; try { K = JSON.parse(localStorage.getItem("isoKanseiPct") || "null"); } catch(e){}
+  const el = document.getElementById("pzb");
+  el.innerHTML = '<div class="pzb" onclick="location.href=\'kansei.html\'">' + (K ? '<b id="pzp">0%</b><div class="bar"><i id="pzi"></i></div>' : '<b style="font-size:15px;">🧩</b><div style="flex:1;font-size:13.5px;color:#475569;">ISOの完成度は、完成図を1回開くと出ます</div>') + '<span>🧩 完成図を見る ›</span></div>';
+  if (K){ setTimeout(() => { document.getElementById("pzi").style.width = K.pct + "%"; }, 80); let v = 0; (function st(){ v = Math.min(K.pct, v + 2); document.getElementById("pzp").textContent = v + "%"; if (v < K.pct) setTimeout(st, 25); })(); }
+})();
+function showAI(a){
+  if (!a || !a.pick || !a.pick.name) return;
+  const p = a.pick, why = (p.badge ? '<i class="b">期限：' + esc(p.badge) + '</i>' : '') + (p.piece ? '<i class="a">完成図：' + esc(p.piece) + 'のピース</i>' : '');
+  const rest = todo.filter(x => x.name !== p.name);
+  document.getElementById("next").innerHTML = '<div class="next"><div class="k">👉 つぎにやるのは、これ1つ<span class="aiK">AIが期限と完成の両方から決めました</span></div><h2>' + esc(p.name) + '</h2>' +
+    (why ? '<div class="why">' + why + '</div>' : '') + '<p>' + esc(a.sub || "") + '</p>' + (p.to ? '<button class="sBig" onclick="' + go1(p.to) + '">これをやる</button>' : '') + '</div>' +
+    (rest.length ? '<details class="sFold"><summary>そのあとにやること<small>' + rest.length + '件</small></summary><div class="sIn">' + rest.map(x => row(x)).join("") + '</div></details>' : '') +
+    '<div class="sTip" style="margin-top:8px;">AIが ' + esc(a.at || "") + ' に、期限と完成図の両方を見て決めました。</div>';
+}
+(function(){
+  let a = null; try { const c = JSON.parse(localStorage.getItem("isoKanseiAI") || "null"); if (c && Date.now() - c.ms < 12 * 3600e3) a = c.v; } catch(e){}
+  if (a){ showAI(a); return; }
+  /* 覚えていないときだけ、1件だけ読む */
+  const add = src => new Promise((ok, ng) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
+  add("https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js").then(() => add("https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js")).then(() => add("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1")).then(() => {
+    if (!firebase.apps.length) firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
+    return firebase.firestore().collection("isoSettings").doc("kanseiAI").get();
+  }).then(d => { const v = d.exists ? d.data() : {}; try { localStorage.setItem("isoKanseiAI", JSON.stringify({ ms:Date.now(), v })); } catch(e){} showAI(v); }).catch(e => console.warn("kanseiAI", e));
+})();
 </script>
 </body>
 </html>

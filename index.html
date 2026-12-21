@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/20-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/21-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6458,7 +6458,7 @@ function renderFindTabs(){
     return `<button class="fd-card${fdTab === k ? " on" : ""}" style="--c:${c}" onclick="pickFind('${k}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small>${b ? `<span class="bd">${b}</span>` : ""}</button>`; }).join("");
   try { localStorage.setItem("isoFdTab", fdTab || ""); } catch(e){}
   const cur = FIND_TOPICS.find(x => x[0] === fdTab);
-  if (!cur) { el.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 4px 2px;">カードを押すと、そのことに関係する画面・印刷するもの・書類（PDF）が全部並びます。</div>'; return; }
+  if (!cur) { el.innerHTML = '<div style="font-size:13px;color:#6b7280;padding:8px 4px 2px;">カードを押すと、そのことに関係する画面・印刷するもの・ISOの様式が全部並びます。</div>'; return; }
   const c0 = COL[cur[0]] || "#1e3a5f", L = cur[4] || [];
   const kind = ([to, n, sub, pr]) => pr ? "pr" : /^https?:/.test(to) ? "app" : /^(trends|show|tsuki|tsunagari|summary|seika|kit|vehlist|history|edithist)/.test(to) || /一覧|まとめ|推移|実績|見る/.test(n) ? "see" : "in";
   const G = [["in", "✏️", "入力・記録する", "#2563eb"], ["see", "👀", "見る・まとめ", "#0f766e"], ["pr", "🖨️", "印刷する", "#b45309"], ["app", "🔗", "別のアプリ", "#475569"]];
@@ -6470,8 +6470,13 @@ function renderFindTabs(){
     h += `<div class="fdGrp" style="color:${gc}"><i style="background:${gc}">${e}</i>${t}<span style="font-size:12px;font-weight:600;color:#64748b;">${I.length}</span></div><div class="yxGrid">${I.map(card).join("")}</div>`; });
   /* 書類(PDF)：このカードの画面につながっているEMS文書 */
   const tos = new Set(L.map(x => x[0])), docs = cur[0] === "ai" ? [] : (findDocs || []).filter(d => !d.abolished && d.link && tos.has(d.link)).sort((a, b) => (a.order || 999) - (b.order || 999) || String(a.id).localeCompare(String(b.id)));
-  if (docs.length) h += `<div class="fdGrp" style="color:#7c2d12"><i style="background:#7c2d12">📄</i>書類（PDF）<span style="font-size:12px;font-weight:600;color:#64748b;">${docs.length}</span></div><div class="yxGrid">` +
-    docs.map(d => `<div class="yxCard" style="--c:#7c2d12" onclick="location.href='docs.html#pdfs:${escapeHtml(d.id)}'"><div class="yxSq">📄</div><b>EMS-${escapeHtml(d.id)}</b><small>${escapeHtml(d.name || "")}</small><span class="yxTag no">押すとPDFが開く一覧へ</span></div>`).join("") + `</div>`;
+  /* 版 12/21-1：何の書類か分かるように。見出しにカードの名前、1行の説明、書類の名前を大きく・番号は小さく、つながる画面の札、ボタンは「様式を見る」 */
+  const linkName = to => { const x = L.find(y => y[0] === to); return x ? String(x[1]).replace(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u, "") : ""; };
+  if (docs.length) h += `<div class="fdGrp" style="color:#7c2d12"><i style="background:#7c2d12">📄</i>「${escapeHtml(cur[2])}」のISOの様式<span style="font-size:12px;font-weight:600;color:#64748b;">${docs.length}</span></div>` +
+    `<div style="font-size:12.5px;color:#64748b;margin:-2px 0 8px 34px;">記録を印刷・提出するときの、決まった書類です。審査ではこれを見せます。</div><div class="yxGrid">` +
+    docs.map(d => { const ln = linkName(d.link); return `<div class="yxCard" style="--c:#7c2d12" onclick="location.href='docs.html#pdfs:${escapeHtml(d.id)}'">` +
+      (ln ? `<span style="align-self:flex-start;font-size:11px;font-weight:800;color:#7c2d12;background:#fff7ed;border-radius:6px;padding:1px 7px;margin-bottom:4px;">${escapeHtml(ln)}</span>` : `<div class="yxSq">📄</div>`) +
+      `<b>${escapeHtml(d.name || ("EMS-" + d.id))}</b><small>EMS-${escapeHtml(d.id)}</small><span class="yxTag" style="background:#7c2d12;color:#fff;">様式を見る</span></div>`; }).join("") + `</div>`;
   el.innerHTML = h;
 }
 /* 版 12/12-19：ISOの章ごと(カード。押すとその章の画面の一覧が下に開く) */
