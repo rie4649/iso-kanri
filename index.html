@@ -3042,55 +3042,6 @@ function dieselNick(name){
 }
 function dieselNameHtml(name){ const nk = dieselNick(name); return escapeHtml(name) + (nk ? ' <span style="color:#0369a1;font-weight:700;font-size:.92em;">'+escapeHtml(nk)+'</span>' : ''); }
 function dieselNameText(name){ const nk = dieselNick(name); return name + (nk ? "（"+nk+"）" : ""); }
-/* 版 12/21-2: ラインネットの「2047」のカードは 4422（いすゞ25t）で使っていた → 2026年8月・9月の2047を4422に直す（1回だけ）
-   あわせて 2026年11月のアミコ・ラインネットの分を入れる（まだ入っていない行だけ足す・1回だけ） */
-const DIESEL_2026_11 = [
-  ["440","アミコ",48.86],["576","アミコ",84.27],["950","アミコ",46.19],["1283","アミコ",89.97],["1721","アミコ",47.11],
-  ["3403","アミコ",61.03],["3645","アミコ",35.56],["3935","アミコ",108.43],["5067","アミコ",57.5],["5386","アミコ",76.54],
-  ["5830","アミコ",40.11],["7264","アミコ",50.6],["7845","アミコ",94.1],["8618","アミコ",454.28],["9948","アミコ",91.61],["リフト","アミコ",350.3],
-  ["1443","ラインネット",77],["1845","ラインネット",274],["1941","ラインネット",151],["4422","ラインネット",620],["2216","ラインネット",135.2],
-  ["3025","ラインネット",118.01],["3429","ラインネット",100],["3979","ラインネット",241],["4535","ラインネット",100]
-];
-let dieselFix1221Tried = false;
-async function fixDiesel1221Once(){
-  if (dieselFix1221Tried || !allDieselRecords.length) return; dieselFix1221Tried = true;
-  try {
-    const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
-    const done = f.exists ? f.data() : {};
-    const TS = firebase.firestore.FieldValue.serverTimestamp();
-    const tot = vs => Math.round(vs.reduce((a, v) => a + (Number(v.liters) || 0), 0) * 100) / 100;
-    const msgs = [];
-    const b = db.batch(); let any = false;
-    if (!done.diesel2047to4422) {
-      let n = 0;
-      allDieselRecords.filter(r => r.yearMonth === "2026-08" || r.yearMonth === "2026-09").forEach(r => {
-        if (!(r.vehicles || []).some(v => dieselNameNorm(v.name) === "2047")) return;
-        const vs = dieselMergeRows((r.vehicles || []).map(v => dieselNameNorm(v.name) === "2047" ? { ...v, name: "4422" } : v));
-        b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(r.id), { vehicles: vs, totalLiters: tot(vs), updatedAt: TS });
-        n++;
-      });
-      b.set(fr, { diesel2047to4422: true }, { merge: true }); any = true;
-      if (n) msgs.push("2026年8月・9月の2047を4422に直しました");
-    }
-    if (!done.diesel202611) {
-      const add = DIESEL_2026_11.map(([name, stand, liters]) => ({ name, stand, liters }));
-      const cur = allDieselRecords.filter(r => r.yearMonth === "2026-11");
-      if (cur.length) {
-        const keep = { ...cur[0], vehicles: (cur[0].vehicles || []).map(v => dieselNameNorm(v.name) === "2047" ? { ...v, name: "4422" } : v) };
-        const have = new Set((keep.vehicles || []).map(v => dieselNameNorm(v.name) + "|" + dieselStandNorm(v.stand)));
-        const vs = dieselMergeRows((keep.vehicles || []).concat(add.filter(v => !have.has(v.name + "|" + v.stand))));
-        b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(keep.id), { vehicles: vs, totalLiters: tot(vs), updatedAt: TS });
-      } else {
-        b.set(db.collection(DIESEL_RECORD_COLLECTION).doc(), { yearMonth: "2026-11", vehicles: add, totalLiters: tot(add), notes: "アミコ(11/20締め)・ラインネット(11月利用分)の請求書から", createdAt: TS, updatedAt: TS });
-      }
-      b.set(fr, { diesel202611: true }, { merge: true }); any = true;
-      msgs.push("2026年11月のアミコ・ラインネットの分を入れました");
-    }
-    if (!any) return;
-    await b.commit();
-    if (msgs.length) { const t = document.createElement("div"); t.textContent = "軽油：" + msgs.join("／"); t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px;"; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
-  } catch(e){ console.error("軽油の12/21の直しができませんでした", e); dieselFix1221Tried = false; }
-}
 function subscribeDieselRecords() {
   db.collection(DIESEL_RECORD_COLLECTION).onSnapshot(snapshot => {
     allDieselRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -3098,7 +3049,6 @@ function subscribeDieselRecords() {
     maybeImportDiesel2024();
     fixDiesel3Once();
     mergeDieselDupMonths();
-    fixDiesel1221Once();
   }, err => {
     document.getElementById("dieselListContainer").innerHTML = `<div class="empty-state">読み込みエラー: ${err.message}</div>`;
   });
@@ -6098,7 +6048,8 @@ const FIND_INDEX = [
   ["届出 報告 期限 実績報告 行政 提出 定期検査 はかり クレーン 消防 点検", "📮 届出・報告の期限一覧", "reports"],
   ["備品 装備 装備管理 ヘルメット 保護帽 ドラム缶吊り 安全靴 交換 保護具", "🧰 装備管理（ヘルメット・ドラム缶吊り・安全靴）", "bihin"],
   ["点検 点検率 未点検 車両点検 日常点検 まとめ 集計 点検ラクラク", "🚚 点検のまとめ（車ごとの点検率）", "tkmatome"],   // 版 12/16-1
-  ["金属 非鉄 品名 品名図鑑 図鑑 写真 判定 見分ける 金属の記録 決定", "📒 品名図鑑（写真で判定した金属の記録）", "kinzokukiroku"],   // 版 12/16-2
+  ["金属 非鉄 品名 品名図鑑 図鑑 見分け方 廃棄物 有価物", "📒 品名図鑑（有価物と廃棄物の見分け方）", "zukan"],   // 版 12/21-2
+  ["金属 非鉄 品名 写真 判定 見分ける 金属の記録 決定", "📷 写真で判定した金属の記録", "kinzokukiroku"],   // 版 12/16-2
   ["レーダー 関根レーダー 法令 改正 意見募集 警察 県警 金属盗 運輸局 労働基準監督署 天気 警報 レター 知らせ お知らせ 反映", "📡 関根レーダー（国・県・警察などの知らせ）", "radar"],   // 版 12/17-1
   ["承認 確認 承認者 確認者 ハンコ", "❓ 使い方：承認のしかた", "help"],
   ["カレンダー 予定", "カレンダー", "calendar"]
@@ -6466,7 +6417,7 @@ const FIND_TOPICS = [
     ["plan:legal", "法令の順守評価", "年1回"], ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」フォルダ"],
     ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す・要連絡（Googleスプレッドシート）"], ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で探す・印刷（Googleスプレッドシート）"]]],
   ["recycle", "♻️", "リサイクル・産廃", "ブリケット化率・産廃と非鉄の量・マニフェスト", [
-    ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
+    ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真で決定した写真もたまる"], ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
     ["sdgs", "♻️ 資源再生リサイクル（ブリケット化率）", "SDGs目標12・センダライ粉の再生率（3年平均80％が目標）"],
     ["volumes:産廃", "産業廃棄物インプット（産廃の量の推移）", "8月・去年度の量を入れて考察・報告書PDF（A-17）"],
     ["volumes:非鉄・金属", "非鉄・金属インプット（センダライ粉・ブリケットなど）", "8月・去年度の量（A-17）"],
@@ -6485,7 +6436,7 @@ const FIND_TOPICS = [
     ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
   ["ai", "🤖", "AI・自動で集める", "写真AI・関根レーダー・スタック", [   /* 版 12/14-3 */
-    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["kinzokukiroku", "📒 品名図鑑", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
+    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真もたまる"], ["kinzokukiroku", "📷 写真で判定した記録", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
     ["photoai:patrol", "📷 写真でパトロール", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"],   /* 版 12/17-3：関根レーダーは1つに（法規制一覧は「許可・法令」の所から） */
     ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"], ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか（光る図）"]]],
   ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
@@ -6684,6 +6635,7 @@ window.openSection = function(sec) {
   if (sec === "reports") { location.href = "reports.html"; return; }
   if (sec === "bihin") { location.href = "bihin.html"; return; }
   if (sec === "radar") { location.href = "radar.html"; return; }   // 版 12/17-1：関根レーダー
+  if (sec === "zukan") { location.href = "zukan.html"; return; }   // 版 12/21-2：品名図鑑（有価物・廃棄物）
   if (sec === "kinzokukiroku") { location.href = "kinzoku-kiroku.html"; return; }   // 版 12/16-2：品名図鑑(写真で判定した金属の記録)
   if (sec === "tkmatome") { location.href = "tenken-matome.html"; return; }   // 版 12/16-1：点検のまとめ(スプレッドシートの毎晩のまとめを読む)   // 版 12/15-1：備品管理(ヘルメット・ドラム缶吊り)
   if (sec === "edithist") { location.href = "history.html"; return; }

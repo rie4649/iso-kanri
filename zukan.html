@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品名図鑑</title>
+<!-- 版 12/21-1：品名図鑑（新しい画面）
+     ・「品名図鑑」スプレッドシートの「図鑑」（有価物）と「廃棄物」のタブを、そのまま見る（Firestoreは読まない）
+     ・写真で判定して「決定」した写真が、品名ごとにたまって出る（いちばん新しい写真が表紙）
+     ・軽くするため：一覧の写真は小さい絵だけ・見えたときに読む。中身はこの端末に1時間おぼえる -->
+<style>
+:root{--navy:#1F3A5F;--line:#D6DEE8;--bg:#F4F7FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:var(--bg);color:#1B2733}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:6px 10px}
+header h1{font-size:18px;margin:0;flex:1}
+.ver{font-size:12px;opacity:.8}
+main{max-width:900px;margin:0 auto;padding:14px}
+.kind{display:flex;gap:6px;margin-bottom:10px}
+.kind button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:15px;font-weight:bold;color:#334155;cursor:pointer}
+.kind button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.kind button b{font-size:12px;margin-left:4px;opacity:.85}
+.kiroku{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;color:var(--navy);font-weight:bold;font-size:14px;text-decoration:none}
+.kiroku span{margin-left:auto;font-size:12px;background:#FFF1D6;color:#8A5A00;border-radius:6px;padding:2px 8px}
+.srch{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-bottom:10px;font-family:inherit}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}.tab b{margin-left:4px}
+.ls{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rw{display:flex;gap:12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
+.rw:first-child{border-top:none}.rw:hover{background:#F8FAFC}
+.ph{width:72px;height:56px;border-radius:8px;background:#E8EDF3;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:#7A8796}
+.md{flex:1;min-width:0}.md b{font-size:16px}.md small{display:block;font-size:13px;color:#5B6B7C;margin-top:2px;line-height:1.5}
+.n{flex:none;font-size:12px;background:#E8EEF6;color:var(--navy);border-radius:6px;padding:3px 8px;font-weight:bold}
+.n.z{background:#F1F5F9;color:#94A3B8}
+.empty{padding:24px;text-align:center;color:#7A8796;font-size:14px;line-height:1.7}
+.note{font-size:12.5px;color:#5B6B7C;line-height:1.7;margin-top:10px}
+.mb{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:14px;z-index:9}.mb.on{display:flex}
+.dl{background:#fff;border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow:auto;padding:16px}
+.dl .kb{font-size:12px;color:#5B6B7C}.dl h3{margin:2px 0 8px;font-size:20px}
+.big{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#E8EDF3;display:block}
+.noimg{height:120px;border-radius:10px;background:#E8EDF3;display:flex;align-items:center;justify-content:center;color:#7A8796;font-size:13px;text-align:center;padding:10px}
+.k{font-size:12px;color:var(--navy);font-weight:bold;margin-top:12px}.v{font-size:14.5px;line-height:1.7;white-space:pre-wrap}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.gal img{width:100%;height:64px;object-fit:cover;border-radius:6px;cursor:pointer;background:#E8EDF3}
+.gal div{font-size:10.5px;color:#7A8796;text-align:center}
+.dl button{width:100%;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:11px;font-size:15px;margin-top:14px;font-family:inherit;cursor:pointer}
+.rel{display:inline-block;margin-left:8px;border:1px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← ISO管理</a>
+  <h1>📒 品名図鑑</h1>
+  <button class="rel" onclick="load(true)">読み直す</button>
+  <span class="ver">版 12/21-1</span>
+</header>
+<main>
+  <div class="kind" id="kind"></div>
+  <a class="kiroku" href="kinzoku-kiroku.html">📷 写真で判定した記録<span id="matsu" style="display:none"></span></a>
+  <input class="srch" id="q" placeholder="品名・見分け方でさがす（例：銅、サッシ）" oninput="S.q=this.value;draw()">
+  <div class="tabs" id="tabs"></div>
+  <div class="ls" id="list"><div class="empty">図鑑を読んでいます…</div></div>
+  <p class="note">中身は「品名図鑑」スプレッドシートの「図鑑」と「廃棄物」のタブです。品目を足す・直すときは、スプレッドシートで直してください。写真で判定して「決定」すると、その品名に写真がたまっていきます。</p>
+</main>
+<div class="mb" id="mb" onclick="if(event.target===this)this.classList.remove('on')"><div class="dl" id="dl"></div></div>
+<script>
+const URL_ZUKAN = 'https://script.google.com/macros/s/AKfycbwSMxJU3QgQSqEpNa3AToyzPALUJoOB0OKL5AWUL5S29aDdx3MAfPsZX587LwXF2K8HNg/exec';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const small = u => String(u || '').replace(/sz=w\d+/, 'sz=w160');
+let D = null; const S = { kind:'zukan', tab:'', q:'' };
+async function load(force){
+  if (!force){ try { const c = JSON.parse(localStorage.getItem('isoZukan') || 'null'); if (c && Date.now() - c.ms < 3600e3 && c.v && c.v.zukan){ D = c.v; draw(); return; } } catch(e){} }
+  document.getElementById('list').innerHTML = '<div class="empty">図鑑を読んでいます…</div>';
+  try {
+    const r = await fetch(URL_ZUKAN + '?mode=zukan'); const v = await r.json();
+    if (!v.ok || !v.zukan) throw new Error('old');
+    D = v; try { localStorage.setItem('isoZukan', JSON.stringify({ ms:Date.now(), v })); } catch(e){}
+    draw();
+  } catch(e){
+    document.getElementById('list').innerHTML = '<div class="empty">図鑑を読めませんでした。<br>品名図鑑のスプレッドシートの自動のしくみ（版 12/21-1）が入っているか、確かめてください。<br>少し待って「読み直す」を押してください。</div>';
+  }
+}
+const T = () => (D && D[S.kind]) || { head:[], rows:[] };
+const PH = name => (D && D.photos && D.photos[name]) || { n:0, list:[] };
+function draw(){
+  if (!D) return;
+  const z = D.zukan.rows.length, h = D.haiki.rows.length;
+  document.getElementById('kind').innerHTML =
+    '<button class="'+(S.kind === 'zukan' ? 'on' : '')+'" onclick="S.kind=\'zukan\';S.tab=\'\';draw()">♻️ 有価物（金属）<b>'+z+'</b></button>'+
+    '<button class="'+(S.kind === 'haiki' ? 'on' : '')+'" onclick="S.kind=\'haiki\';S.tab=\'\';draw()">🗑️ 廃棄物<b>'+h+'</b></button>';
+  const m = document.getElementById('matsu'); if (D.matsu){ m.style.display = ''; m.textContent = '確認待ち ' + D.matsu + '件'; } else m.style.display = 'none';
+  const t = T(), rows = t.rows.map((r, i) => [r, i]);
+  const kubun = [...new Set(t.rows.map(r => String(r[0] || '').trim() || '区分なし'))];
+  document.getElementById('tabs').innerHTML = rows.length ? '<button class="tab '+(S.tab ? '' : 'on')+'" onclick="S.tab=\'\';draw()">すべて<b>'+rows.length+'</b></button>' +
+    kubun.map(k => '<button class="tab '+(S.tab === k ? 'on' : '')+'" onclick="S.tab=\''+esc(k).replace(/'/g, "\\'")+'\';draw()">'+esc(k)+'<b>'+t.rows.filter(r => (String(r[0] || '').trim() || '区分なし') === k).length+'</b></button>').join('') : '';
+  const q = S.q.trim();
+  const L = rows.filter(([r]) => (!S.tab || (String(r[0] || '').trim() || '区分なし') === S.tab) && (!q || r.slice(1, 6).join(' ').indexOf(q) >= 0));
+  document.getElementById('list').innerHTML = L.length ? L.map(([r, i]) => { const p = PH(r[1]), f = p.list[0];
+    return '<div class="rw" onclick="op('+i+')">'+(f ? '<img class="ph" src="'+esc(small(f.url))+'" alt="" loading="lazy">' : '<div class="ph">写真なし</div>')+
+      '<div class="md"><b>'+esc(r[1])+'</b><small>'+esc(r[2] || '')+'</small></div><span class="n'+(p.n ? '' : ' z')+'">写真 '+p.n+'枚</span></div>'; }).join('')
+    : '<div class="empty">'+(S.kind === 'haiki' && !D.haiki.rows.length ? '廃棄物の品目は、まだ入っていません。<br>品名図鑑のスプレッドシートの「廃棄物」タブに、図鑑と同じ形で入れてください。' : 'あてはまる品目はありません。')+'</div>';
+}
+function op(i){
+  const t = T(), r = t.rows[i], p = PH(r[1]), f = p.list[0];
+  const skip = /^(区分|品名)$|決定|件数|数$|日$|最後|写真/;
+  const det = t.head.map((h, k) => [h, r[k]]).filter(([h, v], k) => k >= 2 && h && String(v || '').trim() && !skip.test(h));
+  document.getElementById('dl').innerHTML = '<div class="kb">'+esc(r[0] || '')+(S.kind === 'haiki' ? '　廃棄物' : '')+'</div><h3>'+esc(r[1])+'</h3>'+
+    (f ? '<img class="big" id="bigImg" src="'+esc(f.url)+'" alt="">' : '<div class="noimg">写真はまだありません。<br>写真で判定して「決定」すると、ここに出ます</div>')+
+    det.map(([h, v]) => '<div class="k">'+esc(h)+'</div><div class="v">'+esc(v)+'</div>').join('')+
+    (p.n ? '<div class="k">写真で「決定」した写真（'+p.n+'枚・新しい順）</div><div class="gal">'+p.list.map(x => '<div><img src="'+esc(small(x.url))+'" loading="lazy" onclick="document.getElementById(\'bigImg\').src=\''+esc(x.url)+'\'">'+esc(x.day.slice(5).replace('/', '/'))+'</div>').join('')+'</div>' : '')+
+    '<button onclick="document.getElementById(\'mb\').classList.remove(\'on\')">とじる</button>';
+  document.getElementById('mb').classList.add('on');
+}
+load(false);
+</script>
+</body>
+</html>
