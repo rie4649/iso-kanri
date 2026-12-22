@@ -37,7 +37,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>顧客対応の進捗記録<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-2</span></h1>
+  <div><h1>顧客対応の進捗記録<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-3</span></h1>
   <div class="sub">環境目標「お客様のニーズ(依頼)に早く確実に応える」の月ごとの記録(進捗記録兼評価表)。電話依頼アプリから自動で数えます</div></div>
 </header>
 <div class="wrap">
@@ -84,7 +84,7 @@ function toast(m){ const t = document.getElementById("toast"); t.textContent = m
 function esc(t){ return String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 const ms = v => !v ? 0 : typeof v.toMillis === "function" ? v.toMillis() : typeof v === "number" ? v : (Date.parse(v) || 0);
 /* 版 12/22-2：同じ会社の、工場・品目ちがいの書き方をまとめる（空白の前までを会社名にする） */
-const coName = s => String(s || "").trim().split(/[ \u3000]+/)[0] || "";
+const coName = s => (String(s || "").replace(/株式会社|有限会社|合同会社|㈱|㈲|[(（][株有][)）]/g, "").trim().split(/[ \u3000]+/)[0] || "").replace(/(.{2,})株$/, "$1");   /* 版 12/22-3：㈱・有限会社なども外す */
 const ymOf = t => { const d = new Date(t); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
 const fyNow = (() => { const d = new Date(); return d.getMonth()+1 >= 8 ? d.getFullYear() : d.getFullYear() - 1; })();
 let fy = fyNow, reqs = [], monthly = {}, firstLog = 0;
