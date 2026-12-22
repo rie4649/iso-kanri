@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-3</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-4</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6149,7 +6149,8 @@ const FIND_INDEX = [
   ["届出 報告 期限 実績報告 行政 提出 定期検査 はかり クレーン 消防 点検", "📮 届出・報告の期限一覧", "reports"],
   ["備品 装備 装備管理 ヘルメット 保護帽 ドラム缶吊り 安全靴 交換 保護具", "🧰 装備管理（ヘルメット・ドラム缶吊り・安全靴）", "bihin"],
   ["点検 点検率 未点検 車両点検 日常点検 まとめ 集計 点検ラクラク", "🚚 点検のまとめ（車ごとの点検率）", "tkmatome"],   // 版 12/16-1
-  ["金属 非鉄 品名 品名図鑑 図鑑 写真 判定 見分ける 金属の記録 決定", "📒 品名図鑑（写真で判定した金属の記録）", "kinzokukiroku"],   // 版 12/16-2
+  ["金属 非鉄 品名 品名図鑑 図鑑 見分け方 廃棄物 有価物", "📒 品名図鑑（有価物と廃棄物の見分け方）", "zukan"],   // 版 12/21-2
+  ["金属 非鉄 品名 写真 判定 見分ける 金属の記録 決定", "📷 写真で判定した金属の記録", "kinzokukiroku"],   // 版 12/16-2
   ["レーダー 関根レーダー 法令 改正 意見募集 警察 県警 金属盗 運輸局 労働基準監督署 天気 警報 レター 知らせ お知らせ 反映", "📡 関根レーダー（国・県・警察などの知らせ）", "radar"],   // 版 12/17-1
   ["承認 確認 承認者 確認者 ハンコ", "❓ 使い方：承認のしかた", "help"],
   ["カレンダー 予定", "カレンダー", "calendar"]
@@ -6517,7 +6518,7 @@ const FIND_TOPICS = [
     ["plan:legal", "法令の順守評価", "年1回"], ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」フォルダ"],
     ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す・要連絡（Googleスプレッドシート）"], ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で探す・印刷（Googleスプレッドシート）"]]],
   ["recycle", "♻️", "リサイクル・産廃", "ブリケット化率・産廃と非鉄の量・マニフェスト", [
-    ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
+    ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真で決定した写真もたまる"], ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
     ["sdgs", "♻️ 資源再生リサイクル（ブリケット化率）", "SDGs目標12・センダライ粉の再生率（3年平均80％が目標）"],
     ["volumes:産廃", "産業廃棄物インプット（産廃の量の推移）", "8月・去年度の量を入れて考察・報告書PDF（A-17）"],
     ["volumes:非鉄・金属", "非鉄・金属インプット（センダライ粉・ブリケットなど）", "8月・去年度の量（A-17）"],
@@ -6536,7 +6537,7 @@ const FIND_TOPICS = [
     ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
   ["ai", "🤖", "AI・自動で集める", "写真AI・関根レーダー・スタック", [   /* 版 12/14-3 */
-    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["kinzokukiroku", "📒 品名図鑑", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
+    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真もたまる"], ["kinzokukiroku", "📷 写真で判定した記録", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
     ["photoai:patrol", "📷 写真でパトロール", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"],   /* 版 12/17-3：関根レーダーは1つに（法規制一覧は「許可・法令」の所から） */
     ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"], ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか（光る図）"]]],
   ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
@@ -6735,6 +6736,7 @@ window.openSection = function(sec) {
   if (sec === "reports") { location.href = "reports.html"; return; }
   if (sec === "bihin") { location.href = "bihin.html"; return; }
   if (sec === "radar") { location.href = "radar.html"; return; }   // 版 12/17-1：関根レーダー
+  if (sec === "zukan") { location.href = "zukan.html"; return; }   // 版 12/21-2：品名図鑑（有価物・廃棄物）
   if (sec === "kinzokukiroku") { location.href = "kinzoku-kiroku.html"; return; }   // 版 12/16-2：品名図鑑(写真で判定した金属の記録)
   if (sec === "tkmatome") { location.href = "tenken-matome.html"; return; }   // 版 12/16-1：点検のまとめ(スプレッドシートの毎晩のまとめを読む)   // 版 12/15-1：備品管理(ヘルメット・ドラム缶吊り)
   if (sec === "edithist") { location.href = "history.html"; return; }
