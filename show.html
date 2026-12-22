@@ -852,7 +852,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/19-6</div></div>';
+    '<div class="ever">版 12/22-2</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -922,9 +922,10 @@ async function entrNews(){   /* 版 12/17-1：関根レーダーの知らせだ�
   const el = document.getElementById("eNw"); if (!el) return;
   const L = [], chip = (c, t) => '<span class="nwC '+c+'">'+esc(t)+'</span>', nn = document.getElementById("eNwN");
   const kindOf = x => /県警|警察/.test(x.from) ? ["cP", "警察"] : /国の法令|意見募集/.test(x.from) || /法令|意見募集/.test(x.kind) ? ["cL", "法令"] : /労働|労基|労政/.test(x.from) ? ["cL", "安全衛生"] : /国土交通|運輸/.test(x.from) ? ["cR", "運輸"] : /資源循環|長野県/.test(x.from) ? ["cU", "産廃"] : /気象|天気/.test(x.from + x.kind) ? ["cR", "天気"] : ["cI", "知らせ"];
-  try { const r = await radarNews(); if (r && r.rows){ if (nn) nn.textContent = "待機中 " + r.rows.length;
-    r.rows.slice(0, 4).forEach(x => { const k = kindOf(x); L.push(chip(k[0], x.lv === "高" ? "大事" : k[1]) + esc(String(x.title || "").replace(/の一部を改正する.*$/, "の改正").replace(/^[「『]|[」』]$/g, "").slice(0, 24))); }); } } catch(e){}
-  if (!L.length) L.push(chip("cI", "いま") + "新しい知らせはありません");
+  let rdErr = false;   /* 版 12/22-1：読めなかったときは「ありません」と言わない */
+  try { const r = await radarNews(); if (!r) rdErr = true; if (r && r.rows){ if (nn) nn.textContent = "待機中 " + r.rows.length;
+    r.rows.slice(0, 4).forEach(x => { const k = kindOf(x); L.push(chip(k[0], x.lv === "高" ? "大事" : k[1]) + esc(String(x.title || "").replace(/の一部を改正する.*$/, "の改正").replace(/^[「『]|[」』]$/g, "").slice(0, 24))); }); } } catch(e){ rdErr = true; }
+  if (!L.length) L.push(rdErr ? chip("cI", "いま") + "知らせを読みこめませんでした" : chip("cI", "いま") + "まだ反映していない知らせはありません（30日以内）");
   const H = L.map(x => '<div class="nwLn">' + x + '</div>').join("");
   el.innerHTML = H + (L.length > 2 ? H : ""); el.classList.toggle("run", L.length > 2); el.style.animationDuration = Math.max(10, L.length * 4) + "s";
 }
@@ -1371,7 +1372,10 @@ async function renderDash(p){
     const lit = {}; dr.filter(x => ms.includes(String(x.yearMonth || ""))).forEach(x => { const v = x.totalLiters != null ? Number(x.totalLiters) : (x.vehicles || []).reduce((a, b) => a + (Number(b.liters) || 0), 0); lit[x.yearMonth] = (lit[x.yearMonth] || 0) + (v || 0); });
     const both = ms.filter(m => byM[m] && lit[m]), per = both.length ? both.reduce((a, m) => a + lit[m], 0) / both.reduce((a, m) => a + byM[m], 0) : null;
     if (pick) card("n", "🚚 回収の件数（関根カレンダー）", num(pick, 0)+"件", fyLabel(fy)+"に「行けた」回収"+(per != null ? "<br>1回の回収あたりの軽油 <b>"+num(per, 1)+" L</b>（軽油と回収の両方がある "+both.length+"か月）" : ""), "https://rie4649.github.io/denwa-irai/calendar.html"); } catch(e){ console.warn(e); }
-  return await head(p, "押すとそのページへ") + tabs + await dashFacts(lim.length, dr, past ? fy : "") + await dashMonths(fy) + '<div class="factHead" style="margin-top:14px;">'+(past ? fyLabel(fy)+'にやったこと' : '記録の状況')+'<small>'+fyLabel(fy)+'（'+fyDots+'）'+(past ? '・1年分' : '')+'</small></div><div class="dash">'+cards.join("")+'</div>';
+  /* 版 12/22-1：並びを「会社のいま → 記録の状況（まん中）→ 毎月の記録 → この数字はどこから（いちばん下）」に */
+  DASH_SRC_LATER = true; window._dashSrc = ""; let facts = "";
+  try { facts = await dashFacts(lim.length, dr, past ? fy : ""); } finally { DASH_SRC_LATER = false; }
+  return await head(p, "押すとそのページへ") + tabs + facts + '<div class="factHead" style="margin-top:14px;">'+(past ? fyLabel(fy)+'にやったこと' : '記録の状況')+'<small>'+fyLabel(fy)+'（'+fyDots+'）'+(past ? '・1年分' : '')+'</small></div><div class="dash">'+cards.join("")+'</div>' + await dashMonths(fy) + (window._dashSrc || "");
 }
 /* 従業員数：ISO管理「会社情報 → 従業員名簿」で保存するたびに companyInfo/profile に書かれる人数と日付を使う。
    名簿がまだ空のときだけ、マスタ管理の従業員の人数を代わりに出す */
@@ -1418,6 +1422,7 @@ function dashRecOpen(){
         ((x.memo || x.shotDate) ? '<div class="recm">'+esc(x.memo || "")+(x.shotDate ? '<div class="note" style="margin:2px 0 0;">'+esc(fd(x.shotDate))+' 撮影</div>' : '')+'</div>' : '')+'</div>').join("")+'</div>' : '<div class="note">写真なし</div>'); }).join("")+'</div>';
 }
 /* 会社のいま(数字)：マスタ管理の従業員・車両、沿革、許可、委託先、設備から自動で数える。入力はそれぞれの画面で */
+let DASH_SRC_LATER = false;
 async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見ている年度(前の年度のときは、CO₂とブリケット化率をその年度の数字にする)
   const [h, emps, vs, cm, fe, rg, ct, pf, ros, pm, sg, sp2] = await Promise.all([docGet("companyInfo","history"), col("employees"), col("master_vehicles"), col("compressorMachines"), col("freonEquipments"), col(ISO_REG_COL), col("master_contracts"), profile(),
     col("isoRoster"), col("isoPermitScopes"), col("sdgsGoals"), col("sdgsProgress")]);
@@ -1469,7 +1474,7 @@ async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見て�
   /* 版 12/13-10：創業から・ISO14001・従業員・保有車両の4つを大きく、ほかは小さく */
   const HK = ["創業から", "ISO14001", "従業員", "保有車両"], hk = x => HK.findIndex(k => x.indexOf('<div class="k">') >= 0 && new RegExp('<div class="k">[^<]*'+k).test(x));
   const hero = f.filter(x => hk(x) >= 0).sort((a, b) => hk(a) - hk(b)).map(x => x.replace('<div class="k">🏅 ISO14001</div>', '<div class="k">ISO14001を続けて</div>')), rest = f.filter(x => hk(x) < 0);
-  return '<div class="factHead">会社のいま<small>'+Number(t[0])+"."+t[1]+"."+t[2]+' 時点・それぞれの台帳から自動で数えています</small></div>'+(hero.length ? '<div class="fHero">'+hero.join("")+'</div>' : '')+'<div class="facts">'+rest.join("")+'</div>'+srcTable(srcs);
+  return '<div class="factHead">会社のいま<small>'+Number(t[0])+"."+t[1]+"."+t[2]+' 時点・それぞれの台帳から自動で数えています</small></div>'+(hero.length ? '<div class="fHero">'+hero.join("")+'</div>' : '')+'<div class="facts">'+rest.join("")+'</div>'+(DASH_SRC_LATER ? (window._dashSrc = srcTable(srcs), '') : srcTable(srcs));   /* 版 12/22-1：ひと目で見るまとめでは「この数字はどこから」をいちばん下へ */
 }
 function goKey(k){ const c = courseFor(k); if (!c) return; course = c; go(coursePages().findIndex(x => x.key === k)); }
 
@@ -2176,7 +2181,7 @@ async function horeiRadarBand(){
 
 /* ---------- 環境手順書 ---------- */
 /* ---------- 車両点検アプリ(点検ラクラク)の紹介画像 ----------
-   画像はリポジトリの tenken フォルダに 01.png〜07.png の名前で置く(.jpg でも可)。
+   画像はリポジトリに 01.png〜12.png の名前で置く(.jpg でも可)。版 12/22-2：01〜08は紺に、09〜12を足した。実際の画面の名前は消してある。
    作り直したときは同じ名前で上書きするだけ */
 const TK_URL = "https://rie4649.github.io/tenken-rakuraku/";
 // [画像ファイル名, ボタンの名前, 実際の画面か, 開くページ, 開くボタンの文字]
@@ -2196,7 +2201,12 @@ const TENKEN_IMGS = [
   ["tk-route", "運搬ルート(地図)", true, "clients.html", "取引先(ルート作成)を開く"],
   ["07", "事務所確認用", false, "uncheck.html", "未点検車両一覧を開く"],
   ["08", "記録は自動でたまっていく", false, "index.html", "点検ラクラクを開く"],   // 版 12/16-1
-  ["tk-home", "ホーム", true, "index.html", "点検ラクラクを開く"]
+  ["09", "ホーム（今の形）", false, "index.html", "点検ラクラクを開く"],   // 版 12/22-2：今の点検ラクラクを足した（09〜12）
+  ["tk-home", "ホーム", true, "index.html", "点検ラクラクを開く"],
+  ["10", "電話の依頼に「行きます」", false, "denwa.html", "電話依頼を開く"],
+  ["tk-denwa", "引き取りの依頼", true, "denwa.html", "電話依頼を開く"],
+  ["11", "資料室・装備管理", false, "manuals.html", "資料室を開く"],
+  ["12", "全部の仕事が1つにつながる", false, "shikumi.html", "しくみの図を開く"]
 ];
 let tkIdx = 0;
 let tkPrinting = false;
