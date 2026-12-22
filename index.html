@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/21-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-2</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -3091,6 +3091,56 @@ async function fixDiesel1221Once(){
     if (msgs.length) { const t = document.createElement("div"); t.textContent = "軽油：" + msgs.join("／"); t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px;"; document.body.appendChild(t); setTimeout(() => t.remove(), 6000); }
   } catch(e){ console.error("軽油の12/21の直しができませんでした", e); dieselFix1221Tried = false; }
 }
+/* 版 12/22-1: 請求書から読んだ月の分を足すしくみ（1回だけ・まだ入っていない「車両＋スタンド」の行だけ足す・同じ月のカードに足す）
+   これからは下の DIESEL_ADD_LIST に1かたまり足すだけで、アプリを開いたときに自動で入る */
+const DIESEL_ADD_LIST = [
+  { flag: "diesel202611usami", ym: "2026-11", note: "宇佐美(11/30締め)・SHIOZAWA(11月分)の請求書から", rows: [
+    ["5488","宇佐美",252],["576","宇佐美",184],["950","宇佐美",96.6],["1124","宇佐美",446.01],["1283","宇佐美",52],["1298","宇佐美",49],
+    ["1443","宇佐美",148],["1554","宇佐美",401],["1721","宇佐美",157],["1845","宇佐美",171],["1941","宇佐美",474],["2216","宇佐美",630],
+    ["2678","宇佐美",425],["3025","宇佐美",334],["3403","宇佐美",38],["3409","宇佐美",84],["3429","宇佐美",833],["3979","宇佐美",459],
+    ["4101","宇佐美",806],["4422","宇佐美",169],["4535","宇佐美",318],["4572","宇佐美",362.01],["5067","宇佐美",53],["5386","宇佐美",153],
+    ["7264","宇佐美",56],["7754","宇佐美",178],["9052","宇佐美",118],
+    ["576","SHIOZAWA",28],["リフト","SHIOZAWA",43]
+  ]},
+  { flag: "diesel202611nisshin", ym: "2026-11", note: "日信サービス・さらしな石油(11月末締め)・山田屋給油所(11/20締め)の請求書から", rows: [
+    ["950","日信サービス",172.12],["1283","日信サービス",56.3],["1443","日信サービス",73.8],["1721","日信サービス",88],["3403","日信サービス",98.8],
+    ["3935","日信サービス",60],["5067","日信サービス",101.6],["5830","日信サービス",41.7],["8618","日信サービス",55.9],["9052","日信サービス",108.2],["9948","日信サービス",37],
+    ["リフト","さらしな石油",110],["リフト","山田屋給油所",63]
+  ]}
+];
+let dieselAddTried = false;
+async function dieselAddRowsOnce(){
+  if (dieselAddTried || !allDieselRecords.length) return; dieselAddTried = true;
+  try {
+    const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+    const done = f.exists ? f.data() : {};
+    const todo = DIESEL_ADD_LIST.filter(x => !done[x.flag]);
+    if (!todo.length) return;
+    const TS = firebase.firestore.FieldValue.serverTimestamp();
+    const tot = vs => Math.round(vs.reduce((a, v) => a + (Number(v.liters) || 0), 0) * 100) / 100;
+    const b = db.batch(); const msgs = []; const flags = {};
+    const work = {};   /* 同じ月に何かたまりあっても、順番に足して最後に1回だけ書く */
+    todo.forEach(x => {
+      const add = x.rows.map(([name, stand, liters]) => ({ name, stand, liters }));
+      if (!work[x.ym]) {
+        const cur = allDieselRecords.filter(r => r.yearMonth === x.ym);
+        work[x.ym] = cur.length ? { id: cur[0].id, vehicles: cur[0].vehicles || [], notes: cur[0].notes || "" } : { id: null, vehicles: [], notes: "" };
+      }
+      const w = work[x.ym];
+      const have = new Set(w.vehicles.map(v => dieselNameNorm(v.name) + "|" + dieselStandNorm(v.stand)));
+      w.vehicles = dieselMergeRows(w.vehicles.concat(add.filter(v => !have.has(dieselNameNorm(v.name) + "|" + dieselStandNorm(v.stand)))));
+      w.notes = [w.notes, x.note].map(t => (t || "").trim()).filter(Boolean).join(" / ");
+      flags[x.flag] = true; msgs.push(x.ym.replace("-", "年") + "月：" + x.note.replace(/の請求書から$/, ""));
+    });
+    Object.entries(work).forEach(([ym, w]) => {
+      if (w.id) b.update(db.collection(DIESEL_RECORD_COLLECTION).doc(w.id), { vehicles: w.vehicles, totalLiters: tot(w.vehicles), notes: w.notes, updatedAt: TS });
+      else b.set(db.collection(DIESEL_RECORD_COLLECTION).doc(), { yearMonth: ym, vehicles: w.vehicles, totalLiters: tot(w.vehicles), notes: w.notes, createdAt: TS, updatedAt: TS });
+    });
+    b.set(fr, flags, { merge: true });
+    await b.commit();
+    const t = document.createElement("div"); t.textContent = "軽油を足しました（" + msgs.join("／") + "）"; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a5f;color:#fff;padding:10px 16px;border-radius:10px;z-index:99999;font-size:14px;max-width:90vw;"; document.body.appendChild(t); setTimeout(() => t.remove(), 6000);
+  } catch(e){ console.error("軽油を足せませんでした", e); dieselAddTried = false; }
+}
 function subscribeDieselRecords() {
   db.collection(DIESEL_RECORD_COLLECTION).onSnapshot(snapshot => {
     allDieselRecords = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -3099,6 +3149,7 @@ function subscribeDieselRecords() {
     fixDiesel3Once();
     mergeDieselDupMonths();
     fixDiesel1221Once();
+    setTimeout(dieselAddRowsOnce, 1500);
   }, err => {
     document.getElementById("dieselListContainer").innerHTML = `<div class="empty-state">読み込みエラー: ${err.message}</div>`;
   });
