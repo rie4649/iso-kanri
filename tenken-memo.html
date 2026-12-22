@@ -69,7 +69,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-2</span></h1>
+  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-4</span></h1>
   <div class="sub">点検の記録がない日がある人に、そっと渡すメモ（A4に4人分・白黒・両面）</div></div>
 </header>
 <div class="wrap">
@@ -98,7 +98,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-/* 版 12/22-2：表＝名前・裏＝お願い・開くと記録。ひとことを選べる。
+/* 版 12/22-4：選べる期間（先月の1日から前日まで）を出す。はみ出した日は「まとめの外」と知らせる。
+   版 12/22-3：表紙は「車両点検情報」。
+   版 12/22-2：表＝名前・裏＝お願い・開くと記録。ひとことを選べる。
    データは、スプレッドシート「車両点検の記録」が毎晩4時に書く tenkenMemo を1回読むだけ（6時間おぼえる） */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const pad = n => String(n).padStart(2, "0"), ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -186,16 +188,17 @@ function list(){
   const f = document.getElementById("f1").value, t = document.getElementById("f2").value, box = document.getElementById("pl");
   if (!M || !M.people){ box.innerHTML = '<div class="note">まだまとめがありません。スプレッドシート「車両点検の記録」で「おしらせメモの準備」を1回実行すると出ます。</div>'; return; }
   if (!f || !t || f > t){ box.innerHTML = '<div class="note">期間を選んでください。</div>'; return; }
+  const lo = M.from || "", warn = (lo && f < lo) ? '<div class="note" style="color:#b45309;margin-bottom:6px;">'+md(lo)+'より前は、まとめに入っていません（'+md(lo)+'からの分で数えています）。</div>' : "";
   SEL = Object.keys(M.people).map(k => Object.assign({ k }, M.people[k], calc(M.people[k], f, t))).filter(x => x.ng > 0).sort((a,b) => b.ng - a.ng || a.n.localeCompare(b.n, "ja"));
   const opts = '<option value="same">みんなと同じ</option><option value="oma">🎲 おまかせ</option>' + ALL.map((x, i) => '<option value="w:'+i+'">'+esc(x.t)+'</option>').join("") + '<option value="own">自分で書いた言葉</option><option value="none">ひとことなし</option>';
-  box.innerHTML = SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span><select data-i="'+i+'" aria-label="'+esc(x.n)+'さんのひとこと">'+opts+'</select></div>').join("")
-    : '<div class="note" style="padding:8px 2px;">この期間に、点検の記録がない人はいません。</div>';
+  box.innerHTML = warn + (SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span><select data-i="'+i+'" aria-label="'+esc(x.n)+'さんのひとこと">'+opts+'</select></div>').join("")
+    : '<div class="note" style="padding:8px 2px;">この期間に、点検の記録がない人はいません。</div>');
   const p = document.getElementById("paper"); p.classList.remove("pv"); p.style.height = ""; document.getElementById("pvb").textContent = "見本で見る";
 }
 /* 外（左：お願い／右：表紙）と中（左：記録／右：日数とひとこと） */
 function outside(x, f, t){
   return '<div class="q"><div class="h ms"><div>安全運転のために、<br>乗る前の点検を<br>お願いします。<div class="gap"></div>要望などがあれば、<br>事務所に<br>報告してください。<div class="gap"></div>やってみたいことなど、<br>希望も待っています。</div><div class="fr">事務所より</div><div class="tag">'+esc(x.n)+'</div></div>'+
-    '<div class="h cv"><div class="top"><div class="app">点検ラクラク</div><div class="nm">'+esc(x.n)+' さん</div></div><div class="sub">車両点検記録<br><span>'+md(f)+'〜'+md(t)+'</span></div><div class="ura">開いて見てください</div></div></div>';
+    '<div class="h cv"><div class="top"><div class="app">点検ラクラク</div><div class="nm">'+esc(x.n)+' さん</div></div><div class="sub">車両点検情報<br><span>'+md(f)+'〜'+md(t)+'</span></div><div class="ura">開いて見てください</div></div></div>';
 }
 function inside(x, f, t, word){
   const by = {}; x.d.forEach(r => by[r[0]] = r);
@@ -240,7 +243,7 @@ function preview(){
 drawWords();
 (async () => {
   try { await load(); } catch(e){ document.getElementById("info").textContent = "まとめを読みこめませんでした。"; }
-  document.getElementById("info").textContent = M ? "毎晩4時のまとめ（"+(M.at || "")+"）を使っています。選べるのは直近6週間で、当日の分は次の朝に入ります。" : "まだまとめがありません。";
+  document.getElementById("info").textContent = M ? "毎晩4時のまとめ（"+(M.at || "")+"）を使っています。選べるのは "+(M.from ? md(M.from) : "直近6週間")+" から前日までです（当日の分は次の朝に入ります）。" : "まだまとめがありません。";
   setR("lw");
 })();
 </script>
