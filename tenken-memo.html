@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>点検のおしらせメモ | ISO管理</title>
+<link rel="stylesheet" href="biz.css">
+<style>
+  .box { background:#fff; border:1px solid #dbe3ec; border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .lb { font-size:13px; color:#475569; margin-bottom:6px; }
+  .qb { display:flex; gap:6px; flex-wrap:wrap; }
+  .qb button { font-size:14px; padding:6px 14px; border-radius:18px; border:1px solid #0f2a4a; background:#fff; color:#0f2a4a; cursor:pointer; }
+  .qb button.on { background:#0f2a4a; color:#fff; }
+  .rng { display:none; gap:8px; align-items:center; flex-wrap:wrap; font-size:15px; margin-top:10px; }
+  .rng.on { display:flex; }
+  .rng input[type=date] { font-size:15px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
+  .tabs { display:flex; gap:2px; flex-wrap:wrap; border-bottom:1px solid #e2e8f0; margin-bottom:4px; }
+  .tabs button { font-size:13px; padding:6px 10px; border:0; border-bottom:2px solid transparent; background:none; color:#0f2a4a; cursor:pointer; }
+  .tabs button.on { border-color:#0f2a4a; font-weight:700; }
+  .wd label { display:flex; align-items:center; gap:8px; padding:8px 6px; border-bottom:1px solid #f1f5f9; font-size:14px; cursor:pointer; line-height:1.5; }
+  .wd label.on { background:#eef2f7; font-weight:700; }
+  .wd textarea { width:100%; box-sizing:border-box; font-size:15px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; margin-top:6px; }
+  .pl .p { display:flex; align-items:center; gap:8px; padding:9px 2px; border-bottom:1px solid #eef2f7; font-size:15px; flex-wrap:wrap; }
+  .pl .p b { min-width:5em; } .pl .p .n { font-weight:700; }
+  .pl select { margin-left:auto; font-size:13px; padding:4px; border:1px solid #cbd5e1; border-radius:6px; max-width:100%; }
+  .act button { font-size:15px; padding:9px 16px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; }
+  .act button.main { background:#0f2a4a; color:#fff; border-color:#0f2a4a; font-weight:700; }
+  .note { font-size:13px; color:#64748b; line-height:1.7; }
+  .wd label, .pl label { margin:0; font-weight:400; color:#0f2a4a; }
+  .wd label.on { font-weight:700; }
+  .wd input[type=radio], .pl input[type=checkbox] { width:auto; flex:none; margin:0; padding:0; }
+  .pl select { width:auto; }
+  .rng input[type=date] { width:auto; }
+  /* 印刷する紙：A4を4つ（1人分 105mm×148.5mm）。まん中で縦に折る。1ページ目＝外（左：お願い／右：名前の表紙）、2ページ目＝中（左：記録／右：記録なしの日数とひとこと） */
+  #paper { display:none; }
+  #paper.pv { display:block; transform-origin:top left; }
+  .pg { width:210mm; height:297mm; display:grid; grid-template-columns:105mm 105mm; grid-template-rows:148.5mm 148.5mm; background:#fff; color:#000;
+        font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif; page-break-after:always; break-after:page; margin-bottom:8mm; }
+  .pg:last-child { page-break-after:auto; break-after:auto; margin-bottom:0; }
+  .q { display:flex; width:105mm; height:148.5mm; outline:0.2mm dashed #888; outline-offset:-0.1mm; overflow:hidden; }
+  .h { width:52.5mm; height:148.5mm; box-sizing:border-box; position:relative; overflow:hidden; }
+  .h + .h { border-left:0.3mm dashed #000; }
+  .tag { position:absolute; bottom:2mm; left:2mm; font-size:6pt; color:#999; }
+  .cv .top { border-bottom:0.4mm solid #000; padding:6mm 4mm 3mm; }
+  .cv .app { font-size:9pt; letter-spacing:.15em; } .cv .nm { font-size:16pt; font-weight:700; margin-top:1mm; line-height:1.3; word-break:break-all; }
+  .cv .sub { text-align:center; font-size:10pt; font-weight:700; margin-top:8mm; line-height:1.8; } .cv .sub span { font-weight:400; font-size:9pt; }
+  .cv .ura { position:absolute; bottom:8mm; width:100%; text-align:center; font-size:8pt; color:#555; }
+  .ms { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-size:9.5pt; line-height:1.7; }
+  .ms .gap { height:4mm; } .ms .fr { font-size:8pt; color:#555; margin-top:6mm; }
+  .rc { padding:8mm 4mm; } .rc .t { font-size:11pt; font-weight:700; line-height:1.35; word-break:break-all; }
+  .rc .dt { font-size:9pt; margin:1mm 0 3mm; border-bottom:0.3mm solid #000; padding-bottom:2mm; }
+  .rc table { border-collapse:collapse; font-size:9.5pt; width:100%; } .rc td { padding:1.3mm 0; vertical-align:top; }
+  .rc td:first-child { width:11mm; white-space:nowrap; } .rc td:last-child { text-align:right; white-space:nowrap; }
+  .rc tr.ng td { font-weight:700; text-decoration:underline; } .rc tr.of td { color:#888; }
+  .rc .more { font-size:8.5pt; margin-top:2mm; color:#333; }
+  .sm { display:flex; flex-direction:column; justify-content:center; text-align:center; padding:0 4mm; }
+  .sm .s { font-size:9pt; } .sm .big { font-size:30pt; font-weight:700; line-height:1.2; margin-top:2mm; } .sm .b2 { font-size:12pt; font-weight:700; line-height:1.5; }
+  .sm .w { margin-top:9mm; padding-top:4mm; border-top:0.3mm solid #000; font-size:10pt; line-height:1.7; font-weight:700; }
+  @media print {
+    @page { size:A4; margin:0; }
+    body { background:#fff !important; margin:0 !important; padding:0 !important; min-height:0 !important; }
+    header.bz, .wrap > *:not(#paper) { display:none !important; }
+    .wrap { padding:0 !important; margin:0 !important; max-width:none !important; }
+    #paper { display:block !important; transform:none !important; height:auto !important; }
+    .pg { margin:0; }
+  }
+</style>
+</head>
+<body>
+<header class="bz">
+  <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
+  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-2</span></h1>
+  <div class="sub">点検の記録がない日がある人に、そっと渡すメモ（A4に4人分・白黒・両面）</div></div>
+</header>
+<div class="wrap">
+  <div class="box">
+    <div class="lb">期間</div>
+    <div class="qb" id="qb"><button data-k="lw">先週</button><button data-k="tw">今週（前日まで）</button><button data-k="lm">先月</button><button data-k="pick">日付を選ぶ</button></div>
+    <div class="rng" id="rng"><input type="date" id="f1" aria-label="はじめの日"><span>〜</span><input type="date" id="f2" aria-label="終わりの日"></div>
+    <div class="note" id="info" style="margin-top:8px;">読み込み中…</div>
+  </div>
+  <div class="box">
+    <div class="lb">ひとこと（みんな同じにする）</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="wd" id="wd"></div>
+  </div>
+  <div class="box">
+    <div class="lb">印刷する人（点検の記録がない日がある人）。ぜんぶ点検した人は出ません。</div>
+    <div class="pl" id="pl"></div>
+    <div class="act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="main" onclick="doPrint()">☑した人を印刷（両面）</button><button onclick="preview()" id="pvb">見本で見る</button>
+    </div>
+    <div class="note" style="margin-top:8px;">印刷の設定：<b>両面</b>・<b>長辺とじ</b>・白黒・倍率100%・余白なし。<br>点線で4つに切り、名前が表に出るように、まん中の点線で半分に折ります。表＝名前、裏＝お願い、開くと記録です。</div>
+  </div>
+  <div id="paper"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+/* 版 12/22-2：表＝名前・裏＝お願い・開くと記録。ひとことを選べる。
+   データは、スプレッドシート「車両点検の記録」が毎晩4時に書く tenkenMemo を1回読むだけ（6時間おぼえる） */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0"), ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const WD = "日月火水木金土";
+let M = null;
+/* ひとこと（◯◯ は名前に変わる。季節は m＝出す月） */
+const WORDS = [
+  { g:"やさしく", w:[
+    "乗る前の1分が、あなたと車を守ります。", "次は、全部の日に「済」をそろえよう！", "あと少しで全部そろいます。",
+    "点検は、今日もぶじに帰るためのおまじない。", "「いつもどおり」を確かめるのが点検です。", "タイヤとライトに、ひと声かけてから出発を。"] },
+  { g:"頼りにしてる", w:[
+    "◯◯さんの点検が、みんなの安全につながっています。", "いつも頼りにしています。点検もいっしょにお願いします。",
+    "車のことをいちばん知っているのは、乗る人です。", "小さな気づきが、大きな事故をふせぎます。", "気になるところがあったら、すぐ教えてください。"] },
+  { g:"目標", w:[
+    "目標：来週は記録なし0日！", "1週間ぜんぶ「済」で、パーフェクトをめざそう！", "来週のメモが「0日」になるのを楽しみにしています。",
+    "点検の連続記録、ここから始めよう！", "1週間ぜんぶ点検できたら、事務所に教えてください。"] },
+  { g:"季節", w:[
+    { t:"寒い朝こそ、タイヤとライトの確認を。", m:[12,1,2] }, { t:"雪の日の前は、ワイパーとチェーンも見てください。", m:[12,1,2,3] },
+    { t:"新しい季節も、点検からスタート。", m:[3,4,5] }, { t:"暑い日は、冷却水とタイヤの空気を。", m:[6,7,8,9] },
+    { t:"日が短くなります。ライトの確認を。", m:[9,10,11] }, { t:"今年もあと少し。点検で、ぶじに年越しを。", m:[12] },
+    { t:"今年も、乗る前の点検からお願いします。", m:[1] }] },
+  { g:"会社らしく", w:[
+    "点検ラクラク、QRをピッとするだけ！", "安全も、環境も、点検から。", "ていねいな点検は、関根商店の誇りです。",
+    "車をだいじにすることは、仕事をだいじにすること。", "安全運転が、いちばんの「いってらっしゃい」。"] }
+];
+const ALL = []; WORDS.forEach(G => G.w.forEach(x => ALL.push(typeof x === "string" ? { t:x, g:G.g } : Object.assign({ g:G.g }, x))));
+const MON = new Date().getMonth()+1;
+const OMA = ALL.filter(x => !x.m || x.m.includes(MON));   // おまかせで使う言葉（季節は今の月のものだけ）
+let W = { tab:"やさしく", sel:"w:0", own:"" };
+try { Object.assign(W, JSON.parse(localStorage.getItem("isoTkMemoWord") || "{}")); } catch(e){}
+const saveW = () => { try { localStorage.setItem("isoTkMemoWord", JSON.stringify(W)); } catch(e){} };
+function drawWords(){
+  const tabs = WORDS.map(G => G.g).concat(["自分で書く"]);
+  document.getElementById("tabs").innerHTML = tabs.map(g => '<button class="'+(W.tab === g ? "on" : "")+'" data-g="'+esc(g)+'">'+esc(g)+'</button>').join("");
+  const opt = (v, txt) => '<label class="'+(W.sel === v ? "on" : "")+'"><input type="radio" name="wsel" value="'+v+'"'+(W.sel === v ? " checked" : "")+'> '+txt+'</label>';
+  let h = opt("oma", "🎲 おまかせ（人ごとにちがう言葉。季節は今の月の言葉だけ）");
+  if (W.tab === "自分で書く") h += opt("own", "自分で書いた言葉") + '<textarea id="own" rows="2" maxlength="40" placeholder="例：寒いので、気をつけて運転してください。">'+esc(W.own)+'</textarea><div class="note">40字まで。◯◯ と書くと、その人の名前になります。</div>';
+  else ALL.forEach((x, i) => { if (x.g === W.tab) h += opt("w:"+i, esc(x.t) + (x.m ? ' <span class="note">（'+x.m.join("・")+'月）</span>' : "")); });
+  h += opt("none", "ひとことは入れない");
+  document.getElementById("wd").innerHTML = h;
+  const o = document.getElementById("own"); if (o) o.addEventListener("input", () => { W.own = o.value; W.sel = "own"; saveW(); markSel(); });
+}
+function markSel(){ document.querySelectorAll("#wd label").forEach(l => l.classList.toggle("on", l.querySelector("input").value === W.sel)); document.querySelectorAll("#wd input[type=radio]").forEach(r => r.checked = r.value === W.sel); }
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; W.tab = b.dataset.g; saveW(); drawWords(); });
+document.getElementById("wd").addEventListener("change", e => { if (e.target.name !== "wsel") return; W.sel = e.target.value; saveW(); markSel(); });
+/* 言葉を決める（v：みんなと同じ／w:番号／oma／own／none） */
+function wordFor(v, x, i){
+  if (v === "same") v = W.sel;
+  let t = "";
+  if (v === "oma") t = OMA.length ? OMA[(hashN(x.n) + i) % OMA.length].t : "";
+  else if (v === "own") t = W.own || "";
+  else if (v && v.startsWith("w:")) t = (ALL[Number(v.slice(2))] || {}).t || "";
+  return t.replace(/◯◯/g, x.n);
+}
+const hashN = s => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0);
+async function load(){
+  try { const c = JSON.parse(localStorage.getItem("isoTkMemo") || "null"); if (c && Date.now() - c.ms < 6*3600*1000) { M = c.d; return; } } catch(e){}
+  const app = firebase.initializeApp({ apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA", authDomain:"tenken-rakuraku.firebaseapp.com",
+    databaseURL:"https://tenken-rakuraku-default-rtdb.firebaseio.com", projectId:"tenken-rakuraku" }, "tenken");
+  try { await app.auth().signInAnonymously(); } catch(e){}
+  M = (await app.database().ref("tenkenMemo").once("value")).val();
+  try { localStorage.setItem("isoTkMemo", JSON.stringify({ ms:Date.now(), d:M })); } catch(e){}
+}
+let RK = "lw";
+function setR(k){
+  RK = k; document.querySelectorAll("#qb button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  document.getElementById("rng").classList.toggle("on", k === "pick");
+  if (k !== "pick"){
+    const t = new Date(); t.setHours(0,0,0,0); let a, b;
+    if (k === "tw"){ a = new Date(t); a.setDate(t.getDate() - ((t.getDay()+6)%7)); b = new Date(t); b.setDate(t.getDate()-1); if (b < a) a = new Date(b); }
+    else if (k === "lm"){ a = new Date(t.getFullYear(), t.getMonth()-1, 1); b = new Date(t.getFullYear(), t.getMonth(), 0); }
+    else { a = new Date(t); a.setDate(t.getDate() - ((t.getDay()+6)%7) - 7); b = new Date(a); b.setDate(a.getDate()+5); }   // 先週の月〜土
+    document.getElementById("f1").value = ymd(a); document.getElementById("f2").value = ymd(b);
+  }
+  list();
+}
+document.getElementById("qb").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setR(b.dataset.k); });
+const md = ds => Number(ds.slice(5,7))+"/"+Number(ds.slice(8));
+function calc(p, f, t){
+  const d = (p.d || []).filter(x => x[0] >= f && x[0] <= t), on = d.filter(x => x[1] === "o" || x[1] === "x");
+  return { d, cnt:on.length, ng:on.filter(x => x[1] === "x").length };
+}
+let SEL = [];
+function list(){
+  const f = document.getElementById("f1").value, t = document.getElementById("f2").value, box = document.getElementById("pl");
+  if (!M || !M.people){ box.innerHTML = '<div class="note">まだまとめがありません。スプレッドシート「車両点検の記録」で「おしらせメモの準備」を1回実行すると出ます。</div>'; return; }
+  if (!f || !t || f > t){ box.innerHTML = '<div class="note">期間を選んでください。</div>'; return; }
+  SEL = Object.keys(M.people).map(k => Object.assign({ k }, M.people[k], calc(M.people[k], f, t))).filter(x => x.ng > 0).sort((a,b) => b.ng - a.ng || a.n.localeCompare(b.n, "ja"));
+  const opts = '<option value="same">みんなと同じ</option><option value="oma">🎲 おまかせ</option>' + ALL.map((x, i) => '<option value="w:'+i+'">'+esc(x.t)+'</option>').join("") + '<option value="own">自分で書いた言葉</option><option value="none">ひとことなし</option>';
+  box.innerHTML = SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span><select data-i="'+i+'" aria-label="'+esc(x.n)+'さんのひとこと">'+opts+'</select></div>').join("")
+    : '<div class="note" style="padding:8px 2px;">この期間に、点検の記録がない人はいません。</div>';
+  const p = document.getElementById("paper"); p.classList.remove("pv"); p.style.height = ""; document.getElementById("pvb").textContent = "見本で見る";
+}
+/* 外（左：お願い／右：表紙）と中（左：記録／右：日数とひとこと） */
+function outside(x, f, t){
+  return '<div class="q"><div class="h ms"><div>安全運転のために、<br>乗る前の点検を<br>お願いします。<div class="gap"></div>要望などがあれば、<br>事務所に<br>報告してください。<div class="gap"></div>やってみたいことなど、<br>希望も待っています。</div><div class="fr">事務所より</div><div class="tag">'+esc(x.n)+'</div></div>'+
+    '<div class="h cv"><div class="top"><div class="app">点検ラクラク</div><div class="nm">'+esc(x.n)+' さん</div></div><div class="sub">車両点検記録<br><span>'+md(f)+'〜'+md(t)+'</span></div><div class="ura">開いて見てください</div></div></div>';
+}
+function inside(x, f, t, word){
+  const by = {}; x.d.forEach(r => by[r[0]] = r);
+  const days = []; for (let d = new Date(f+"T00:00"); ymd(d) <= t; d.setDate(d.getDate()+1)) days.push(ymd(d));
+  const cars = s => (s || "").split(",").filter(Boolean).map(c => c.split(":")[0]).join("・");
+  const dw = ds => Number(ds.slice(8))+WD[new Date(ds+"T00:00").getDay()];
+  let rows, more = "";
+  if (days.length <= 7){
+    rows = days.map(ds => { const r = by[ds];
+      if (!r) return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td>予定なし</td></tr>';
+      if (r[1] === "o") return '<tr><td>'+dw(ds)+'</td><td>'+esc(cars(r[2]))+'</td><td>済</td></tr>';
+      if (r[1] === "x") return '<tr class="ng"><td>'+dw(ds)+'</td><td>'+esc(cars(r[2]))+'</td><td>記録なし</td></tr>';
+      return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td>'+(r[1] === "w" ? "確認待ち" : "集計なし")+'</td></tr>'; }).join("");
+  } else {   // 長い期間は、記録がない日だけ
+    const ng = x.d.filter(r => r[1] === "x");
+    rows = ng.slice(0, 12).map(r => '<tr class="ng"><td>'+md(r[0])+'</td><td>'+esc(cars(r[2]))+'</td><td>記録なし</td></tr>').join("");
+    more = '<div class="more">'+(ng.length > 12 ? "ほか "+(ng.length-12)+"日も記録なし。" : "")+'ほかの日は点検済みです。</div>';
+  }
+  return '<div class="q"><div class="h rc"><div class="t">'+esc(x.n)+'さんの<br>車両点検記録</div><div class="dt">'+md(f)+'〜'+md(t)+'</div><table>'+rows+'</table>'+more+'</div>'+
+    '<div class="h sm"><div class="s">車に乗った'+x.cnt+'日のうち</div><div class="big">'+x.ng+'日</div><div class="b2">点検の記録が<br>ありません</div>'+(word ? '<div class="w">'+esc(word)+'</div>' : '')+'<div class="tag">'+esc(x.n)+'</div></div></div>';
+}
+function build(){
+  const f = document.getElementById("f1").value, t = document.getElementById("f2").value;
+  const L = [...document.querySelectorAll('#pl input:checked')].map(c => { const i = Number(c.dataset.i), sv = document.querySelector('#pl select[data-i="'+i+'"]'); return { x:SEL[i], v:sv ? sv.value : "same" }; });
+  if (!L.length){ alert("渡す人に☑をつけてください"); return false; }
+  let h = "";
+  for (let i = 0; i < L.length; i += 4){
+    const g = L.slice(i, i+4), E = '<div class="q"></div>';
+    const O = [0,1,2,3].map(k => g[k] ? outside(g[k].x, f, t) : E), I = [0,1,2,3].map(k => g[k] ? inside(g[k].x, f, t, wordFor(g[k].v, g[k].x, i+k)) : E);
+    h += '<div class="pg">'+O.join("")+'</div><div class="pg">'+[I[1],I[0],I[3],I[2]].join("")+'</div>';   // 長辺とじの両面：中のページは左右が入れかわる
+  }
+  document.getElementById("paper").innerHTML = h; return true;
+}
+function doPrint(){ if (build()) setTimeout(() => window.print(), 100); }
+function preview(){
+  const p = document.getElementById("paper"), on = p.classList.contains("pv");
+  if (on){ p.classList.remove("pv"); p.style.height = ""; document.getElementById("pvb").textContent = "見本で見る"; return; }
+  if (!build()) return; const w = document.querySelector(".wrap").clientWidth, s = Math.min(1, w / (210*3.78));
+  p.style.transform = "scale("+s+")"; p.classList.add("pv"); p.style.height = (p.scrollHeight*s)+"px"; document.getElementById("pvb").textContent = "見本を閉じる";
+}
+["f1","f2"].forEach(id => document.getElementById(id).addEventListener("change", list));
+drawWords();
+(async () => {
+  try { await load(); } catch(e){ document.getElementById("info").textContent = "まとめを読みこめませんでした。"; }
+  document.getElementById("info").textContent = M ? "毎晩4時のまとめ（"+(M.at || "")+"）を使っています。選べるのは直近6週間で、当日の分は次の朝に入ります。" : "まだまとめがありません。";
+  setR("lw");
+})();
+</script>
+</body>
+</html>
