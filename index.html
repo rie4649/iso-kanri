@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-3</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6270,7 +6270,7 @@ async function renderHomeTasks0() {
       // 先月の依頼(電話依頼アプリの控え＋今ある依頼)を数え、気づき・原因・対策が書いてあるかを見る
       const msOf = v => !v ? 0 : typeof v.toMillis === "function" ? v.toMillis() : (typeof v === "number" ? v : (Date.parse(v) || 0));
       const n = plog.filter(x => String(new Date(x.createdMs || 0).toISOString()).length && ym(new Date(x.createdMs || 0)) === prevM).length + plive.filter(x => x.status !== "対応済み" || true).filter(x => ym(new Date(msOf(x.createdAt) || msOf(x.createdAtText) || 0)) === prevM).length;
-      const cm = cmo.find(x => x._id === prevM) || {}, memo = cm.action || cm.memo;   // 2026/11/12：「今月の対策」(action)を書いたら済み
+      const cm = cmo.find(x => x._id === prevM) || {}, memo = (cm.checked && cm.checked.date) || (cm.tries && Object.keys(cm.tries).length) || cm.tryFree || cm.action || cm.memo;   // 版 12/22-3：今のふりかえり画面（③確認した・チャンス・自由欄）で済みにする。前の書き方(action/memo)も済み
       return st(n ? !!memo : null, n ? (memo ? fdy(prevM) + " ふりかえり済み" : fdy(prevM) + " ふりかえり まだ") : "月1回");
     })()) +
     T("ライフライン（電気・ガス・水道）", "前の月の分を入力", "lifeline", st(has(ll, "yearMonth", prevM), has(ll, "yearMonth", prevM) ? fdy(prevM) + " 済" : fdy(prevM) + " まだ")) +
