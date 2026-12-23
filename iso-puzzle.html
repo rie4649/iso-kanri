@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関根商店 ISO14001 のパズル</title>
+<style>
+:root{--ln:165,200,236;--g:#f5d98a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05080d;color:#dfe8f3;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif;overflow:hidden}
+#st{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,#0b1320,#05080d 72%)}
+svg.ly{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.fade{opacity:0;transition:opacity .8s}
+.t1{position:absolute;left:0;right:0;text-align:center;font-weight:600;letter-spacing:.3em}
+.lb{position:absolute;font-size:12px;color:#8fb3d6;letter-spacing:.25em}
+.io{position:absolute;line-height:1.35;letter-spacing:.05em;opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s,color .3s;cursor:pointer}
+.io small{display:block;font-size:11px;color:#7d8ea3;letter-spacing:.02em}
+.io.on{opacity:1;transform:none}.io.dim{opacity:.22}.io.hl{color:var(--g)}
+.pc{position:absolute;left:0;top:0;cursor:pointer;will-change:transform}
+.pc svg{position:absolute;left:0;top:0;overflow:visible}
+.pc path{fill:rgba(12,17,25,.92);stroke:rgba(var(--ln),.42);stroke-width:.8;transition:fill .6s,stroke .6s,stroke-width .3s,stroke-opacity 1s}
+.pc.core path{stroke:rgba(245,217,138,.55)}
+.pc.in path{fill:rgba(var(--ln),.05);stroke:rgba(var(--ln),.33);stroke-width:.7}
+.pc.in.core path{fill:rgba(245,217,138,.06);stroke:rgba(245,217,138,.45)}
+.pc.fl path{fill:rgba(var(--ln),.18);stroke:rgba(var(--ln),.85)}
+.pc.lit path,.pc.lit.in path,.pc.lit.in.core path{fill:rgba(245,217,138,.15);stroke:var(--g);stroke-width:1.2}
+.pc.dim{opacity:.3}
+.slot{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3;color:#f5d98a;z-index:20;cursor:pointer;opacity:0;transition:opacity .6s}
+.slot i{font-style:normal;font-size:.8em;opacity:.8}.slot small{font-size:.8em;color:#9aa6b4}
+.tag63{position:absolute;font-size:10px;color:#f5d98a;z-index:30;white-space:nowrap;opacity:0;transition:opacity .6s;pointer-events:none}
+.pc .nm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2;color:#b9c6d4;padding:10%;pointer-events:none;transition:opacity .8s}
+.pc .nm i{font-style:normal;font-size:.78em;color:#7d8ea3;letter-spacing:.05em;margin-bottom:2px}
+.pc .st{position:absolute;right:12%;top:10%;font-size:10px;color:var(--g);pointer-events:none}
+.pc.lit .nm{color:#fff;font-weight:700}
+.gp{position:absolute;text-align:center;font-size:12px;color:#8fb3d6;letter-spacing:.2em;opacity:0;transition:opacity .6s,color .4s;white-space:nowrap}
+.gp b{font-weight:600}.gp.on{opacity:1}.gp.hl{color:#fff}
+#cap{position:absolute;left:0;right:0;text-align:center;letter-spacing:.25em;opacity:0;transition:opacity .7s;pointer-events:none;z-index:46}
+#ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.12);opacity:0;white-space:nowrap;text-align:center;pointer-events:none;z-index:47}
+#ttl b{display:block;font-size:clamp(30px,6.4vw,76px);font-weight:600;letter-spacing:.2em;color:#fffaf0;text-shadow:0 0 8px rgba(245,217,138,.5)}
+#ttl span{display:block;margin-top:8px;font-size:clamp(12px,1.5vw,16px);letter-spacing:.45em;color:var(--g)}
+.sweep{position:absolute;height:1px;z-index:44;pointer-events:none;background:linear-gradient(90deg,transparent,var(--g),#fff,var(--g),transparent);box-shadow:0 0 6px rgba(245,217,138,.6)}
+#ov{position:absolute;inset:0;background:rgba(3,5,9,.62);opacity:0;pointer-events:none;transition:opacity .35s;z-index:45}
+#cd{position:absolute;left:50%;top:50%;width:min(94vw,700px);transform:translate(-50%,-50%) scale(.96);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:50;background:rgba(6,10,16,.97);border:1px solid var(--g);padding:22px 30px 16px}
+#cd.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+#cd .h{font-size:12px;color:#8fb3d6;letter-spacing:.3em;text-align:center}
+#cd .n{font-size:30px;font-weight:700;text-align:center;margin:4px 0 10px;letter-spacing:.08em}
+#cd .n small{display:inline-block;font-size:11px;color:var(--g);border:1px solid var(--g);padding:1px 6px;margin-left:8px;vertical-align:6px;letter-spacing:.1em;font-weight:400}
+#cd .ez{font-size:17px;line-height:1.65;text-align:center;color:#c9d3de;margin:0 0 14px}
+#cd .we{border:1px solid rgba(165,200,236,.35);padding:12px 16px;margin:0 0 12px;text-align:center}
+#cd .we .k{display:block;font-size:12px;color:#8fb3d6;letter-spacing:.15em;margin-bottom:4px}
+#cd .we .v{font-size:21px;font-weight:600;color:#fff;line-height:1.5}
+#cd .r{display:grid;grid-template-columns:9em 1fr;gap:10px;padding:8px 0;border-top:1px solid rgba(var(--ln),.15);align-items:baseline}
+#cd .r .k{font-size:12px;color:#8fb3d6;letter-spacing:.1em;white-space:nowrap}#cd .r .v{font-size:16px;line-height:1.55}
+#cd .r.ai .k{color:var(--g)}#cd .r.ai .v{color:#fbecc4}
+#cd .ft{font-size:11.5px;color:#7d8ea3;text-align:center;margin-top:10px;line-height:1.7}
+#cd .x{position:absolute;right:12px;top:8px;font-size:18px;color:#7d8ea3;cursor:pointer}
+@media(max-width:640px){#cd{padding:18px 16px 12px}#cd .n{font-size:22px}#cd .ez{font-size:14.5px}#cd .we .v{font-size:16.5px}#cd .r{grid-template-columns:1fr;gap:2px;padding:6px 0}#cd .r .v{font-size:14px}}
+#pd{position:absolute;inset:0;pointer-events:none;z-index:48}
+#pd .q{position:absolute;left:0;right:0;text-align:center;opacity:0;transition:opacity .8s}
+#pd .big{font-size:clamp(26px,5vw,52px);font-weight:600;letter-spacing:.15em}
+#pd .mid{font-size:clamp(15px,2.2vw,22px);letter-spacing:.1em;line-height:1.9}
+#pd .sm{font-size:clamp(12px,1.5vw,15px);letter-spacing:.15em;color:#8fb3d6;line-height:1.8}
+#wh{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity .6s;z-index:21;pointer-events:none}
+#wh .k{position:absolute;text-align:center;transition:opacity .6s,color .4s}
+#wh .k b{display:block;font-size:26px;font-weight:600;letter-spacing:.2em}
+#wh .k span{display:block;font-size:13px;color:#8fb3d6;letter-spacing:.15em;margin-top:4px}
+#wh .k i{display:block;font-style:normal;font-size:12px;color:#9aa6b4;margin-top:5px;letter-spacing:.05em;transition:opacity .6s}
+#au{position:absolute;text-align:center;font-size:12px;line-height:1.6;color:#9fb3c8;opacity:0;transition:opacity .8s,color .5s;cursor:pointer}
+#au b{display:block;font-size:14px;color:#dfe8f3;font-weight:600;letter-spacing:.1em}
+#au.hl b,#au.hl{color:var(--g)}
+.layer{position:absolute;border:1px solid rgba(165,200,236,.18);pointer-events:none;opacity:0;transition:opacity .8s}
+.layer span{position:absolute;right:-46px;bottom:-8px;font-size:10px;color:#7d8ea3;letter-spacing:.1em}
+.fut{position:absolute;border:1px dashed rgba(245,217,138,.6);pointer-events:none;opacity:0;transition:opacity 1s;box-shadow:0 0 18px rgba(245,217,138,.12)}
+.fut span{position:absolute;right:0;top:-18px;background:#05080d;padding:0 6px;font-size:11px;color:var(--g);letter-spacing:.15em;white-space:nowrap}
+.op{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.op .qq{opacity:0;transition:opacity 1.2s;letter-spacing:.6em;font-size:13px;color:#8fb3d6}
+.op .iso{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif;font-weight:300;font-size:clamp(64px,13vw,160px);line-height:1.1;letter-spacing:1em;margin-right:-1em;color:#f3f6fa;transition:letter-spacing 2.6s cubic-bezier(.2,.8,.2,1),margin 2.6s cubic-bezier(.2,.8,.2,1)}
+.op .iso span{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(10px);transition:opacity 1.3s,filter 1.6s,transform 1.6s}
+.op .iso span.on{opacity:1;filter:blur(0);transform:none}
+.op .hr{height:1px;width:0;margin:14px auto 12px;background:linear-gradient(90deg,transparent,#f5d98a,transparent);transition:width 1.8s cubic-bezier(.2,.8,.2,1)}
+.op .num{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif;font-size:clamp(15px,2.2vw,24px);letter-spacing:1.4em;margin-right:-1.4em;color:#f5d98a;opacity:0;transition:opacity 1.2s,letter-spacing 2.2s,margin 2.2s}
+.op .ans{opacity:0;transition:opacity 1.4s;margin-top:26px;font-size:clamp(15px,2vw,20px);letter-spacing:.25em;line-height:2.1;color:#dfe8f3}
+.pdsa{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",Georgia,serif;color:#f5d98a;letter-spacing:.6em;font-size:1.25em;margin:0 .2em}
+.pc.flash path{fill:rgba(255,236,180,.55)!important;stroke:#fff!important;stroke-width:1.6!important;transition:fill .12s,stroke .12s}
+.pc.flash .nm{color:#fff!important}
+.band{position:absolute;pointer-events:none;z-index:43;overflow:hidden}
+.band i{position:absolute;top:-20%;bottom:-20%;width:26%;left:-30%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.0) 20%,rgba(255,240,200,.38) 50%,rgba(255,240,200,0) 80%,transparent);transform:skewX(-18deg)}
+.flashall{position:absolute;inset:0;pointer-events:none;z-index:42;background:radial-gradient(ellipse at 50% 50%,rgba(245,217,138,.28),rgba(245,217,138,0) 60%);opacity:0;transition:opacity .25s}
+canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
+.btns{position:absolute;right:12px;bottom:10px;z-index:60;display:flex;gap:6px}
+.btns button{background:rgba(0,0,0,.5);border:1px solid #2c3440;color:#8b97a5;font:inherit;font-size:11px;padding:5px 10px;cursor:pointer}
+.ver{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:#4c5663;letter-spacing:.1em;z-index:60}
+.hint{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:#7d8ea3;letter-spacing:.2em}
+</style></head><body>
+<div id="st">
+ <svg class="ly" id="lin"></svg>
+ <div id="wh"></div>
+ <div id="cap"></div>
+ <div id="ttl"><b>関根商店　ISO14001</b><span></span></div>
+ <div id="pd"></div>
+ <div id="ov"></div>
+ <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
+ <div class="btns"><button onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
+ <div class="ver">版 12/23-1</div>
+</div>
+<script>
+function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
+ const m=L/2,a=t*.55,k=t*s,Ax=px+ux*(m-a),Ay=py+uy*(m-a),Bx=px+ux*(m+a),By=py+uy*(m+a),e=t*.35;
+ return" L"+Ax+" "+Ay+" C"+(Ax-ux*e+nx*k*1.15)+" "+(Ay-uy*e+ny*k*1.15)+" "+(Bx+ux*e+nx*k*1.15)+" "+(By+uy*e+ny*k*1.15)+" "+Bx+" "+By+" L"+qx+" "+qy;}
+function ppath(w,h,t,e){/* e=[上,右,下,左] 1＝外へ -1＝内へ 0＝まっすぐ */
+ return"M0 0"+edge(0,0,w,0,e[0],t)+edge(w,0,w,h,e[1],t)+edge(w,h,0,h,e[2],t)+edge(0,h,0,0,e[3],t)+" Z";}
+
+function ppath(w,h,t,e){return"M0 0"+edge(0,0,w,0,e[0],t)+edge(w,0,w,h,e[1],t)+edge(w,h,0,h,e[2],t)+edge(0,h,0,0,e[3],t)+" Z";}
+/* ===== 28の決まり（環境マニュアル第10版と、ISO14001の箇条） =====
+   [箇条, 名前, まとまり, これは何, わたしたちができること, AIが手伝うこと, 関根商店の記録, 入口(番号), 独自] */
+const GRP={F:["土台","組織の状況（4章）","会社のまわりと、ISOの範囲を知る"],C:["中心","社長と環境方針（5章）","社長が約束し、方針を決め、役割を決める"],
+ P:["① 計画","決める","目標と、やる事を決める"],D:["② 実行","行う","計画どおりに行う"],S:["③ 評価して学ぶ","確かめ、学ぶ","結果を数字と記録で確かめ、なぜそうなったかを学ぶ"],A:["④ 改善","直す","問題を直し、次の計画へ生かす"]};
+const D=[
+["4.1","課題","F","会社の目的と、まわりの状況から課題を把握する。汚染・資源・気候変動・生物多様性・生態系も考える","現場で気づいた変化（取引先・道路・規制）を事務所へ報告","国・県・警察の知らせを毎朝集め、変化を知らせる","リスク対応計画書（外部・内部の課題）",[0]],
+["4.2","利害関係者","F","近隣住民・顧客・行政などの「ニーズと期待」を把握し、守る義務を決める","近隣や顧客から聞いた声を共有","取引先の調査票の回答をまとめ、去年との違いを出す","利害関係者及びその要求事項（A-09）",[5,2]],
+["5.1","社長の約束","C","社長が先頭に立ち、環境を会社の方向と文化に組み込む。必要な人・物・お金を用意し、結果に責任を持つ","社長の方針を理解し、朝礼などで聞いた話を実行","1年分の記録を集計し、社長の判断材料にする","マネジメントレビュー記録（C-05）",[]],
+["5.2","環境方針","C","会社の環境への約束。2004年から続く7つの柱（2025年に気候変動への配慮を追加）。継続的改善の約束もここに入る","方針の大事なことを、1つ言えるようにする","新入社員の教育で、方針を一緒に読む資料を出す","環境方針（A-02）・入口の掲示",[]],
+["5.3","役割と責任","C","社長・環境管理責任者・ISO事務局・内部監査・ISO推進委員会の役割を決める","自分の役割を知り、困ったら担当に相談","担当と期限を、カレンダーと一覧に並べる","組織図（A-03）",[]],
+["4.3","適用範囲","F","ISOの対象を決める（上田市住吉の事業所の、廃棄物の収集運搬・積替保管・中間処理・リサイクル。全員）。ライフサイクルの視点で考え、外の人も見られるようにする","自分の仕事がISOの対象だと知っておく","許可や事業が変わったら、範囲の見直しを知らせる","環境マニュアル（A-01）1章",[5]],
+["4.4","仕組み全体","F","決まりと記録がつながり、1つの仕組みとして動くようにする","決まった手順と、記録の場所を守る","アプリどうしの記録をつなぎ、抜けを知らせる","EMSにおける各プロセスと関係文書（B-02）",[]],
+["6.1.1","計画の全体","P","環境側面・守る義務・リスクと機会をまとめて見て、何に取り組むかを決める","気づいたことを、計画の前に伝える","3つの分析を1つの表にまとめる","環境活動計画書",[]],
+["6.1.2","環境側面","P","仕事の中で環境に影響する物（産業廃棄物・燃料・騒音など）を調べ、著しいものを決める（毎年8月見直し）","分別の徹底・アイドリングストップ・騒音への配慮","調べた数字から、ブリケット化率を計算する","環境影響評価表（A-06・A-07）・著しい環境側面特定表（A-08）",[4]],
+["6.1.3","順守義務","P","守るべき法令・約束（法的要求事項及びその他の要求事項）を決め、一覧にする","運搬・マニフェストの決まりを知っておく","法令の改正を毎朝見張り、変わったら知らせる","法的要求事項特定書（A-05）・環境関連法令確認表（A-24）",[0]],
+["6.1.4","リスクと機会","P","起きると困る事（リスク）と、良くなる好機（機会）を洗い出し、いつ・誰が取り組むか決める","ヒヤリハットや改善案を提案","毎朝の知らせから関係しそうなものを拾い、期限を知らせる","リスク対応計画書",[0]],
+["6.1.5","取引先・委託先の評価","P","主な取引先・委託先を5項目（認証・環境方針・CO₂削減目標・法令順守・事故歴）各0〜2点で採点し、A・B・Cで評価する","処分先・取引先の気になる変化を報告","契約と許可の内容を1か所に集め、評価の時期を知らせる","取引先チェック表（年1回・8月見直し）",[5],1],
+["6.2","環境目標","P","今年の改善目標を、数字で決める","省燃費運転・ブリケット化への協力","毎月の数字から、進み具合を出す","環境活動計画書（環境目標）",[4]],
+["6.3","変更の計画","P","新規事業・新設備・法改正・組織や人の変更・取引先の変更を、事前に評価し、悪い影響を防いでから進める","仕事のやり方が変わる時は、事務所に知らせる","版を変えると、古い版を自動で履歴に残す","変更管理の記録",[0],2],
+["7.1","資源","D","必要な人・設備・働く環境を用意する","設備や道具の不具合を、早めに報告","車両や設備の点検と、車検の時期を知らせる","車両管理一覧（B-04）・許可期限一覧（B-05）",[1]],
+["7.2","力量と教育訓練","D","仕事に必要な資格・知識を決め、教育する","資格取得・講習の受講","資格の期限と講習の予定を、カレンダーに並べる","教育訓練記録（C-10）",[3]],
+["7.3","認識","D","環境を守る理由と、自分の仕事との関わりを全員が知る","今週のひとことを読み、自覚教育に参加","毎週、点検ラクラクに今週のひとことを出す","教育訓練記録（C-10）",[1]],
+["7.4","声を受け止める","D","顧客・近隣・行政からの声を受け止め、社内外に必要なことを伝える","電話や現場で受けた声を記録","依頼が止まった会社など、気づきを出す","クレーム報告書（C-08）・顧客対応確認書（C-15）・行政等照会記録（C-16）",[2]],
+["7.5","文書と記録","D","規定・手順書・記録を、必要な時にすぐ使える状態にしておく","現場に合わない手順を報告","文書の版と見直し時期を管理する","EMS文書一覧表（C-22）・文書見直記録（C-17）",[]],
+["8.1","運用の管理","D","分別・運搬・積替保管・処理を手順どおりに行い、外から受ける作業・物・サービス（処分先・委託先など）も管理する","手順どおりの作業と、毎日の点検","日常点検を集計し、抜けを知らせる","産業廃棄物行先経路（B-06）・日常点検の記録",[1]],
+["8.2","緊急事態","D","火災・油漏れなどに備えて定期テストをし、手順を見直す","訓練に参加し、消火器・吸着材の場所を確認","訓練と手順書を結びつけ、見直しを知らせる","定期テスト記録（C-11）",[3]],
+["9.1.1","監視・測定","S","燃料・騒音・フロン・排水・はかりなどを測り、数字の変化から学ぶ","給油・日報を正確に記録し、異常に気づいたら報告","毎月の数字を表にし、増えた理由の候補を出す","環境側面記録集計表（C-20）・騒音チェック（C-21）・フロン点検・水質検査・トラックスケール検査",[4,3]],
+["9.1.2","法令の順守評価","S","決めた法令を守れているかを判定する","許可証・マニフェストの確認","法令ごとの○×の下書きを作る","環境法規制等順守評価記録（A-05）",[0]],
+["9.2.1","内部監査","S","社内の人どうしで、決まりどおりにできているか確かめ、学ぶ","アンケートに率直に答え、監査で現場の実情を説明","アンケートを集計し、去年の声と比べる","内部監査チェックシート（C-02）・アンケート（C-03）・監査結果記録（C-06）",[]],
+["9.2.2","監査プログラム","S","1年の監査の目的・範囲・時期・担当を決めて、文書にする","監査の日程に協力する","前回の結果と変更から、重点にする所を出す","監査日程決定記録（C-01）",[3]],
+["9.3","マネジメントレビュー","S","社長が1年を振り返り、次の方針を決める","改善案・要望を事務所へ","1年分の記録を集計して、資料にする","マネジメントレビュー報告書（C-04）・記録（C-05）",[4]],
+
+["10.1","継続的改善","A","リスク・機会・目標・結果とつなげて、仕組みと環境の成績を良くし続ける。審査員の助言も生かす","やってみたいこと・改善案を提案","毎晩、完成図を見て、最優先の1件を出す","提案・情報記録（C-13）・ヒヤリハット報告書（C-12）・環境活動計画書の見直し",[2]],
+["10.2","不適合と是正処置","A","問題が起きたら原因を調べ、再発を防ぐ","不具合は点検ラクラクですぐ報告","現場の不具合報告を、そのまま記録にする","是正処置記録兼不適合記録（C-07）",[1]]];
+/* 板の場所：1段目＝土台と中心（4.1 4.2 | 5.1 5.2 5.3 | 4.3 4.4）、2〜4段目＝計画→実行→評価して学ぶ→改善（たてに流す） */
+const SL=[];[0,1,2,3,4,5,6].forEach(c=>SL.push([c,0]));for(let k=0;k<21;k++)SL.push([Math.floor(k/3),1+k%3]);
+const ORDER=["F","C","P","D","S","A"];   // 紹介の順
+const TOUR=[0,1,5,6].concat(D.map((d,i)=>i).filter(i=>i>=7),[2,4,3]);   // 最後の1枚＝5.2 環境方針
+const IN=[["毎朝の知らせ","関根レーダー（国・県・警察）"],["点検ラクラク","日常点検・不具合報告"],["電話依頼","引取・問い合わせ"],["関根カレンダー","配車・訓練・検査の予定"],["毎月の数字","軽油・騒音・ブリケット"],["取引先・契約","許可証・調査票"]];
+const OUT=[["社長への報告","毎月、数字で伝える"],["みんなへの周知","点検ラクラクで毎朝"],["取引先への回答","調査票・会社案内"],["スタック","毎日の指示に変える"]];
+const POUT=i=>({F:[0,3],C:[0,1],P:[0,3],D:[1,3],S:[0,2],A:[0,1,2,3]})[D[i][2]];
+/* 形：凸凹 */
+let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+const HT=[],VT=[];for(let r=0;r<4;r++){HT[r]=[];VT[r]=[];for(let c=0;c<7;c++){HT[r][c]=rnd()<.5?1:-1;VT[r][c]=rnd()<.5?1:-1;}}
+function edges(c,r){return[r?-HT[r-1][c]:0,c<6?VT[r][c]:0,r<3?HT[r][c]:0,c?-VT[r][c-1]:0];}
+const $=id=>document.getElementById(id),ST=$("st"),LIN=$("lin");
+let FAST=false,RUN=0,DONE=false,NEXT=null;
+const sl=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,30):ms));
+const raf2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+function mk(t,c,s,h,par){const e=document.createElement(t);if(c)e.className=c;if(s)e.style.cssText=s;if(h!=null)e.innerHTML=h;(par||ST).appendChild(e);return e;}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+/* ===== 配置 ===== */
+let L={};
+function layout(){const W=innerWidth,H=innerHeight,wide=W>=H*1.05&&W>=760;let C,BX,BY,ix=[],ox=[],ipos=[],opos=[];
+ if(wide){C=Math.min((W*.52)/7,(H*.5)/4,118);BX=(W-7*C)/2;BY=H*.54-2*C;
+  const iw=Math.min(190,BX-40),ow=Math.min(180,BX-40);
+  IN.forEach((a,i)=>{const y=BY+C*.15+i*(3.7*C/5.2);ipos.push("left:"+(BX-iw-30)+"px;top:"+y+"px;width:"+iw+"px;text-align:right;font-size:14px");ix.push([BX-24,y+11]);});
+  OUT.forEach((a,i)=>{const y=BY+C*1.2+i*(2.7*C/3);opos.push("left:"+(BX+7*C+30)+"px;top:"+y+"px;width:"+ow+"px;font-size:14px");ox.push([BX+7*C+24,y+11]);});
+  L={wide,W,H,C,BX,BY,ix,ox,ipos,opos,iL:"left:"+(BX-iw-30)+"px;width:"+iw+"px;text-align:right;top:"+(BY-C*.45)+"px",oL:"left:"+(BX+7*C+30)+"px;top:"+(BY+C*.75)+"px",
+   au:"left:"+(BX+7*C+20)+"px;top:"+(BY-C*.55)+"px;width:"+(ow+20)+"px",tTop:H*.05,tFs:22,mini:[22,18,Math.min(.33,(BX-50)/300)]};}
+ else{C=Math.min((W*.94)/7,(H*.34)/4);BX=(W-7*C)/2;BY=H*.5-2*C+10;
+  IN.forEach((a,i)=>{const col=i%2,row=Math.floor(i/2),x=W*.04+col*W*.48,y=H*.1+row*42;ipos.push("left:"+x+"px;top:"+y+"px;width:"+W*.44+"px;text-align:center;font-size:12.5px");ix.push([x+W*.22,y+34]);});
+  OUT.forEach((a,i)=>{const col=i%2,row=Math.floor(i/2),x=W*.05+col*W*.47,y=BY+4*C+C*1.25+row*46;opos.push("left:"+x+"px;top:"+y+"px;width:"+W*.43+"px;text-align:center;font-size:12.5px");ox.push([x+W*.215,y-4]);});
+  L={wide,W,H,C,BX,BY,ix,ox,ipos,opos,iL:"left:0;right:0;text-align:center;top:"+(H*.07)+"px",oL:"display:none",au:"left:"+(W-150)+"px;top:"+(H-100)+"px;width:140px;font-size:10.5px",tTop:H*.018,tFs:16,mini:[10,H-150,.2]};}
+ LIN.setAttribute("width",W);LIN.setAttribute("height",H);}
+/* ===== 規格の図（小さな円盤）：外わく＝土台、真ん中＝中心、4つ＝PDSA ===== */
+const WG={};
+function buildWheel(){const wh=$("wh");wh.innerHTML="";const S=300,P=118,cx=S/2,cy=S/2;wh.style.width=S+"px";wh.style.height=S+"px";
+ const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("width",S);sv.setAttribute("height",S);sv.style.cssText="position:absolute;left:0;top:0;overflow:visible";wh.appendChild(sv);
+ const P4=[[-1,-1],[1,-1],[1,1],[-1,1]],E4=[[0,1,-1,0],[0,0,1,-1],[1,0,0,1],[-1,-1,0,0]];
+ WG.fr=document.createElementNS("http://www.w3.org/2000/svg","rect");WG.fr.setAttribute("x",cx-P-22);WG.fr.setAttribute("y",cy-P-22);WG.fr.setAttribute("width",2*P+44);WG.fr.setAttribute("height",2*P+44);
+ WG.fr.style.cssText="fill:none;stroke:rgba(165,200,236,.45);stroke-width:1;stroke-dasharray:4 4;transition:stroke .4s,opacity .6s;opacity:0";sv.appendChild(WG.fr);
+ WG.q=[];WG.k=[];["P","D","S","A"].forEach((g,k)=>{const x=cx+(P4[k][0]<0?-P:0),y=cy+(P4[k][1]<0?-P:0);
+  const pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d",ppath(P,P,P*.2,E4[k]));pa.setAttribute("transform","translate("+x+" "+y+")");
+  pa.style.cssText="fill:rgba(165,200,236,.05);stroke:rgba(165,200,236,.45);stroke-width:.9;transition:fill .4s,stroke .4s,opacity .6s;opacity:0";sv.appendChild(pa);WG.q.push(pa);
+  const lt=document.createElementNS("http://www.w3.org/2000/svg","text");lt.setAttribute("x",x+P/2);lt.setAttribute("y",y+P*.5+34);lt.setAttribute("text-anchor","middle");lt.textContent=["P","D","C","A"][k];
+  lt.style.cssText="font-family:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','Noto Serif CJK JP',Georgia,serif;font-size:100px;font-weight:300;fill:rgba(245,217,138,0);stroke:#f5d98a;stroke-width:.9;stroke-dasharray:420;stroke-dashoffset:420;opacity:1;transition:stroke-dashoffset 1.3s ease-out,fill 1s,stroke-opacity .8s,opacity .8s";sv.appendChild(lt);WG.L=WG.L||[];WG.L.push(lt);
+  const kd=mk("div","k","left:"+(x+(P4[k][0]<0?0:P*.2))+"px;top:"+(y+(P4[k][1]<0?P*.12:P*.38))+"px;width:"+(P*.8)+"px;opacity:0","<b>"+["計画","実行","確認","改善"][k]+"</b><span>"+["決める","行う","確かめる","直す"][k]+"</span><i>"+["目標とやる事を決める","計画どおりに行う","数字で確かめる","直して次へ"][k]+"</i>",wh);WG.k.push(kd);});
+ {const x=cx,y=cy;const s2=document.createElementNS("http://www.w3.org/2000/svg","text");s2.setAttribute("x",cx+P/2);s2.setAttribute("y",cy+P*.5+34);s2.setAttribute("text-anchor","middle");s2.textContent="S";
+  s2.style.cssText="font-family:'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','Noto Serif CJK JP',Georgia,serif;font-size:100px;font-weight:300;fill:rgba(245,217,138,0);stroke:#f5d98a;stroke-width:.9;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.6s ease-out,fill 1s,stroke-opacity .8s";sv.appendChild(s2);WG.S2=s2;}
+ WG.c=document.createElementNS("http://www.w3.org/2000/svg","circle");WG.c.setAttribute("cx",cx);WG.c.setAttribute("cy",cy);WG.c.setAttribute("r",34);
+ WG.c.style.cssText="fill:#0a111b;stroke:rgba(245,217,138,.7);stroke-width:1;transition:fill .4s,stroke .4s;opacity:0";sv.appendChild(WG.c);
+ WG.ck=mk("div","k","left:"+(cx-48)+"px;top:"+(cy-16)+"px;width:96px;opacity:0;font-size:11px;line-height:1.35;color:#fbecc4","社長と<br>環境方針",wh);
+ WG.fk=mk("div","k","left:"+(cx-P-22)+"px;top:"+(cy-P-42)+"px;width:"+(2*P+44)+"px;opacity:0;font-size:11px;color:#9fb3c8;letter-spacing:.15em","組織の状況（会社のまわりと、ISOの範囲）",wh);
+ WG.ring=document.createElementNS("http://www.w3.org/2000/svg","circle");WG.ring.setAttribute("cx",cx);WG.ring.setAttribute("cy",cy);WG.ring.setAttribute("r",P*1.2);
+ const RL=2*Math.PI*P*1.2;WG.ring.style.cssText="fill:none;stroke:#f5d98a;stroke-width:1;opacity:0;stroke-dasharray:"+RL*.1+" "+RL;sv.appendChild(WG.ring);
+ const t0=performance.now();(function spin(t){if(!WG.ring.isConnected)return;WG.ring.style.strokeDashoffset=-((t-t0)/2200)*RL;requestAnimationFrame(spin);})(t0);
+ WG.S=S;}
+function WHL(g){/* g: F C P D S A / null */
+ WG.q.forEach((pa,k)=>{const on=["P","D","S","A"][k]===g;pa.style.fill=on?"rgba(245,217,138,.16)":"rgba(165,200,236,.05)";pa.style.stroke=on?"#f5d98a":"rgba(165,200,236,.45)";WG.k[k].style.color=on?"#fff":"";});
+ WG.c.style.stroke=g==="C"?"#f5d98a":"rgba(245,217,138,.7)";WG.c.style.fill=g==="C"?"rgba(245,217,138,.18)":"#0a111b";
+ WG.fr.style.stroke=g==="F"?"#f5d98a":"rgba(165,200,236,.45)";}
+function wheelAt(x,y,s){$("wh").style.transform="translate("+x+"px,"+y+"px) scale("+s+")";}
+/* ===== 部品 ===== */
+let PC=[],IE=[],OE=[],GE=[],T1,LB1,LB2,HINT,AU,LAY=[],FUT;
+function build(){document.querySelectorAll(".pc,.io,.gp,.t1,.lb,.hint,.sweep,.layer,.fut,#au").forEach(e=>e.remove());LIN.innerHTML="";layout();const {C,BX,BY}=L;
+ T1=mk("div","t1 fade","top:"+L.tTop+"px;font-size:"+L.tFs+"px","関根商店　ISO14001 のパズル");
+ LB1=mk("div","lb fade",L.iL,"入ってくるもの");LB2=mk("div","lb fade",L.oL,"つながる先");
+ HINT=mk("div","hint fade","top:"+(L.wide?BY+4*C+C*.72+30:L.H*.955)+"px;"+(L.wide?"":"display:none"),"ピース・入口・つながる先を押すと、説明とつながりが光ります");
+ AU=mk("div","",L.au,"<b>審査員</b>外から光を当てて<br>会社をよくする力を貸す人");AU.id="au";AU.onclick=()=>DONE&&showAu();
+ IE=IN.map((a,i)=>{const e=mk("div","io",L.ipos[i],a[0]+"<small>"+a[1]+"</small>");e.onclick=()=>DONE&&showIn(i);return e;});
+ OE=OUT.map((a,i)=>{const e=mk("div","io",L.opos[i],a[0]+"<small>"+a[1]+"</small>");e.onclick=()=>DONE&&showOut(i);return e;});
+ /* まとまりの名前：上＝土台・中心、下＝計画・実行・評価して学ぶ・改善 */
+ const fs=L.wide?"":"font-size:9.5px;letter-spacing:0;";
+ GE={F1:mk("div","gp",fs+"left:"+BX+"px;width:"+2*C+"px;top:"+(BY-C*.42)+"px","土台（4章）"),C:mk("div","gp",fs+"left:"+(BX+2*C)+"px;width:"+3*C+"px;top:"+(BY-C*.42)+"px","<b>中心</b>　社長と環境方針（5章）"),
+  F2:mk("div","gp",fs+"left:"+(BX+5*C)+"px;width:"+2*C+"px;top:"+(BY-C*.42)+"px","土台（4章）"),
+  P:mk("div","gp",fs+"left:"+BX+"px;width:"+2.33*C+"px;top:"+(BY+4*C+C*.25)+"px","① 計画"),D:mk("div","gp",fs+"left:"+(BX+2.33*C)+"px;width:"+2.34*C+"px;top:"+(BY+4*C+C*.25)+"px","② 実行"),
+  S:mk("div","gp",fs+"left:"+(BX+4.67*C)+"px;width:"+1.66*C+"px;top:"+(BY+4*C+C*.25)+"px","③ 評価して学ぶ"),A:mk("div","gp",fs+"left:"+(BX+6.33*C)+"px;width:"+.67*C+"px;top:"+(BY+4*C+C*.25)+"px","④ 改善")};
+ GE.F={classList:{add:(...a)=>{GE.F1.classList.add(...a);GE.F2.classList.add(...a);},remove:(...a)=>{GE.F1.classList.remove(...a);GE.F2.classList.remove(...a);},toggle:(a,b)=>{GE.F1.classList.toggle(a,b);GE.F2.classList.toggle(a,b);}}};
+ mk("div","gp on",(L.wide?"":"font-size:9.5px;letter-spacing:0;")+"left:"+BX+"px;width:"+7*C+"px;top:"+(BY+4*C+C*.25+18)+"px;color:#7d8ea3;letter-spacing:.1em;opacity:1","★＝関根商店が先に入れた決まり（6.1.5 取引先・委託先の評価／6.3 変更の計画）　ISO14001:2026の箇条で並べています");
+ /* 過去の層と、未来のわく */
+ LAY=[2004,"","","",2025].map((y,k)=>{const o=(5-k)*7;const e=mk("div","layer","left:"+(BX+o)+"px;top:"+(BY+o)+"px;width:"+7*C+"px;height:"+4*C+"px;z-index:"+(1+k),"<span>"+y+"</span>");return e;});
+ FUT=mk("div","fut","left:"+(BX-16)+"px;top:"+(BY-16)+"px;width:"+7*C+"px;height:"+4*C+"px;z-index:30","<span>次の姿　ISO14001:2026へ</span>");
+ sd=7;rnd();PC=D.map((d,i)=>{const [c,r]=SL[i],e=edges(c,r),el=mk("div","pc"+(d[2]==="C"?" core":""),"width:"+C+"px;height:"+C+"px;z-index:10",'<svg width="'+C+'" height="'+C+'"><path d="'+ppath(C,C,C*.2,e)+'"/></svg><div class="nm"><i>'+d[0]+'</i>'+esc(d[1])+'</div>'+(d[8]?'<span class="st">★</span>':''));
+  el.querySelector(".nm").style.fontSize=Math.max(8,Math.min(13.5,C*(d[1].length>6?.105:.13)))+"px";
+  el.onclick=()=>DONE&&showPc(i);return{el,c,r,i,hx:BX+c*C,hy:BY+r*C};});
+ drawBorders();}
+/* まとまりの境目を、少し太い線で */
+function drawBorders(){const {C,BX,BY}=L,gAt=(c,r)=>{const i=SL.findIndex(s=>s[0]===c&&s[1]===r);return i<0?null:D[i][2];};let d="";
+ for(let r=0;r<4;r++)for(let c=0;c<7;c++){const g=gAt(c,r);if(c<6&&gAt(c+1,r)!==g)d+="M"+(BX+(c+1)*C)+" "+(BY+r*C)+" v"+C+" ";if(r<3&&gAt(c,r+1)!==g)d+="M"+(BX+c*C)+" "+(BY+(r+1)*C)+" h"+C+" ";}
+ const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.style.cssText="fill:none;stroke:rgba(165,200,236,.0);stroke-width:1.6;transition:stroke 1s";p.id="bdr";LIN.appendChild(p);}
+function put(p,x,y,rot,s,ms,ease){p.el.style.transition=ms?"transform "+ms+"ms "+(ease||"cubic-bezier(.2,.8,.2,1)")+",opacity .4s":"none";p.el.style.transform="translate("+x+"px,"+y+"px) rotate("+rot+"deg) scale("+s+")";}
+/* 線 */
+const pcx=i=>PC[i].hx+L.C/2,pcy=i=>PC[i].hy+L.C/2;
+function cur(x1,y1,x2,y2){return L.wide?"M"+x1+" "+y1+" C"+(x1+(x2-x1)*.5)+" "+y1+" "+(x1+(x2-x1)*.5)+" "+y2+" "+x2+" "+y2:"M"+x1+" "+y1+" C"+x1+" "+(y1+(y2-y1)*.5)+" "+x2+" "+(y1+(y2-y1)*.5)+" "+x2+" "+y2;}
+function path(d,ms){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","none");p.style.stroke="rgba(165,200,236,.15)";p.style.strokeWidth=".6";LIN.appendChild(p);
+ if(ms){const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=n;p.getBoundingClientRect();p.style.transition="stroke-dashoffset "+ms+"ms ease-out,stroke .3s";p.style.strokeDashoffset=0;}return p;}
+let LI=[],LO=[];
+function drawIn(i,ms){D[i][7].forEach(k=>{const e=L.wide?[L.BX,pcy(i)]:[pcx(i),L.BY];LI.push({k,i,p:path(cur(L.ix[k][0],L.ix[k][1],e[0],e[1]),ms)});});}
+function drawOut(ms){const s=L.wide?[L.BX+7*L.C,L.BY+2*L.C]:[L.BX+3.5*L.C,L.BY+4*L.C+L.C*.6];LO=OUT.map((o,k)=>({k,p:path(cur(s[0],s[1],L.ox[k][0],L.ox[k][1]),ms)}));}
+function sweep(y,ms){const f=mk("div","sweep","top:"+y+"px;left:50%;width:0");const t0=performance.now(),Wd=innerWidth*.86;
+ (function a(t){const k=Math.min(1,(t-t0)/(FAST?200:ms)),e=1-Math.pow(1-k,3);f.style.left=(innerWidth/2-Wd*e/2)+"px";f.style.width=Wd*e+"px";f.style.opacity=k<.6?1:1-(k-.6)*2.5;if(k<1)requestAnimationFrame(a);else f.remove();})(t0);}
+/* ===== 押したとき ===== */
+function clearHL(){PC.forEach(p=>p.el.classList.remove("lit","dim"));IE.forEach(e=>e.classList.remove("hl","dim"));OE.forEach(e=>e.classList.remove("hl","dim"));AU&&AU.classList.remove("hl");
+ LI.concat(LO).forEach(l=>{l.p.style.stroke="rgba(165,200,236,.15)";l.p.style.strokeWidth=".6";});}
+function hl(pcs,ins,outs){clearHL();PC.forEach(p=>p.el.classList.add(pcs.includes(p.i)?"lit":"dim"));
+ IE.forEach((e,k)=>e.classList.add(ins.includes(k)?"hl":"dim"));OE.forEach((e,k)=>e.classList.add(outs.includes(k)?"hl":"dim"));
+ LI.forEach(l=>{if(pcs.includes(l.i)&&ins.includes(l.k)){l.p.style.stroke="#f5d98a";l.p.style.strokeWidth="1.2";}});
+ LO.forEach(l=>{if(outs.includes(l.k)){l.p.style.stroke="#f5d98a";l.p.style.strokeWidth="1.2";}});}
+function cardHTML(i,foot){const d=D[i];return '<div class="h">'+GRP[d[2]][0]+'　'+d[0]+'</div><div class="n">'+esc(d[1])+(d[8]===1?'<small>★ 関根商店が自分で足した決まり</small>':d[8]===2?'<small>★ 2025年に先に入れ、2026年版で規格になった</small>':'')+'</div><div class="ez">'+esc(d[3])+'</div>'+
+ '<div class="we"><span class="k">わたしたちができること</span><span class="v">'+esc(d[4])+'</span></div>'+
+ '<div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">'+esc(d[5])+'</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">'+esc(d[6])+'</div></div>'+(foot||"");}
+function card(h){$("cin").innerHTML=h;$("cd").classList.add("on");$("ov").style.opacity=1;}
+function closeCard(){$("cd").classList.remove("on");$("ov").style.opacity=0;clearHL();}
+$("cx").onclick=()=>{if(NEXT){NEXT();return;}closeCard();};$("cd").onclick=()=>{if(NEXT)NEXT();};$("ov").onclick=closeCard;
+$("nx").onclick=()=>{if(NEXT)NEXT();};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();if((e.key===" "||e.key==="ArrowRight")&&NEXT)NEXT();});
+function waitNext(ms){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;NEXT=null;r();};NEXT=f;setTimeout(f,FAST?30:ms);});}
+function showPc(i){const ins=D[i][7],outs=POUT(i);hl([i],ins,outs);
+ card(cardHTML(i,'<div class="ft">'+(ins.length?"入口："+ins.map(k=>IN[k][0]).join("・")+"　→　":"")+"つながる先："+outs.map(k=>OUT[k][0]).join("・")+'</div>'));}
+function showIn(k){const pcs=D.map((d,i)=>i).filter(i=>D[i][7].includes(k)),outs=[...new Set(pcs.flatMap(POUT))];hl(pcs,[k],outs);
+ card('<div class="h">入ってくるもの</div><div class="n">'+IN[k][0]+'</div><div class="ez">'+IN[k][1]+'</div><div class="we"><span class="k">この記録が入るピース</span><span class="v">'+pcs.map(i=>D[i][1]).join("・")+'</span></div>');}
+function showOut(k){const pcs=D.map((d,i)=>i).filter(i=>POUT(i).includes(k));hl(pcs,[],[k]);
+ card('<div class="h">つながる先</div><div class="n">'+OUT[k][0]+'</div><div class="ez">'+OUT[k][1]+'</div><div class="we"><span class="k">使う記録</span><span class="v">'+pcs.length+'のピースの記録</span></div>');}
+function showAu(){hl([26,25,23],[],[]);AU.classList.add("hl");
+ card('<div class="h">パズルの外から</div><div class="n">審査員</div><div class="ez">年1回、外の目で仕組みを確かめる人。<br>指摘する人ではなく、会社をよくする力を貸してくれる人。</div><div class="we"><span class="k">わたしたちができること</span><span class="v">ありのままを見せ、助言を次の計画に生かす</span></div><div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">審査で見せる記録を、すぐ出せるように整える</div></div>');}
+/* ===== 流れ ===== */
+const say=async(t,ms,top,fs)=>{const cp=$("cap");cp.style.opacity=0;await sl(220);cp.innerHTML=t;if(top!=null)cp.style.top=top+"px";if(fs)cp.style.fontSize=fs;cp.style.opacity=1;if(ms)await sl(ms);};
+async function run(){const my=++RUN;FAST=false;DONE=false;NEXT=null;GAPON=false;GAPEL.forEach(e=>e.remove());GAPEL=[];$("gapb").style.display="none";$("gapb").textContent="今の姿（28枚そろった形） ›";closeCard();$("skip").style.display="";$("nx").style.display="none";$("pd").innerHTML="";$("cap").style.opacity=0;
+ const T=$("ttl");T.style.transition="none";T.style.opacity=0;build();buildWheel();LI=[];LO=[];
+ const {W,H,C,BX,BY}=L;sd=21;const PDV=$("pd"),wh=$("wh");
+ PC.forEach(p=>{p.el.style.opacity=0;});wh.style.opacity=1;
+ /* 0 はじまり */
+ const WS=Math.min(W*.8,H*.62)/WG.S,wx=(W-WG.S*WS)/2,wy=H*.53-WG.S*WS/2;wh.style.transition="none";wheelAt(wx,wy,WS);
+ await sl(400);sweep(H*.5,1300);await sl(600);if(my!==RUN)return;
+ const q=(cls,top,html)=>{const e=mk("div","q "+cls,"top:"+top+"px",html,PDV);requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.opacity=1));return e;};
+ const OP=mk("div","op","top:"+(H*.26)+"px",'<div class="iso"><span>I</span><span>S</span><span>O</span></div><div class="hr"></div><div class="num">14001</div><div class="ans">会社が、環境を守るための<br>世界共通の仕組み</div>',PDV);
+ await raf2();await sl(300);if(my!==RUN)return;
+ const isoE=OP.querySelector(".iso");isoE.style.letterSpacing=".22em";isoE.style.marginRight="-.22em";
+ for(const sp of OP.querySelectorAll(".iso span")){sp.classList.add("on");await sl(380);}
+ await sl(700);OP.querySelector(".hr").style.width="min(60vw,520px)";sweep(H*.26+OP.querySelector(".hr").offsetTop,1400);
+ const nm=OP.querySelector(".num");nm.style.opacity=1;nm.style.letterSpacing=".55em";nm.style.marginRight="-.55em";await sl(1500);if(my!==RUN)return;
+ OP.querySelector(".ans").style.opacity=1;await sl(2800);if(my!==RUN)return;
+ OP.style.transition="opacity 1s";OP.style.opacity=0;await sl(1000);OP.remove();
+ let q2=q("mid",-200,"");await sl(1400);
+ /* 規格の図：まず真ん中、次に4つ、最後に外わく */
+ WG.c.style.transition="opacity .6s";WG.c.style.opacity=1;WG.ck.style.opacity=1;let q3=q("sm",H*.92,"真ん中は、社長の約束と環境方針");await sl(1900);if(my!==RUN)return;
+ q3.style.opacity=0;
+ for(let k=0;k<4;k++){WG.q[k].style.opacity=1;WG.L[k].style.strokeDashoffset=0;await sl(1100);WG.L[k].style.strokeOpacity=.18;WG.L[k].style.fill="rgba(245,217,138,.04)";WG.k[k].style.opacity=1;await sl(700);if(my!==RUN)return;}
+ q3=q("sm",H*.92,'計画・実行・確認・改善　<span class="pdsa">PDCA</span>');await sl(2600);if(my!==RUN)return;q3.style.opacity=0;
+ /* C が S にかわる：確かめるだけで終わらず、学ぶ */
+ const Lc=WG.L[2];Lc.style.strokeOpacity=1;Lc.style.fill="rgba(245,217,138,0)";WG.k[2].style.opacity=0;await sl(700);
+ Lc.style.transition="stroke-dashoffset 1s ease-in,opacity .8s";Lc.style.strokeDashoffset=420;Lc.style.opacity=0;await sl(500);
+ WG.S2.style.strokeDashoffset=0;await sl(1200);WG.S2.style.fill="rgba(245,217,138,.18)";
+ WG.k[2].querySelector("b").textContent="評価";WG.k[2].querySelector("span").textContent="確かめ、学ぶ";WG.k[2].querySelector("i").textContent="なぜ？を学ぶ";
+ q3=q("sm",H*.92,'確かめるだけで終わらず、「なぜ？」を学ぶ　<span class="pdsa">PDSA</span>');await sl(2600);if(my!==RUN)return;
+ WG.S2.style.strokeOpacity=.22;WG.S2.style.fill="rgba(245,217,138,.05)";WG.k[2].style.opacity=1;
+ WG.ring.style.transition="opacity .8s";WG.ring.style.opacity=.85;await sl(1400);q3.style.opacity=0;if(my!==RUN)return;
+ WG.fk.style.opacity=1;WG.fr.style.opacity=1;WG.fr.style.stroke="#f5d98a";q3=q("sm",H*.92,"そのまわりに、会社をとりまく状況と、ISOの範囲");await sl(2400);WG.fr.style.stroke="";if(my!==RUN)return;
+ q2.style.opacity=0;q3.style.opacity=0;await sl(300);
+ WG.fk.style.opacity=0;q2=q("sm",H*.9,"関根商店の環境マニュアルの<b>28の決まり</b>が、このどこかに入ります。<br>全部そろって、ISO14001。");await sl(2400);if(my!==RUN)return;
+ /* 円盤は左上へ小さく。28枚がこぼれ出る */
+ WG.k.forEach(k=>k.querySelector("i").style.opacity=0);WG.ring.style.opacity=.45;wh.style.transition="transform 1.1s cubic-bezier(.6,0,.2,1)";wheelAt(L.mini[0],L.mini[1],L.mini[2]);
+ const sc=PC.map(()=>{let x,y,n=0;do{x=W*.06+rnd()*(W*.88-C*.72);y=H*.17+rnd()*(H*.72-C*.72);n++;}while(n<80&&((x+C*.72>W*.2&&x<W*.8&&y+C*.72>H*.38&&y<H*.58)||(x<L.mini[0]+WG.S*L.mini[2]+10&&y<L.mini[1]+WG.S*L.mini[2]+10)));return[x-C*.14,y-C*.14,(rnd()-.5)*50];});
+ PC.forEach(p=>put(p,wx+WG.S*WS/2-C/2,wy+WG.S*WS/2-C/2,0,.3,0));await raf2();
+ PC.forEach(p=>{p.el.style.opacity=1;const [x,y,r]=sc[p.i];put(p,x,y,r,.72,900+rnd()*500,"cubic-bezier(.15,.9,.25,1)");});
+ await sl(1700);q2.style.opacity=0;await sl(400);if(my!==RUN)return;
+ T1.style.opacity=1;PDV.querySelectorAll(".q").forEach(e=>e.remove());
+ /* 1 まとまりごとに、1枚ずつ紹介して、はめる */
+ $("nx").style.display="";let lastG="";
+ for(let n=0;n<TOUR.length;n++){if(my!==RUN)return;const i=TOUR[n],d=D[i],g=d[2],p=PC[i];
+  if(g!==lastG){lastG=g;Object.values(GE).forEach(e=>e.classList&&e.classList.remove("hl"));GE[g].classList.add("on","hl");WHL(g);
+   const ids=TOUR.filter(k=>D[k][2]===g);
+   const gh=mk("div","q big","top:"+(H*.36)+"px",GRP[g][0]+'<div class="mid" style="margin-top:6px">'+GRP[g][1]+'</div><div class="sm" style="margin-top:8px">'+GRP[g][2]+'</div>',PDV);
+   await raf2();gh.style.opacity=1;$("ov").style.opacity=1;await sl(2200);gh.style.opacity=0;$("ov").style.opacity=0;await sl(300);if(my!==RUN)return;
+   [...new Set(ids.flatMap(k=>D[k][7]))].forEach(k=>IE[k].classList.add("on"));LB1.style.opacity=1;}
+  const ids=TOUR.filter(k=>D[k][2]===g),pos=ids.indexOf(i)+1,last=n===TOUR.length-1;let conv=[],slot=null;
+  if(last){/* 最後の1枚：27枚から、空いた真ん中へ光の線が集まる */
+   const sx=p.hx+C/2,sy=p.hy+C/2;
+   slot=document.createElementNS("http://www.w3.org/2000/svg","path");slot.setAttribute("d",ppath(C,C,C*.2,edges(p.c,p.r)));slot.setAttribute("transform","translate("+p.hx+" "+p.hy+")");
+   slot.style.cssText="fill:rgba(245,217,138,.08);stroke:#f5d98a;stroke-width:1.2;stroke-dasharray:4 4";LIN.appendChild(slot);
+   slot.animate([{opacity:.35},{opacity:1},{opacity:.35}],{duration:1400,iterations:Infinity});
+   PC.forEach(o=>{if(o.i===i)return;const pa=document.createElementNS("http://www.w3.org/2000/svg","path");pa.setAttribute("d","M"+(o.hx+C/2)+" "+(o.hy+C/2)+" L"+sx+" "+sy);
+    pa.style.cssText="fill:none;stroke:rgba(245,217,138,.55);stroke-width:.6";LIN.appendChild(pa);const ln=pa.getTotalLength();pa.style.strokeDasharray=ln;pa.style.strokeDashoffset=ln;pa.getBoundingClientRect();
+    pa.style.transition="stroke-dashoffset 1.4s cubic-bezier(.5,0,.2,1) "+(Math.hypot(o.hx-p.hx,o.hy-p.hy)/C*60)+"ms";pa.style.strokeDashoffset=0;conv.push(pa);});
+   const lh=mk("div","q big","top:"+(H*.33)+"px",'最後の1枚<div class="mid" style="margin-top:10px">27の決まりは、すべてこの約束につながっています</div>',PDV);
+   await raf2();lh.style.opacity=1;$("ov").style.opacity=.75;await sl(3400);lh.style.opacity=0;$("ov").style.opacity=0;await sl(400);if(my!==RUN)return;}
+  p.el.style.zIndex=44;put(p,W/2-C/2,H/2-C/2,0,1.4,450,"cubic-bezier(.6,0,.2,1)");await sl(380);
+  if(i===26){AU.style.opacity=1;AU.classList.add("hl");}
+  card(cardHTML(i,'<div class="ft">'+(last?'最後の1枚　　押すと、はめる':GRP[g][0]+'　'+pos+' / '+ids.length+'　　押すと、つぎへ')+'</div>'));p.el.style.opacity=0;
+  await waitNext(last?9500:7500);if(my!==RUN)return;
+  $("cd").classList.remove("on");$("ov").style.opacity=0;AU.classList.remove("hl");
+  put(p,W/2-C/2,H/2-C/2,0,1,0);p.el.style.opacity=1;drawIn(i,600);
+  if(last){put(p,W/2-C/2,H/2-C/2,0,1.5,0);await raf2();p.el.classList.add("lit");put(p,p.hx,p.hy,0,1,1300,"cubic-bezier(.7,0,.15,1)");await sl(1300);
+   slot.remove();conv.forEach(c=>{c.style.transition="opacity .8s";c.style.opacity=0;setTimeout(()=>c.remove(),900);});p.el.classList.remove("lit");p.el.classList.add("in");p.el.style.zIndex=10;continue;}
+  put(p,p.hx,p.hy,0,1,600,"cubic-bezier(.5,0,.2,1)");p.el.classList.add("fl");setTimeout(()=>{p.el.classList.remove("fl");p.el.classList.add("in");p.el.style.zIndex=10;},650);
+  await sl(700);}
+ $("nx").style.display="none";if(my!==RUN)return;
+ await ending(my);}
+async function ending(my){FAST=false;const {W,H,C,BX,BY}=L,cy=BY+2*C,capTop=BY+4*C+C*.72,cfs=L.wide?"18px":"13.5px";
+ Object.values(GE).forEach(e=>e.classList&&e.classList.remove("hl"));AU.style.opacity=1;
+ /* 2 全部そろう：中心→土台→計画→実行→評価して学ぶ→改善の順に1回光る */
+ say("28の決まりが、そろいました",0,capTop,cfs);$("bdr").style.stroke="rgba(165,200,236,.35)";WHL(null);
+ /* ★ そろった瞬間：まん中から外へ、光の波が走る */
+ const bcx=PC[3].hx+C/2,bcy=PC[3].hy+C/2;   // 波は、最後の1枚（環境方針）から
+ PC.forEach(p=>{const dx=p.hx+C/2-bcx,dy=p.hy+C/2-bcy,dd=Math.hypot(dx,dy)/C;setTimeout(()=>{p.el.classList.add("flash");setTimeout(()=>p.el.classList.remove("flash"),320);},dd*110);});
+ /* 板のまわりに、細い金の枠をひと筆で */
+ const fr=document.createElementNS("http://www.w3.org/2000/svg","rect");fr.setAttribute("x",BX-6);fr.setAttribute("y",BY-6);fr.setAttribute("width",7*C+12);fr.setAttribute("height",4*C+12);
+ const per=2*(7*C+12+4*C+12);fr.style.cssText="fill:none;stroke:#f5d98a;stroke-width:1.2;stroke-dasharray:"+per+";stroke-dashoffset:"+per+";transition:stroke-dashoffset 1.6s cubic-bezier(.6,0,.2,1),opacity 1s;filter:drop-shadow(0 0 4px rgba(245,217,138,.7))";LIN.appendChild(fr);
+ fr.getBoundingClientRect();fr.style.strokeDashoffset=0;
+ $("bdr").style.stroke="rgba(245,217,138,.75)";
+ await sl(900);if(my!==RUN)return;
+ /* 斜めの光が、板を2回なでる */
+ const band=mk("div","band","left:"+BX+"px;top:"+BY+"px;width:"+7*C+"px;height:"+4*C+"px","<i></i>");const bi=band.querySelector("i");
+ const sweepBand=ms=>new Promise(r=>{bi.style.transition="none";bi.style.left="-30%";bi.getBoundingClientRect();bi.style.transition="left "+ms+"ms cubic-bezier(.4,0,.2,1)";bi.style.left="110%";setTimeout(r,ms);});
+ await sweepBand(900);await sweepBand(650);band.remove();if(my!==RUN)return;
+ /* 全部が金に。画面がふわっと明るくなり、金の粉が舞い上がる */
+ const fa=mk("div","flashall","");PC.forEach(p=>p.el.classList.add("lit"));GE.F.classList.add("hl");["C","P","D","S","A"].forEach(g=>GE[g].classList.add("hl"));
+ await raf2();fa.style.opacity=1;setTimeout(()=>{fa.style.transition="opacity 1.6s";fa.style.opacity=0;},350);
+ const cv=mk("canvas","dust","");cv.width=W;cv.height=H;const cx2=cv.getContext("2d");
+ const P2=[];for(let k=0;k<(L.wide?140:80);k++)P2.push({x:BX+rnd()*7*C,y:BY+rnd()*4*C,vx:(rnd()-.5)*.35,vy:-(.25+rnd()*.9),r:.8+rnd()*1.8,a:.65+rnd()*.35,l:0,ml:90+rnd()*110});
+ const t0=performance.now();(function dust(t){if(!cv.isConnected)return;cx2.clearRect(0,0,W,H);let alive=0;
+  P2.forEach(q=>{q.l++;if(q.l>q.ml)return;alive++;q.x+=q.vx;q.y+=q.vy;const f=1-q.l/q.ml;cx2.globalAlpha=q.a*f;cx2.fillStyle="#f5d98a";cx2.beginPath();cx2.arc(q.x,q.y,q.r,0,7);cx2.fill();});
+  if(alive&&t-t0<6000)requestAnimationFrame(dust);else cv.remove();})(t0);
+ sweep(cy,1500);await sl(1300);if(my!==RUN)return;
+ /* 名前：小さな字からバーンと */
+ PC.forEach(p=>{p.el.querySelector("path").style.strokeOpacity=0;p.el.querySelector(".nm").style.opacity=0;});$("bdr").style.stroke="rgba(165,200,236,0)";
+ $("cap").style.opacity=0;await sl(600);
+ const T=$("ttl");T.querySelector("span").textContent="";T.style.top=cy+"px";T.style.transition="opacity .4s";T.style.transform="translate(-50%,-50%) scale(.1)";T.style.opacity=1;await sl(700);
+ const TW=T.scrollWidth,BANG=Math.min(1.1,W*.94/TW);T.style.transition="transform .65s cubic-bezier(.2,1.6,.4,1)";T.style.transform="translate(-50%,-50%) scale("+BANG+")";
+ fa.style.transition="opacity .2s";fa.style.opacity=1;setTimeout(()=>{fa.style.transition="opacity 1.8s";fa.style.opacity=0;},300);
+ sweep(cy,1500);setTimeout(()=>sweep(cy-C*1.1,1300),160);setTimeout(()=>sweep(cy+C*1.1,1300),300);await sl(3000);if(my!==RUN)return;
+ fr.style.opacity=.35;setTimeout(()=>fa.remove(),2000);
+ T.style.transition="opacity .7s";T.style.opacity=0;
+ PC.forEach(p=>{p.el.querySelector("path").style.strokeOpacity="";p.el.querySelector(".nm").style.opacity="";p.el.classList.remove("lit");});await sl(800);
+ /* 3 はじまりでも、終わりでもない：下に過去の層、上に来年のわく */
+ say("22年分の記録が、この下に積み重なっています",0,capTop,cfs);
+ for(const e of LAY){e.style.opacity=1;await sl(380);}await sl(1600);if(my!==RUN)return;
+ say("過去の記録をすべて大切に。AIがつなぎ、来年はもっと便利に",0,capTop,cfs);FUT.style.opacity=1;await sl(3200);if(my!==RUN)return;
+ FUT.style.borderStyle="solid";say("2027年3月の審査で、2026年版へ移る意思を伝え　来年度、新しい規格のパズルへ",0,capTop,cfs);await sl(3600);if(my!==RUN)return;FUT.style.borderStyle="";
+
+ say("はじまりでも、終わりでもない。<b>2026年の、関根商店のISO</b>",0,capTop,cfs);await sl(3000);if(my!==RUN)return;
+ /* 4 名前は上へ。つながる先へ線 */
+ FUT.style.opacity=.35;FUT.querySelector("span").style.display="none";FUT.title="次の姿　ISO14001:2026へ（押すと予定）";LAY.forEach(e=>e.style.opacity=.5);
+ T1.innerHTML="関根商店　ISO14001　<span style='font-size:.6em;color:#f5d98a;letter-spacing:.2em'>2026年の姿</span>";
+ LB2.style.opacity=1;drawOut(800);for(const e of OE){e.classList.add("on");await sl(220);}
+ IE.forEach(e=>e.classList.add("on"));LB1.style.opacity=1;$("bdr").style.stroke="rgba(165,200,236,.3)";
+ await say("一人ひとりの行動が、1枚のピースになる",2000,capTop,cfs);if(my!==RUN)return;
+ await gapTour(my);if(my!==RUN)return;HINT.style.opacity=1;$("cap").style.top=(capTop-6)+"px";
+ DONE=true;$("skip").style.display="none";$("gapb").style.display="";{const sp=FUT.querySelector("span");sp.textContent="次の姿 ›";sp.style.display="";sp.style.pointerEvents="auto";sp.style.cursor="pointer";sp.onclick=showFut;}}
+function showFut(){clearHL();
+ card('<div class="h">次の姿</div><div class="n">ISO14001:2026へ</div><div class="ez">2026年4月に新しい版の規格が出ました。2015年版の認証は、2029年4月30日までに移ります。</div>'+
+ '<div class="we"><span class="k">関根商店の予定</span><span class="v">2027年3月の審査で、移る意思を伝える<br>マネジメントレビューで、社長が移行を決める<br>来年度（2027年8月〜2028年7月）にマニュアル第11版・教育・内部監査<br>移行審査を受ける</span></div>'+
+ '<div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">変わる箇条の一覧と、直す文書を出す。マネジメントレビューの資料に自動で入れる</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">ISO14001:2026 移行の計画・マネジメントレビュー報告書（C-04）</div></div>');}
+/* ===== 2026年への道：2026年版で変わる6枚を「足りないピース」にする ===== */
+const GAP={
+ "4.1":["課題を考えるとき、汚染・資源・気候変動・生物多様性・生態系の5つを必ず見る","環境の状態は会社の仕事に影響し、会社の仕事も環境に影響するため",["リスク対応計画書の「外部・内部の課題」に、5つの観点の欄を作る","1つずつ「関係する・しない」と理由を書く（例：気候変動→大雨で収集運搬が止まる）","マネジメントレビューで報告する"],"2027年8月（環境側面の見直しと一緒に）"],
+ "4.3":["ライフサイクル（産業廃棄物が出てから最後に処分されるまで）の視点で範囲を考え、範囲を外の人も見られるようにする","お客さんや地域の人が、関根商店のISOの範囲を確かめられるようにするため",["環境マニュアル1章の範囲に、ライフサイクルの視点の一文を足す","適用範囲を、会社案内やホームページに載せる","移行審査で、載せた場所を見せる"],"2027年8月（マニュアル第11版）"],
+ "6.1.4":["リスクと機会の箇条が6.1.1から6.1.4へ移り、順番が「環境側面→順守義務→リスクと機会」になる","環境側面と法令を調べてから、リスクと機会を考える流れにするため",["環境マニュアル6章を、新しい順番に並べ替える","リスク対応計画書の箇条番号を6.1.4にする","中身（今のリスクと対策）は、そのままでよい"],"2027年8月（マニュアル第11版）"],
+ "8.1":["「外部委託」が「外から受ける作業・物・サービス」に広がる（処分先・委託先・車両整備・燃料など）","外の会社の仕事も、環境に影響するため。全部を監査する必要はない",["外から受けるものの一覧を作る（処分先・収集運搬の委託先・車両整備・燃料）","6.1.5 取引先チェック表と、この一覧をつなげる","産業廃棄物行先経路（B-06）と外部業者委託確認書（B-07）を8.1にひもづける"],"来年度の前半"],
+ "9.2.2":["内部監査の1年の計画（目的・範囲・基準・時期・担当）を、監査プログラムとして文書にする","何のために、どこを重点に監査するかを、はっきりさせるため",["監査日程決定記録（C-01）に、目的・範囲・基準の欄を足す","前回の指摘や変更から、重点にする所を決める","監査が終わったら、結果を監査結果記録（C-06）に残す"],"来年度の内部監査の前"],
+ "10.1":["10章の並びが変わり、10.1が継続的改善、10.2が不適合と是正処置になる","改善を、リスク・目標・結果とつなげて考えるため",["環境マニュアル10章の番号を入れ替える","今の10.2（リスク）の文を、6.1.4へ移す","提案・情報記録（C-13）とヒヤリハット報告書（C-12）を10.1にひもづける"],"2027年8月（マニュアル第11版）"]};
+let GAPON=false,GAPEL=[];
+async function gapMode(on){const {C}=L,ids=Object.keys(GAP).map(c=>D.findIndex(d=>d[0]===c)),p63=PC[D.findIndex(d=>d[0]==="6.3")];
+ if(on===GAPON)return;GAPON=on;closeCard();
+ if(on){ids.forEach((i,k)=>{const p=PC[i];setTimeout(()=>{p.el.style.transition="transform .7s cubic-bezier(.6,0,.2,1),opacity .7s";p.el.style.transform="translate("+p.hx+"px,"+(p.hy-C*.5)+"px) scale(.8)";p.el.style.opacity=0;},k*160);
+   const sp=document.createElementNS("http://www.w3.org/2000/svg","path");sp.setAttribute("d",ppath(C,C,C*.2,edges(p.c,p.r)));sp.setAttribute("transform","translate("+p.hx+" "+p.hy+")");
+   sp.style.cssText="fill:rgba(245,217,138,.05);stroke:#f5d98a;stroke-width:1;stroke-dasharray:4 4;opacity:0;transition:opacity .6s";LIN.appendChild(sp);GAPEL.push(sp);
+   const sl2=mk("div","slot","left:"+p.hx+"px;top:"+p.hy+"px;width:"+C+"px;height:"+C+"px;font-size:"+Math.max(9,Math.min(12,C*.12))+"px","<i>"+D[i][0]+"</i>これから<small>"+esc(D[i][1])+"</small>");sl2.onclick=()=>showGap(i);GAPEL.push(sl2);
+   setTimeout(()=>{sp.style.opacity=1;sl2.style.opacity=1;},500+k*160);});
+  await sl(1500);p63.el.classList.add("lit");const tg=mk("div","tag63","left:"+(p63.hx-4)+"px;top:"+(p63.hy-16)+"px","★ もう入っている");GAPEL.push(tg);await raf2();tg.style.opacity=1;
+  T1.innerHTML="関根商店　ISO14001:2026 への道";say("ISO14001:2026のパズル　<b>28枚中 22枚</b>そろっています　あと6枚　（空いた所を押すと、やることが出ます）",0,L.BY+4*C+C*.72,L.wide?"17px":"13px");
+  $("gapb").textContent="今の姿（28枚そろった形） ›";}
+ else{GAPEL.forEach(e=>e.remove());GAPEL=[];p63.el.classList.remove("lit");
+  ids.forEach(i=>{const p=PC[i];p.el.style.transition="transform .6s,opacity .6s";p.el.style.transform="translate("+p.hx+"px,"+p.hy+"px)";p.el.style.opacity=1;});
+  T1.innerHTML="関根商店　ISO14001　<span style='font-size:.6em;color:#f5d98a;letter-spacing:.2em'>2026年の姿</span>";say("一人ひとりの行動が、1枚のピースになる",0);$("gapb").textContent="2026年への道（足りない6枚） ›";}}
+function gapCard(i,foot){const d=D[i],g=GAP[d[0]];
+ return '<div class="h">2026年への道　'+d[0]+'</div><div class="n">'+esc(d[1])+'<small>足りないピース</small></div><div class="ez">'+esc(g[0])+'</div>'+
+ '<div class="we"><span class="k">関根商店でやること</span><span class="v" style="text-align:left;display:block;font-size:.85em;line-height:1.7">'+g[2].map((t,k)=>"①②③"[k]+" "+esc(t)).join("<br>")+'</span></div>'+
+ '<div class="r"><div class="k">なぜ変わる</div><div class="v">'+esc(g[1])+'</div></div><div class="r"><div class="k">はめる時期</div><div class="v">'+esc(g[3])+'</div></div>'+(foot||"");}
+function showGap(i){const d=D[i];hl([i],d[7],POUT(i));card(gapCard(i));}
+$("gapb").onclick=()=>gapMode(!GAPON);
+/* ===== 2026年への道（終わりに必ず流す）：足りない6枚を1枚ずつ説明する ===== */
+async function gapTour(my){const {W,H,C}=L,PDV=$("pd"),capTop=L.BY+4*C+C*.72,cfs=L.wide?"17px":"13px";
+ FUT.style.opacity=.15;LAY.forEach(e=>e.style.opacity=.15);
+ const gh=mk("div","q big","top:"+(H*.3)+"px",'2026年への道<div class="mid" style="margin-top:12px">新しい規格 ISO14001:2026 に移るには</div><div class="mid">今のパズルのうち、<b>6枚</b>を新しい形にします</div><div class="sm" style="margin-top:10px">1枚ずつ、何をすればいいかを見ていきます</div>',PDV);
+ await raf2();gh.style.opacity=1;$("ov").style.opacity=1;await sl(4200);gh.style.opacity=0;$("ov").style.opacity=0;await sl(500);gh.remove();if(my!==RUN)return;
+ await gapMode(true);await sl(2200);if(my!==RUN)return;
+ /* 6.3：もう入っている */
+ const i63=D.findIndex(d=>d[0]==="6.3");hl([i63],[],[]);
+ card('<div class="h">2026年への道　6.3</div><div class="n">変更の計画<small>★ もう入っている</small></div><div class="ez">2026年版で新しくできた箇条。関根商店は2025年の環境マニュアル第10版で、もう入れています。</div><div class="we"><span class="k">関根商店でやること</span><span class="v">変更の記録の様式を決めて、ISO14001:2026への移行を1件目として記録する</span></div><div class="ft">押すと、つぎへ</div>');
+ $("nx").style.display="";await waitNext(7000);if(my!==RUN)return;closeCard();
+ const keys=Object.keys(GAP);
+ for(let k=0;k<keys.length;k++){if(my!==RUN)return;const i=D.findIndex(d=>d[0]===keys[k]);
+  const sp=GAPEL.find(e=>e.classList&&e.classList.contains("slot")&&e.textContent.indexOf(keys[k])===0);if(sp)sp.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:700});
+  await sl(500);hl([i],D[i][7],POUT(i));card(gapCard(i,'<div class="ft">足りないピース　'+(k+1)+' / '+keys.length+'　　押すと、つぎへ</div>'));
+  await waitNext(11000);if(my!==RUN)return;closeCard();await sl(300);}
+ $("nx").style.display="none";
+ /* まとめ：これからの順番 */
+ const sm=mk("div","q","top:"+(H*.24)+"px",'<div class="big" style="font-size:clamp(22px,3.6vw,38px)">あと6枚</div><div class="mid" style="margin-top:14px;line-height:2.1">2027年3月　審査で、移行する意思を伝える<br>3月の前　マネジメントレビューで、社長が移行を決める<br>2027年8月　環境マニュアル第11版（4.1・4.3・6.1.4・10.1がはまる）<br>来年度　8.1と9.2.2の様式をそろえ、全員に教育<br>2028年3月ごろ　移行審査　→　28枚そろって、ISO14001:2026</div>',PDV);
+ await raf2();sm.style.opacity=1;$("ov").style.opacity=1;await sl(9000);sm.style.opacity=0;$("ov").style.opacity=0;await sl(600);sm.remove();if(my!==RUN)return;
+ say("ISO14001:2026のパズル　<b>28枚中 22枚</b>そろっています　あと6枚　（空いた所を押すと、やることが出ます）",0,capTop,cfs);}
+/* とばす：紹介をとばして、すべてはめる */
+$("skip").onclick=()=>{FAST=true;if(NEXT)NEXT();};
+$("again").onclick=()=>run();
+addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(run,300);});
+run();
+</script></body></html>

@@ -122,6 +122,11 @@ function mrPages(d, meta){
   const P = t => '<div style="font-size:11.5px;line-height:1.6;white-space:pre-wrap;margin-bottom:4px;">'+e(t)+'</div>';
   const blocks = [];
   blocks.push(H(1, "前回の指示の実施状況") + (d.prev ? P("前回（"+fdx(d.prev.date)+"）の社長の指示と、その後（記録から自動）") + tbl([["前回の指示","45%"],["実施状況","55%"]], d.follow.map(f => [f.inst, f.status]), "(前回の指示の記録なし)") : P("前回のマネジメントレビューの記録はありません。")));
+  /* 版 12/23-1：規格の改訂(ISO14001:2026)を、外部の課題の変化としてレビューに入れる(2029年5月まで) */
+  if (new Date() < new Date("2029-05-01")) blocks.push(H("1-2", "外部・内部の課題の変化(4.1)・規格の改訂") + tbl([["変化","40%"],["関根商店の対応","60%"]], [
+    ["ISO14001:2026 が2026年4月に発行された。2015年版の認証は2029年4月30日までに移行が必要", "2027年3月の審査で、2026年版へ移行する意思を伝える。来年度(2027年8月〜2028年7月)に環境マニュアル第11版・様式の見直し・教育を行い、移行審査を受ける"],
+    ["2026年版で強められた点：気候変動・生物多様性などの環境状態(4.1)、変更の計画(6.3)、外部から提供されるもの(8.1)、監査プログラム(9.2.2)", "6.3 変更管理と6.1.5 取引先・委託先の評価は、2025年の第10版で先に入れている"]
+  ]));
   blocks.push(H(2, "環境目標の達成状況(6.2)") + tbl([["区分","16%"],["環境目標","40%"],["実績(記録から自動)","30%"],["状況","14%","center"]], d.objectives.map(o => [o.kubun, o.target, o.auto || "—", o.status]), "環境目標の登録がありません"));
   blocks.push(H(3, "順守義務の評価(6.1.3・9.1.2)") + P("法的要求事項特定書(A-05)の年度の点検："+(d.legal.n ? "全 "+d.legal.n+" 法令のうち 順守 "+d.legal.ok+"・非該当 "+d.legal.na+"・要改善 "+d.legal.ng.length+"・未点検 "+(d.legal.n - d.legal.ok - d.legal.na - d.legal.ng.length) : "記録なし")) + (d.legal.ng.length ? P("要改善："+d.legal.ng.join("／")) : ""));
   blocks.push(H(4, "内部監査の結果(9.2)") + tbl([["実施日","13%","center"],["範囲・対象","27%"],["指摘事項","35%"],["対応","25%"]], d.audits.map(a => [fdx(a.date), a.scope || "", a.findings || "", (a.action || "") + (a.status === "open" ? "\n(対応中)" : "")]), "この年度の内部監査の記録はありません"));
@@ -145,7 +150,7 @@ function mrPages(d, meta){
     P("取引先チェックでB・Cランク："+(d.vendorsBC.length ? d.vendorsBC.map(v => v.name+" "+v.rank).join("、") : "なし")));
   blocks.push(H(9, "変更・緊急事態の訓練・教育訓練(6.3・8.2・7.2)") + P("変更管理 "+d.changes.length+"件"+(d.changes.length ? "："+d.changes.map(x => (x.content || "").slice(0, 30)).join("／") : "")+"\n緊急事態の訓練・テスト "+d.emergency.length+"件・教育訓練 "+d.training.length+"件・文書の見直し "+d.docRev.length+"件"));
   blocks.push(H(10, "改善が必要なこと(記録から自動で拾ったもの)") + (d.todo.length ? P(d.todo.map(t => "・"+t).join("\n")) : P("特にありません。")));
-  blocks.push(H(11, "社長の指示・決定事項(アウトプット)") + P("□ 環境マネジメントシステムは 適切・妥当・有効か　　□ 環境方針・目標の変更　　□ 資源(人・設備・費用)の必要性　　□ 改善の機会") + '<div style="border:1px solid #111;min-height:120px;"></div>' +
+  blocks.push(H(11, "社長の指示・決定事項(アウトプット)") + P("□ ISO14001:2026への移行(時期・担当・費用)　　□ 環境マネジメントシステムは 適切・妥当・有効か　　□ 環境方針・目標の変更　　□ 資源(人・設備・費用)の必要性　　□ 改善の機会") + '<div style="border:1px solid #111;min-height:120px;"></div>' +
     '<div style="display:flex;gap:20px;margin-top:10px;font-size:12px;"><div>実施日：　　　年　　月　　日</div><div>代表取締役：</div><div>環境管理責任者：</div></div>');
   // ページに分ける(高さで詰める)
   const page = (body, i, n) => '<div class="fp" style="width:794px;height:1123px;box-sizing:border-box;padding:28px 34px;background:#fff;font-family:\'Yu Gothic\',\'Hiragino Sans\',\'Meiryo\',sans-serif;color:#111;position:relative;">'+

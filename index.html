@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-5</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/23-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6139,7 +6139,8 @@ const FIND_INDEX = [
   ["使い方 ヘルプ 質問 わからない どこ", "❓ 使い方（よくある質問）", "help"],
   ["バックアップ 保存 ダウンロード 控え", "💾 バックアップ", "backup"],
   ["車両 呼び名 愛称 車番 一覧 新入社員 新人", "🚛 車両の愛称一覧（新入社員用）", "vehlist"],
-  ["点検 おしらせ メモ 記録なし 点検していない 印刷 タイムカード", "📝 点検のおしらせメモ（記録がない人へ）", "tkmemo"],   // 版 12/22-5
+  ["点検 おしらせ メモ 記録なし 点検していない 印刷 タイムカード", "📝 点検のおしらせメモ（記録がない人へ）", "tkmemo"],
+  ["パズル ISO14001 2026 移行 PDCA PDSA しくみ 説明 新入社員 審査", "🧩 ISOのパズル（だれでもわかる・2026年への道）", "puzzle"],   // 版 12/23-1   // 版 12/22-5
   ["新入社員 新人 入社 教育 研修 自覚 渡す書類", "🔰 新入社員研修", "newhire"],
   ["履歴 直した 消した 元に戻す 間違えた 変更履歴 だれが", "🕘 直した履歴", "edithist"],
   ["書類 置き場 PDF 入れる 保存 フォルダ 環境マニュアル 資料 ファイル", "📁 書類の置き場（PDF・写真を入れる）", "library"],
@@ -6598,7 +6599,7 @@ function renderHomeMenu() {
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["kansei", "🧩", "ISOの完成図", "完成まであと何か・AIと人の分担", 1], ["flow", "🧭", "迷ったらここ", "つぎにやることがわかる", 1], ["library", "📥", "写真・書類を入れる", "撮った写真や書類を1か所に", 1], ["tsunagari", "🔗", "アプリのつながり", "どこから集まり、だれに伝えるか"], ["trends", "📊", "毎月の記録の年間まとめ", "12か月の表と推移"],
+  const quick = [["kansei", "🧩", "ISOの完成図", "完成まであと何か・AIと人の分担", 1], ["puzzle", "🧩", "ISOのパズル", "だれでもわかるISO14001・2026年への道", 1], ["flow", "🧭", "迷ったらここ", "つぎにやることがわかる", 1], ["library", "📥", "写真・書類を入れる", "撮った写真や書類を1か所に", 1], ["tsunagari", "🔗", "アプリのつながり", "どこから集まり、だれに伝えるか"], ["trends", "📊", "毎月の記録の年間まとめ", "12か月の表と推移"],
     ["show", "👀", "環境への取り組み", "入口・視察や監査で見せる"], ["omukae", "🎉", "お迎えの表示", "入口に「ようこそ ○○さま」"], ["manualbook", "📘", "環境マニュアル", "会社のISOの決まり"], ["manual", "📖", "環境手順書", "作業ごとの手順・確認しました"], ["docs", "📂", "EMS文書管理", "文書の版と見直し"], ["docpdfs", "📚", "保存したPDF", "印刷・保存したもの"], ["summary", "📋", "年間サマリー", "1年のまとめ（見直しの会議）"]];
   /* 版 12/12-25：並び ①やること ②さがす ③よく使うもの(使った回数で並ぶ) ④予定(たたむ) ⑤ISOの章ごと(たたむ) */
   const use = useCounts(), qs = quick.map((q, i) => [q, i]).sort((a, b) => (use[b[0][0]] || 0) - (use[a[0][0]] || 0) || a[1] - b[1]).map(x => x[0]);
@@ -6698,6 +6699,7 @@ window.openSection = function(sec) {
   if (String(sec).startsWith("plan:")) { location.href = "plan.html#" + sec.slice(5); return; }
   if (sec === "survey") { location.href = "survey.html"; return; }
   if (sec === "omukae") { location.href = "omukae.html"; return; }   // 版 12/12-22
+  if (sec === "puzzle") { location.href = "iso-puzzle.html"; return; }   // 版 12/23-1：ISOのパズル（28枚・2026年への道）
   if (sec === "kansei") { location.href = "kansei.html"; return; }   // 版 12/20-1：ISOの完成図
   if (sec === "tsunagari") { location.href = "tsunagari.html"; return; }   // 版 12/12-12
   if (sec === "shuchi") { location.href = "shuchi.html"; return; }
