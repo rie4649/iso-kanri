@@ -104,8 +104,8 @@ canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
  <div id="pd"></div>
  <div id="ov"></div>
  <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
- <div class="btns"><button onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
- <div class="ver">版 12/24-1</div>
+ <div class="btns"><button id="bk" onclick="if(/[?&]from=show/.test(location.search)){history.length>1?history.back():location.href='show.html#tsunagari';return;}try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
+ <div class="ver">版 12/24-2</div>
 </div>
 <script>
 function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
@@ -161,8 +161,8 @@ let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
 const HT=[],VT=[];for(let r=0;r<4;r++){HT[r]=[];VT[r]=[];for(let c=0;c<7;c++){HT[r][c]=rnd()<.5?1:-1;VT[r][c]=rnd()<.5?1:-1;}}
 function edges(c,r){return[r?-HT[r-1][c]:0,c<6?VT[r][c]:0,r<3?HT[r][c]:0,c?-VT[r][c-1]:0];}
 const $=id=>document.getElementById(id),ST=$("st"),LIN=$("lin");
-let FAST=false,RUN=0,DONE=false,NEXT=null;
-const sl=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,30):ms));
+let FAST=false,RUN=0,DONE=false,NEXT=null;const EMB=/[?&]embed=1/.test(location.search);   // 版 12/24-2：中に小さく入れるときは、すぐ最後の形を出す
+const sl=ms=>new Promise(r=>setTimeout(r,(FAST||EMB)?Math.min(ms,30):ms));
 const raf2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 function mk(t,c,s,h,par){const e=document.createElement(t);if(c)e.className=c;if(s)e.style.cssText=s;if(h!=null)e.innerHTML=h;(par||ST).appendChild(e);return e;}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -246,7 +246,7 @@ let LI=[],LO=[];
 function drawIn(i,ms){return;D[i][7].forEach(k=>{const e=L.wide?[L.BX,pcy(i)]:[pcx(i),L.BY];LI.push({k,i,p:path(cur(L.ix[k][0],L.ix[k][1],e[0],e[1]),ms)});});}
 function drawOut(ms){LO=[];return;const s=L.wide?[L.BX+7*L.C,L.BY+2*L.C]:[L.BX+3.5*L.C,L.BY+4*L.C+L.C*.6];LO=OUT.map((o,k)=>({k,p:path(cur(s[0],s[1],L.ox[k][0],L.ox[k][1]),ms)}));}
 function sweep(y,ms){const f=mk("div","sweep","top:"+y+"px;left:50%;width:0");const t0=performance.now(),Wd=innerWidth*.86;
- (function a(t){const k=Math.min(1,(t-t0)/(FAST?200:ms)),e=1-Math.pow(1-k,3);f.style.left=(innerWidth/2-Wd*e/2)+"px";f.style.width=Wd*e+"px";f.style.opacity=k<.6?1:1-(k-.6)*2.5;if(k<1)requestAnimationFrame(a);else f.remove();})(t0);}
+ (function a(t){const k=Math.min(1,(t-t0)/((FAST||EMB)?200:ms)),e=1-Math.pow(1-k,3);f.style.left=(innerWidth/2-Wd*e/2)+"px";f.style.width=Wd*e+"px";f.style.opacity=k<.6?1:1-(k-.6)*2.5;if(k<1)requestAnimationFrame(a);else f.remove();})(t0);}
 /* ===== 押したとき ===== */
 function clearHL(){PC.forEach(p=>p.el.classList.remove("lit","dim"));IE.forEach(e=>e.classList.remove("hl","dim"));OE.forEach(e=>e.classList.remove("hl","dim"));AU&&AU.classList.remove("hl");
  LI.concat(LO).forEach(l=>{l.p.style.stroke="rgba(165,200,236,.15)";l.p.style.strokeWidth=".6";});}
@@ -261,7 +261,7 @@ function card(h){$("cin").innerHTML=h;if(YM.on&&DONE)yomu(yText(h));$("cd").clas
 function closeCard(){if(YM.on&&DONE)yStop(false);$("cd").classList.remove("on");$("ov").style.opacity=0;clearHL();}
 $("cx").onclick=()=>{if(NEXT){NEXT();return;}closeCard();};$("cd").onclick=()=>{if(NEXT)NEXT();};$("ov").onclick=closeCard;
 $("nx").onclick=()=>{if(NEXT)NEXT();};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();if((e.key===" "||e.key==="ArrowRight")&&NEXT)NEXT();});
-function waitNext(ms){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;NEXT=null;r();};NEXT=f;setTimeout(f,FAST?30:ms);});}
+function waitNext(ms){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;NEXT=null;r();};NEXT=f;setTimeout(f,(FAST||EMB)?30:ms);});}
 function showPc(i){const ins=D[i][7],outs=POUT(i);hl([i],ins,outs);
  card(cardHTML(i,'<div class="ft">'+(ins.length?"入口："+ins.map(k=>IN[k][0]).join("・")+"　→　":"")+"つながる先："+outs.map(k=>OUT[k][0]).join("・")+'</div>'));}
 function showIn(k){const pcs=D.map((d,i)=>i).filter(i=>D[i][7].includes(k)),outs=[...new Set(pcs.flatMap(POUT))];hl(pcs,[k],outs);
@@ -475,4 +475,9 @@ $("skip").onclick=()=>{FAST=true;if(NEXT)NEXT();};
 $("again").onclick=()=>run();
 addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(run,300);});
 run();
-</script></body></html>
+</script><script>/* 版 12/24-2：「環境への取り組み」のアプリのつながりから開いたとき（from=show）は「← 環境への取り組み」に戻る。中に小さく入れるとき（embed=1）は下のボタンと版を出さない */
+(function(){const q=location.search;
+ if(/[?&]from=show/.test(q)){const b=document.getElementById("bk");if(b)b.textContent="← 環境への取り組み";}
+ if(/[?&]embed=1/.test(q)){const st=document.createElement("style");st.textContent=".btns,.ver,#skip,#nx{display:none!important}";document.head.appendChild(st);}
+})();</script>
+</body></html>
