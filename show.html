@@ -572,7 +572,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="trends-core.js"></script>
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
-<script src="iso-map.js"></script>
+<script src="iso-map.js?v=122301"></script>
 <script src="tsunagari.js?v=27"></script>
 <script src="week-note.js"></script>
 <script>
@@ -852,7 +852,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/22-2</div></div>';
+    '<div class="ever">版 12/23-2</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -1244,7 +1244,7 @@ async function renderIsoMap(p){
   const scored = live.filter(v => v.lv === "ok" || v.lv === "wa" || v.lv === "ng"), health = scored.length ? Math.round(scored.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / scored.length * 100) : null;
   const ago = d => d == null ? "" : d === 0 ? "今日" : d < 31 ? d+"日前" : d < 365 ? Math.round(d / 30)+"か月前" : (d / 365).toFixed(1).replace(/\.0$/, "")+"年前";
   const lvCol = { ok:"#15803d", wa:"#b45309", ng:"#b91c1c", na:"#475569" };
-  return await head(p, "ISO14001:2015 → 2026年版にも対応") +
+  return await head(p, "ISO14001:2015（認証中）　2026年版へ移行の準備中") +   // 版 12/23-1：「対応」と言い切らない（移行審査の前なので）
     '<div class="purpose">審査員に「<b>○○の項目の証拠を見せて</b>」と言われたら、ここで番号をさがして<b>ボタンを押すだけ</b>。その項目の証拠のページが開きます。<br><span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#0f766e;border-radius:5px;padding:0 5px;margin-right:3px;">自動</span>＝<b>現場がふだんの仕事をするだけで、証拠が自動で来る</b>ところ（動線）。<span style="display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:5px;padding:0 5px;margin-right:3px;">2026年版</span>＝<b>2026年版</b>で強まる・新しくなるところ。</div>'+
     (false && health != null ? '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:'+(health >= 80 ? '#ecfdf5' : health >= 60 ? '#fffbeb' : '#fef2f2')+';border:2px solid '+(health >= 80 ? '#86efac' : health >= 60 ? '#fcd34d' : '#fca5a5')+';border-radius:14px;padding:12px 16px;margin:0 0 10px;">'+
       '<div style="font-size:15px;font-weight:800;color:#1e3a5f;">しくみの稼働率<br><small style="font-weight:400;color:#475569;">規格の項目のうち、記録が続いている割合</small></div><div style="font-size:44px;font-weight:900;color:'+(health >= 80 ? '#15803d' : health >= 60 ? '#b45309' : '#b91c1c')+';">'+health+'<small style="font-size:18px;">%</small></div>'+
@@ -1610,20 +1610,21 @@ function machineCards(ph, items, link){
 }
 /* 写真の記録の「保管・掲示・現場の様子」の項目のうち、出すページにこのページを選んだもの */
 async function pagePhotos(key){
-  if (key === "records" || key === "cover") return "";
-  const [ph, cats] = await Promise.all([col("isoPhotos"), recCatsGet()]);
+  if (key === "records" || key === "cover" || DK_KEYS.includes(key)) return "";   // 版 12/23-2：会社案内などの黒い画面は写真を読まない
+  const cats = await recCatsGet();
   // 車両の表示の写真は「主な設備・車両」に出す(2026/11/2。設定がまだ許可一覧のままでも)
   const pg = c => /^車両の表示/.test(c.name || "") && c.page === "kyoka" ? "equip" : c.page;
   const names = cats.filter(c => pg(c) === key).map(c => c.name);
   if (key === "kyoka") ["許可証の掲示・携行"].concat(cats.map(c => c.name).filter(n => /ISO|14001|SDG/i.test(n))).forEach(n => { if (!names.includes(n)) names.push(n); });   // 許可一覧には、許可証・ISO14001・SDGsの掲示の写真も出す(2026/11/2)
   if (!names.length) return "";
+  const ph = await col("isoPhotos");   // 版 12/23-2：写真を出すページだけ、写真を読む（全部のページで読むと重い）
   const hit = x => names.includes(x.targetName) || (key === "kyoka" && /ISO|14001|SDG/i.test(String(x.memo || "") + String(x.targetName || "")));
   const l = sortPh(ph.filter(x => x.kind === "record" && hit(x) && !(key === "water" && waterMatched.has(x.id)))); if (!l.length) return "";
   eqPhotos = ph;
   const miss = names.filter(n => !l.some(x => x.targetName === n));
   return '<h3 class="sec">写真</h3>' + phGrid(l, true) + '<div class="note">写真を押すと大きく表示されます。'+(miss.length ? '　まだ写真がない項目：'+esc(miss.join("、"))+'（ISO管理の「📥 写真・書類を入れる」から）' : '')+'</div>';
 }
-async function renderFull(p){ const h = await p.render(p); return h + await pagePhotos(p.key); }
+async function renderFull(p){ const h = await p.render(p); return h + await pagePhotos(p.key).catch(e => { console.error(e); return ""; }); }   // 版 12/23-2：写真が読めなくても、ページは出す
 
 /* ---------- 許可の内容(事業の範囲・積替え保管場所・処理施設) ----------
    ISO管理の「許可の内容」(permit.html)で入力。Firestore: isoPermitScopes(1件=1つの版。場所が変わったら新しい版を足す) */

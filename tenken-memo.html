@@ -69,7 +69,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/22-4</span></h1>
+  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;white-space:nowrap;display:inline-block;">版 12/24-1</span></h1>
   <div class="sub">点検の記録がない日がある人に、そっと渡すメモ（A4に4人分・白黒・両面）</div></div>
 </header>
 <div class="wrap">
@@ -79,7 +79,7 @@
     <div class="rng" id="rng"><input type="date" id="f1" aria-label="はじめの日"><span>〜</span><input type="date" id="f2" aria-label="終わりの日"></div>
     <div class="note" id="info" style="margin-top:8px;">読み込み中…</div>
   </div>
-  <div class="box">
+  <div class="box" style="display:none;">   <!-- 版 12/24-1：ひとことはいらない（入れない） -->
     <div class="lb">ひとこと（みんな同じにする）</div>
     <div class="tabs" id="tabs"></div>
     <div class="wd" id="wd"></div>
@@ -98,7 +98,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-/* 版 12/22-4：選べる期間（先月の1日から前日まで）を出す。はみ出した日は「まとめの外」と知らせる。
+/* 版 12/24-1：ひとことをなくした。まとめがまだないときは、おぼえずに毎回読み直す（スマホで「まだまとめがありません」が6時間消えなかった）。
+   版 12/22-4：選べる期間（先月の1日から前日まで）を出す。はみ出した日は「まとめの外」と知らせる。
    版 12/22-3：表紙は「車両点検情報」。
    版 12/22-2：表＝名前・裏＝お願い・開くと記録。ひとことを選べる。
    データは、スプレッドシート「車両点検の記録」が毎晩4時に書く tenkenMemo を1回読むだけ（6時間おぼえる） */
@@ -148,6 +149,7 @@ document.getElementById("tabs").addEventListener("click", e => { const b = e.tar
 document.getElementById("wd").addEventListener("change", e => { if (e.target.name !== "wsel") return; W.sel = e.target.value; saveW(); markSel(); });
 /* 言葉を決める（v：みんなと同じ／w:番号／oma／own／none） */
 function wordFor(v, x, i){
+  return "";   // 版 12/24-1：ひとことは入れない
   if (v === "same") v = W.sel;
   let t = "";
   if (v === "oma") t = OMA.length ? OMA[(hashN(x.n) + i) % OMA.length].t : "";
@@ -157,12 +159,12 @@ function wordFor(v, x, i){
 }
 const hashN = s => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0);
 async function load(){
-  try { const c = JSON.parse(localStorage.getItem("isoTkMemo") || "null"); if (c && Date.now() - c.ms < 6*3600*1000) { M = c.d; return; } } catch(e){}
+  try { const c = JSON.parse(localStorage.getItem("isoTkMemo") || "null"); if (c && c.d && c.d.people && Date.now() - c.ms < 6*3600*1000) { M = c.d; return; } /* 版 12/24-1：「まとめなし」はおぼえない */ } catch(e){}
   const app = firebase.initializeApp({ apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA", authDomain:"tenken-rakuraku.firebaseapp.com",
     databaseURL:"https://tenken-rakuraku-default-rtdb.firebaseio.com", projectId:"tenken-rakuraku" }, "tenken");
   try { await app.auth().signInAnonymously(); } catch(e){}
   M = (await app.database().ref("tenkenMemo").once("value")).val();
-  try { localStorage.setItem("isoTkMemo", JSON.stringify({ ms:Date.now(), d:M })); } catch(e){}
+  try { if (M && M.people) localStorage.setItem("isoTkMemo", JSON.stringify({ ms:Date.now(), d:M })); } catch(e){}
 }
 let RK = "lw";
 function setR(k){
@@ -191,7 +193,7 @@ function list(){
   const lo = M.from || "", warn = (lo && f < lo) ? '<div class="note" style="color:#b45309;margin-bottom:6px;">'+md(lo)+'より前は、まとめに入っていません（'+md(lo)+'からの分で数えています）。</div>' : "";
   SEL = Object.keys(M.people).map(k => Object.assign({ k }, M.people[k], calc(M.people[k], f, t))).filter(x => x.ng > 0).sort((a,b) => b.ng - a.ng || a.n.localeCompare(b.n, "ja"));
   const opts = '<option value="same">みんなと同じ</option><option value="oma">🎲 おまかせ</option>' + ALL.map((x, i) => '<option value="w:'+i+'">'+esc(x.t)+'</option>').join("") + '<option value="own">自分で書いた言葉</option><option value="none">ひとことなし</option>';
-  box.innerHTML = warn + (SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span><select data-i="'+i+'" aria-label="'+esc(x.n)+'さんのひとこと">'+opts+'</select></div>').join("")
+  box.innerHTML = warn + (SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span></div>').join("")
     : '<div class="note" style="padding:8px 2px;">この期間に、点検の記録がない人はいません。</div>');
   const p = document.getElementById("paper"); p.classList.remove("pv"); p.style.height = ""; document.getElementById("pvb").textContent = "見本で見る";
 }

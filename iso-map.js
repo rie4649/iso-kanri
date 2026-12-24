@@ -1,4 +1,4 @@
-/* 版 12/11-11(7.3を更新)・12/11-10：規格マップ（ISO14001:2015 ＋ 2024年の気候変動の追補）
+/* 版 12/23-1(2026年版の注記を4.3・7.5・9.2・9.3・10.1に追加)・12/11-11(7.3を更新)・12/11-10：規格マップ（ISO14001:2015 ＋ 2024年の気候変動の追補）
    規格の項目ごとに「何を求めているか（やさしい言葉）」と「証拠になる画面」をつなぐ表。
    Firestoreは読まない（決まった表）。環境への取り組み(show.html)・審査モード・スタックで使い回す。
    st：◎＝証拠がそろっている / △＝一部ある・これから足す
@@ -9,7 +9,7 @@ window.ISO_MAP_NOTE = "ISO14001:2026（2026年4月発行）。2015年版から�
 window.ISO_MAP = [
   { no:"4.1", name:"組織及びその状況の理解", easy:"会社のまわりと中の課題（気候変動もふくむ）を分かっているか", p:["issues","co2"], st:"◎" , v26:"気候変動だけでなく、汚染・生物多様性・天然資源の状態も考える", ev:[{r:"issues"},{r:"review"}], cyc:365 },
   { no:"4.2", name:"利害関係者のニーズ及び期待の理解", easy:"お客さま・地域・役所などが会社に何を求めているか（気候変動もふくむ）", p:["parties","custlog","donation"], st:"◎" , src:["電話依頼（お客さまの依頼）","社内カレンダー（地域の活動）"], ev:[{r:"parties"},{c:"isoCustMonthly",id:1},{r:"review"}], cyc:365 },
-  { no:"4.3", name:"環境マネジメントシステムの適用範囲の決定", easy:"ISOをどこからどこまで（場所・仕事）でやっているか", p:["annai","permit"], u:[["環境マニュアル（書類の整理）","docs.html"]], st:"◎" , src:["業務管理（許可の内容）"] },
+  { no:"4.3", name:"環境マネジメントシステムの適用範囲の決定", v26:"適用範囲を、外の人（利害関係者）が見られるようにする。ライフサイクルの視点で考える", easy:"ISOをどこからどこまで（場所・仕事）でやっているか", p:["annai","permit"], u:[["環境マニュアル（書類の整理）","docs.html"]], st:"◎" , src:["業務管理（許可の内容）"] },
   { no:"4.4", name:"環境マネジメントシステム", easy:"しくみ全体を作って、回して、良くしているか", p:["cover","dash"], u:[["書類の整理","docs.html"]], st:"◎" },
   { no:"5.1", name:"リーダーシップ及びコミットメント", easy:"社長がISOに関わり、責任をもっているか", p:["policy","review"], st:"△", gap:"社長の指示・承認の記録がまだ少ない（マネジメントレビュー・承認ボタンで足す）", ev:[{r:"review"}], cyc:365 },
   { no:"5.2", name:"環境方針", easy:"会社の環境の約束を決めて、みんなに知らせているか", p:["policy"], st:"◎" },
@@ -25,14 +25,14 @@ window.ISO_MAP = [
   { no:"7.2", name:"力量", easy:"仕事に必要な資格・技能があるか", p:["skills","training"], st:"◎" , src:["業務管理（資格）"], ev:[{c:"trainingRecords",f:"date"}], cyc:365 },
   { no:"7.3", name:"認識", easy:"みんなが方針・自分の役目・守らないとどうなるかを知っているか", p:["training","policy"], st:"△", gap:"「確認しました」(版 12/11-11)・「ひとこと問題」(版 12/11-17)・「今週のひとこと周知」(版 12/12-10)ができた。点検ラクラクで現場に自動で出て、伝わった人が自動で残る。記録がたまれば◎になる" , src:["点検ラクラク（確認しました・ひとこと問題・今週のひとこと）"], u:[["現場のひとこと問題","quiz.html"],["今週のひとこと周知","shuchi.html"]], ev:[{c:"isoAcks",ack:1},{c:"isoQuizLog",f:"ms"},{c:"isoNoteSeen",f:"ms"},{c:"trainingRecords",f:"date"}], cyc:365 },
   { no:"7.4", name:"コミュニケーション", easy:"社内・社外とのやりとりと、苦情への対応", p:["comms","custlog","donation"], st:"◎" , src:["電話依頼（お客さまの依頼）","社内カレンダー"], ev:[{r:"comms"},{c:"isoCustMonthly",id:1}], cyc:62 },
-  { no:"7.5", name:"文書化した情報", easy:"書類と記録を、最新の版で正しく残しているか（旧版は使わない）", p:["records","manual"], u:[["書類の整理（文書・記録・版）","docs.html"]], st:"◎", ev:[{c:"emsDocFiles",f:"date"},{c:"emsDocReviews",f:"date"}], cyc:365 },
+  { no:"7.5", name:"文書化した情報", v26:"「維持・保持」が「利用可能な状態にする」という言い方になる", easy:"書類と記録を、最新の版で正しく残しているか（旧版は使わない）", p:["records","manual"], u:[["書類の整理（文書・記録・版）","docs.html"]], st:"◎", ev:[{c:"emsDocFiles",f:"date"},{c:"emsDocReviews",f:"date"}], cyc:365 },
   { no:"8.1", name:"運用の計画及び管理", easy:"手順どおりに仕事をしているか（委託先の管理もふくむ）", p:["manual","tenken","vendors","vehRepair","clean"], st:"◎" , src:["点検ラクラク（日常点検・不具合報告）"], v26:"外部委託だけでなく、外から受けるサービス・製品まで管理する（取引先チェックが生きる）", ev:[{c:"cleanlinessChecks",f:"date"},{r:"vehRepair"},{r:"zoneReport"}], cyc:31 },
   { no:"8.2", name:"緊急事態への準備及び対応", easy:"事故・災害にそなえて、訓練・テストしているか", p:["emergency","shokaki"], st:"◎", ev:[{c:"trainingRecords",f:"date",k:"test"},{r:"emergency"}], cyc:365 },
   { no:"9.1.1", name:"監視、測定、分析及び評価", easy:"数字をはかって、良くなっているか見ているか", p:["monitoring","trends","water","noise","diesel","co2","lifeline","freon","safety","calib"], st:"◎" , src:["点検ラクラク（点検の実績）"], ev:[{c:"safetyPatrols",f:"date"},{c:"noiseChecks",f:"date"},{c:"waterTests",f:"date"},{c:"dieselRecords",f:"yearMonth"}], cyc:31 },
   { no:"9.1.2", name:"順守評価", easy:"法令を守れているか、決まった時期に確かめているか", p:["legal"], st:"◎", ev:[{c:"isoHoreiEval",f:"date"},{r:"legal"}], cyc:365 },
-  { no:"9.2", name:"内部監査", easy:"自分たちでしくみをチェックしているか", p:["audit"], u:[["内部監査をする","audit.html"]], st:"◎", ev:[{c:"isoAudits",f:"date"},{r:"auditCheck"}], cyc:365 },
-  { no:"9.3", name:"マネジメントレビュー", easy:"社長が1年の結果を見て、次の指示を出しているか", p:["review"], st:"△", gap:"2025年度の分がまだ（いちばん急ぐ）", ev:[{r:"review"}], cyc:365 },
-  { no:"10.1", name:"改善（一般）", easy:"もっと良くする取り組みをしているか", p:["dash","trends"], st:"◎" },
+  { no:"9.2", name:"内部監査", v26:"監査プログラム（目的・範囲・基準・時期・担当）を文書にする（9.2.2）", easy:"自分たちでしくみをチェックしているか", p:["audit"], u:[["内部監査をする","audit.html"]], st:"◎", ev:[{c:"isoAudits",f:"date"},{r:"auditCheck"}], cyc:365 },
+  { no:"9.3", name:"マネジメントレビュー", v26:"外部の審査の結果も、レビューのインプットに入れる", easy:"社長が1年の結果を見て、次の指示を出しているか", p:["review"], st:"△", gap:"2025年度の分がまだ（いちばん急ぐ）", ev:[{r:"review"}], cyc:365 },
+  { no:"10.1", name:"改善（一般）", v26:"2026年版では、10.1が継続的改善、10.2が不適合及び是正処置になる", easy:"もっと良くする取り組みをしているか", p:["dash","trends"], st:"◎" },
   { no:"10.2", name:"不適合及び是正処置", easy:"まちがいや問題を直して、くりかえさないようにしているか", p:["corrective"], st:"◎", ev:[{c:"isoCorrectives",f:"date"}], cyc:0 },
   { no:"10.3", name:"継続的改善", easy:"毎年、少しずつ良くなっているか", p:["trends","review","dash"], st:"◎", ev:[{r:"review"}], cyc:365 }
 ];

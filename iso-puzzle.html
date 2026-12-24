@@ -31,6 +31,13 @@ svg.ly{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .pc.lit .nm{color:#fff;font-weight:700}
 .gp{position:absolute;text-align:center;font-size:12px;color:#8fb3d6;letter-spacing:.2em;opacity:0;transition:opacity .6s,color .4s;white-space:nowrap}
 .gp b{font-weight:600}.gp.on{opacity:1}.gp.hl{color:#fff}
+/* 版 12/24-1：入口・つながる先・審査員は「アプリのつながり」の図にあるので、パズルではピースだけにする */
+.io,.lb,#au{display:none!important}
+#sum{position:absolute;left:0;right:0;text-align:center;color:#e8eef6;letter-spacing:.15em;z-index:47;opacity:0;transition:opacity .7s}
+#sum b{color:#f5d98a;font-size:1.45em}
+#sum .yb{display:inline-block;vertical-align:3px;margin-left:10px;width:30px;height:30px;line-height:28px;border:1px solid rgba(245,217,138,.7);color:#f5d98a;border-radius:50%;font-size:11px;letter-spacing:0;text-align:center;cursor:pointer;background:rgba(5,7,12,.6)}
+#sum .yb.on{background:#f5d98a;color:#0a111b}
+#sum .yh{font-size:.68em;color:#7d8ea3;letter-spacing:.1em;margin-top:6px}
 #cap{position:absolute;left:0;right:0;text-align:center;letter-spacing:.25em;opacity:0;transition:opacity .7s;pointer-events:none;z-index:46}
 #ttl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.12);opacity:0;white-space:nowrap;text-align:center;pointer-events:none;z-index:47}
 #ttl b{display:block;font-size:clamp(30px,6.4vw,76px);font-weight:600;letter-spacing:.2em;color:#fffaf0;text-shadow:0 0 8px rgba(245,217,138,.5)}
@@ -86,7 +93,7 @@ svg.ly{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
 .btns{position:absolute;right:12px;bottom:10px;z-index:60;display:flex;gap:6px}
 .btns button{background:rgba(0,0,0,.5);border:1px solid #2c3440;color:#8b97a5;font:inherit;font-size:11px;padding:5px 10px;cursor:pointer}
-.ver{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:#4c5663;letter-spacing:.1em;z-index:60}
+.ver{position:absolute;left:14px;bottom:60px;font-size:10.5px;color:#4c5663;letter-spacing:.1em;z-index:60}
 .hint{position:absolute;left:0;right:0;text-align:center;font-size:12px;color:#7d8ea3;letter-spacing:.2em}
 </style></head><body>
 <div id="st">
@@ -98,7 +105,7 @@ canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
  <div id="ov"></div>
  <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
  <div class="btns"><button onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
- <div class="ver">版 12/23-1</div>
+ <div class="ver">版 12/24-1</div>
 </div>
 <script>
 function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
@@ -162,13 +169,13 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[
 /* ===== 配置 ===== */
 let L={};
 function layout(){const W=innerWidth,H=innerHeight,wide=W>=H*1.05&&W>=760;let C,BX,BY,ix=[],ox=[],ipos=[],opos=[];
- if(wide){C=Math.min((W*.52)/7,(H*.5)/4,118);BX=(W-7*C)/2;BY=H*.54-2*C;
+ if(wide){C=Math.min((W*.7)/7,(H*.56)/4,128);BX=(W-7*C)/2;BY=H*.5-2*C;
   const iw=Math.min(190,BX-40),ow=Math.min(180,BX-40);
   IN.forEach((a,i)=>{const y=BY+C*.15+i*(3.7*C/5.2);ipos.push("left:"+(BX-iw-30)+"px;top:"+y+"px;width:"+iw+"px;text-align:right;font-size:14px");ix.push([BX-24,y+11]);});
   OUT.forEach((a,i)=>{const y=BY+C*1.2+i*(2.7*C/3);opos.push("left:"+(BX+7*C+30)+"px;top:"+y+"px;width:"+ow+"px;font-size:14px");ox.push([BX+7*C+24,y+11]);});
   L={wide,W,H,C,BX,BY,ix,ox,ipos,opos,iL:"left:"+(BX-iw-30)+"px;width:"+iw+"px;text-align:right;top:"+(BY-C*.45)+"px",oL:"left:"+(BX+7*C+30)+"px;top:"+(BY+C*.75)+"px",
    au:"left:"+(BX+7*C+20)+"px;top:"+(BY-C*.55)+"px;width:"+(ow+20)+"px",tTop:H*.05,tFs:22,mini:[22,18,Math.min(.33,(BX-50)/300)]};}
- else{C=Math.min((W*.94)/7,(H*.34)/4);BX=(W-7*C)/2;BY=H*.5-2*C+10;
+ else{C=Math.min((W*.94)/7,(H*.4)/4);BX=(W-7*C)/2;BY=H*.44-2*C;
   IN.forEach((a,i)=>{const col=i%2,row=Math.floor(i/2),x=W*.04+col*W*.48,y=H*.1+row*42;ipos.push("left:"+x+"px;top:"+y+"px;width:"+W*.44+"px;text-align:center;font-size:12.5px");ix.push([x+W*.22,y+34]);});
   OUT.forEach((a,i)=>{const col=i%2,row=Math.floor(i/2),x=W*.05+col*W*.47,y=BY+4*C+C*1.25+row*46;opos.push("left:"+x+"px;top:"+y+"px;width:"+W*.43+"px;text-align:center;font-size:12.5px");ox.push([x+W*.215,y-4]);});
   L={wide,W,H,C,BX,BY,ix,ox,ipos,opos,iL:"left:0;right:0;text-align:center;top:"+(H*.07)+"px",oL:"display:none",au:"left:"+(W-150)+"px;top:"+(H-100)+"px;width:140px;font-size:10.5px",tTop:H*.018,tFs:16,mini:[10,H-150,.2]};}
@@ -206,7 +213,7 @@ let PC=[],IE=[],OE=[],GE=[],T1,LB1,LB2,HINT,AU,LAY=[],FUT;
 function build(){document.querySelectorAll(".pc,.io,.gp,.t1,.lb,.hint,.sweep,.layer,.fut,#au").forEach(e=>e.remove());LIN.innerHTML="";layout();const {C,BX,BY}=L;
  T1=mk("div","t1 fade","top:"+L.tTop+"px;font-size:"+L.tFs+"px","関根商店　ISO14001 のパズル");
  LB1=mk("div","lb fade",L.iL,"入ってくるもの");LB2=mk("div","lb fade",L.oL,"つながる先");
- HINT=mk("div","hint fade","top:"+(L.wide?BY+4*C+C*.72+30:L.H*.955)+"px;"+(L.wide?"":"display:none"),"ピース・入口・つながる先を押すと、説明とつながりが光ります");
+ HINT=mk("div","hint fade","top:"+(L.wide?BY+4*C+C*.72+30:L.H*.955)+"px;"+(L.wide?"":"display:none"),"ピースを押すと、説明が出ます");
  AU=mk("div","",L.au,"<b>審査員</b>外から光を当てて<br>会社をよくする力を貸す人");AU.id="au";AU.onclick=()=>DONE&&showAu();
  IE=IN.map((a,i)=>{const e=mk("div","io",L.ipos[i],a[0]+"<small>"+a[1]+"</small>");e.onclick=()=>DONE&&showIn(i);return e;});
  OE=OUT.map((a,i)=>{const e=mk("div","io",L.opos[i],a[0]+"<small>"+a[1]+"</small>");e.onclick=()=>DONE&&showOut(i);return e;});
@@ -217,7 +224,7 @@ function build(){document.querySelectorAll(".pc,.io,.gp,.t1,.lb,.hint,.sweep,.la
   P:mk("div","gp",fs+"left:"+BX+"px;width:"+2.33*C+"px;top:"+(BY+4*C+C*.25)+"px","① 計画"),D:mk("div","gp",fs+"left:"+(BX+2.33*C)+"px;width:"+2.34*C+"px;top:"+(BY+4*C+C*.25)+"px","② 実行"),
   S:mk("div","gp",fs+"left:"+(BX+4.67*C)+"px;width:"+1.66*C+"px;top:"+(BY+4*C+C*.25)+"px","③ 評価して学ぶ"),A:mk("div","gp",fs+"left:"+(BX+6.33*C)+"px;width:"+.67*C+"px;top:"+(BY+4*C+C*.25)+"px","④ 改善")};
  GE.F={classList:{add:(...a)=>{GE.F1.classList.add(...a);GE.F2.classList.add(...a);},remove:(...a)=>{GE.F1.classList.remove(...a);GE.F2.classList.remove(...a);},toggle:(a,b)=>{GE.F1.classList.toggle(a,b);GE.F2.classList.toggle(a,b);}}};
- mk("div","gp on",(L.wide?"":"font-size:9.5px;letter-spacing:0;")+"left:"+BX+"px;width:"+7*C+"px;top:"+(BY+4*C+C*.25+18)+"px;color:#7d8ea3;letter-spacing:.1em;opacity:1","★＝関根商店が先に入れた決まり（6.1.5 取引先・委託先の評価／6.3 変更の計画）　ISO14001:2026の箇条で並べています");
+ /* 版 12/24-1：★の説明の行はなくした（スタックが読む文と、ピースの説明に入れた） */
  /* 過去の層と、未来のわく */
  LAY=[2004,"","","",2025].map((y,k)=>{const o=(5-k)*7;const e=mk("div","layer","left:"+(BX+o)+"px;top:"+(BY+o)+"px;width:"+7*C+"px;height:"+4*C+"px;z-index:"+(1+k),"<span>"+y+"</span>");return e;});
  FUT=mk("div","fut","left:"+(BX-16)+"px;top:"+(BY-16)+"px;width:"+7*C+"px;height:"+4*C+"px;z-index:30","<span>次の姿　ISO14001:2026へ</span>");
@@ -236,8 +243,8 @@ function cur(x1,y1,x2,y2){return L.wide?"M"+x1+" "+y1+" C"+(x1+(x2-x1)*.5)+" "+y
 function path(d,ms){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","none");p.style.stroke="rgba(165,200,236,.15)";p.style.strokeWidth=".6";LIN.appendChild(p);
  if(ms){const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=n;p.getBoundingClientRect();p.style.transition="stroke-dashoffset "+ms+"ms ease-out,stroke .3s";p.style.strokeDashoffset=0;}return p;}
 let LI=[],LO=[];
-function drawIn(i,ms){D[i][7].forEach(k=>{const e=L.wide?[L.BX,pcy(i)]:[pcx(i),L.BY];LI.push({k,i,p:path(cur(L.ix[k][0],L.ix[k][1],e[0],e[1]),ms)});});}
-function drawOut(ms){const s=L.wide?[L.BX+7*L.C,L.BY+2*L.C]:[L.BX+3.5*L.C,L.BY+4*L.C+L.C*.6];LO=OUT.map((o,k)=>({k,p:path(cur(s[0],s[1],L.ox[k][0],L.ox[k][1]),ms)}));}
+function drawIn(i,ms){return;D[i][7].forEach(k=>{const e=L.wide?[L.BX,pcy(i)]:[pcx(i),L.BY];LI.push({k,i,p:path(cur(L.ix[k][0],L.ix[k][1],e[0],e[1]),ms)});});}
+function drawOut(ms){LO=[];return;const s=L.wide?[L.BX+7*L.C,L.BY+2*L.C]:[L.BX+3.5*L.C,L.BY+4*L.C+L.C*.6];LO=OUT.map((o,k)=>({k,p:path(cur(s[0],s[1],L.ox[k][0],L.ox[k][1]),ms)}));}
 function sweep(y,ms){const f=mk("div","sweep","top:"+y+"px;left:50%;width:0");const t0=performance.now(),Wd=innerWidth*.86;
  (function a(t){const k=Math.min(1,(t-t0)/(FAST?200:ms)),e=1-Math.pow(1-k,3);f.style.left=(innerWidth/2-Wd*e/2)+"px";f.style.width=Wd*e+"px";f.style.opacity=k<.6?1:1-(k-.6)*2.5;if(k<1)requestAnimationFrame(a);else f.remove();})(t0);}
 /* ===== 押したとき ===== */
@@ -250,8 +257,8 @@ function hl(pcs,ins,outs){clearHL();PC.forEach(p=>p.el.classList.add(pcs.include
 function cardHTML(i,foot){const d=D[i];return '<div class="h">'+GRP[d[2]][0]+'　'+d[0]+'</div><div class="n">'+esc(d[1])+(d[8]===1?'<small>★ 関根商店が自分で足した決まり</small>':d[8]===2?'<small>★ 2025年に先に入れ、2026年版で規格になった</small>':'')+'</div><div class="ez">'+esc(d[3])+'</div>'+
  '<div class="we"><span class="k">わたしたちができること</span><span class="v">'+esc(d[4])+'</span></div>'+
  '<div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">'+esc(d[5])+'</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">'+esc(d[6])+'</div></div>'+(foot||"");}
-function card(h){$("cin").innerHTML=h;$("cd").classList.add("on");$("ov").style.opacity=1;}
-function closeCard(){$("cd").classList.remove("on");$("ov").style.opacity=0;clearHL();}
+function card(h){$("cin").innerHTML=h;if(YM.on&&DONE)yomu(yText(h));$("cd").classList.add("on");$("ov").style.opacity=1;}
+function closeCard(){if(YM.on&&DONE)yStop(false);$("cd").classList.remove("on");$("ov").style.opacity=0;clearHL();}
 $("cx").onclick=()=>{if(NEXT){NEXT();return;}closeCard();};$("cd").onclick=()=>{if(NEXT)NEXT();};$("ov").onclick=closeCard;
 $("nx").onclick=()=>{if(NEXT)NEXT();};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCard();if((e.key===" "||e.key==="ArrowRight")&&NEXT)NEXT();});
 function waitNext(ms){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;NEXT=null;r();};NEXT=f;setTimeout(f,FAST?30:ms);});}
@@ -265,7 +272,7 @@ function showAu(){hl([26,25,23],[],[]);AU.classList.add("hl");
  card('<div class="h">パズルの外から</div><div class="n">審査員</div><div class="ez">年1回、外の目で仕組みを確かめる人。<br>指摘する人ではなく、会社をよくする力を貸してくれる人。</div><div class="we"><span class="k">わたしたちができること</span><span class="v">ありのままを見せ、助言を次の計画に生かす</span></div><div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">審査で見せる記録を、すぐ出せるように整える</div></div>');}
 /* ===== 流れ ===== */
 const say=async(t,ms,top,fs)=>{const cp=$("cap");cp.style.opacity=0;await sl(220);cp.innerHTML=t;if(top!=null)cp.style.top=top+"px";if(fs)cp.style.fontSize=fs;cp.style.opacity=1;if(ms)await sl(ms);};
-async function run(){const my=++RUN;FAST=false;DONE=false;NEXT=null;GAPON=false;GAPEL.forEach(e=>e.remove());GAPEL=[];$("gapb").style.display="none";$("gapb").textContent="今の姿（28枚そろった形） ›";closeCard();$("skip").style.display="";$("nx").style.display="none";$("pd").innerHTML="";$("cap").style.opacity=0;
+async function run(){const my=++RUN;sumOff();FAST=false;DONE=false;NEXT=null;GAPON=false;GAPEL.forEach(e=>e.remove());GAPEL=[];$("gapb").style.display="none";$("gapb").textContent="今の姿（28枚そろった形） ›";closeCard();$("skip").style.display="";$("nx").style.display="none";$("pd").innerHTML="";$("cap").style.opacity=0;
  const T=$("ttl");T.style.transition="none";T.style.opacity=0;build();buildWheel();LI=[];LO=[];
  const {W,H,C,BX,BY}=L;sd=21;const PDV=$("pd"),wh=$("wh");
  PC.forEach(p=>{p.el.style.opacity=0;});wh.style.opacity=1;
@@ -386,7 +393,7 @@ async function ending(my){FAST=false;const {W,H,C,BX,BY}=L,cy=BY+2*C,capTop=BY+4
  IE.forEach(e=>e.classList.add("on"));LB1.style.opacity=1;$("bdr").style.stroke="rgba(165,200,236,.3)";
  await say("一人ひとりの行動が、1枚のピースになる",2000,capTop,cfs);if(my!==RUN)return;
  await gapTour(my);if(my!==RUN)return;HINT.style.opacity=1;$("cap").style.top=(capTop-6)+"px";
- DONE=true;$("skip").style.display="none";$("gapb").style.display="";{const sp=FUT.querySelector("span");sp.textContent="次の姿 ›";sp.style.display="";sp.style.pointerEvents="auto";sp.style.cursor="pointer";sp.onclick=showFut;}}
+ DONE=true;$("wh").style.transition="opacity .8s";$("wh").style.opacity=0;$("skip").style.display="none";$("gapb").style.display="";{const sp=FUT.querySelector("span");sp.textContent="次の姿 ›";sp.style.display="";sp.style.pointerEvents="auto";sp.style.cursor="pointer";sp.onclick=showFut;}}
 function showFut(){clearHL();
  card('<div class="h">次の姿</div><div class="n">ISO14001:2026へ</div><div class="ez">2026年4月に新しい版の規格が出ました。2015年版の認証は、2029年4月30日までに移ります。</div>'+
  '<div class="we"><span class="k">関根商店の予定</span><span class="v">2027年3月の審査で、移る意思を伝える<br>マネジメントレビューで、社長が移行を決める<br>来年度（2027年8月〜2028年7月）にマニュアル第11版・教育・内部監査<br>移行審査を受ける</span></div>'+
@@ -408,11 +415,11 @@ async function gapMode(on){const {C}=L,ids=Object.keys(GAP).map(c=>D.findIndex(d
    const sl2=mk("div","slot","left:"+p.hx+"px;top:"+p.hy+"px;width:"+C+"px;height:"+C+"px;font-size:"+Math.max(9,Math.min(12,C*.12))+"px","<i>"+D[i][0]+"</i>これから<small>"+esc(D[i][1])+"</small>");sl2.onclick=()=>showGap(i);GAPEL.push(sl2);
    setTimeout(()=>{sp.style.opacity=1;sl2.style.opacity=1;},500+k*160);});
   await sl(1500);p63.el.classList.add("lit");const tg=mk("div","tag63","left:"+(p63.hx-4)+"px;top:"+(p63.hy-16)+"px","★ もう入っている");GAPEL.push(tg);await raf2();tg.style.opacity=1;
-  T1.innerHTML="関根商店　ISO14001:2026 への道";say("ISO14001:2026のパズル　<b>28枚中 22枚</b>そろっています　あと6枚　（空いた所を押すと、やることが出ます）",0,L.BY+4*C+C*.72,L.wide?"17px":"13px");
+  T1.innerHTML="関根商店　ISO14001:2026 への道";$("cap").style.opacity=0;sumOn();
   $("gapb").textContent="今の姿（28枚そろった形） ›";}
  else{GAPEL.forEach(e=>e.remove());GAPEL=[];p63.el.classList.remove("lit");
   ids.forEach(i=>{const p=PC[i];p.el.style.transition="transform .6s,opacity .6s";p.el.style.transform="translate("+p.hx+"px,"+p.hy+"px)";p.el.style.opacity=1;});
-  T1.innerHTML="関根商店　ISO14001　<span style='font-size:.6em;color:#f5d98a;letter-spacing:.2em'>2026年の姿</span>";say("一人ひとりの行動が、1枚のピースになる",0);$("gapb").textContent="2026年への道（足りない6枚） ›";}}
+  sumOff();T1.innerHTML="関根商店　ISO14001　<span style='font-size:.6em;color:#f5d98a;letter-spacing:.2em'>2026年の姿</span>";say("一人ひとりの行動が、1枚のピースになる",0);$("gapb").textContent="2026年への道（足りない6枚） ›";}}
 function gapCard(i,foot){const d=D[i],g=GAP[d[0]];
  return '<div class="h">2026年への道　'+d[0]+'</div><div class="n">'+esc(d[1])+'<small>足りないピース</small></div><div class="ez">'+esc(g[0])+'</div>'+
  '<div class="we"><span class="k">関根商店でやること</span><span class="v" style="text-align:left;display:block;font-size:.85em;line-height:1.7">'+g[2].map((t,k)=>"①②③"[k]+" "+esc(t)).join("<br>")+'</span></div>'+
@@ -438,7 +445,31 @@ async function gapTour(my){const {W,H,C}=L,PDV=$("pd"),capTop=L.BY+4*C+C*.72,cfs
  /* まとめ：これからの順番 */
  const sm=mk("div","q","top:"+(H*.24)+"px",'<div class="big" style="font-size:clamp(22px,3.6vw,38px)">あと6枚</div><div class="mid" style="margin-top:14px;line-height:2.1">2027年3月　審査で、移行する意思を伝える<br>3月の前　マネジメントレビューで、社長が移行を決める<br>2027年8月　環境マニュアル第11版（4.1・4.3・6.1.4・10.1がはまる）<br>来年度　8.1と9.2.2の様式をそろえ、全員に教育<br>2028年3月ごろ　移行審査　→　28枚そろって、ISO14001:2026</div>',PDV);
  await raf2();sm.style.opacity=1;$("ov").style.opacity=1;await sl(9000);sm.style.opacity=0;$("ov").style.opacity=0;await sl(600);sm.remove();if(my!==RUN)return;
- say("ISO14001:2026のパズル　<b>28枚中 22枚</b>そろっています　あと6枚　（空いた所を押すと、やることが出ます）",0,capTop,cfs);}
+ $("cap").style.opacity=0;sumOn();}
+/* ===== 版 12/24-1：スタックが読む =====
+   ▶ を押すと全体の説明を読み、そのあとピースを押すとそのピースを読む。■ でやめる。
+   「環境への取り組み」で「スタックとつなぐ」にしているときは、実物のスタックに読んでもらう（stackLink/show_state に src:"puzzle" で書く）。
+   つないでいないときは、この端末の日本語の声で読む */
+const YM={on:false,db:null};
+const Y_ALL="ISO14001、2026年版のパズルです。28枚のうち、22枚がそろっています。あと6枚です。点線のピースが、2026年版に合わせて、これから形を変えるところです。星の印は、関根商店が規格より先に入れた決まりです。6.1.5の取引先・委託先の評価と、6.3の変更の計画です。6.3は、2026年版で規格になりました。ピースを押すと、そのピースの説明を読みます。";
+function yText(h){const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".ft,.x").forEach(e=>e.remove());d.querySelectorAll("br,div,span.k,span.v,small").forEach(e=>e.insertAdjacentText("afterend","。"));
+ return d.textContent.replace(/[①②③]/g,"、").replace(/[◇◆●○▶■★›×]/g,"").replace(/[ 　\n]+/g,"、").replace(/[、。]*。[、。]*/g,"。").replace(/、+/g,"、").replace(/^[、。]+/,"");}
+function yStack(){try{return localStorage.getItem("isoShowStack")==="1";}catch(e){return false;}}
+function yLoad(src){return new Promise((ok,ng)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ng;document.head.appendChild(t);});}
+async function yDb(){if(YM.db)return YM.db;
+ await yLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await yLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+ if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"});
+ return YM.db=firebase.firestore();}
+async function yomu(t){if(!t)return;
+ if(yStack()){try{const db=await yDb();await db.collection("stackLink").doc("show_state").set({src:"puzzle",key:"puzzle",name:"ISOのパズル",say:t,cmdMs:0,ms:Date.now()});return;}catch(e){console.error(e);}}
+ try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=1;const v=ss.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;ss.speak(u);}catch(e){console.error(e);}}
+function yStop(off){try{speechSynthesis.cancel();}catch(e){}if(off!==false){YM.on=false;const b=document.querySelector("#sum .yb");if(b){b.classList.remove("on");b.innerHTML="&#9654;";}}}
+function sumOn(){if(HINT)HINT.style.display="none";let e=$("sum");if(!e){e=mk("div","","");e.id="sum";}
+ const {C}=L;e.style.top=(L.BY+4*C+C*(L.wide?.62:.85))+"px";e.style.fontSize=L.wide?"20px":"16px";
+ e.innerHTML='28枚中 <b>22枚</b>　あと6枚<span class="yb'+(YM.on?' on':'')+'">'+(YM.on?'&#9632;':'&#9654;')+'</span><div class="yh">&#9654; を押すと、スタックが読みます</div>';
+ e.querySelector(".yb").onclick=ev=>{ev.stopPropagation();if(YM.on){yStop();return;}YM.on=true;ev.currentTarget.classList.add("on");ev.currentTarget.innerHTML="&#9632;";yomu(Y_ALL);};
+ requestAnimationFrame(()=>e.style.opacity=1);}
+function sumOff(){const e=$("sum");if(e)e.remove();yStop();}
 /* とばす：紹介をとばして、すべてはめる */
 $("skip").onclick=()=>{FAST=true;if(NEXT)NEXT();};
 $("again").onclick=()=>run();
