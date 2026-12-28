@@ -22,6 +22,9 @@
   .wd textarea { width:100%; box-sizing:border-box; font-size:15px; padding:8px; border:1px solid #cbd5e1; border-radius:8px; margin-top:6px; }
   .pl .p { display:flex; align-items:center; gap:8px; padding:9px 2px; border-bottom:1px solid #eef2f7; font-size:15px; flex-wrap:wrap; }
   .pl .p b { min-width:5em; } .pl .p .n { font-weight:700; }
+  /* 版 12/24-2：案C（記録なしの日数を大きく、乗った日・点検した日は小さく横に） */
+  .pl .p { flex-wrap:nowrap; padding:12px 2px; } .pl .p label { flex:1; min-width:0; } .pl .p .sm { font-size:12px; color:#64748b; text-align:right; line-height:1.5; white-space:nowrap; }
+  .pl .p .big { font-size:26px; font-weight:800; line-height:1; white-space:nowrap; color:#0f172a; } .pl .p .big small { font-size:13px; font-weight:700; margin-left:2px; }
   .pl select { margin-left:auto; font-size:13px; padding:4px; border:1px solid #cbd5e1; border-radius:6px; max-width:100%; }
   .act button { font-size:15px; padding:9px 16px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; }
   .act button.main { background:#0f2a4a; color:#fff; border-color:#0f2a4a; font-weight:700; }
@@ -47,10 +50,10 @@
   .cv .ura { position:absolute; bottom:8mm; width:100%; text-align:center; font-size:8pt; color:#555; }
   .ms { display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; font-size:9.5pt; line-height:1.7; }
   .ms .gap { height:4mm; } .ms .fr { font-size:8pt; color:#555; margin-top:6mm; }
-  .rc { padding:8mm 4mm; } .rc .t { font-size:11pt; font-weight:700; line-height:1.35; word-break:break-all; }
+  .rc { padding:7mm 4mm; } .rc .t { font-size:11pt; font-weight:700; line-height:1.35; word-break:break-all; }
   .rc .dt { font-size:9pt; margin:1mm 0 3mm; border-bottom:0.3mm solid #000; padding-bottom:2mm; }
-  .rc table { border-collapse:collapse; font-size:9.5pt; width:100%; } .rc td { padding:1.3mm 0; vertical-align:top; }
-  .rc td:first-child { width:11mm; white-space:nowrap; } .rc td:last-child { text-align:right; white-space:nowrap; }
+  .rc table { border-collapse:collapse; font-size:9.5pt; width:100%; } .rc td { padding:0.9mm 0; vertical-align:top; line-height:1.35; }
+  .rc td:first-child { width:11mm; white-space:nowrap; } .rc td.r { text-align:right; white-space:nowrap; } .rc .car { display:inline-block; white-space:nowrap; } .rc .cap { font-size:8.5pt; margin-bottom:1mm; }
   .rc tr.ng td { font-weight:700; text-decoration:underline; } .rc tr.of td { color:#888; }
   .rc .more { font-size:8.5pt; margin-top:2mm; color:#333; }
   .sm { display:flex; flex-direction:column; justify-content:center; text-align:center; padding:0 4mm; }
@@ -69,7 +72,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;white-space:nowrap;display:inline-block;">版 12/24-1</span></h1>
+  <div><h1>📝 点検のおしらせメモ<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;white-space:nowrap;display:inline-block;">版 12/28-1</span></h1>
   <div class="sub">点検の記録がない日がある人に、そっと渡すメモ（A4に4人分・白黒・両面）</div></div>
 </header>
 <div class="wrap">
@@ -85,7 +88,7 @@
     <div class="wd" id="wd"></div>
   </div>
   <div class="box">
-    <div class="lb">印刷する人（点検の記録がない日がある人）。ぜんぶ点検した人は出ません。</div>
+    <div class="lb">印刷する人（点検の記録がない日がある人・多い順）。ぜんぶ点検した人は出ません。</div>
     <div class="pl" id="pl"></div>
     <div class="act" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
       <button class="main" onclick="doPrint()">☑した人を印刷（両面）</button><button onclick="preview()" id="pvb">見本で見る</button>
@@ -98,7 +101,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-/* 版 12/24-1：ひとことをなくした。まとめがまだないときは、おぼえずに毎回読み直す（スマホで「まだまとめがありません」が6時間消えなかった）。
+/* 版 12/28-1：印刷の中＝車の名前が途中で切れない・記録なしの列をなくす（案B）・「◯日間のうち◯日間 点検記録なし」。表の文は「要望も待っています」。
+   版 12/24-2：印刷する人の一覧を、記録なしの日数を大きく出す形（案C）に。
+   版 12/24-1：ひとことをなくした。まとめがまだないときは、おぼえずに毎回読み直す（スマホで「まだまとめがありません」が6時間消えなかった）。
    版 12/22-4：選べる期間（先月の1日から前日まで）を出す。はみ出した日は「まとめの外」と知らせる。
    版 12/22-3：表紙は「車両点検情報」。
    版 12/22-2：表＝名前・裏＝お願い・開くと記録。ひとことを選べる。
@@ -193,34 +198,34 @@ function list(){
   const lo = M.from || "", warn = (lo && f < lo) ? '<div class="note" style="color:#b45309;margin-bottom:6px;">'+md(lo)+'より前は、まとめに入っていません（'+md(lo)+'からの分で数えています）。</div>' : "";
   SEL = Object.keys(M.people).map(k => Object.assign({ k }, M.people[k], calc(M.people[k], f, t))).filter(x => x.ng > 0).sort((a,b) => b.ng - a.ng || a.n.localeCompare(b.n, "ja"));
   const opts = '<option value="same">みんなと同じ</option><option value="oma">🎲 おまかせ</option>' + ALL.map((x, i) => '<option value="w:'+i+'">'+esc(x.t)+'</option>').join("") + '<option value="own">自分で書いた言葉</option><option value="none">ひとことなし</option>';
-  box.innerHTML = warn + (SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="note">乗った'+x.cnt+'日のうち</span><span class="n">'+x.ng+'日なし</span></div>').join("")
+  box.innerHTML = warn + (SEL.length ? SEL.map((x, i) => '<div class="p"><label style="display:flex;gap:8px;align-items:center;cursor:pointer;"><input type="checkbox" data-i="'+i+'" checked><b>'+esc(x.n)+' さん</b></label><span class="sm">乗った '+x.cnt+'日<br>点検 '+(x.cnt - x.ng)+'日</span><span class="big">'+x.ng+'<small>日 記録なし</small></span></div>').join("")
     : '<div class="note" style="padding:8px 2px;">この期間に、点検の記録がない人はいません。</div>');
   const p = document.getElementById("paper"); p.classList.remove("pv"); p.style.height = ""; document.getElementById("pvb").textContent = "見本で見る";
 }
 /* 外（左：お願い／右：表紙）と中（左：記録／右：日数とひとこと） */
 function outside(x, f, t){
-  return '<div class="q"><div class="h ms"><div>安全運転のために、<br>乗る前の点検を<br>お願いします。<div class="gap"></div>要望などがあれば、<br>事務所に<br>報告してください。<div class="gap"></div>やってみたいことなど、<br>希望も待っています。</div><div class="fr">事務所より</div><div class="tag">'+esc(x.n)+'</div></div>'+
+  return '<div class="q"><div class="h ms"><div>安全運転のために、<br>乗る前の点検を<br>お願いします。<div class="gap"></div>気になることがあれば、<br>事務所に<br>報告してください。<div class="gap"></div>やってみたいことなど、<br>要望も待っています。</div><div class="fr">事務所より</div><div class="tag">'+esc(x.n)+'</div></div>'+
     '<div class="h cv"><div class="top"><div class="app">点検ラクラク</div><div class="nm">'+esc(x.n)+' さん</div></div><div class="sub">車両点検情報<br><span>'+md(f)+'〜'+md(t)+'</span></div><div class="ura">開いて見てください</div></div></div>';
 }
 function inside(x, f, t, word){
   const by = {}; x.d.forEach(r => by[r[0]] = r);
   const days = []; for (let d = new Date(f+"T00:00"); ymd(d) <= t; d.setDate(d.getDate()+1)) days.push(ymd(d));
-  const cars = s => (s || "").split(",").filter(Boolean).map(c => c.split(":")[0]).join("・");
+  const cars = s => { const a = (s || "").split(",").filter(Boolean).map(c => esc(c.split(":")[0])); return a.map((c, i) => '<span class="car">'+c+(i < a.length-1 ? "・" : "")+'</span>').join(""); };   // 版 12/28-1：車の名前の途中で切れない（「・」でだけ改行）
   const dw = ds => Number(ds.slice(8))+WD[new Date(ds+"T00:00").getDay()];
   let rows, more = "";
   if (days.length <= 7){
     rows = days.map(ds => { const r = by[ds];
-      if (!r) return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td>予定なし</td></tr>';
-      if (r[1] === "o") return '<tr><td>'+dw(ds)+'</td><td>'+esc(cars(r[2]))+'</td><td>済</td></tr>';
-      if (r[1] === "x") return '<tr class="ng"><td>'+dw(ds)+'</td><td>'+esc(cars(r[2]))+'</td><td>記録なし</td></tr>';
-      return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td>'+(r[1] === "w" ? "確認待ち" : "集計なし")+'</td></tr>'; }).join("");
+      if (!r) return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td class="r">予定なし</td></tr>';
+      if (r[1] === "o") return '<tr><td>'+dw(ds)+'</td><td>'+cars(r[2])+'</td><td class="r">済</td></tr>';
+      if (r[1] === "x") return '<tr class="ng"><td>'+dw(ds)+'</td><td>'+cars(r[2])+'</td><td class="r">記録なし</td></tr>';
+      return '<tr class="of"><td>'+dw(ds)+'</td><td></td><td class="r">'+(r[1] === "w" ? "確認待ち" : "集計なし")+'</td></tr>'; }).join("");
   } else {   // 長い期間は、記録がない日だけ
     const ng = x.d.filter(r => r[1] === "x");
-    rows = ng.slice(0, 12).map(r => '<tr class="ng"><td>'+md(r[0])+'</td><td>'+esc(cars(r[2]))+'</td><td>記録なし</td></tr>').join("");
-    more = '<div class="more">'+(ng.length > 12 ? "ほか "+(ng.length-12)+"日も記録なし。" : "")+'ほかの日は点検済みです。</div>';
+    rows = '<tr><td colspan="2" class="cap">点検記録なしの日と車</td></tr>' + ng.slice(0, 11).map(r => '<tr class="ng"><td>'+md(r[0])+'</td><td>'+cars(r[2])+'</td></tr>').join("");   // 版 12/28-1：案B（記録なしの列をなくす）
+    more = '<div class="more">'+(ng.length > 11 ? "ほか "+(ng.length-11)+"日も記録なし。" : "")+'ほかの日は点検済みです。</div>';
   }
   return '<div class="q"><div class="h rc"><div class="t">'+esc(x.n)+'さんの<br>車両点検記録</div><div class="dt">'+md(f)+'〜'+md(t)+'</div><table>'+rows+'</table>'+more+'</div>'+
-    '<div class="h sm"><div class="s">車に乗った'+x.cnt+'日のうち</div><div class="big">'+x.ng+'日</div><div class="b2">点検の記録が<br>ありません</div>'+(word ? '<div class="w">'+esc(word)+'</div>' : '')+'<div class="tag">'+esc(x.n)+'</div></div></div>';
+    '<div class="h sm"><div class="s">車に乗った<br>'+x.cnt+'日間のうち</div><div class="big">'+x.ng+'日間</div><div class="b2">点検記録なし</div>'+(word ? '<div class="w">'+esc(word)+'</div>' : '')+'<div class="tag">'+esc(x.n)+'</div></div></div>';
 }
 function build(){
   const f = document.getElementById("f1").value, t = document.getElementById("f2").value;
