@@ -105,7 +105,7 @@ canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
  <div id="ov"></div>
  <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
  <div class="btns"><button id="bk" onclick="if(/[?&]from=show/.test(location.search)){history.length>1?history.back():location.href='show.html#tsunagari';return;}try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
- <div class="ver">版 12/24-2</div>
+ <div class="ver">版 12/29-1</div>
 </div>
 <script>
 function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
@@ -458,12 +458,14 @@ function yStack(){try{return localStorage.getItem("isoShowStack")==="1";}catch(e
 function yLoad(src){return new Promise((ok,ng)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ng;document.head.appendChild(t);});}
 async function yDb(){if(YM.db)return YM.db;
  await yLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await yLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+ await yLoad("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1");   // 版 12/29-1：関根ストアは「ログインした人だけ」なので、鍵を入れてから書く（連絡帳 12/26）
  if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"});
  return YM.db=firebase.firestore();}
 async function yomu(t){if(!t)return;
  if(yStack()){try{const db=await yDb();await db.collection("stackLink").doc("show_state").set({src:"puzzle",key:"puzzle",name:"ISOのパズル",say:t,cmdMs:0,ms:Date.now()});return;}catch(e){console.error(e);}}
  try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=1;const v=ss.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;ss.speak(u);}catch(e){console.error(e);}}
-function yStop(off){try{speechSynthesis.cancel();}catch(e){}if(off!==false){YM.on=false;const b=document.querySelector("#sum .yb");if(b){b.classList.remove("on");b.innerHTML="&#9654;";}}}
+function yStop(off){try{speechSynthesis.cancel();}catch(e){}if(YM.on&&yStack()){yDb().then(db=>db.collection("stackLink").doc("show_state").set({src:"puzzle",key:"puzzle",name:"ISOのパズル",say:"",cmdMs:0,ms:Date.now()})).catch(e=>console.error(e));}   /* 版 12/29-1：■でやめたら、スタックにも「やめる」（say を空で）を送る */
+ if(off!==false){YM.on=false;const b=document.querySelector("#sum .yb");if(b){b.classList.remove("on");b.innerHTML="&#9654;";}}}
 function sumOn(){if(HINT)HINT.style.display="none";let e=$("sum");if(!e){e=mk("div","","");e.id="sum";}
  const {C}=L;e.style.top=(L.BY+4*C+C*(L.wide?.62:.85))+"px";e.style.fontSize=L.wide?"20px":"16px";
  e.innerHTML='28枚中 <b>22枚</b>　あと6枚<span class="yb'+(YM.on?' on':'')+'">'+(YM.on?'&#9632;':'&#9654;')+'</span><div class="yh">&#9654; を押すと、スタックが読みます</div>';

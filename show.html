@@ -573,7 +573,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="kit-items.js"></script>
 <script src="tk-lessons.js"></script>
 <script src="iso-map.js?v=122301"></script>
-<script src="tsunagari.js?v=27"></script>
+<script src="tsunagari.js?v=29"></script>
 <script src="week-note.js"></script>
 <script>
 /* =====================================================================
@@ -852,7 +852,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/24-1</div></div>';
+    '<div class="ever">版 12/29-1</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -3026,7 +3026,7 @@ function stkFind(c){
 }
 function stkHighlight(c, again){
   stkHlClear();
-  if (coursePages()[cur] && coursePages()[cur].key === "tsunagari" && window.TSG && TSG.select && TSG.select(c.label || c.target)){ STKS.hl = c.label || c.target || ""; stkHlSend(); return; }   /* 版 12/14-1：アプリのつながりの札を光らせて流す */
+  if (coursePages()[cur] && coursePages()[cur].key === "tsunagari" && window.TSG && TSG.select && TSG.select(c.label || c.target, c.zu || "", c.sec)){ STKS.hl = c.label || c.target || ""; stkHlSend(); return; }   /* 版 12/14-1：アプリのつながりの札を光らせて流す／版 12/29-1：zu（どの図か）と sec（止める秒）もわたす */
   const e = stkFind(c);
   if (!e){ if (!again && coursePages()[cur].key !== "dash"){ STKS.pendingHl = c; goKey("dash"); } return; }
   e.classList.add("stkHl"); e.scrollIntoView({ behavior:"smooth", block:"center" });
@@ -3034,6 +3034,8 @@ function stkHighlight(c, again){
   stkHlSend();
   clearTimeout(STKS.hlT); STKS.hlT = setTimeout(stkHlClear, Math.max(3, Number(c.sec) || 10) * 1000);
 }
+/* 版 12/24-2：アプリのつながりの図で光った札の説明を、スタックに送る（つないでいて、案内中でないときだけ）。スタック側で src:"zu" を読む決まりが要る（連絡帳 12/24） */
+window.TSG_SAY = t => { if (!STKS.on || STKS.tour || !t) return; try { db.collection("stackLink").doc("show_state").set({ src:"zu", say:t.replace(/\s*→\s*/g, "から、").replace(/[　]+/g, "、"), ms:Date.now() }, { merge:true }).catch(e => console.error(e)); } catch(e){ console.error(e); } };
 function stkHlClear(){ document.querySelectorAll(".stkHl").forEach(e => e.classList.remove("stkHl")); if (STKS.hl){ STKS.hl = ""; stkHlSend(); } }
 function stkHlSend(){ try { db.collection("stackLink").doc("show_state").set({ hl:STKS.hl || "", cmdMs:STKS.cmdMs, ms:Date.now() }, { merge:true }).catch(e => console.error(e)); } catch(e){} }
 document.addEventListener("keydown", e => {
