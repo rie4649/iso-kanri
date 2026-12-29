@@ -48,7 +48,7 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 .ip::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#34d399}
 .op{border-radius:12px;padding:8px 16px;background:#1b2b45;border:1px solid rgba(147,197,253,.35);font-size:13.5px;font-weight:700;color:#e2e8f0;opacity:0}
 .ch.on .ip,.ch.on .op{animation:up .45s forwards}
-.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ph div{height:110px;border-radius:12px;border:1px dashed rgba(147,197,253,.3);display:grid;place-items:center;color:#475569;font-size:12.5px}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ph .phf{margin:0;position:relative;height:220px;border-radius:12px;overflow:hidden;border:1px solid rgba(147,197,253,.25)}.ph .phf img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}.ph .phf figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:12.5px;font-weight:700;color:#e2e8f0;background:linear-gradient(transparent,rgba(5,7,12,.85))}.ph div{height:110px;border-radius:12px;border:1px dashed rgba(147,197,253,.3);display:grid;place-items:center;color:#475569;font-size:12.5px}
 .cta{margin-top:26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-radius:14px;padding:16px 22px;background:#3a2408;border:1.5px solid #f59e0b;box-shadow:0 0 18px rgba(245,158,11,.45)}
 .cta b{font-size:16px;font-weight:800;color:#fff;letter-spacing:.08em}.cta span{font-size:13px;color:#fdba74}.cta .tel{margin-left:auto;font-size:22px;font-weight:800;color:#fde68a;letter-spacing:.06em}
 .nav{position:relative;display:flex;justify-content:space-between;gap:10px;padding:0 18px 16px}
@@ -57,31 +57,51 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pop{to{opacity:1;transform:none}}@keyframes sl{to{opacity:1;transform:none}}
 @media(max-width:700px){.ph{grid-template-columns:1fr}.ring{width:110px;height:110px}.hero{flex-wrap:wrap}.wire{display:none}.big{margin-left:12px}}
 #dg .tsgPlay{display:none}
+/* 版 12/29-3：業務のくわしい画面を、スタックの図の形に（左＝お客さまの困りごと・まん中＝業務・右＝関根商店の許可） */
+.gk{font-size:12.5px;color:#fbbf24;letter-spacing:.25em;margin:8px 0 2px;opacity:0}.gT{font-size:clamp(26px,4vw,40px);font-weight:800;color:#fff;letter-spacing:.06em;opacity:0}
+.ch.on .gk,.ch.on .gT{animation:up .5s .3s forwards}
+.gz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(18px,3.5vw,44px);margin:26px 0 10px}
+.gz .lab{font-size:12.5px;color:#94a3b8;letter-spacing:.15em;margin-bottom:8px}
+.gp{position:relative;z-index:1;border-radius:12px;padding:12px 18px;margin-bottom:12px;background:#0f1a2e;border:1px solid #334155;font-size:15px;font-weight:700;color:#e2e8f0;opacity:0;transition:background .35s,border-color .35s,color .35s}
+.gp.on{background:#2a1a06;border-color:#a16207;color:#fde68a}
+.ch.on .gp{animation:up .45s forwards}
+.gc{position:relative;z-index:1;width:clamp(210px,24vw,290px);aspect-ratio:1;border-radius:50%;background:#0f1a2e;border:2px solid #818cf8;box-shadow:0 0 22px rgba(129,140,248,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;opacity:0;transform:scale(.7)}
+.ch.on .gc{animation:pop .55s .45s forwards}
+.gc .k{font-size:12.5px;color:#fbbf24;letter-spacing:.3em}.gc .t{font-size:clamp(17px,1.9vw,22px);font-weight:800;color:#fff;margin:8px 0 10px;line-height:1.35}
+.gc .n{font-size:15px;font-weight:800;color:#fde68a;line-height:1.75}.gc .n small{display:block;font-size:11px;color:#94a3b8;font-weight:600;line-height:1.2;margin:-2px 0 3px}
+.gw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gw path{fill:none;stroke:#334155;stroke-width:1}.gw path.on{stroke:#fbbf24;stroke-width:1.6;filter:drop-shadow(0 0 3px #f59e0b)}
+.gf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gf .sp{border-radius:12px;padding:10px 6px;text-align:center}.gf .sp::before{display:none}.gf .sp b{font-size:14.5px}
+@media(max-width:760px){.gz{grid-template-columns:1fr}.gc{margin:0 auto}.gw{display:none}.gf{grid-template-columns:1fr}}
 </style></head><body>
-<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/29-2</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
+<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/29-5</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
 <div class="stage" id="stg"><div id="dg" style="width:100%;height:100%"></div></div>
 
 <div class="ch" id="ch"><div class="chTop"><button class="back" id="bk">← 図にもどる</button><span class="crumb" id="cr"></span><span class="auto" id="au"></span></div><div class="chIn" id="chIn"></div><div class="nav"><button id="pv">‹ 前の話</button><button class="nx" id="nx">次の話 ›</button></div></div>
 <script src="tsunagari.js?v=29"></script>
 <script>
 {
-/* 版 12/29-2：パラジウムは扱っていないので外した。
+/* 版 12/29-5：写真はフォルダに入れず、ISO管理のいちばん上に置く（m1・m2・k_lift・k_work・k_cut の .webp）。
+   版 12/29-4：現場の写真を入れた（機械作業3枚・金属2枚。トラック管理の会社案内と同じ写真）。レアメタルの選別・産廃の収集の写真はないので外した。
+   版 12/29-3：業務のくわしい画面を、スタックの図の形に（見出し＝お客さまの困りごと／関根商店の許可。環境は「関根商店の認証」）。
+   版 12/29-2：パラジウムは扱っていないので外した。
    版 12/29-1：アプリのつながりの図の読み込み番号を新しく（スタックの合図を図ごとに）。
    版 12/24-2：見直し。金属の「36台」は会社の保有車両（回収車だけではない）。環境の流れはPDSA（評価して学ぶ・改善）にそろえた。
    版 見本：案B。左（会社概要）は図の中で説明。右（業務内容）を押すと、くわしい案内へ */
 const D={
  metal:{k:"業務内容 1",t:"金属・非鉄金属",l:"製造業などから出る金属スクラップを、買い取り・回収します。",n:[["多品目","鉄・銅・アルミ・ステンレスなど"],["36台","会社の保有車両"],["計量証明","正しく量る登録あり"]],
   f:[["ご連絡","お電話で量と場所を"],["回収","車両で引き取りに"],["見分け・計量","材質ごとに分けて量る"],["買い取り","相場にあわせて"],["原料へ","製鉄所・メーカーへ"]],
-  q:["工場の切りくず・端材がたまる","定期的に回収してほしい","材質がまざっていて分からない"],pm:["古物商","金属くず商","特定金属くず買受業","計量証明事業"],ph:["置き場","計量","回収車"]},
+  q:["工場の切りくず・端材がたまる","定期的に回収してほしい","材質がまざっていて分からない"],pm:["古物商","金属くず商","特定金属くず買受業","計量証明事業"],ph:[["積み込み","m1.webp"],["リフマグで積み込み","m2.webp"],"計量"]},
  rare:{k:"業務内容 2",t:"レアメタル回収",l:"基板・超硬・金・銀。捨てれば失われる「都市鉱山」を資源にもどします。",n:[["都市鉱山","身近な機械の中の資源"],["貴金属","金・銀"]],
   f:[["ご相談","品物と量を"],["確認","中身を見て判断"],["回収","引き取り"],["買い取り","価値にあわせて"],["資源へ","ふたたび製品に"]],
-  q:["使わなくなった基板がある","超硬の工具がたまっている","価値があるか分からない"],pm:["古物商","金属くず商"],ph:["基板","超硬","選別"]},
+  q:["使わなくなった基板がある","超硬の工具がたまっている","価値があるか分からない"],pm:["古物商","金属くず商"],ph:["基板","超硬"]},
  kikai:{k:"業務内容 3　いま力を入れている仕事",t:"機械の移動・レイアウト",l:"工場の機械の配置変更から、設備の搬出・撤去まで。重い機械も安全に動かします。",n:[["一社で","移動・撤去・金属回収まで"],["とび・土工","一般建設業の許可"]],
   f:[["下見","現場を見て段取り"],["計画","配置と日程を決める"],["移動・据付","重量物を安全に"],["撤去・搬出","古い設備を運び出す"],["回収","出た金属はそのまま資源に"]],
-  q:["工場のレイアウトを変えたい","古い機械を撤去したい","中古機械を引き取ってほしい"],pm:["一般建設業（とび・土工工事業）","古物商"],ph:["移動","据付","撤去"]},
+  q:["工場のレイアウトを変えたい","古い機械を撤去したい","中古機械を引き取ってほしい"],pm:["一般建設業（とび・土工工事業）","古物商"],ph:[["吊って移動","k_lift.webp"],["据付・解体の作業","k_work.webp"],["切断・撤去","k_cut.webp"]]},
  sanpai:{k:"業務内容 4",t:"産業廃棄物の収集運搬",l:"事業所から出る産業廃棄物を、許可を持って正しく運び、最後まで見届けます。",n:[["5県","長野・新潟・群馬・山梨・埼玉"],["6市町","一般廃棄物の収集運搬"],["中間処理","廃プラスチック"]],
   f:[["ご契約","委託契約を結ぶ"],["収集","車両で引き取り"],["運搬・積替保管","効率よく運ぶ"],["処理","中間処理・処分先へ"],["記録","マニフェストで見届け"]],
-  q:["事業所の産業廃棄物を任せたい","マニフェストの管理が不安","県をまたいで運んでほしい"],pm:["産業廃棄物収集運搬業（5県）","産業廃棄物処分業（長野県）","一般廃棄物収集運搬業（6市町）","さんぱいくん登録済み"],ph:["収集","積替保管","マニフェスト"]},
+  q:["事業所の産業廃棄物を任せたい","マニフェストの管理が不安","県をまたいで運んでほしい"],pm:["産業廃棄物収集運搬業（5県）","産業廃棄物処分業（長野県）","一般廃棄物収集運搬業（6市町）","さんぱいくん登録済み"],ph:["積替保管","マニフェスト台帳の画面"]},
  env:{k:"業務内容 5",t:"環境への取り組み",l:"2004年から環境方針を定め、ISO14001を続けて22年。仕事そのものが環境を守ることにつながっています。",n:[["22年","ISO14001を続けて"],["7つ","環境方針の柱"]],
   f:[["計画","目標を決める"],["実行","毎日の仕事で"],["評価して学ぶ","記録で確かめ、学ぶ"],["改善","次の年へ"]],
   q:["取引先の環境の取り組みを知りたい","委託先調査に答えてほしい","SDGsへの取り組みを知りたい"],pm:["ISO14001:2015","JIS Q 14001:2015"],ph:["点検","地域の美化","研修"]},
@@ -102,19 +122,26 @@ function openCh(i){cur=(i+KEYS.length)%KEYS.length;const c=D[KEYS[cur]],sub=B.ou
  document.getElementById("cr").textContent="会社案内　›　業務内容 "+(cur+1)+" / "+KEYS.length;
  let d=.9;const dl=s=>'style="animation-delay:'+(d+=(s||.08)).toFixed(2)+'s"';
  document.getElementById("chIn").innerHTML=
-  '<div class="hero"><div class="mini"><div><small>関根商店</small><b>業務'+(cur+1)+'</b></div></div><div class="wire"></div><div class="big"><div class="k">'+sub+'</div><div class="t">'+c.t+'</div></div></div>'+
-  '<div class="lead">'+c.l+'</div>'+
-  '<div class="h"><b>数字で見る</b></div><div class="rings">'+c.n.map(n=>'<div class="ring" '+dl(.12)+'><b>'+n[0]+'</b><small>'+n[1]+'</small></div>').join("")+'</div>'+
-  '<div class="h"><b>お仕事の流れ</b><small>光が順番に進みます</small></div><div class="flw" id="fl">'+c.f.map((f,j)=>(j?'<div class="ln" '+dl()+'></div>':'')+'<div class="sp" '+dl()+'><b>'+(j+1)+'　'+f[0]+'</b><span>'+f[1]+'</span></div>').join("")+'</div>'+
-  '<div class="h"><b>こんなときに</b><small>お客さまのお困りごと</small></div><div class="pills">'+c.q.map(x=>'<div class="ip" '+dl()+'>'+x+'</div>').join("")+'</div>'+
-  '<div class="h"><b>許可・認証</b></div><div class="pills">'+c.pm.map(x=>'<div class="op" '+dl()+'>'+x+'</div>').join("")+'</div>'+
-  '<div class="h"><b>現場の写真</b></div><div class="ph">'+c.ph.map(x=>'<div>（'+x+'の写真）</div>').join("")+'</div>'+
+  '<div class="gk">業務'+(cur+1)+'　'+sub+'</div><div class="gT">'+c.t+'</div>'+
+  '<div class="gz" id="gz"><div><div class="lab">お客さまの困りごと</div>'+c.q.map((x,j)=>'<div class="gp'+(j?'':' on')+'" '+dl()+'>'+x+'</div>').join("")+'</div>'+
+  '<div class="gc"><div class="k">関根商店</div><div class="t">'+c.t+'</div><div class="n">'+c.n.map(n=>'<div>'+n[0]+(/^[0-9０-９]/.test(n[0])?'<small>'+n[1]+'</small>':'')+'</div>').join("")+'</div></div>'+
+  '<div><div class="lab">'+(KEYS[cur]==="env"?"関根商店の認証":"関根商店の許可")+'</div>'+c.pm.map(x=>'<div class="gp gq" '+dl()+'>'+x+'</div>').join("")+'</div><svg class="gw" id="gw"></svg></div>'+
+  '<div class="h"><b>お仕事の流れ</b></div><div class="gf" id="fl">'+c.f.map((f,j)=>'<div class="sp" '+dl()+'><b>'+(j+1)+'　'+f[0]+'</b><span>'+f[1]+'</span></div>').join("")+'</div>'+
+  '<div class="h"><b>現場の写真</b></div><div class="ph">'+c.ph.map(x=>Array.isArray(x)?'<figure class="phf"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><figcaption>'+x[0]+'</figcaption></figure>':'<div>（'+x+'の写真）</div>').join("")+'</div>'+
   '<div class="cta"><div><b>ご相談はお気軽に</b><br><span>株式会社 関根商店　上田市住吉316-2</span></div><div class="tel">0268-24-2292</div></div>';
  ch.classList.remove("on");void ch.offsetWidth;ch.classList.add("on");stg.classList.add("away");document.getElementById("hint").style.display="none";try{TSG.play(false)}catch(e){}
  const sp=[...document.querySelectorAll("#fl .sp")],ln=[...document.querySelectorAll("#fl .ln")];let k=-1;clearInterval(flT);
  setTimeout(()=>{flT=setInterval(()=>{k=(k+1)%sp.length;sp.forEach((s,j)=>s.classList.toggle("on",j<=k));ln.forEach((l,j)=>l.classList.toggle("on",j<k))},1600)},2200);
- document.getElementById("chIn").scrollTop=0}
-function closeCh(){clearInterval(flT);ch.classList.remove("on");stg.classList.remove("away");document.getElementById("hint").style.display=""}
+ document.getElementById("chIn").scrollTop=0;setTimeout(gWire,1100)}
+/* 版 12/29-3：左右の札とまん中の丸を細い線でつなぐ。光るのは左の1本だけで、順に移る */
+let gT=null;function gWire(){const z=document.getElementById("gz"),w=document.getElementById("gw");if(!z||!w)return;clearInterval(gT);const R=z.getBoundingClientRect(),c=z.querySelector(".gc").getBoundingClientRect(),cy=c.top-R.top+c.height/2,cl=c.left-R.left,cr=c.right-R.left;
+ const L=[...z.querySelectorAll(".gp:not(.gq)")],Q=[...z.querySelectorAll(".gq")];let h="";
+ L.forEach((p,k)=>{const r=p.getBoundingClientRect(),x=r.right-R.left,y=r.top-R.top+r.height/2;h+='<path data-i="'+k+'" class="'+(k?'':'on')+'" d="M'+x+' '+y+' C'+(x+30)+' '+y+','+(cl-30)+' '+cy+','+(cl+2)+' '+cy+'"/>'});
+ Q.forEach(p=>{const r=p.getBoundingClientRect(),x=r.left-R.left,y=r.top-R.top+r.height/2;h+='<path d="M'+(cr-2)+' '+cy+' C'+(cr+30)+' '+cy+','+(x-30)+' '+y+','+x+' '+y+'"/>'});
+ w.setAttribute("viewBox","0 0 "+R.width+" "+R.height);w.innerHTML=h;let k=0;
+ gT=setInterval(()=>{if(!document.getElementById("gz")){clearInterval(gT);return}k=(k+1)%L.length;L.forEach((p,j)=>p.classList.toggle("on",j===k));w.querySelectorAll("path[data-i]").forEach(e=>e.classList.toggle("on",+e.dataset.i===k))},2600)}
+addEventListener("resize",()=>{if(document.getElementById("ch").classList.contains("on"))setTimeout(gWire,200)});
+function closeCh(){clearInterval(flT);clearInterval(gT);ch.classList.remove("on");stg.classList.remove("away");document.getElementById("hint").style.display=""}
 /* 自動で回る：入力の札が光る → まん中 → 業務内容に光が届く → そのまま中身へ → しばらくして図にもどる → 次の業務 */
 let AUTO=true,step=0,AT=[],idle=null;const later=(f,ms)=>AT.push(setTimeout(f,ms));const stopAuto=()=>{AT.forEach(clearTimeout);AT=[];document.getElementById("au").innerHTML=""};
 const tap=k=>{const g=dg.querySelector('.rc[data-k="'+k+'"]');if(g)g.dispatchEvent(new MouseEvent("click",{bubbles:true}))};
