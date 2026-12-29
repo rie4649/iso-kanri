@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/23-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/29-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -1549,6 +1549,38 @@ async function planSeed5Once(){
   await b.commit(); toast("年間の教育訓練計画 "+P.length+"件を入れました（直して使ってください）");
 }
 setTimeout(() => planSeed5Once().catch(e => console.error(e)), 3500);
+/* 版 12/29-1：A-05（法的要求事項特定書）に No.24〜27 の4つを足し、No.10 のフロンの法律の名前を今の名前に直す。1回だけ（この端末で済んだら、もう読まない）。変更管理記録にも残す */
+async function planSeed7Once(){
+  const LK = "isoPlanSeed7"; try { if (localStorage.getItem(LK)) return; } catch(e){}
+  const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+  if (f.exists && f.data().planSeed7){ try { localStorage.setItem(LK, "1"); } catch(e){} return; }
+  await fr.set({ planSeed7:true }, { merge:true });
+  const col = db.collection(ISO_REG_COL), L = (await col.where("reg", "==", "legal").get()).docs.map(d => ({ id:d.id, ...d.data() }));
+  if (!L.length){ try { localStorage.setItem(LK, "1"); } catch(e){} return; }   // A-05 がまだ入っていない会社では何もしない
+  const TS = firebase.firestore.FieldValue.serverTimestamp, t = Date.now(), b = db.batch(); let nAdd = 0, nFix = 0;
+  let sub = L.reduce((m, x) => Math.max(m, Number(x.sub) || 0), 0);
+  const has = w => L.some(x => String(x.name || "").includes(w));
+  const R = [
+    ["24","盗難特定金属製物品の処分の防止等に関する法律（金属盗対策法）","第2章（第3条〜第14条）","特定金属くず買受業の届出・買受けの相手方の本人確認・記録の作成と3年保存・取引記録・不正品の申告","銅くず（銅・青銅・真鍮・エアコン室外機など）の買い受け","〇","資源循環・金属盗の防止","顧客・行政機関","届出書の控え・手書き伝票と本人確認の控えで確認","金属盗対策法"],
+    ["24","盗難特定金属製物品の処分の防止等に関する法律（金属盗対策法）","第15条","指定金属切断工具の隠匿携帯の禁止","ケーブルカッター・ボルトクリッパーの持ち運び","","","従業員","業務で使うときだけ持ち出す","金属盗対策法"],
+    ["25","古物営業法","第3条","古物商の許可","中古品の売り買い","","","顧客・行政機関","許可証により確認","古物営業法"],
+    ["25","古物営業法","第15条・第16条・第18条","相手方の確認・帳簿への記載・帳簿の保存","中古品の買い受け","","","顧客・行政機関","伝票・帳簿で確認","古物営業法"],
+    ["26","建設業法","第3条","建設業の許可（5年ごとに更新）","機械作業（重機の据付・移設・解体など）の請負","","","顧客・行政機関","許可証により確認（許可一覧）","建設業法"],
+    ["26","建設業法","第40条","標識の掲示","事務所・現場の許可票","","","顧客・行政機関","掲示を確認","建設業法"],
+    ["27","地球温暖化対策の推進に関する法律（地球温暖化対策推進法）","第5条","事業者の責務（温室効果ガスの排出を減らす努力）","軽油使用量・CO₂換算・削減目標","〇","気候変動・CO₂削減","地域・行政機関","軽油使用量の年度集計と目標で確認","地球温暖化対策"]
+  ];
+  R.forEach(([no, name, clause, content, target, esg, esgNote, parties, method, key], i) => { if (has(key)) return;
+    b.set(col.doc(), { reg:"legal", no, name, clause, content, target, esg, esgNote, parties, method, eval:"", sub:++sub, draft:false, fromDoc:"EMS-A-05", createdMs:t+i, updatedAt:TS() }); nAdd++; });
+  L.filter(x => /フロン類の回収及び破壊/.test(String(x.name || ""))).forEach(x => { b.update(col.doc(x.id), { name:"フロン類の使用の合理化及び管理の適正化に関する法律（フロン排出抑制法）", updatedAt:TS() }); nFix++; });
+  if (nAdd || nFix){
+    const d = new Date(), ymd = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    b.set(col.doc(), { reg:"changes", date:ymd, kind:"法改正", content:"【A-05 法的要求事項特定書】金属盗対策法・古物営業法・建設業法・地球温暖化対策推進法を追加（No.24〜27）。No.10 のフロンの法律の名前を「フロン類の使用の合理化及び管理の適正化に関する法律」に直した",
+      effect:"次の順守評価で、足した法令も点検する。", update:"EMS-A-05（ISOの計画・記録 版 12/29-1）", training:"", review:"", status:"対応中", by:"自動（A-05）", createdAt:TS(), updatedAt:TS() });
+    await b.commit(); toast("A-05に法令を"+(nAdd ? "足しました（"+nAdd+"行）" : "")+(nFix ? "・フロンの名前を直しました" : ""));
+  }
+  try { localStorage.setItem(LK, "1"); } catch(e){}
+}
+setTimeout(() => planSeed7Once().catch(e => console.error(e)), 4200);
 /* 最初の1回だけ: 取引先環境配慮チェック体制(2025.12.09)の10社を外部委託先の管理に入れる(同じ名前の会社があれば入れない)。
    法令遵守状況は「廃棄物処理体制 全社適正」なので2点、事故・不適合履歴は「なし」で2点 */
 const VENDOR_SEED = [["(株)サイトー","エコアクション21",2,2,2],["(株)ウェルサイクル","エコアクション21",2,2,2],["(有)ゼンユー","ISO14001",2,2,0],["(株)フロンティアスピリット","ISO14001",2,2,2],

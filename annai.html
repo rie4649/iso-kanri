@@ -58,21 +58,22 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 @media(max-width:700px){.ph{grid-template-columns:1fr}.ring{width:110px;height:110px}.hero{flex-wrap:wrap}.wire{display:none}.big{margin-left:12px}}
 #dg .tsgPlay{display:none}
 </style></head><body>
-<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/29-1</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
+<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/29-2</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
 <div class="stage" id="stg"><div id="dg" style="width:100%;height:100%"></div></div>
 
 <div class="ch" id="ch"><div class="chTop"><button class="back" id="bk">← 図にもどる</button><span class="crumb" id="cr"></span><span class="auto" id="au"></span></div><div class="chIn" id="chIn"></div><div class="nav"><button id="pv">‹ 前の話</button><button class="nx" id="nx">次の話 ›</button></div></div>
 <script src="tsunagari.js?v=29"></script>
 <script>
 {
-/* 版 12/29-1：アプリのつながりの図の読み込み番号を新しく（スタックの合図を図ごとに）。
+/* 版 12/29-2：パラジウムは扱っていないので外した。
+   版 12/29-1：アプリのつながりの図の読み込み番号を新しく（スタックの合図を図ごとに）。
    版 12/24-2：見直し。金属の「36台」は会社の保有車両（回収車だけではない）。環境の流れはPDSA（評価して学ぶ・改善）にそろえた。
    版 見本：案B。左（会社概要）は図の中で説明。右（業務内容）を押すと、くわしい案内へ */
 const D={
  metal:{k:"業務内容 1",t:"金属・非鉄金属",l:"製造業などから出る金属スクラップを、買い取り・回収します。",n:[["多品目","鉄・銅・アルミ・ステンレスなど"],["36台","会社の保有車両"],["計量証明","正しく量る登録あり"]],
   f:[["ご連絡","お電話で量と場所を"],["回収","車両で引き取りに"],["見分け・計量","材質ごとに分けて量る"],["買い取り","相場にあわせて"],["原料へ","製鉄所・メーカーへ"]],
   q:["工場の切りくず・端材がたまる","定期的に回収してほしい","材質がまざっていて分からない"],pm:["古物商","金属くず商","特定金属くず買受業","計量証明事業"],ph:["置き場","計量","回収車"]},
- rare:{k:"業務内容 2",t:"レアメタル回収",l:"基板・超硬・金・銀・パラジウム。捨てれば失われる「都市鉱山」を資源にもどします。",n:[["都市鉱山","身近な機械の中の資源"],["貴金属","金・銀・パラジウム"]],
+ rare:{k:"業務内容 2",t:"レアメタル回収",l:"基板・超硬・金・銀。捨てれば失われる「都市鉱山」を資源にもどします。",n:[["都市鉱山","身近な機械の中の資源"],["貴金属","金・銀"]],
   f:[["ご相談","品物と量を"],["確認","中身を見て判断"],["回収","引き取り"],["買い取り","価値にあわせて"],["資源へ","ふたたび製品に"]],
   q:["使わなくなった基板がある","超硬の工具がたまっている","価値があるか分からない"],pm:["古物商","金属くず商"],ph:["基板","超硬","選別"]},
  kikai:{k:"業務内容 3　いま力を入れている仕事",t:"機械の移動・レイアウト",l:"工場の機械の配置変更から、設備の搬出・撤去まで。重い機械も安全に動かします。",n:[["一社で","移動・撤去・金属回収まで"],["とび・土工","一般建設業の許可"]],

@@ -44,7 +44,7 @@
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/29-1</span></h1>
   <div class="sub">株式会社関根商店に適用される法令。改正情報はe-Gov法令APIから自動取得</div>
 </header>
 
@@ -221,13 +221,31 @@ const LAWS = [
     act:"重機・圧縮機等の稼働に伴う振動の管理。" },
   { cat:"🌿 環境関係", name:"消防法(危険物)", official:"消防法", num:"昭和23年法律第186号", id:"323AC0000000186",
     act:"少量危険物(廃油等)・指定可燃物の貯蔵取扱い、消火器の設置と点検。" },
+  /* 版 12/29-1：足した8つ（環境関係に2つ、事業・安全関係に6つ） */
+  { cat:"🌿 環境関係", name:"フロン排出抑制法", official:"フロン類の使用の合理化及び管理の適正化に関する法律", num:"平成13年法律第64号", id:"413AC0000000064", 
+    act:"業務用エアコン等の簡易点検（3か月に1回）と記録の保存。フロン類を含む機器を引き取るときの確認。" },
+  { cat:"🌿 環境関係", name:"地球温暖化対策推進法", official:"地球温暖化対策の推進に関する法律", num:"平成10年法律第117号", id:"410AC0000000117", 
+    act:"事業者として温室効果ガスを減らす努力。軽油使用量のCO₂換算と削減目標の根拠。" },
   // ---- 交通・運送関係 ----
   { cat:"🚚 交通・運送関係", name:"道路交通法", official:"道路交通法", num:"昭和35年法律第105号", id:"335AC0000000105",
     act:"トラック・重機運搬など日々の運転業務全般。免許・積載・運転ルール。" },
   { cat:"🚚 交通・運送関係", name:"道路運送車両法", official:"道路運送車両法", num:"昭和26年法律第185号", id:"326AC0000000185",
     act:"車両の登録・車検・点検整備(点検ラクラクの日常点検もこの法律が根拠)。" },
   { cat:"🚚 交通・運送関係", name:"貨物自動車運送事業法", official:"貨物自動車運送事業法", num:"平成元年法律第83号", id:"401AC0000000083",
-    act:"貨物運送に関わる事業運営のルール。" }
+    act:"貨物運送に関わる事業運営のルール。" },
+  // ---- 事業・安全関係（版 12/29-1）----
+  { cat:"🏭 事業・安全関係", name:"金属盗対策法", official:"盗難特定金属製物品の処分の防止等に関する法律", num:"令和7年法律第75号", id:"507AC0000000075", 
+    act:"特定金属くず買受業の届出あり。銅くずなどを買い受けるときの本人確認・取引記録の3年保存（令和8年6月1日から）。" },
+  { cat:"🏭 事業・安全関係", name:"金属くず商条例（長野県）", official:"金属くず商及び金属くず行商に関する条例", num:"長野県条例（昭和32年）", id:"", url:"https://www.pref.nagano.lg.jp/police/shinsei/seian/seianki/kinzoku.html", 
+    act:"金属くず商の許可あり（3年ごとに更新）。金属くずの売買で、取引相手の確認と帳簿への記載。" },
+  { cat:"🏭 事業・安全関係", name:"古物営業法", official:"古物営業法", num:"昭和24年法律第108号", id:"324AC0000000108", 
+    act:"古物商の許可あり。中古品として売り買いするときの本人確認と帳簿。" },
+  { cat:"🏭 事業・安全関係", name:"計量法", official:"計量法", num:"平成4年法律第51号", id:"404AC0000000051", 
+    act:"トラックスケール（大型はかり）の定期検査（2年に1回）。取引に使うはかりの管理。" },
+  { cat:"🏭 事業・安全関係", name:"建設業法", official:"建設業法", num:"昭和24年法律第100号", id:"324AC0000000100", 
+    act:"建設業の許可あり（5年ごとに更新）。機械作業（重機の据付・移設・解体など）の請負。" },
+  { cat:"🏭 事業・安全関係", name:"労働安全衛生法", official:"労働安全衛生法", num:"昭和47年法律第57号", id:"347AC0000000057", 
+    act:"重機・フォークリフト・ユニックの資格、保護具、安全衛生パトロール・教育。" }
 ];
 
 // カテゴリごとの公式情報源(わかりやすい解説・改正情報の確認先)
@@ -241,6 +259,11 @@ const SOURCES = {
     { t:"警察庁 交通局", d:"道路交通法の改正はここでわかりやすく解説されます", u:"https://www.npa.go.jp/bureau/traffic/" },
     { t:"国土交通省 自動車局", d:"車検・整備・運送事業のルール変更", u:"https://www.mlit.go.jp/jidosha/" },
     { t:"長野県警察", d:"県内の交通ルール・取締り情報", u:"https://www.pref.nagano.lg.jp/police/" }
+  ],
+  "🏭 事業・安全関係": [
+    { t:"警察庁 金属盗対策", d:"金属盗対策法のしくみと届出", u:"https://www.npa.go.jp/bureau/safetylife/scrap/scrap.html" },
+    { t:"長野県警察 生活安全の届出", d:"金属くず商・古物商・特定金属くず買受業の手続き", u:"https://www.pref.nagano.lg.jp/police/shinsei/seian/seianki/kinzoku.html" },
+    { t:"厚生労働省 職場のあんぜんサイト", d:"労働安全衛生のきまり・事故の例", u:"https://anzeninfo.mhlw.go.jp/" }
   ]
 };
 function sourcesCard(cat){
@@ -268,12 +291,24 @@ LAWS.forEach((l,i)=>{
     <div class="meta">${esc(l.num)}</div>
     <div class="act">${esc(l.act)}</div>
     <div style="margin-top:8px;font-size:13px;" id="eval${i}"><span class="loading">順守評価を読み込み中…</span></div>
-    <div class="egov" id="egov${i}"><span class="loading">🌐 e-Govから改正情報を取得中…</span></div>
-    <a class="openBtn" href="https://laws.e-gov.go.jp/law/${l.id}" target="_blank">📖 全文を読む(e-Gov)</a>
+    <div class="egov" id="egov${i}">${l.id ? '<span class="loading">🌐 e-Govから改正情報を取得中…</span>' : '🏛 県の条例です。改正は県のページで確認します。'}</div>
+    ${l.id ? `<a class="openBtn" href="https://laws.e-gov.go.jp/law/${l.id}" target="_blank">📖 全文を読む(e-Gov)</a>` : `<a class="openBtn" href="${l.url}" target="_blank">📖 県のページを見る</a>`}
   </div>`;
 });
 html += sourcesCard(lastCat);
 box.innerHTML = html;
+
+/* 版 12/29-1：足した8つを、変更管理記録に1回だけ自動で残す（この端末で一度すんだら、もう読まない） */
+(async()=>{ const K = "isoHoreiAdd1229"; try { if (localStorage.getItem(K)) return; } catch(e){}
+  try { const ref = db.collection("isoSettings").doc("horeiAdd"), s = await ref.get();
+    if (!(s.exists && s.data().v1229)){
+      const t = new Date(), ymd = t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+      await db.collection("isoRegisters").add({ reg:"changes", date:ymd, kind:"法改正", content:"【法規制一覧】適用する法令を8つ追加（フロン排出抑制法・地球温暖化対策推進法・金属盗対策法・金属くず商条例（長野県）・古物営業法・計量法・建設業法・労働安全衛生法）",
+        effect:"法規制一覧に足した。次の順守評価（EMS-A-05）で点検する。", update:"法規制一覧（horei.html 版 12/29-1）", training:"", review:"", status:"対応中", by:"自動（法規制一覧）",
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(), updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+      await ref.set({ v1229:true, at:ymd }, { merge:true }); toast("変更管理記録に、法令を8つ足したことを残しました"); }
+    try { localStorage.setItem(K, "1"); } catch(e){}
+  } catch(e){ console.error(e); } })();
 
 /* ---- 順守評価 ---- */
 let evals = [];
@@ -344,6 +379,7 @@ window.saveEval = async function(){
 // e-Gov法令API(v2)で現行名称・改正情報を取得
 LAWS.forEach(async (l,i)=>{
   const el = document.getElementById("egov"+i);
+  if(!l.id) return;   // 版 12/29-1：県の条例はe-Govにない
   try{
     const res = await fetch("https://laws.e-gov.go.jp/api/2/laws?law_id=" + l.id, { signal: AbortSignal.timeout(10000) });
     if(!res.ok) throw new Error("HTTP " + res.status);
