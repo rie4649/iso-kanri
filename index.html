@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-4</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6487,7 +6487,7 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["safety", "安全衛生パトロール", "月1回"], ["noiseCheck", "騒音チェック", "月1回・敷地境界"], ["waterTest", "水質検査（計量証明書）", "年1回"],
     ["lifeline", "ライフライン（電気・ガス・水道）", "毎月・前の月の分"], ["diesel", "軽油使用量・CO₂", "毎月・前の月の分"], ["comp", "圧縮機定期点検", "月1回"], ["freon", "フロン簡易点検", "3か月ごと"],
     ["metal", "金属拾い上げ", "拾ったとき"], ["plan:calib", "測定機器の点検・校正", "トラックスケール・騒音計"], ["plan:monitoring", "監視・測定の計画", "何をいつ測るか"],
-    ["trends", "📊 記録の年間まとめ", "12か月の表・年度別の推移・傾向・PDF・Excel"], ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"]]],
+    ["trends", "📊 記録の年間まとめ", "12か月の表・年度別の推移・傾向・PDF・Excel"], ["show:co2", "🌍 CO₂のまとめ（会社全体）", "軽油・電気・ガス・フロン・扱った量1トンあたり"], ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"]]],
   ["veh", "🚛", "車両・装備", "車・点検・ひとりずつの道具", [
     ["vehlist", "車両の愛称と車番の一覧", "新入社員に配る。A4の半分で印刷", "p"], ["show:equip", "車両・設備の写真", "主な設備・車両"],
     ["plan:vehRepair", "車両の不具合と修理", "点検ラクラクの不具合報告から・月1回PDF"],
@@ -6522,12 +6522,12 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["plan", "ISOの計画・記録を全部見る", "課題・利害関係者・リスク・目標"],
     ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
     ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "審査の指摘と対策"],
-    ["summary", "📊 年間サマリー", "マネジメントレビューの資料"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
+    ["summary", "📊 年間サマリー", "マネジメントレビューの資料"], ["show:hokokusho", "📗 環境報告書（年1回）", "マネジメントレビューの資料にも"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
     ["plan:changes", "変更管理", "何かが変わったとき"], ["imozuru", "🔗 変えたら、ここも確認", "つながる書類・表の直し忘れを防ぐ"],
     ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残る。紙で配ったときだけ書く"],
     ["renshu", "審査の練習", "よく聞かれること"], ["seika", "できたこと（数字で見る）", ""]]],
   ["co", "🏢", "会社・地域・見せる", "会社情報・SDGs・視察", [
-    ["company", "会社情報", "沿革・組織図・環境方針"], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
+    ["company", "会社情報", "沿革・組織図・環境方針"], ["show:hokokusho", "📗 環境報告書（年1回）", "A4横1枚・記録から自動・代表者のことばだけ書く"], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["omukae", "🎉 お迎えの表示", "入口に「ようこそ ○○さま」"],
     ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか"]]],
   ["photo", "📷", "写真・書類", "写真・PDF・AIで読む", [

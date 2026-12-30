@@ -799,6 +799,7 @@ const PAGES = [
   { key:"audit", ch:4, icon:"🔍", name:"内部監査", render: renderAudit },
   { key:"review", ch:4, icon:"📊", name:"マネジメントレビュー", render: renderReview },
   { key:"corrective", ch:5, icon:"🛠", name:"是正処置", render: renderCorrective },
+  { key:"hokokusho", ch:5, icon:"📗", name:"環境報告書（年1回）", render: renderHokokusho },   /* 版 12/30-7 */
   { key:"donation", ch:6, icon:"🤝", name:"地域貢献", purpose:"donation", render: renderDonation },
   { key:"seika", ch:7, icon:"🏆", name:"できたこと（数字で見る）", render: renderSeika },
   { key:"renshu", ch:7, icon:"🎤", name:"審査の練習（よく聞かれること）", render: renderRenshu },
@@ -861,7 +862,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/30-5</div></div>';
+    '<div class="ever">版 12/30-7</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -2409,36 +2410,54 @@ async function calDocOpen(fileId, colName, url){
 
 /* ---------- CO₂排出量（会社全体）：軽油・電気・ガスなど・フロンの記録から自動で計算 ----------
    軽油 2.58 kg-CO₂/L(軽油の画面と同じ)、電気・ガスはライフラインの種類に入れた係数、フロンは漏えい量×GWP */
-async function renderCo2(p){
-  const [dr, types, lr, fr, fe] = await Promise.all([col("dieselRecords"), col("lifelineTypes"), col("lifelineRecords"), col("freonRecords"), col("freonEquipments")]);
+/* 版 12/30-7：CO₂の計算を、CO₂のページと環境報告書の2つで使う */
+async function co2Calc(){
+  const [dr, types, lr, fr, fe, vol] = await Promise.all([col("dieselRecords"), col("lifelineTypes"), col("lifelineRecords"), col("freonRecords"), col("freonEquipments"), col("isoVolumes")]);
+  /* 版 12/30-5：電気の係数は年度で変わる。2024年度までは前の審査で報告した係数（ライフラインの種類に入れた値）のまま。
+     2025年度からは中部電力ミライズの2024年度実績（未調整 0.418 kg-CO₂/kWh）を使う。新しい実績が出たら、ここに1行足す */
+  const FAC_FY = { "電気":[["2025-2026", 0.418, "中部電力ミライズ 2024年度実績"]] };
+  const facOf = (name, fy) => { const L = (FAC_FY[name] || []).filter(x => fy >= x[0]).sort((a, b) => a[0] < b[0] ? 1 : -1); return L.length ? L[0][1] : (fac[name] || 0); };
+  /* 扱った量（環境側面調査記録の産廃・非鉄・金属。トンとkgだけ数える）。1トンあたりのCO₂に使う */
+  const tonOf = fy => { const y = String(fy).split("-")[0]; return vol.filter(v => /産廃|非鉄|金属/.test(v.cat || "")).reduce((a, v) => { const n = Number((v.y || {})[y]) || 0, u = String(v.unit || "");
+    return a + (/^(t|ｔ|トン)$/i.test(u.trim()) ? n : /kg|ｋｇ|キロ/i.test(u) ? n / 1000 : 0); }, 0); };
   const lit = x => Number(x.totalLiters) || (x.vehicles||[]).reduce((a,v) => a + (Number(v.liters)||0), 0);
   const fac = {}; types.forEach(t => fac[t.name] = Number(t.co2Factor) || 0);
   const gwp = {}; fe.forEach(e => gwp[e.name] = Number(e.gwp) || 0);
   const fys = [...new Set(dr.map(x => fyOf(x.yearMonth)).concat(lr.map(x => fyOf(x.yearMonth))).concat(fr.map(x => fyOf(x.date))).filter(Boolean))].sort().slice(-5);
-  if (!fys.length) return await head(p, "") + empty("軽油・ライフライン・フロンの記録が入ると、自動で計算します");
+  if (!fys.length) return { T:[], cats:[] };
   const cats = [["軽油（トラック・重機）", "#1e3a5f"]].concat(types.filter(t => Number(t.co2Factor)).map((t, i) => [t.name, ["#f59e0b", "#0ea5e9", "#a855f7", "#64748b"][i % 4]])).concat([["フロン（漏えい）", "#ef4444"]]);
   const val = (fy, c) => c === "軽油（トラック・重機）" ? dr.filter(x => fyOf(x.yearMonth) === fy).reduce((a, x) => a + lit(x) * 2.58, 0) / 1000
     : c === "フロン（漏えい）" ? fr.filter(x => fyOf(x.date) === fy).reduce((a, x) => a + (Number(x.leakedG)||0) / 1000 * (gwp[x.equipment]||0), 0) / 1000
-    : lr.filter(x => fyOf(x.yearMonth) === fy).reduce((a, x) => a + (x.types||[]).filter(t => t.name === c).reduce((b, t) => b + (Number(t.usage)||0), 0), 0) * (fac[c]||0) / 1000;
+    : lr.filter(x => fyOf(x.yearMonth) === fy).reduce((a, x) => a + (x.types||[]).filter(t => t.name === c).reduce((b, t) => b + (Number(t.usage)||0), 0), 0) * facOf(c, fy) / 1000;
   const months = fy => new Set(dr.filter(x => fyOf(x.yearMonth) === fy).map(x => x.yearMonth)).size;
-  const T = fys.map(fy => { const parts = cats.map(([c]) => val(fy, c)); return { fy, parts, sum: parts.reduce((a, b) => a + b, 0), n: months(fy) }; });
+  const T = fys.map(fy => { const parts = cats.map(([c]) => val(fy, c)), sum = parts.reduce((a, b) => a + b, 0), ton = tonOf(fy); return { fy, parts, sum, n: months(fy), ton, per: ton && months(fy) >= 12 ? sum * 1000 / ton : null }; });
+  return { T, cats };
+}
+async function renderCo2(p){
+  const { T, cats } = await co2Calc();
+  if (!T.length) return await head(p, "") + empty("軽油・ライフライン・フロンの記録が入ると、自動で計算します");
   const max = Math.max(...T.map(t => t.sum), 1), W = 120, H = 260;
   // 年度ごとの積み上げ棒グラフ(SVG)
   const bars = T.map((t, i) => { let y = H; const x = 60 + i * (W + 30);
     const segs = t.parts.map((v, k) => { const h = v / max * (H - 30); y -= h; return h > 0.5 ? '<rect x="'+x+'" y="'+y.toFixed(1)+'" width="'+W+'" height="'+h.toFixed(1)+'" fill="'+cats[k][1]+'"><title>'+esc(cats[k][0])+' '+num(v, 1)+' t</title></rect>' : ''; }).join("");
     return segs + '<text x="'+(x + W/2)+'" y="'+(y - 8).toFixed(1)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#0f172a">'+num(t.sum, 1)+' t</text>'+
       '<text x="'+(x + W/2)+'" y="'+(H + 24)+'" text-anchor="middle" font-size="16" fill="#334155">'+esc(fyLabel(t.fy))+(t.n && t.n < 12 ? '（'+t.n+'か月）' : '')+'</text>'; }).join("");
+  /* 版 12/30-5：扱った量1トンあたり（kg-CO₂）の線。12か月そろった年度だけ */
+  const PT = T.map((t, i) => t.per == null ? null : [60 + i * (W + 30) + W / 2, t.per]).filter(Boolean), pmax = Math.max(...PT.map(x => x[1]), 1);
+  const pline = PT.length ? '<polyline points="'+PT.map(([x, v]) => x+","+(H - 20 - v / pmax * (H * .45)).toFixed(1)).join(" ")+'" fill="none" stroke="#b45309" stroke-width="2"/>'+
+    PT.map(([x, v]) => '<circle cx="'+x+'" cy="'+(H - 20 - v / pmax * (H * .45)).toFixed(1)+'" r="4" fill="#b45309"/><text x="'+(x + 8)+'" y="'+(H - 26 - v / pmax * (H * .45)).toFixed(1)+'" font-size="13" fill="#b45309" font-weight="700">'+num(v, 1)+'kg</text>').join("") : '';
   const svg = '<svg viewBox="0 0 '+(80 + T.length * (W + 30))+' '+(H + 40)+'" style="width:100%;max-width:'+(80 + T.length * (W + 30))+'px;height:auto;display:block;margin:6px 0 10px;">'+
-    '<line x1="40" y1="'+H+'" x2="'+(60 + T.length * (W + 30))+'" y2="'+H+'" stroke="#94a3b8"/>'+bars+'</svg>';
-  const legend = '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-bottom:8px;">'+cats.map(([c, col]) => '<span><span style="display:inline-block;width:14px;height:14px;background:'+col+';border-radius:3px;vertical-align:-2px;margin-right:4px;"></span>'+esc(c)+'</span>').join("")+'</div>';
+    '<line x1="40" y1="'+H+'" x2="'+(60 + T.length * (W + 30))+'" y2="'+H+'" stroke="#94a3b8"/>'+bars+pline+'</svg>';
+  const legend = '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-bottom:8px;">'+cats.map(([c, col]) => '<span><span style="display:inline-block;width:14px;height:14px;background:'+col+';border-radius:3px;vertical-align:-2px;margin-right:4px;"></span>'+esc(c)+'</span>').join("")+'<span><span style="display:inline-block;width:16px;height:0;border-top:2px solid #b45309;vertical-align:4px;margin-right:4px;"></span>扱った量1トンあたり</span></div>';
   const last = T[T.length - 1], prev = T[T.length - 2];
   const kpis = '<div class="kpis"><div class="kpi"><div class="k">'+esc(fyLabel(last.fy))+'のCO₂排出量</div><div class="v">'+num(last.sum, 1)+'<small>トンCO₂</small></div>'+(last.n && last.n < 12 ? '<div class="note">'+last.n+'か月分（途中）</div>' : '')+'</div>'+
     (prev && prev.sum ? '<div class="kpi"><div class="k">前の年度</div><div class="v">'+num(prev.sum, 1)+'<small>トンCO₂</small></div></div>' : '')+
+    (() => { const L = T.filter(t => t.per != null), a = L[L.length - 1], b = L[L.length - 2]; return a ? '<div class="kpi"><div class="k">扱った量1トンあたり（'+esc(fyLabel(a.fy))+'）</div><div class="v">'+num(a.per, 1)+'<small>kg-CO₂</small></div><div class="note">'+(b ? '前の年度より '+(a.per <= b.per ? '−' : '＋')+num(Math.abs(a.per - b.per) / b.per * 100)+'％' : '扱った量 '+num(a.ton)+' t')+'</div></div>' : '<div class="kpi"><div class="k">扱った量1トンあたり</div><div class="v" style="font-size:18px;">環境側面調査記録の取扱量が入ると出ます</div></div>'; })()+
     '<div class="kpi"><div class="k">いちばん多いもの</div><div class="v" style="font-size:24px;">'+esc(cats[last.parts.indexOf(Math.max(...last.parts))][0])+'</div><div class="note">'+num(Math.max(...last.parts) / (last.sum || 1) * 100)+'%</div></div></div>';
   const tbl = '<div class="tw"><table class="t"><tr><th>年度</th>'+cats.map(c => '<th>'+esc(c[0])+'</th>').join("")+'<th>合計</th></tr>'+
     T.map(t => '<tr><td class="c nw">'+esc(fyLabel(t.fy))+'</td>'+t.parts.map(v => '<td class="r">'+num(v, 2)+'</td>').join("")+'<td class="r"><b>'+num(t.sum, 2)+'</b></td></tr>').join("")+'</table></div>';
   return await head(p, "軽油・電気・ガス・フロンの記録から自動で計算（単位：トンCO₂）") + kpis + legend + svg + tbl +
-    '<div class="note">係数：軽油 2.58 kg-CO₂/L、電気・ガスはライフラインの種類に入れた係数、フロンは漏えい量×地球温暖化係数（GWP）。途中の年度は入力済みの月までの合計です。</div>';
+    '<div class="note">係数：軽油 2.58 kg-CO₂/L。電気は2024年度までライフラインの種類に入れた係数（前の審査で報告した値）、2025年度から 0.418 kg-CO₂/kWh（中部電力ミライズ 2024年度実績）。ガスはライフラインの種類に入れた係数、フロンは漏えい量×地球温暖化係数（GWP）。途中の年度は入力済みの月までの合計です。1トンあたりは、12か月そろった年度だけ、環境側面調査記録の産廃・非鉄・金属の取扱量で割っています。</div>';
 }
 
 /* ---------- 水質検査 ---------- */
@@ -2589,6 +2608,43 @@ async function renderClean(p){
 }
 
 /* ---------- 地域貢献 ---------- */
+/* ---------- 版 12/30-7：環境報告書（年1回・A4横1枚）。数字は記録から自動。人が書くのは「代表者のことば」だけ ---------- */
+async function renderHokokusho(p){
+  const cf = curFy(), [y0] = cf.split("-").map(Number), fy = (y0 - 1) + "-" + y0, yk = String(y0 - 1);   // 終わった年度（8月〜7月）
+  const [{ T }, regs, old, co, ev, marks, types, st] = await Promise.all([co2Calc(), col(ISO_REG_COL), col("isoHoreiEval"), col("isoCorrectives"), col("isoEvents"), col("eventMarks"), col("activityTypes"), docGet("isoSettings", "hokokusho").then(x => x || {})]);
+  const pf = await profile(), co2 = T.find(t => t.fy === fy), prev = T.find(t => t.fy === (y0 - 2) + "-" + (y0 - 1));
+  const pct = (a, b) => b ? (a <= b ? "−" : "＋") + num(Math.abs(a - b) / b * 100) + "％" : "";
+  const inFy = d => d && fyOf(String(d).slice(0, 7)) === fy;
+  const obj = regs.filter(r => r.reg === "objectives" && !r.draft), done = obj.filter(r => r.status === "達成").length;
+  const le = (legalEvalsFrom(old, regs).find(e => e.src === "A-05" && String(e.fy) === yk) || {}).results || {}, lv = Object.values(le);
+  const lOk = lv.filter(v => v === "○").length, lNa = lv.filter(v => v === "－").length, lNg = lv.filter(v => v === "×").length;
+  const kujo = regs.filter(r => r.reg === "comms" && r.kind === "苦情" && inFy(r.date)).length;
+  const fix = co.filter(x => inFy(x.date || x.foundDate || x.occurDate)).length, drill = regs.filter(r => r.reg === "emergency" && inFy(r.date)).length;
+  const tn = types.map(t => String(t.name || "").trim()).filter(Boolean), am = marks.filter(m => m.countsAsActivity).map(m => m.name);
+  const acts = ev.filter(e => (tn.includes(String(e.title || "").trim()) || am.includes(e.mark)) && inFy(e.date)).reduce((a, e) => a + Math.max(1, Number(e.times) || 1), 0);
+  const card = (k, v, u, sub, good) => '<div class="kpi"><div class="k">'+k+'</div><div class="v">'+v+'<small>'+u+'</small></div><div class="note" style="'+(good ? 'color:#166534;font-weight:700;' : '')+'">'+sub+'</div></div>';
+  const cards = '<div class="kpis" style="display:grid;grid-template-columns:repeat(3,1fr);">'+
+    card("CO₂の合計", co2 ? num(co2.sum, 1) : "—", "トン", co2 && prev ? "前年より "+pct(co2.sum, prev.sum) : co2 ? "" : "記録がまだありません", co2 && prev && co2.sum <= prev.sum)+
+    card("扱った量1トンあたり", co2 && co2.per != null ? num(co2.per, 1) : "—", "kg-CO₂", co2 && co2.per != null && prev && prev.per != null ? "前年より "+pct(co2.per, prev.per) : "取扱量が入ると出ます", co2 && prev && co2.per != null && prev.per != null && co2.per <= prev.per)+
+    card("環境目標", done+" / "+obj.length, "達成", obj.length ? "実施中 "+obj.filter(r => r.status === "実施中").length : "目標がまだありません", obj.length && done === obj.length)+
+    card("法令の順守", lv.length ? lOk : "—", lv.length ? " / "+(lOk + lNg)+"法令" : "", lv.length ? "要改善 "+lNg+"・非該当 "+lNa : "この年度の順守評価はまだです", lv.length && !lNg)+
+    card("苦情・事故・不適合", kujo + fix, "件", "苦情 "+kujo+"・是正 "+fix+"・訓練 "+drill+"回", !(kujo + fix))+
+    card("地域の美化・貢献", acts, "回", "草刈り・上小環境美化など", acts > 0)+'</div>';
+  const otbl = obj.length ? '<h3 class="sec">環境目標と実績</h3><div class="tw"><table class="t"><tr><th>目的</th><th>目標</th><th>実施計画</th><th>状況</th></tr>'+
+    obj.slice(0, 8).map(r => '<tr><td><b>'+esc(r.goal || r.act || "")+'</b></td><td>'+esc(r.target2 || r.target || "")+'</td><td>'+esc(String(r.plan || "").slice(0, 40))+'</td><td class="c nw" style="font-weight:700;color:'+(r.status === "達成" ? "#166534" : r.status === "未達" ? "#b45309" : "#334155")+'">'+esc(r.status || "")+'</td></tr>').join("")+'</table></div>' : '';
+  const msg = (st.msg || {})[fy] || "";
+  const ms = '<h3 class="sec">代表者のことば</h3>'+(msg ? '<div style="font-size:17px;line-height:1.9;white-space:pre-wrap;">'+esc(msg)+'</div><div class="note" style="text-align:right;">'+esc(pf.company || COMPANY)+'　'+esc(pf.rep || "")+'</div>'
+    : '<div style="border:1px dashed #c2410c;background:#fff7ed;color:#9a3412;padding:10px 14px;border-radius:6px;">まだ入っていません。社長に2〜3行で書いてもらってください。</div>')+
+    '<div class="noPrint" style="margin-top:8px;"><button class="bt" style="border:1px solid #cbd5e1;background:#fff;color:#1e3a5f;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;" onclick="hokokuMsg(\''+fy+'\')">✏️ 代表者のことばを入れる</button></div>';
+  return await head(p, fySub(fy)+"の取り組み・記録から自動で作成（会社の概要と環境方針は、次の「環境方針」のページを裏面に印刷）") + cards + otbl + ms;
+}
+async function hokokuMsg(fy){
+  const st = await docGet("isoSettings", "hokokusho").then(x => x || {}), cur = (st.msg || {})[fy] || "";
+  const t = prompt(fyLabel(fy)+"の代表者のことば（2〜3行）", cur); if (t === null) return;
+  try { await db.collection("isoSettings").doc("hokokusho").set({ msg:{ [fy]: t.trim() } }, { merge:true });
+    const k = "isoSettings/hokokusho"; delete cache[k]; try { localStorage.removeItem(SC_PRE + k); } catch(e){}
+    show(coursePages().findIndex(x => x.key === "hokokusho")); } catch(e){ alert("保存できませんでした: "+e.message); }
+}
 async function renderDonation(p){
   const [ev, marks, types] = await Promise.all([col("isoEvents"), col("eventMarks"), col("activityTypes")]);
   const tn = types.map(t => String(t.name||"").trim()).filter(Boolean);
