@@ -1,4 +1,5 @@
-/* 版 12/29-1：スタックの合図 hl の zu（main・radar・tenken・master）で、その図の中だけ探す。合図で光らせたら sec 秒は自動の動きを止める（連絡帳 12/22）
+/* 版 12/30-1：自動で読ませるのは、ページを開いてからひと回り目だけ。スタックとつないでいるときは札の間を12秒に（ISO連絡帳 12/29）
+   版 12/29-1：スタックの合図 hl の zu（main・radar・tenken・master）で、その図の中だけ探す。合図で光らせたら sec 秒は自動の動きを止める（連絡帳 12/22）
    版 12/24-1：図の動きをゆっくりに・マスタ管理の図をほかと同じ動きに・スタックが光った札を読む */
 /* 版 12/12-17：アプリのつながり（会社のいまと同じ紺の地に白）（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
    TSG.render(要素, db, { show:true })  … show:true は見せる側。ISO管理の中の画面へは飛ばず、機械作業の件数は出さない(まだ紹介に出せる段階ではないため)
@@ -438,12 +439,16 @@ function attachFinale(el, o, finCap){ const W = el.querySelector(".rdw"); if (!W
   let idx = 0, T = null, last = 0, seen = false;
   const cap = a => { for (let k = 0; k < 3; k++) if (C[k]) C[k].textContent = a[k] || ""; };
   /* 版 12/24-1：光った札の説明を、スタックにも読んでもらう（つないでいるときだけ。window.TSG_SAY は環境への取り組みが用意する） */
-  const say = () => { try { if (window.TSG_SAY) window.TSG_SAY([0, 1, 2].map(k => C[k] ? C[k].textContent : "").filter(Boolean).join("。")); } catch(e){} };
+  /* 版 12/30-1：スタックの連絡帳 12/29 のお願い。自動のときは、ページを開いてからひと回り目だけ読ませる（書き込みを減らす）。スタックとつないでいるときは、札の間を12秒にする */
+  let round = 0;
+  const stk = () => { try { return localStorage.getItem("isoShowStack") === "1" && !!window.TSG_SAY; } catch(e){ return false; } };
+  const gap = () => stk() ? 12000 : 7000;
+  const say = () => { if (round > 0) return; try { if (window.TSG_SAY) window.TSG_SAY([0, 1, 2].map(k => C[k] ? C[k].textContent : "").filter(Boolean).join("。")); } catch(e){} };
   const finale = () => { W.querySelectorAll(".on,.dim").forEach(z => z.classList.remove("on", "dim")); W.classList.add("fin"); cap(finCap); };
   const step = () => { clearTimeout(T); if (!document.body.contains(W)) return;
     if (!seen || document.hidden || Date.now() - last < 20000 || Date.now() < (D.hold || 0)){ T = setTimeout(step, 1500); return; }   /* 版 12/29-1：スタックの合図のあいだは止める */
-    if (idx < o.ins.length){ W.classList.remove("fin"); D.select("i" + idx, true); idx++; say(); T = setTimeout(step, 7000); }   /* 版 12/24-1：ゆっくりに（4.2秒→7秒） */
-    else { finale(); say(); idx = 0; T = setTimeout(step, 10000); } };
+    if (idx < o.ins.length){ W.classList.remove("fin"); D.select("i" + idx, true); idx++; say(); T = setTimeout(step, gap()); }   /* 版 12/24-1：ゆっくりに（4.2秒→7秒） */
+    else { finale(); say(); idx = 0; round++; T = setTimeout(step, Math.max(10000, gap())); } };
   el.addEventListener("click", () => { last = Date.now(); W.classList.remove("fin"); }, true);
   try { new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; })).observe(W); } catch(e){ seen = true; }
   T = setTimeout(step, 1200);
