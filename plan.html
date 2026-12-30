@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-5</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/31-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -798,10 +798,25 @@ async function approveDoc(key, k){
   catch(e){ toast("保存できませんでした: "+e.message); }
 }
 function rowApproval(reg, r){
+  if (r.needAp && !r.draft) return apLinkRow(r);
   return "";
   if (!REC_APPROVE.includes(reg.key) || r.draft) return "";
   const b = (k, lbl) => r[k+"By"] ? '<span class="apChip done">'+lbl+' '+esc(r[k+"By"])+' '+esc(String(r[k+"Date"] || "").slice(5).replace("-", "/"))+'</span>' : '<button class="btn sm'+(k === "ap" ? " pri" : "")+'" onclick="approveRow(\''+r.id+'\',\''+k+'\')"'+(k === "ap" && !r.chkBy ? ' disabled title="先に確認してください"' : '')+'>'+lbl+'する</button>';
   return '<div class="apLine">'+(r.apBy ? '<span class="tag ok">承認済み</span>' : '<span class="tag gray">承認待ち</span>')+b("chk", "確認")+b("ap", "承認")+'</div>';
+}
+/* 版 12/31-1：自分で決めてはいけないもの（needAp：承認する人）は、承認リンクを送る。返事は shonin.html から自動で入る */
+function apLinkRow(r){
+  if (r.apBy) return '<div class="apLine"><span class="tag ok">承認ずみ</span><span class="apChip done">'+esc(r.apBy)+' '+esc(String(r.apDate || "").slice(5).replace("-", "/"))+'</span></div>';
+  return '<div class="apLine">'+(r.apFix ? '<span class="tag sig">直してほしい</span><span style="font-size:13px;">'+esc(r.apFix)+'</span>' : r.apKey ? '<span class="tag gray">返事まち（'+esc(String(r.apSent || "").slice(5).replace("-", "/"))+' 送った）</span>' : '<span class="tag gray">承認がいります</span>')+
+    '<button class="btn sm pri" onclick="apCopy(\''+r.id+'\')">承認リンクをコピー（'+esc(r.needAp)+'）</button></div>';
+}
+async function apCopy(id){
+  const r = rows.find(x => x.id === id); if (!r) return;
+  const again = r.apKey && !r.apFix;
+  try { const o = await Shonin.send(db, again ? r.apKey : null, { kind:"change", to:r.needAp, what:r.apWhat || String(r.content || "").slice(0, 40), box:r.apBox || r.content || "", why:r.apWhy || "", effect:r.effect || "", refCol:ISO_REG_COL, refId:id });
+    if (!again) await db.collection(ISO_REG_COL).doc(id).update({ apKey:o.key, apSent:today(), apFix:"" });
+    if (o.copied) toast("リンクをコピーしました。LINEやメールに貼って、"+r.needAp+"に送ってください"); else prompt("このリンクをコピーして送ってください", o.link);
+  } catch(e){ toast("準備できませんでした: "+e.message); }
 }
 async function approveRow(id, k){
   const nm = apName(k === "chk" ? "確認者" : "承認者"); if (!nm) return;
@@ -1667,6 +1682,22 @@ async function planSeed10Once(){
   await b.commit(); try { localStorage.setItem(LK, "1"); } catch(e){}
 }
 setTimeout(() => planSeed10Once().catch(e => console.error(e)), 7000);
+/* 版 12/30-6（12/31-1 で承認リンクにした）：環境マニュアル 5.3 責任と権限に「環境管理責任者は内部監査委員を兼ねる」を追記した記録（2026/12/30 担当者と決定）。1回だけ
+   内部監査は、管理部門を工場長（内部監査委員）、実施部門を環境管理責任者が行う（お互いに監査し、自分の仕事は監査しない） */
+async function planSeed11Once(){
+  const LK = "isoPlanSeed11"; try { if (localStorage.getItem(LK)) return; } catch(e){}
+  const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+  if (f.exists && f.data().planSeed11){ try { localStorage.setItem(LK, "1"); } catch(e){} return; }
+  await fr.set({ planSeed11:true }, { merge:true });
+  const TS = firebase.firestore.FieldValue.serverTimestamp, d = today();
+  await db.collection(ISO_REG_COL).doc("seed11_change").set({ reg:"changes", draft:false, date:d, kind:"組織",
+    content:"環境マニュアル（EMS-A-01）5.3 責任と権限の環境管理責任者に「（7）内部監査委員を兼ねる（自分が責任を負う仕事の監査はしない）」を追記した。内部監査は、管理部門を工場長（内部監査委員）が、実施部門を環境管理責任者が行い、お互いに監査する",
+    effect:"内部監査の担当と範囲がはっきりする。審査で任命の根拠を示せる", update:"EMS-A-01 環境マニュアル 5.3 責任と権限（アプリの写しは直した。原本のWordとPDFも直す）",
+    training:"ISO推進委員会で説明する", review:"", status:"対応中", needAp:"社長", apWhat:"環境マニュアルに1行足しました",
+    apBox:"5.3 責任と権限\n環境管理責任者は、内部監査委員を兼ねる\n（自分の仕事は監査しない。事務所は工場長、現場は環境管理責任者が監査する）", apWhy:"内部監査の担当をはっきりさせるため", by:"自動（版 12/30-6）", recBy:"自動", recDate:d, createdMs:Date.now(), createdAt:TS(), updatedAt:TS() });
+  try { localStorage.setItem(LK, "1"); } catch(e){}
+}
+setTimeout(() => planSeed11Once().catch(e => console.error(e)), 7600);
 /* 最初の1回だけ: 取引先環境配慮チェック体制(2025.12.09)の10社を外部委託先の管理に入れる(同じ名前の会社があれば入れない)。
    法令遵守状況は「廃棄物処理体制 全社適正」なので2点、事故・不適合履歴は「なし」で2点 */
 const VENDOR_SEED = [["(株)サイトー","エコアクション21",2,2,2],["(株)ウェルサイクル","エコアクション21",2,2,2],["(有)ゼンユー","ISO14001",2,2,0],["(株)フロンティアスピリット","ISO14001",2,2,2],
@@ -2073,6 +2104,7 @@ render();
 </script>
 <script src="mr-report.js?v=122301"></script>
 <script src="mr-form.js?v=123006"></script>
+<script src="shonin-send.js?v=123101"></script>
 <script src="plan-pages.js?v=123005"></script>
 </body>
 </html>

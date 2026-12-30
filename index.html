@@ -538,7 +538,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-7</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/31-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6312,6 +6312,8 @@ async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   (gaps || []).forEach(g => add(1, "証拠が切れています：" + g.n, g.ms.map(m => Number(m.slice(5)) + "月").join("・") + " の記録がありません。やったのに入れていないなら、あとから入れる（規格 " + g.cl + "）", g.to, g.ms.length + "か月ぬけ", "ng"));
   if ((due || []).length) add(0, "文書の見直し：" + due.length + "冊", "前の見直しから1年。" + due.slice(0, 6).map(c => "EMS-" + c).join("・") + (due.length > 6 ? " ほか" : "") + " を見直す（書類の整理 → 年1回見直すもの）", "url:docs.html", "30日以内", "wa");
   R("comms").filter(x => x.status === "対応中").forEach(x => add(2, "苦情・問い合わせ：" + (x.party || ""), (x.content || "").slice(0, 40), "plan:comms", "対応中", "ng"));
+  /* 版 12/31-1：承認がいるもの（リンクで送る）。承認されたら消える */
+  rg.filter(x => x.needAp && !x.apBy && !x.draft).forEach(x => add(0, "承認のお願い：" + (x.apWhat || String(x.content || "").slice(0, 20)), x.apFix ? "直してほしい：" + String(x.apFix).slice(0, 40) : x.apKey ? x.needAp + "に送りました。返事まち" : "承認リンクをコピーして、" + x.needAp + "に送る", "plan:" + x.reg, x.apFix ? "直す" : x.apKey ? "返事まち" : "送る", x.apKey && !x.apFix ? "wa" : "ng"));
   cor.filter(x => x.status === "open").forEach(x => add(1, "是正処置：" + (x.event || "").slice(0, 24), (x.action || "対策をまだ書いていません").slice(0, 40), "kiroku", "対応中", "ng"));
   R("nearMiss").filter(x => x.status !== "完了").forEach(x => add(3, "ヒヤリハット：" + (x.who || ""), (x.what || "").slice(0, 40), "plan:nearMiss", "対応中", "ng"));
   R("zoneReport").filter(x => x.status !== "完了").forEach(x => add(3, "ゾーン報告：" + (x.zone ? x.zone + "ゾーン" : ""), (x.content || "").slice(0, 40), "plan:zoneReport", "対応中", "ng"));

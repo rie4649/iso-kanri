@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>承認のお願い | 関根商店 ISO</title>
+<style>
+/* 版 12/31-1：承認のお願い（案A）。環境管理責任者が自分で決めてはいけないものを、リンクで送って見て押してもらうページ
+   読むのは isoApprovals/{合言葉} の1件だけ。押すと、その1件と、もとの記録（変更管理記録・内部監査の答え）に書きこむ
+   kind:"change" … 変更管理記録などの承認（承認する／直してほしい）
+   kind:"audit"  … 内部監査の事務所の分（工場長が「まだ」の問いに答えて、最後に承認） */
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",sans-serif; background:#f1f5f9; color:#0f172a; font-size:17px; line-height:1.7; }
+.ph { max-width:560px; margin:0 auto; background:#fff; min-height:100vh; }
+.hd { background:#1e3a5f; color:#fff; padding:14px 18px; position:sticky; top:0; z-index:3; font-weight:800; font-size:19px; }
+.hd small { font-weight:normal; font-size:11px; opacity:.7; margin-left:8px; }
+.w { padding:12px 18px 30px; }
+.flow { display:flex; align-items:center; margin:4px 0 14px; } .flow div { flex:1; border:1px solid #cbd5e1; border-radius:9px; text-align:center; font-size:13px; font-weight:800; color:#1e3a5f; padding:6px 2px; }
+.flow div.c { border:2px solid #2563eb; } .flow i { flex:0 0 14px; height:2px; background:#2563eb; }
+.flow.end div.c { border:1px solid #cbd5e1; } .flow.end div.e { border:2px solid #0d9488; color:#0d9488; }
+.k { font-size:13px; color:#64748b; } .big { font-size:22px; font-weight:800; line-height:1.5; margin:2px 0 8px; }
+.box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin:8px 0; white-space:pre-wrap; font-size:16px; }
+.btn1, .btn2 { display:block; width:100%; border-radius:12px; padding:15px; font-size:19px; font-weight:800; cursor:pointer; text-align:center; font-family:inherit; }
+.btn1 { background:#1e3a5f; color:#fff; border:none; margin-top:14px; } .btn1:disabled { opacity:.45; }
+.btn2 { background:#fff; color:#334155; border:1px solid #cbd5e1; font-size:16px; padding:11px; margin-top:8px; }
+label { display:block; font-size:14px; color:#475569; margin-top:12px; }
+input, textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:9px 11px; font-size:16px; font-family:inherit; }
+textarea { min-height:44px; margin-top:6px; }
+.q { border-bottom:1px solid #eef2f7; padding:12px 0; } .q b { font-size:17px; display:block; line-height:1.5; } .q small { font-size:13.5px; color:#64748b; display:block; }
+.b3 { display:flex; gap:6px; margin-top:8px; } .b3 button { flex:1; border:1px solid #cbd5e1; border-radius:9px; padding:10px 0; font-size:14.5px; font-weight:800; background:#fff; color:#334155; font-family:inherit; cursor:pointer; }
+.b3 button.on.ok { background:#0d9488; border-color:#0d9488; color:#fff; } .b3 button.on.ofi { background:#d97706; border-color:#d97706; color:#fff; } .b3 button.on.ng { background:#dc2626; border-color:#dc2626; color:#fff; }
+details { margin-top:12px; } details summary { cursor:pointer; color:#1e3a5f; font-weight:700; font-size:15px; }
+.dn { font-size:14px; padding:4px 0; border-bottom:1px dashed #e2e8f0; } .dn span { color:#0d9488; font-weight:800; margin-right:6px; }
+.msg { padding:30px 20px; text-align:center; font-size:17px; color:#334155; }
+.done { background:#f0fdf4; border:2px solid #0d9488; border-radius:12px; padding:14px 16px; margin-top:12px; color:#115e59; font-weight:700; }
+.warn { color:#b91c1c; font-weight:700; font-size:14px; margin-top:8px; }
+.ver { text-align:center; font-size:12px; color:#94a3b8; padding:10px; }
+</style>
+</head>
+<body>
+<div class="ph"><div class="hd" id="hd">関根商店 ISO　承認のお願い<small>版 12/31-1</small></div><div class="w" id="app"><div class="msg">読みこみ中…</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", storageBucket:"sekine-store.firebasestorage.app", messagingSenderId:"781856496751", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
+const db = firebase.firestore();
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fdj = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : ""; };
+const KEY = new URLSearchParams(location.search).get("k") || "", LBL = { ok:"できている", ofi:"直しが必要", ng:"できていない" };
+let X = null, A = {}, fixOpen = false;
+const nm0 = () => { try { return localStorage.getItem("isoApName") || ""; } catch(e){ return ""; } };
+function flow(end){ return '<div class="flow' + (end ? ' end' : '') + '"><div>送られた</div><i></i><div class="c">見て押す</div><i></i><div class="e">ISO管理に入る</div></div>'; }
+function msg(t){ document.getElementById("app").innerHTML = '<div class="msg">' + esc(t) + '</div>'; }
+async function load(){
+  if (!KEY){ msg("この画面は、送られたリンクから開いてください。"); return; }
+  try { const s = await db.collection("isoApprovals").doc(KEY).get(); X = s.exists ? s.data() : null; } catch(e){ msg("読みこめませんでした。電波のよいところで、もう一度開いてください。"); return; }
+  if (!X){ msg("このリンクは使えません。新しく送られたリンクから開いてください。"); return; }
+  if (X.kind === "audit") document.getElementById("hd").innerHTML = '内部監査　' + esc(X.part || "事務所の分") + '<small>版 12/31-1</small>';
+  A = JSON.parse(JSON.stringify(X.ans || {}));
+  draw();
+}
+function doneBox(){
+  if (X.status === "ok") return flow(true) + '<div class="done">' + fdj(X.date) + '　' + esc(X.by) + 'さんが承認しました。ISO管理に入っています。<br>ありがとうございました。</div>';
+  if (X.status === "fix") return flow(true) + '<div class="done" style="border-color:#d97706;color:#9a3412;background:#fff7ed;">' + fdj(X.date) + '　「直してほしい」を送りました。<br>' + esc(X.comment) + '</div>';
+  return "";
+}
+function nameIn(){ return '<label>お名前</label><input id="nm" oninput="try{localStorage.setItem(\'isoApName\',this.value.trim())}catch(e){}" value="' + esc(nm0()) + '" placeholder="例：' + esc(X.to || "") + '">'; }
+function draw(){
+  const el = document.getElementById("app");
+  if (X.status === "ok" || X.status === "fix"){ el.innerHTML = '<div class="k">' + esc(X.what) + '</div>' + doneBox(); return; }
+  if (X.kind === "audit") return drawAudit(el);
+  el.innerHTML = flow() + '<div class="k">決めたこと</div><div class="big">' + esc(X.what) + '</div>' + (X.box ? '<div class="box">' + esc(X.box) + '</div>' : '') +
+    (X.why ? '<div class="k">なぜ：' + esc(X.why) + '</div>' : '') + (X.effect ? '<div class="k">変わること：' + esc(X.effect) + '</div>' : '') + nameIn() +
+    '<button class="btn1" onclick="ok()">承認する</button>' +
+    (fixOpen ? '<label>どこを直してほしいか（ひとこと）</label><textarea id="cm"></textarea><button class="btn2" onclick="fix()">これを送る</button>' : '<button class="btn2" onclick="fixOpen=true;draw()">直してほしい（ひとこと書く）</button>') +
+    '<div class="k" style="text-align:center;margin-top:10px;">押すと、日付とお名前が記録に残ります</div>';
+}
+function qHtml(q){ const a = A[q[0]] || {}, B = k => '<button class="' + k + (a.v === k ? ' on' : '') + '" onclick="setA(\'' + q[0] + '\',\'' + k + '\')">' + LBL[k] + '</button>';
+  return '<div class="q"><b>' + esc(q[1]) + '</b><small>見るもの：' + esc(q[2]) + '</small><div class="b3">' + B("ok") + B("ofi") + B("ng") + '</div><textarea oninput="setM(\'' + q[0] + '\',this.value)" placeholder="' + (a.v === "ok" || !a.v ? "備考（見た書類・気づいたこと）" : "何を直す？（かならず書く）") + '">' + esc(a.m || "") + '</textarea></div>'; }
+function drawAudit(el){
+  const Q = X.qs || [], left = Q.filter(q => !(A[q[0]] || {}).v).length;
+  el.innerHTML = flow() + '<div class="k">見てほしい問い　' + (left ? 'あと ' + left + '問' : '全部答えました') + '（ほかは記録で確認ずみ）</div>' + Q.map(qHtml).join("") +
+    ((X.done || []).length ? '<details><summary>記録で確認ずみの問い（' + X.done.length + '問）</summary>' + X.done.map(d => '<div class="dn"><span>' + esc(d[2]) + '</span>' + esc(d[1]) + '</div>').join("") + '</details>' : '') +
+    nameIn() + '<button class="btn1" onclick="okAudit()">これで承認して送る</button><div class="k" style="text-align:center;margin-top:10px;">押すと、答えとお名前が内部監査の記録に入ります</div>';
+}
+window.setA = (id, v) => { A[id] = { ...(A[id] || {}), v }; draw(); };
+window.setM = (id, m) => { A[id] = { ...(A[id] || {}), m }; };
+const NM = () => { const v = (document.getElementById("nm") || {}).value?.trim() || ""; try { if (v) localStorage.setItem("isoApName", v); } catch(e){} return v; };
+const TS = () => firebase.firestore.FieldValue.serverTimestamp();
+async function put(upd, ref){
+  const b = db.batch(); b.set(db.collection("isoApprovals").doc(KEY), { ...upd, updatedAt:TS() }, { merge:true }); if (ref) b.set(ref[0], ref[1], { merge:true }); await b.commit();
+  X = { ...X, ...upd }; draw(); scrollTo(0, 0);
+}
+window.ok = async () => { const by = NM(); if (!by) return alert("お名前を入れてください"); const d = today();
+  try { await put({ status:"ok", by, date:d }, X.refId ? [db.collection(X.refCol || "isoRegisters").doc(X.refId), { apBy:by, apDate:d, apFix:"", status:"対応済み", review:"承認：" + by + "（" + fdj(d) + "、リンクで承認）" }] : null); }
+  catch(e){ alert("送れませんでした。電波のよいところで、もう一度押してください。"); } };
+window.fix = async () => { const by = NM(), c = (document.getElementById("cm") || {}).value?.trim() || ""; if (!by || !c) return alert("お名前と、直してほしいことを書いてください"); const d = today();
+  try { await put({ status:"fix", by, date:d, comment:c }, X.refId ? [db.collection(X.refCol || "isoRegisters").doc(X.refId), { apFix:by + "：" + c + "（" + fdj(d) + "）" }] : null); }
+  catch(e){ alert("送れませんでした。電波のよいところで、もう一度押してください。"); } };
+window.okAudit = async () => { const by = NM(); if (!by) return alert("お名前を入れてください");
+  const Q = X.qs || [], g = Q.find(q => !(A[q[0]] || {}).v) || Q.find(q => A[q[0]].v !== "ok" && !String(A[q[0]].m || "").trim());
+  if (g) return alert((A[g[0]] || {}).v ? "「" + g[1] + "」の備考に、何を直すか書いてください" : "まだ答えていない問いがあります：" + g[1]);
+  const d = today(), ans = {}; Q.forEach(q => { ans[q[0]] = { v:A[q[0]].v, m:String(A[q[0]].m || "").trim(), src:"工場長" }; });
+  try { await put({ status:"ok", by, date:d, ans }, [db.collection("isoSettings").doc("auditWork_" + X.fy), { ans, office:{ status:"ok", by, date:d, key:KEY }, updatedMs:Date.now() }]); }
+  catch(e){ alert("送れませんでした。電波のよいところで、もう一度押してください。"); } };
+load();
+</script>
+<div class="ver">版 12/31-1</div>
+</body>
+</html>
