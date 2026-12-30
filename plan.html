@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/29-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -1581,6 +1581,39 @@ async function planSeed7Once(){
   try { localStorage.setItem(LK, "1"); } catch(e){}
 }
 setTimeout(() => planSeed7Once().catch(e => console.error(e)), 4200);
+/* 版 12/30-1：A-05 の見直し（2026/12/29 に担当者と確認）。1回だけ自動で直して、変更管理記録に残す
+   ・No.17（PCB）：1行目の確かめ方を「引き取りのときに確認」。保管・6月30日の報告・処分期限の行は非該当（PCB含有油は一切受け入れない。保管もしていない）
+   ・No.18（石綿）・No.19（ダイオキシン）：非該当（石綿含有品の回収・焼却炉の解体はしていない）
+   ・環境手順書 No.19「PCBトランス保管の管理手順書」：廃止（PCBは2023年に処分済み） */
+async function planSeed8Once(){
+  const LK = "isoPlanSeed8"; try { if (localStorage.getItem(LK)) return; } catch(e){}
+  const fr = db.collection("isoSettings").doc("seeds"), f = await fr.get();
+  if (f.exists && f.data().planSeed8){ try { localStorage.setItem(LK, "1"); } catch(e){} return; }
+  const col = db.collection(ISO_REG_COL), L = (await col.where("reg", "==", "legal").get()).docs.map(d => ({ id:d.id, ...d.data() }));
+  if (!L.length){ try { localStorage.setItem(LK, "1"); } catch(e){} return; }
+  await fr.set({ planSeed8:true }, { merge:true });
+  const TS = firebase.firestore.FieldValue.serverTimestamp, b = db.batch(), done = [];
+  const byNo = n => L.filter(x => String(x.no) === n && !x.draft).sort((a, c) => (a.sub ?? 999) - (c.sub ?? 999) || (a.createdMs || 0) - (c.createdMs || 0));
+  const p17 = byNo("17");
+  if (p17.length){ const [first, ...rest] = p17;
+    if (first.method !== "引き取りのときに確認"){ b.update(col.doc(first.id), { method:"引き取りのときに確認", updatedAt:TS() }); done.push("No.17の1行目の確かめ方を「引き取りのときに確認」に"); }
+    const r = rest.filter(x => x.eval !== "非該当"); r.forEach(x => b.update(col.doc(x.id), { eval:"非該当", naWhy:"PCB含有油は一切受け入れない。保管もしていない", updatedAt:TS() }));
+    if (r.length) done.push("No.17の保管・報告・処分期限の"+r.length+"行を非該当に"); }
+  [["18", "石綿含有品の回収をしていない"], ["19", "焼却炉の解体をしていない"]].forEach(([n, why]) => { const r = byNo(n).filter(x => x.eval !== "非該当");
+    r.forEach(x => b.update(col.doc(x.id), { eval:"非該当", naWhy:why, updatedAt:TS() })); if (r.length) done.push("No."+n+"を非該当に"); });
+  const ms = (await db.collection("envManuals").get()).docs.filter(d => String(d.data().no) === "19" && (d.data().category || "normal") === "normal" && /PCB/.test(d.data().name || "") && !d.data().abolished);
+  const d0 = new Date(), ymd = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
+  ms.forEach(d => b.update(db.collection("envManuals").doc(d.id), { abolished:true, abolishedDate:ymd, abolishedReason:"PCBは2023年に処分済みで、今は保管していない。PCB含有油も一切受け入れない。" }));
+  if (ms.length) done.push("環境手順書No.19（PCBトランス保管）を廃止");
+  if (done.length){
+    b.set(col.doc(), { reg:"changes", date:ymd, kind:"その他", content:"【A-05・手順書の見直し】"+done.join("。")+"。",
+      effect:"PCB含有油は一切受け入れない。PCBは2023年に処分済み。石綿含有品の回収・焼却炉の解体はしていない。審査では「非該当」と理由を説明できる。",
+      update:"EMS-A-05・環境手順書（ISOの計画・記録 版 12/30-1）", training:"", review:"", status:"完了", by:"自動（A-05）", createdAt:TS(), updatedAt:TS() });
+    await b.commit(); toast("A-05と手順書を見直しました（変更管理記録にも残しました）");
+  }
+  try { localStorage.setItem(LK, "1"); } catch(e){}
+}
+setTimeout(() => planSeed8Once().catch(e => console.error(e)), 5200);
 /* 最初の1回だけ: 取引先環境配慮チェック体制(2025.12.09)の10社を外部委託先の管理に入れる(同じ名前の会社があれば入れない)。
    法令遵守状況は「廃棄物処理体制 全社適正」なので2点、事故・不適合履歴は「なし」で2点 */
 const VENDOR_SEED = [["(株)サイトー","エコアクション21",2,2,2],["(株)ウェルサイクル","エコアクション21",2,2,2],["(有)ゼンユー","ISO14001",2,2,0],["(株)フロンティアスピリット","ISO14001",2,2,2],

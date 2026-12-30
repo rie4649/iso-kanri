@@ -573,6 +573,7 @@ body.onDk { background:#07090f; } body.onDk .noPrintBar .openBtn { background:tr
 <script src="library.js"></script>
 <script src="registers.js?v=1219"></script>
 <script src="legal-evals.js"></script>
+<script src="horei-laws.js?v=1"></script>
 <script src="survey-items.js"></script>
 <script src="contract-stats.js"></script>
 <script src="permit-sync.js"></script>
@@ -860,7 +861,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/30-4</div></div>';
+    '<div class="ever">版 12/30-5</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -2162,33 +2163,14 @@ async function renderKyoka(p){
 }
 
 /* ---------- 法規制一覧 ---------- */
-const LAWS = [
-  { cat:"🌿 環境関係", name:"廃棄物処理法", official:"廃棄物の処理及び清掃に関する法律", num:"昭和45年法律第137号", act:"産業廃棄物の収集運搬・処分業。自治体ごとの許可を受けて事業を行う。" },
-  { cat:"🌿 環境関係", name:"再生資源利用促進法", official:"資源の有効な利用の促進に関する法律", num:"平成3年法律第48号", act:"金属スクラップ等の再資源化(リサイクル)そのものが当社の事業。" },
-  { cat:"🌿 環境関係", name:"水質汚濁防止法", official:"水質汚濁防止法", num:"昭和45年法律第138号", act:"場内排水の水質管理。定期的に水質検査を実施し記録する。" },
-  { cat:"🌿 環境関係", name:"大気汚染防止法", official:"大気汚染防止法", num:"昭和43年法律第97号", act:"重機・車両の排ガス、フロン類使用機器の管理。" },
-  { cat:"🌿 環境関係", name:"騒音規制法", official:"騒音規制法", num:"昭和43年法律第98号", act:"重機・圧縮機等の稼働に伴う騒音の管理。" },
-  { cat:"🌿 環境関係", name:"振動規制法", official:"振動規制法", num:"昭和51年法律第64号", act:"重機・圧縮機等の稼働に伴う振動の管理。" },
-  { cat:"🌿 環境関係", name:"消防法(危険物)", official:"消防法", num:"昭和23年法律第186号", act:"少量危険物(廃油等)・指定可燃物の貯蔵取扱い、消火器の設置と点検。" },
-  { cat:"🌿 環境関係", name:"フロン排出抑制法", official:"フロン類の使用の合理化及び管理の適正化に関する法律", num:"平成13年法律第64号",  act:"業務用エアコン等の簡易点検（3か月に1回）と記録の保存。フロン類を含む機器を引き取るときの確認。" },   /* 版 12/29-1 */
-  { cat:"🌿 環境関係", name:"地球温暖化対策推進法", official:"地球温暖化対策の推進に関する法律", num:"平成10年法律第117号",  act:"事業者として温室効果ガスを減らす努力。軽油使用量のCO₂換算と削減目標の根拠。" },   /* 版 12/29-1 */
-  { cat:"🚚 交通・運送関係", name:"道路交通法", official:"道路交通法", num:"昭和35年法律第105号", act:"トラック・重機運搬など日々の運転業務全般。免許・積載・運転ルール。" },
-  { cat:"🚚 交通・運送関係", name:"道路運送車両法", official:"道路運送車両法", num:"昭和26年法律第185号", act:"車両の登録・車検・点検整備(点検ラクラクの日常点検もこの法律が根拠)。" },
-  { cat:"🚚 交通・運送関係", name:"貨物自動車運送事業法", official:"貨物自動車運送事業法", num:"平成元年法律第83号", act:"貨物運送に関わる事業運営のルール。" },
-  { cat:"🏭 事業・安全関係", name:"金属盗対策法", official:"盗難特定金属製物品の処分の防止等に関する法律", num:"令和7年法律第75号",  act:"特定金属くず買受業の届出あり。銅くずなどを買い受けるときの本人確認・取引記録の3年保存（令和8年6月1日から）。" },
-  { cat:"🏭 事業・安全関係", name:"金属くず商条例（長野県）", official:"金属くず商及び金属くず行商に関する条例", num:"長野県条例（昭和32年）",  act:"金属くず商の許可あり（3年ごとに更新）。金属くずの売買で、取引相手の確認と帳簿への記載。" },
-  { cat:"🏭 事業・安全関係", name:"古物営業法", official:"古物営業法", num:"昭和24年法律第108号",  act:"古物商の許可あり。中古品として売り買いするときの本人確認と帳簿。" },
-  { cat:"🏭 事業・安全関係", name:"計量法", official:"計量法", num:"平成4年法律第51号",  act:"トラックスケール（大型はかり）の定期検査（2年に1回）。取引に使うはかりの管理。" },
-  { cat:"🏭 事業・安全関係", name:"建設業法", official:"建設業法", num:"昭和24年法律第100号",  act:"建設業の許可あり（5年ごとに更新）。機械作業（重機の据付・移設・解体など）の請負。" },
-  { cat:"🏭 事業・安全関係", name:"労働安全衛生法", official:"労働安全衛生法", num:"昭和47年法律第57号",  act:"重機・フォークリフト・ユニックの資格、保護具、安全衛生パトロール・教育。" }
-];
+/* 版 12/30-5：法令の辞書は horei-laws.js（法規制一覧と同じもの）。並びは A-05 から */
 /* 順守評価：ISO管理の「法的要求事項特定書(EMS-A-05)」の年度の点検 ＋ 以前「法規制一覧」で記録した分 */
 async function horeiEvals(){ const [o, rg] = await Promise.all([col("isoHoreiEval"), col(ISO_REG_COL)]); return legalEvalsFrom(o, rg); }
 async function renderHorei(p){
   const ev = (await horeiEvals()).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
   const last = ev[0] || null, res = (last && last.results) || {};
-  const rows = LAWS.map(l => { const r = legalEvalFor(res, l);
-    return '<tr><td class="nw">'+esc(l.cat)+'</td><td><b>'+esc(l.name)+'</b><div class="note">'+esc(l.official)+'(' +esc(l.num)+')</div></td><td>'+esc(l.act)+'</td>'+
+  const rows = lawCards(await col(ISO_REG_COL)).map(c => { const l = c.law || {}, r = res[c.name] || (c.law ? legalEvalFor(res, c.law) : null) || (c.na ? "－" : null);
+    return '<tr><td class="nw">'+esc(c.cat)+'</td><td><b>'+esc(c.short)+'</b><div class="note">A-05 No.'+esc(c.no)+'・条項'+c.rows.length+(l.official || l.num ? '／'+esc([l.official, l.num].filter(Boolean).join("　")) : '')+'</div></td><td>'+esc(l.act || c.rows.map(x => x.content).filter(Boolean).slice(0, 2).join("・"))+'</td>'+
       '<td class="c" style="font-size:24px;">'+(r === "○" ? '<span class="ok">○</span>' : r === "×" ? '<span class="ng">×</span>' : r === "－" ? '<span class="note" style="font-size:14px;">非該当</span>' : '<span class="note">-</span>')+'</td></tr>'; }).join("");
   return await head(p, last ? "最新の順守評価：" + esc(fd(last.date)) + (last.evaluator ? "(評価者 " + esc(last.evaluator) + ")" : "") : "順守評価はまだ記録がありません") +
     await horeiRadarBand() + '<div class="tw"><table class="t"><tr><th>区分</th><th>法律</th><th>当社との関わり</th><th>順守</th></tr>'+rows+'</table></div>';
@@ -2331,7 +2313,7 @@ async function renderTenkenNum(p){
 }
 
 async function renderManual(p){
-  const m = await col("envManuals");
+  const m = (await col("envManuals")).filter(x => !x.abolished);   /* 版 12/30-5：廃止した手順書は出さない */
   const key = x => (x.category === "emergency" ? 1000 : 0) + (parseInt(String(x.no||"").replace(/[^0-9]/g,""), 10) || 0);
   m.sort((a,b) => key(a) - key(b));
   if (!m.length) return await head(p) + empty("手順書が登録されていません");

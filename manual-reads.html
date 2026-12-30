@@ -49,7 +49,7 @@ a.lk{font-size:12.5px;color:#7dd3fc}
 <body>
 <header class="bz">
   <button class="back" onclick="try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>手順書をだれが見たか<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/19-1</span></h1>
+  <div><h1>手順書をだれが見たか<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1>
   <div class="sub">点検ラクラクの「環境手順書（資料室）」で、名前を押してPDFを開いた記録です。見る人の手間はありません（規格 7.3 認識・7.4 コミュニケーション）</div></div>
 </header>
 <div class="wrap">
@@ -78,7 +78,7 @@ function countTo(el,n,suf){let v=0;if(!n){el.textContent="0"+(suf||"");return;}c
   try{
     // 読み込み：手順書・記録・社員（ISO管理の中では3時間おぼえる）
     const [ms,rs,es]=await Promise.all([db.collection("envManuals").get(),db.collection("manualReads").get(),db.collection("employees").get()]);
-    const M=ms.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(((a.category==="emergency")?1000:0)+num(a.no))-(((b.category==="emergency")?1000:0)+num(b.no)));
+    const M=ms.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>!m.abolished).sort((a,b)=>(((a.category==="emergency")?1000:0)+num(a.no))-(((b.category==="emergency")?1000:0)+num(b.no)));
     const R=rs.docs.map(d=>d.data()).filter(x=>x&&x.name);
     const emp=[];es.forEach(d=>{const v=d.data();const td=new Date().toISOString().slice(0,10);if(v.name&&v.name!=="未選択"&&!(v.leaveDate&&String(v.leaveDate)<td))emp.push({name:v.name,order:v.order!=null?v.order:9999});});emp.sort((a,b)=>a.order-b.order);
     const byName={};R.forEach(r=>byName[r.name]=r);

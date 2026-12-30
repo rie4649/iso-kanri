@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-2</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -8665,7 +8665,7 @@ function drawManualList(){
   ];
   let html = "";
   groups.forEach(g => {
-    const items = manualsCache.filter(m => (m.category || "normal") === g.cat && (!q || String(m.no).includes(q) || (m.name || "").includes(q)));
+    const items = manualsCache.filter(m => !m.abolished && (m.category || "normal") === g.cat && (!q || String(m.no).includes(q) || (m.name || "").includes(q)));
     if (!items.length) return;
     html += `<div style="font-weight:700;color:#55556b;margin:14px 0 6px;">${g.title}（${items.length}件）</div>`;
     items.forEach(m => {
@@ -8684,6 +8684,11 @@ function drawManualList(){
       </div>`;
     });
   });
+  /* 版 12/30-2：廃止した手順書は、いちばん下にうすく並べる（消さずに残す） */
+  const ab = manualsCache.filter(m => m.abolished && (!q || String(m.no).includes(q) || (m.name || "").includes(q)));
+  if (ab.length) html += `<div style="font-weight:700;color:#94a3b8;margin:18px 0 6px;">🗂 廃止した手順書（${ab.length}件）</div>` + ab.map(m => `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 14px;margin-bottom:8px;color:#94a3b8;">
+      <div style="font-size:12px;font-weight:700;">${escapeHtml(String(m.no))}　廃止 ${escapeHtml(m.abolishedDate || "")}</div><div style="font-size:14px;font-weight:700;text-decoration:line-through;">${escapeHtml(m.name || "")}</div>
+      <div style="font-size:12px;margin-top:2px;">${escapeHtml(m.abolishedReason || "")}</div></div>`).join("");
   box.innerHTML = html || '<div class="loading">該当する手順書がありません</div>';
 }
 document.getElementById("manualSearchInput").addEventListener("input", drawManualList);
