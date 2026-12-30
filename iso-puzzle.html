@@ -105,7 +105,7 @@ canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
  <div id="ov"></div>
  <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
  <div class="btns"><button id="bk" onclick="if(/[?&]from=show/.test(location.search)){history.length>1?history.back():location.href='show.html#tsunagari';return;}try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
- <div class="ver">版 12/29-1</div>
+ <div class="ver">版 12/30-1</div>
 </div>
 <script>
 function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
@@ -380,7 +380,7 @@ async function ending(my){FAST=false;const {W,H,C,BX,BY}=L,cy=BY+2*C,capTop=BY+4
  T.style.transition="opacity .7s";T.style.opacity=0;
  PC.forEach(p=>{p.el.querySelector("path").style.strokeOpacity="";p.el.querySelector(".nm").style.opacity="";p.el.classList.remove("lit");});await sl(800);
  /* 3 はじまりでも、終わりでもない：下に過去の層、上に来年のわく */
- say("22年分の記録が、この下に積み重なっています",0,capTop,cfs);
+ say("これまでの記録が、この下に積み重なっています",0,capTop,cfs);   /* 版 12/30-1：「22年分の」はいらない */
  for(const e of LAY){e.style.opacity=1;await sl(380);}await sl(1600);if(my!==RUN)return;
  say("過去の記録をすべて大切に。AIがつなぎ、来年はもっと便利に",0,capTop,cfs);FUT.style.opacity=1;await sl(3200);if(my!==RUN)return;
  FUT.style.borderStyle="solid";say("2027年3月の審査で、2026年版へ移る意思を伝え　来年度、新しい規格のパズルへ",0,capTop,cfs);await sl(3600);if(my!==RUN)return;FUT.style.borderStyle="";

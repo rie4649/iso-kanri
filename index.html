@@ -537,7 +537,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/23-2</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -6481,73 +6481,65 @@ const CABINET = [   // [アイコン, 名前, 画面の一覧, 書類の置き�
 /* 2026/11/5：「🗂 さがす」= 何についてのことかで分けたカード(環境への取り組みの「ひと目で分かるまとめ」と同じ形)。
    カードを押すと、その下に「記録する画面・印刷するもの・書類(EMS番号)」が全部並ぶ。EMSの番号は EMS文書管理の「つながる画面」から自動
    [キー, アイコン, 名前, ひとこと, [[開く先, 名前, ひとこと, 印刷なら"p"], …]]  開く先が http〜 は別のアプリ */
-const FIND_TOPICS = [
-  ["trends", "📊", "記録の年間まとめ", "毎月の記録の推移と傾向・PDF・Excel", [
-    ["trends", "📊 全部の記録をまとめて見る", "年度を選んで、12か月の表・年度別の推移・傾向"],
-    ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ。処分先ごとの数・期限など"],
-    ["trends:clean", "🧹 クリーン度チェック", "平均％の推移・ゾーン別"], ["trends:safety", "🦺 安全衛生パトロール", "不備の件数の推移"],
-    ["trends:diesel", "⛽ 軽油使用量・CO₂", "使用量の推移"], ["trends:noise", "🔊 騒音チェック", "平均dBの推移"],
-    ["trends:comp", "🛠 圧縮機定期点検", "要修理の件数の推移"], ["trends:veh", "🔧 車両の不具合と修理", "報告件数の推移"],
-    ["trends:freon", "❄️ フロン簡易点検", "異常の件数の推移"], ["trends:life", "💡 ライフライン（ガス・電気・水道）", "使用量の推移（くわしくはライフラインの年間の一覧）"]]],
-  ["veh", "🚛", "車両・設備", "車両の一覧・写真・点検・車検・タイヤ", [
-    ["vehlist", "車両の愛称と車番の一覧", "新入社員に配る。A4の半分で印刷・項目を選べる", "p"], ["kit", "📦 資料セット（新入社員・会社案内）", "選んだ資料を1つのPDFに", "p"], ["show:equip", "車両・設備の写真", "主な設備・車両（写真で見る）"],
-    ["photos", "写真を入れる・直す（写真の記録）", "車両・設備・保管・掲示・現場"], ["plan:vehRepair", "車両の不具合と修理", "点検ラクラクの不具合報告から・月1回PDF"],
-    ["https://rie4649.github.io/tenken-rakuraku/", "🚚 点検ラクラク（車両点検アプリ）", "QR点検・不具合報告・緊急連絡先"], ["show:tenkenNum", "車両点検の実績", "点検ラクラクの記録の数"], ["tkmemo", "📝 点検のおしらせメモ", "記録がない日がある人へ・A4に4人分を印刷"],   // 版 12/22-5
-    ["calendar", "車検の予定", "カレンダーの「車検」"], ["https://rie4649.github.io/sekine-tire/", "🛞 タイヤ管理", "別のアプリ"],
-    ["diesel", "軽油使用量", "毎月・前の月の分"], ["comp", "圧縮機定期点検", "月1回"], ["freon", "フロン簡易点検", "3か月ごと"],
-    ["plan:calib", "測定機器の点検・校正", "トラックスケール・騒音計"]]],
-  ["yard", "🧹", "構内・5S", "クリーン度・パトロール・ゾーン担当", [
-    ["photoai:patrol", "📷 写真でパトロール（AI）", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"],
+const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（同じものが何か所にも出ないように） */
+  ["rec", "📏", "毎月の記録", "測る・点検する・推移を見る", [
     ["clean", "クリーン度チェック", "月2回・下がった項目だけ押す"], ["cleanzones", "ゾーンの地図と担当", "担当を変える"], ["cleanprint", "クリーン度の白紙・地図と担当", "チェックシート印刷", "p"],
-    ["safety", "安全衛生パトロール", "月1回"], ["metal", "金属拾い上げ", "拾ったとき"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
-    ["show:records", "保管・掲示の写真", "マニフェスト・許可証・環境方針の掲示など"]]],
-  ["env", "💧", "水・音・電気", "水質・騒音・ライフライン", [
-    ["waterTest", "水質検査（計量証明書）", "年1回"], ["noiseCheck", "騒音チェック", "月1回・敷地境界"], ["lifeline", "ライフライン（電気・ガス・水道）", "毎月・前の月の分"],
-    ["diesel", "軽油使用量・CO₂", "毎月"], ["plan:monitoring", "監視・測定の計画", "何をいつ測るか"]]],
-  ["trouble", "🚨", "事故・苦情・ヒヤリ", "何かあったとき・緊急事態", [
-    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"], ["plan:nearMiss", "ヒヤリハット", "けが・油漏れにならなかったけど危なかった"],
-    ["kiroku", "事故・不適合 → 是正処置", "原因と対策を記録"], ["ttest", "緊急事態の定期テスト", "11月・用紙の印刷も", "p"], ["shokaki", "消火器・防火管理", "消防の点検結果"],
-    ["calendar", "行政の立入検査・照会", "カレンダーに行政照会記録"]]],
-  ["people", "👥", "人・教育", "名簿・資格・教育・新しい人", [
-    ["company", "従業員名簿・組織図", "会社情報の中"], ["skills", "力量（資格の一覧）", ""], ["bihin", "🧰 装備管理", "ヘルメット・ドラム缶吊り・安全靴"], ["plan:roles", "役割・責任と権限", ""],
+    ["safety", "安全衛生パトロール", "月1回"], ["noiseCheck", "騒音チェック", "月1回・敷地境界"], ["waterTest", "水質検査（計量証明書）", "年1回"],
+    ["lifeline", "ライフライン（電気・ガス・水道）", "毎月・前の月の分"], ["diesel", "軽油使用量・CO₂", "毎月・前の月の分"], ["comp", "圧縮機定期点検", "月1回"], ["freon", "フロン簡易点検", "3か月ごと"],
+    ["metal", "金属拾い上げ", "拾ったとき"], ["plan:calib", "測定機器の点検・校正", "トラックスケール・騒音計"], ["plan:monitoring", "監視・測定の計画", "何をいつ測るか"],
+    ["trends", "📊 記録の年間まとめ", "12か月の表・年度別の推移・傾向・PDF・Excel"], ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"]]],
+  ["veh", "🚛", "車両・装備", "車・点検・ひとりずつの道具", [
+    ["vehlist", "車両の愛称と車番の一覧", "新入社員に配る。A4の半分で印刷", "p"], ["show:equip", "車両・設備の写真", "主な設備・車両"],
+    ["plan:vehRepair", "車両の不具合と修理", "点検ラクラクの不具合報告から・月1回PDF"],
+    ["https://rie4649.github.io/tenken-rakuraku/", "🚚 点検ラクラク（車両点検アプリ）", "QR点検・不具合報告・緊急連絡先"], ["show:tenkenNum", "車両点検の実績", "点検ラクラクの記録の数"],
+    ["tkmemo", "📝 点検のおしらせメモ", "記録がない日がある人へ・A4に4人分"], ["calendar", "車検の予定", "カレンダーの「車検」"],
+    ["https://rie4649.github.io/sekine-tire/", "🛞 タイヤ管理", "別のアプリ"], ["bihin", "🧰 装備管理", "ヘルメット・ドラム缶吊り・安全靴"]]],
+  ["people", "👥", "人・教育・周知", "名簿・資格・教える・伝える", [
+    ["company", "従業員名簿・組織図", "会社情報の中"], ["skills", "力量（資格の一覧）", ""], ["plan:roles", "役割・責任と権限", ""],
     ["plan:trainPlan", "年間の教育訓練計画", "8月"], ["safety", "教育訓練の記録", "講習・研修"], ["jikaku", "自覚教育（全社員）", "8月・資料の印刷も", "p"],
-    ["newhire", "🔰 新しい人が入った", "渡す資料・研修・記録が、この1つで全部できます", "p"]]],
-  ["bihin", "🧰", "装備", "ヘルメット・ドラム缶吊り・安全靴（ひとりずつ）", [   // 版 12/15-5：さがすに備品のカードを足した
-    ["bihin", "🧰 装備管理（ヘルメット・ドラム缶吊り・安全靴）", "だれに・いつから・要交換が色でわかる"]]],
-  ["law", "📜", "許可・法令", "許可証・法律・届出の期限", [
-    ["photoai:doc", "📷 写真で書類を読む（AI）", "許可証・紙マニフェスト・計量伝票を撮ると、AIが文字を読んで下書きにする"],
-    ["kyoka", "許可一覧", "許可証・大型はかりの検査証。期限と、PDFを入れる所"], ["permit", "許可の内容", "事業の範囲・積替え保管場所"], ["horei", "法規制一覧", "法改正のお知らせ"],
-    ["plan:legal", "法令の順守評価", "年1回"], ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」フォルダ"],
-    ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す・要連絡（Googleスプレッドシート）"], ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で探す・印刷（Googleスプレッドシート）"]]],
-  ["recycle", "♻️", "リサイクル・産廃", "ブリケット化率・産廃と非鉄の量・マニフェスト", [
-    ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真で決定した写真もたまる"], ["photoai:metal", "📷 写真で金属を見分ける（AI）", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["photoai:doc", "📷 写真で書類を読む（AI）", "紙マニフェスト・計量伝票を撮ると、AIが下書きにする"],
-    ["sdgs", "♻️ 資源再生リサイクル（ブリケット化率）", "SDGs目標12・センダライ粉の再生率（3年平均80％が目標）"],
-    ["volumes:産廃", "産業廃棄物インプット（産廃の量の推移）", "8月・去年度の量を入れて考察・報告書PDF（A-17）"],
-    ["volumes:非鉄・金属", "非鉄・金属インプット（センダライ粉・ブリケットなど）", "8月・去年度の量（A-17）"],
-    ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す・要連絡（Googleスプレッドシート）"], ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で探す・印刷（Googleスプレッドシート）"],
-    ["lifeline", "ライフライン（ガス・電気・水道）の年間の一覧", "推移と傾向・削減目標・PDF・Excel"],
-    ["diesel", "軽油使用量・CO₂", "毎月"]]],
-  ["partner", "🏭", "委託先・お客様", "取引先チェック・行先・顧客対応", [
-    ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"], ["survey", "委託先調査票の回答", "取引先から届いたとき"],
-    ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
-  ["iso", "📘", "ISOのしくみ", "マニュアル・計画・監査・レビュー", [
-    ["flow", "🧭 迷ったらここ", "つぎにやること・これからの予定・ISOのつながり"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""], ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["docpdfs", "📚 保存したPDF", ""],
-    ["plan", "ISOの計画・記録を全部見る", "26の画面の一覧"], ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
-    ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "番号・区分・内容・対策の一覧、印刷・PDF"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
-    ["plan:changes", "変更管理", "何かが変わったとき"], ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残ります。紙で配ったときだけ書く"], ["summary", "📊 年間サマリー", ""]]],
-  ["co", "🏢", "会社・地域", "沿革・環境方針・SDGs・地域貢献", [
-    ["company", "会社情報", "沿革・組織図・従業員名簿・環境方針・スタック用"], ["sdgs", "SDGs", ""], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
-    ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]],
-  ["ai", "🤖", "AI・自動で集める", "写真AI・関根レーダー・スタック", [   /* 版 12/14-3 */
-    ["radar", "📡 関根レーダー", "国・長野県・警察・運輸局・労基署・天気の知らせを毎朝見張る"], ["photoai:doc", "📷 写真で書類を読む", "許可証・紙マニフェスト・計量伝票を撮ると、AIが下書きにする"], ["photoai:metal", "📷 写真で金属を見分ける", "非鉄金属を撮ると、AIが品目の候補と確かめ方を出す"], ["zukan", "📒 品名図鑑", "有価物（金属）と廃棄物の見分け方。写真もたまる"], ["kinzokukiroku", "📷 写真で判定した記録", "写真で判定した金属の記録（新しい順）。押して品名を決定"],
-    ["photoai:patrol", "📷 写真でパトロール", "現場を撮ると、AIが気づきの候補を出す → パトロールの記録へ"],   /* 版 12/17-3：関根レーダーは1つに（法規制一覧は「許可・法令」の所から） */
-    ["tsuki", "📊 月の任務報告（スタック）", "スタックが毎月作る先月のまとめ"], ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか（光る図）"]]],
-  ["set", "⚙️", "設定", "マスター管理（場所・項目・車両などの登録）", []]
+    ["newhire", "🔰 新しい人が入った", "渡す資料・研修・記録が、この1つで全部", "p"], ["kit", "📦 資料セット（新入社員・会社案内）", "選んだ資料を1つのPDFに", "p"],
+    ["quiz", "現場のひとこと問題", "みんなが分かっているか"], ["shuchi", "関根レーダーの知らせ周知", "点検の保存ボタンの上に流す"],
+    ["mreads", "手順書をだれが見たか", "点検ラクラクの資料室"], ["handover", "ISOの引き継ぎ手帳", "担当が休んでも止まらない"]]],
+  ["law", "📜", "法令・許可", "法律・許可証・届出の期限", [
+    ["horei", "法規制一覧", "法改正のお知らせ"], ["plan:legal", "法令の順守評価（A-05）", "年1回"],
+    ["kyoka", "許可一覧", "許可証・大型はかりの検査証。期限とPDF"], ["permit", "許可の内容", "事業の範囲・積替え保管場所"],
+    ["reports", "届出・報告の期限一覧", ""], ["library", "行政・業界からのお知らせ", "写真・書類の「📢 お知らせ」"],
+    ["radar", "📡 関根レーダー", "国・県・警察・運輸局・労基署・天気の知らせを毎朝見張る"]]],
+  ["recycle", "♻️", "産廃・リサイクル・取引先", "マニフェスト・量・委託先", [
+    ["https://docs.google.com/spreadsheets/d/1Jo86uY6H7WI3HamqllMjXOt6jTuV5cCR4nx8etNrcbI/edit", "📑 電子マニフェスト（受渡確認票）", "JWNET・日付と名前で探す（スプレッドシート）"],
+    ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で（スプレッドシート）"],
+    ["volumes:産廃", "産業廃棄物の量の推移", "8月・去年度の量（A-17）"], ["volumes:非鉄・金属", "非鉄・金属の量の推移", "8月・去年度の量（A-17）"],
+    ["sdgs", "♻️ ブリケット化率", "センダライ粉の再生率（3年平均80％）"], ["zukan", "📒 品名図鑑", "有価物と廃棄物の見分け方"],
+    ["photoai:metal", "📷 写真で金属を見分ける（AI）", "品目の候補と確かめ方"], ["kinzokukiroku", "📷 写真で判定した記録", "押して品名を決定"],
+    ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"],
+    ["survey", "委託先調査票の回答", "取引先から届いたとき"], ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
+  ["trouble", "🚨", "何かあったとき", "苦情・ヒヤリ・事故・緊急", [
+    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"], ["plan:nearMiss", "ヒヤリハット", "危なかったこと"],
+    ["kiroku", "事故・不適合 → 是正処置", "原因と対策を記録"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
+    ["ttest", "緊急事態の定期テスト", "11月・用紙の印刷も", "p"], ["shokaki", "消火器・防火管理", "消防の点検結果"], ["calendar", "行政の立入検査・照会", "カレンダーに記録"]]],
+  ["iso", "🔁", "ISOのしくみ・見直し", "証拠の地図・監査・レビュー", [
+    ["flow", "🧭 迷ったらここ", "つぎにやること・これからの予定"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""],
+    ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["plan", "ISOの計画・記録を全部見る", "課題・利害関係者・リスク・目標"],
+    ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
+    ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "審査の指摘と対策"],
+    ["summary", "📊 年間サマリー", "マネジメントレビューの資料"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
+    ["plan:changes", "変更管理", "何かが変わったとき"], ["imozuru", "🔗 変えたら、ここも確認", "つながる書類・表の直し忘れを防ぐ"],
+    ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残る。紙で配ったときだけ書く"],
+    ["renshu", "審査の練習", "よく聞かれること"], ["seika", "できたこと（数字で見る）", ""]]],
+  ["co", "🏢", "会社・地域・見せる", "会社情報・SDGs・視察", [
+    ["company", "会社情報", "沿革・組織図・環境方針"], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
+    ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["omukae", "🎉 お迎えの表示", "入口に「ようこそ ○○さま」"],
+    ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか"]]],
+  ["photo", "📷", "写真・書類", "写真・PDF・AIで読む", [
+    ["photos", "写真を入れる・直す（写真の記録）", "車両・設備・保管・掲示・現場"], ["show:records", "保管・掲示の写真", "マニフェスト・許可証・環境方針の掲示"],
+    ["docpdfs", "📚 保存したPDF", ""], ["photoai:doc", "📷 写真で書類を読む（AI）", "許可証・紙マニフェスト・計量伝票"],
+    ["photoai:patrol", "📷 写真でパトロール（AI）", "現場を撮ると気づきの候補 → パトロールの記録へ"]]],
+  ["set", "⚙️", "設定・使い方", "登録・直した履歴・困ったとき", [
+    ["master", "マスター管理", "場所・項目・車両などの登録"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]]
 ];
 let fdTab = (() => { try { return localStorage.getItem("isoFdTab") || ""; } catch(e){ return ""; } })();   // 版 12/12-25：前に開いていたカードを覚えておく
 /* 2026/11/12：カードを押したら、下に出る一覧まで画面を動かす(一覧がカードの下に出るので、押しても何も起きないように見えていた) */
 function pickFind(k){
-  if (k === "set") { openSection("master"); return; }   // 版 12/12-19：設定はマスター管理をそのまま開く
   fdTab = fdTab === k ? "" : k; renderFindTabs();
   if (fdTab) setTimeout(() => { const el = document.getElementById("fdList"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }, 30);
 }
@@ -6555,7 +6547,7 @@ function renderFindTabs(){
   /* 版 12/12-25：カードに色の四角の絵と、そのことの「今やること」の数。開くと、入力する・見る/まとめ・印刷する・別のアプリ・書類(PDF)に分けたカード */
   const tabs = document.getElementById("fdTabs"), el = document.getElementById("fdList"); if (!tabs || !el) return;
   if (findDocs === null) { findDocs = []; db.collection("emsDocs").get().then(s => { findDocs = s.docs.map(d => ({ id: d.id, ...d.data() })); renderFindTabs(); }).catch(() => {}); }
-  const COL = { trends:"#7c3aed", veh:"#0f766e", yard:"#15803d", env:"#0284c7", trouble:"#dc2626", people:"#9333ea", bihin:"#0369a1", law:"#b45309", recycle:"#16a34a", partner:"#be185d", iso:"#1d4ed8", co:"#4c1d95", set:"#475569" };
+  const COL = { rec:"#7c3aed", veh:"#0f766e", people:"#9333ea", law:"#b45309", recycle:"#16a34a", trouble:"#dc2626", iso:"#1d4ed8", co:"#4c1d95", photo:"#0e7490", set:"#475569" };
   const ng = window._ngTo || new Set(), use = useCounts(), keyOf = to => String(to).split(":")[0];
   const cnt = t => (t[4] || []).filter(x => ng.has(x[0]) || ng.has(keyOf(x[0]))).length;
   tabs.innerHTML = FIND_TOPICS.map(t => { const [k, ic, n, sub] = t, c = COL[k] || "#1e3a5f", b = cnt(t);
@@ -6570,6 +6562,7 @@ function renderFindTabs(){
     const star = (use[to] || 0) >= 3, todo = ng.has(to) || ng.has(keyOf(to));
     return `<div class="yxCard" style="--c:${ic[1]}" onclick="${ext ? `window.open('${to}','_blank')` : `openSection('${to}')`}"><div class="yxSq">${em}</div>${star ? '<span class="yxStar">★</span>' : ""}<b>${escapeHtml(nm)}</b>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}${todo ? '<span class="yxTag">今やること</span>' : ""}</div>`; };
   let h = `<div class="fd-h" style="color:${c0};">${cur[1]} ${cur[2]}</div>`;
+  if (cur[0] === "iso") h += evMapHtml();   /* 版 12/30-1：証拠の地図 */
   G.forEach(([g, e, t, gc]) => { const I = L.filter(x => kind(x) === g).sort((a, b) => (use[b[0]] || 0) - (use[a[0]] || 0)); if (!I.length) return;
     h += `<div class="fdGrp" style="color:${gc}"><i style="background:${gc}">${e}</i>${t}<span style="font-size:12px;font-weight:600;color:#64748b;">${I.length}</span></div><div class="yxGrid">${I.map(card).join("")}</div>`; });
   /* 書類(PDF)：このカードの画面につながっているEMS文書 */
@@ -6583,6 +6576,31 @@ function renderFindTabs(){
       `<b>${escapeHtml(d.name || ("EMS-" + d.id))}</b><small>EMS-${escapeHtml(d.id)}</small><span class="yxTag" style="background:#7c2d12;color:#fff;">様式を見る</span></div>`; }).join("") + `</div>`;
   el.innerHTML = h;
 }
+/* 版 12/30-1：証拠の地図。規格の章(4〜10)ごとに、その章の画面が「今やること」「途中」になっていないかを、
+   ホームがもう調べた結果(window._ngTo・_openTo)から数える。Firestoreは読み直さない */
+const EV_CH = [["4","組織の状況"],["5","リーダーシップ"],["6","計画"],["7","支援"],["8","運用"],["9","評価"],["10","改善"]];
+let evCh = "";
+function evChapters(cl){
+  const out = new Set();
+  String(cl || "").split("/").forEach(p => { const r = p.match(/(\d+)(?:\.\d+)*\s*〜\s*(\d+)/); if (r) { for (let i = +r[1]; i <= +r[2]; i++) out.add(String(i)); return; }
+    const m = p.match(/(\d+)/); if (m) out.add(m[1]); });
+  return out;
+}
+function evStat(key){ const ng = window._ngTo || new Set(), op = window._openTo || new Set(), k0 = String(key).split(":")[0];
+  return ng.has(key) || ng.has(k0) ? "ng" : op.has(key) || op.has(k0) ? "op" : "ok"; }
+function evMapHtml(){
+  const per = EV_CH.map(([n, t]) => { const D = SECTION_DEFS.filter(d => evChapters(d.cl).has(n)); const st = D.map(d => evStat(d.key));
+    return { n, t, D, ng: st.filter(x => x === "ng").length, op: st.filter(x => x === "op").length }; });
+  const tag = c => c.ng ? ["#dc2626", "足りない " + c.ng] : c.op ? ["#d97706", "途中 " + c.op] : ["#16a34a", "そろっている"];
+  let h = `<div class="fdGrp" style="color:#1d4ed8"><i style="background:#1d4ed8">🗺</i>証拠の地図<span style="font-size:12px;font-weight:600;color:#64748b;">規格の章ごと・押すと中身</span></div><div class="yxGrid">` +
+    per.map(c => { const [col, tx] = tag(c); return `<div class="yxCard${evCh === c.n ? " on" : ""}" style="--c:${col}" onclick="evPick('${c.n}')"><div class="yxSq" style="font-size:15px;font-weight:800;color:#fff;background:${col}">${c.n}</div><b>${c.t}</b><span class="yxTag" style="background:${col};color:#fff;">${tx}</span></div>`; }).join("") + `</div>`;
+  const c = per.find(x => x.n === evCh);
+  if (c) h += `<div class="fd-h" style="color:#1d4ed8;font-size:15px;">${c.n}章 ${c.t}の証拠（${c.D.length}）</div><div class="hm-list" style="margin-bottom:10px;">` +
+    c.D.map(d => { const s = evStat(d.key), lb = s === "ng" ? ["今やること", ""] : s === "op" ? ["途中", " wn"] : ["そろっている", " ok"];
+      return `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span><span class="yxTag${lb[1]}" style="margin:0 6px 0 auto;">${lb[0]}</span><span class="cl">${d.cl}</span><span class="ar">›</span></div>`; }).join("") + `</div>`;
+  return h;
+}
+function evPick(n){ evCh = evCh === n ? "" : n; renderFindTabs(); }
 /* 版 12/12-19：ISOの章ごと(カード。押すとその章の画面の一覧が下に開く) */
 const CH_CARDS = { org:["🏢","会社情報・方針・つながり"], plan:["📝","環境側面・法令・許可・目標"], sup:["🎓","教育・力量・文書・周知"], op:["🚛","手順・委託先・緊急事態"], mon:["📏","毎月の記録・点検・測定"], imp:["🔁","内部監査・見直し・是正"] };
 let chTab = "";
@@ -6635,6 +6653,7 @@ function renderTodoTabs(){
   const open = [...document.querySelectorAll("#hmOpen .hm-task")];
   const T = [["now", "今やること", ng, "⚠️", "#dc2626"], ["m", "毎月", groups.m, "📅", "#2563eb"], ["q", "3か月ごと", groups.q, "🗓️", "#0891b2"], ["y", "年1回", groups.y, "📆", "#7c3aed"], ["open", "終わっていない", open, "📌", "#d97706"]];
   tabs.innerHTML = T.map(([k, l, L, e, c]) => `<button class="${hmTab === k ? "on" : ""}" style="background:${c}" onclick="hmTab='${k}';renderTodoTabs()"><span class="e">${e}</span><b>${L.length}</b><span>${l}</span></button>`).join("");
+  window._openTo = new Set(open.map(t => ((t.getAttribute("onclick") || "").match(/openSection\('([^']+)'/) || [])[1]).filter(Boolean));   /* 版 12/30-1：証拠の地図の「途中」 */
   window._ngTo = new Set(ng.map(t => ((t.getAttribute("onclick") || "").match(/openSection\('([^']+)'/) || [])[1]).filter(Boolean)); renderFindTabs();
   saveYearState(box, open);
   const cur = T.find(x => x[0] === hmTab) || T[0];

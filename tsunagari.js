@@ -1,4 +1,5 @@
 /* 版 12/30-1：自動で読ませるのは、ページを開いてからひと回り目だけ。スタックとつないでいるときは札の間を12秒に（ISO連絡帳 12/29）
+   版 12/30-2：「▶ 流れを見る」を押すと、スタックが札の説明を読む。
    版 12/29-1：スタックの合図 hl の zu（main・radar・tenken・master）で、その図の中だけ探す。合図で光らせたら sec 秒は自動の動きを止める（連絡帳 12/22）
    版 12/24-1：図の動きをゆっくりに・マスタ管理の図をほかと同じ動きに・スタックが光った札を読む */
 /* 版 12/12-17：アプリのつながり（会社のいまと同じ紺の地に白）（最初の図の形に戻した）（ISO管理の tsunagari.html と、環境への取り組み show.html の入口で同じものを使う）
@@ -262,14 +263,24 @@ function radialBind(el, o){
   const touched = () => { lastUser = Date.now(); clearTimeout(idleT); idleT = setTimeout(autoGo, 20000); };
   try { const io = new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; if (seen) setTimeout(autoGo, 700); else if (play){ stopPlay(); reset(); setCap(def, ""); } }), { threshold:.35 }); io.observe(w); } catch(e){}
   const btn = w.querySelector(".tsgPlay");
-  btn.addEventListener("click", ev => { ev.stopPropagation(); if (play){ stopPlay(); reset(); setCap(def, ""); if (ev.isTrusted) touched(); return; }
+  let playTalk = false;
+  btn.addEventListener("click", ev => { ev.stopPropagation();
+    /* 版 12/30-2：自動で(だまって)流れているときに人が押したら、止めずに、スタックが読む流れに切りかえる */
+    if (play && ev.isTrusted && !playTalk && localStorage.getItem("isoShowStack") === "1" && window.TSG_SAY){ clearInterval(play); play = null; }
+    else if (play){ stopPlay(); reset(); setCap(def, ""); playTalk = false; if (ev.isTrusted) touched(); return; }
     const L = o.ins.map((y, i) => (y.to && y.to.length) ? i : -1).filter(i => i >= 0); let s = 0;
-    const step = () => { select("i" + L[s % L.length], true); s++; }; step(); play = setInterval(step, 7000);   /* 版 12/24-1：ゆっくりに（4.2秒→7秒） */ btn.textContent = "■ 止める"; btn.classList.add("on"); });
+    /* 版 12/30-2：人が「▶ 流れを見る」を押したときは、光った札の説明をスタックが読む（つないでいるときだけ・ひと回りだけ。そのあとは光だけ）。
+       スタックとつないでいるときは、札の間を12秒にする（読み終わる前に次へ行かないように） */
+    if (ev.isTrusted) touched();
+    const talk = playTalk = ev.isTrusted && (() => { try { return localStorage.getItem("isoShowStack") === "1" && !!window.TSG_SAY; } catch(e){ return false; } })();
+    const step = () => { select("i" + L[s % L.length], true);
+      if (talk && s < L.length) { try { window.TSG_SAY([...cap].filter(t => !t.classList.contains("go")).map(t => t.textContent).filter(Boolean).join("。")); } catch(e){} }
+      s++; }; step(); play = setInterval(step, talk ? 12000 : 7000);   /* 版 12/24-1：ゆっくりに（4.2秒→7秒） */ btn.textContent = "■ 止める"; btn.classList.add("on"); });
   w.querySelectorAll(".rc").forEach(gg => gg.addEventListener("click", ev => { ev.stopPropagation();
     const k = gg.dataset.k, x = (k[0] === "i" ? o.ins : o.outs)[+k.slice(1)]; stopPlay(); touched();
     if (cur === k){ if (x.go && !o.live) tsgGo(x.go); return; }
     select(k);
-    try { if (window.TSG_SAY) window.TSG_SAY([...cap].map(t => t.textContent).filter(Boolean).join("。")); } catch(e){}
+    try { if (window.TSG_SAY) window.TSG_SAY([...cap].filter(t => !t.classList.contains("go")).map(t => t.textContent).filter(Boolean).join("。")); } catch(e){}
   }));
   sv.addEventListener("click", e => { if (e.target.closest(".go")) return; stopPlay(); reset(); setCap(def, ""); touched(); });
   TSG_D.push({ o, select:(k, a) => { stopPlay(); touched(); select(k, a); }, w, play:() => { if (!play) btn.click(); }, stop:() => { stopPlay(); reset(); setCap(def, ""); } });
