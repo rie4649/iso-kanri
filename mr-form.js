@@ -175,43 +175,153 @@ function mrMail(fy, x, again){
     mrLink(fy, x) + "\n\n提出期限：" + mrFdj(due) + "\n\n環境管理責任者";
   location.href = "mailto:?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
 }
-async function mrSend(fy){
+/* ===== 版 12/30-6：マネジメントレビューの画面（案B：流れ・社長が選ぶもの・記録とPDF の3つのタブ）=====
+   ・送信リンクをコピー：押した瞬間にリンクを作ってコピーし、そのあとで1年分の記録を集めて保存する（コピーが失敗しないように）
+   ・社長の画面を見る（練習）：mr.html?…&try=1 で開く。押しても保存しない
+   ・送るのをやめる：mrSend・mrAns を消す（リンクが使えなくなる）
+   ・社長が選ぶもの：isoSettings/mrTemplate に1件。送るときに、その時のひな形を mrSend.tpl に写す */
+const MR_TPL0 = {
+  ev: [["fit", "会社に合っているか", "仕事・会社の大きさに合っている"], ["enough", "足りているか", "決まり・記録・人で足りている"], ["effect", "効果が出ているか", "目標・CO₂・苦情などで結果が出ている"]],
+  dec: [
+    ["d1", "① 改善すること", ["CO₂をさらに減らす（車の使い方・省エネ）", "分別・リサイクルを進める（ブリケット化率を上げる）", "事故・苦情・油もれを減らす", "構内の整理整頓（5S・クリーン度）", "地域の美化・貢献を増やす"]],
+    ["d2", "② 決まり・しくみ", ["今のままでよい", "環境方針を見直す", "環境目標を見直す", "環境側面・リスクを見直す", "手順書・決まりを直す"]],
+    ["d3", "③ 人・設備・お金", ["今のままでよい", "教育・訓練を増やす", "資格を取らせる", "設備を入れる・入れ替える（低燃費の車・省エネ機器）", "予算をとる"]],
+    ["d4", "④ 法令・外とのかかわり", ["法改正に合わせて対応する", "委託先・取引先の確認を強める", "緊急事態の備え（訓練・資材）を強める", "気候変動（豪雨・暑さ）への備えをする", "お客さま・地域への発信を増やす"]],
+    ["d5", "⑤ 届かなかった目標への処置", ["やり方を変えて続ける", "目標を見直す", "担当・期限を決め直す"]],
+    ["d6", "⑥ ふだんの仕事とのつながり", ["ふだんの仕事の中でISOの記録が取れるようにする", "会議・朝礼で環境の話をする"]],
+    ["d7", "⑦ 会社の進む方向", ["これからの仕事に合わせて、環境目標を考える", "CO₂を減らす取り組みを、会社の大きな目標にする", "リサイクル・資源の循環（都市鉱山）の仕事を広げる", "環境の取り組みを、お客さまへの説明・営業に生かす", "お客さまの環境の困りごと（分別・報告）を手伝う", "地域とのつながり（上田市・美化活動）を深める", "人を育てて、安全で働きやすい職場にする", "次の審査（2026年版への移行）に向けて準備する"]]
+  ] };
+const MR_LATE0 = { 2025: "ISO管理のアプリの製作が間に合わなかった。今後のために時間をかけて作ったため（まだ作り上げていない）" };
+let mrTab = 0, mrHubFy = 0, mrTpl = null, mrTplAsk = false, mrLastLink = "";
+function mrTplNow(){ return mrTpl || MR_TPL0; }
+function mrTplLoad(){ if (mrTplAsk) return; mrTplAsk = true;   /* 1件だけ読む（開いたときに1回） */
+  db.collection("isoSettings").doc("mrTemplate").get().then(d => { const v = d.exists ? d.data() : null; mrTpl = v && v.dec ? { ev: JSON.parse(v.ev), dec: JSON.parse(v.dec) } : null; if (typeof render === "function") render(); }).catch(() => {}); }
+async function mrTplSave(t){ mrTpl = t; render(); try { await db.collection("isoSettings").doc("mrTemplate").set({ ev: JSON.stringify(t.ev), dec: JSON.stringify(t.dec), at: today() }); toast("ひな形を保存しました"); } catch(e){ toast("保存できませんでした: " + e.message); } }
+const mrCopyT = () => JSON.parse(JSON.stringify(mrTplNow()));
+function mrChipEd(kind, a, b){ const t = mrCopyT(), L = kind === "ev" ? t.ev : t.dec[a][2], cur = kind === "ev" ? L[b][1] : L[b];
+  const v = prompt("言葉を直してください", cur); if (v == null || !v.trim() || v.trim() === cur) return;
+  if (kind === "ev") L[b][1] = v.trim(); else L[b] = v.trim(); mrTplSave(t); }
+function mrChipDel(kind, a, b){ const t = mrCopyT(), L = kind === "ev" ? t.ev : t.dec[a][2], nm = kind === "ev" ? L[b][1] : L[b];
+  if (L.length <= 1){ toast("最後の1つは消せません"); return; } if (!confirm("「" + nm + "」を消しますか？")) return; L.splice(b, 1); mrTplSave(t); }
+function mrChipAdd(kind, a){ const v = prompt("足す言葉を入れてください", ""); if (!v || !v.trim()) return; const t = mrCopyT();
+  if (kind === "ev") t.ev.push(["e" + Date.now().toString(36), v.trim(), ""]); else t.dec[a][2].push(v.trim()); mrTplSave(t); }
+function mrTplReset(){ if (!confirm("社長が選ぶものを、はじめの形にもどしますか？")) return; mrTplSave(JSON.parse(JSON.stringify(MR_TPL0))); }
+/* コピー：押した瞬間に行う（あとで待つと、スマホではコピーできないことがある） */
+function mrClip(t){
+  let ok = false;
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;"; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); ok = document.execCommand("copy"); ta.remove(); } catch(e){}
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).catch(() => {}); ok = ok || !!(navigator.clipboard && window.isSecureContext); } catch(e){}
+  return ok;
+}
+async function mrPrep(fy, tk){   /* 1年分の記録から報告の数字と報告書の下書きを作って、review_mr_{年度} に入れる */
   const x0 = mrDoc(fy);
-  if (x0 && x0.mrOk && !confirm(fy + "年度は、もう社長の承認があります。\nもう一度送ると、社長がもう一度選び直せます。送りますか？")) return;
-  toast("1年分の記録を集めています…");
-  try {
-    const d = await mrCollect(fy), id = (x0 && x0.id) || "review_mr_" + fy, x = { ...(x0 || {}) };
-    const f = mrFull(d), o = mrOut(d), dr = mrDraft(d);
-    const add = {}; MR04.forEach(([k]) => { if (!x[k]) add[k] = dr[k]; }); MRF.forEach(([k]) => { if (!x[k]) add[k] = f[k]; }); if (!x0 || !x0.mrOk) MRO.forEach(([k]) => { if (!x[k]) add[k] = o[k]; });
-    const objOk = d.objectives.filter(z => /達成/.test(z.status) && !/未達/.test(z.status)).length, objNg = d.objectives.filter(z => /未達/.test(z.status)).length;
-    const snap = { co2: d.co2, co2P: d.co2P, objN: d.objectives.length, objOk, objNg, legalN: d.legal.n, legalOk: d.legal.ok, legalNa: d.legal.na, legalNg: d.legal.ng.length,
-      audits: d.audits.length, fixes: d.fixes.length, fixDone: d.fixes.filter(z => z.status === "done" || z.status === "完了").length, complaints: d.complaints.length, ext: d.ext.length,
-      changes: d.changes.length, risksHigh: d.risksHigh.length };
-    const tk = Math.random().toString(36).slice(2) + Date.now().toString(36), now = today();
-    const rep = MR04.map(([k, n]) => "【" + n + "】\n" + ((add[k] != null ? add[k] : x[k]) || "")).join("\n");
-    const send = { at: now, due: mrAdd(now, 14), token: tk, snap, n: ((x0 && x0.mrSend && x0.mrSend.n) || 0) + 1 };
-    const upd = { ...add, reg: "review", draft: false, mrFy: fy, mrSend: send, report: rep, c4date: x.c4date || now, c4by: x.c4by || "環境管理責任者", updatedAt: firebase.firestore.FieldValue.serverTimestamp(), createdMs: x.createdMs || Date.now() };
-    if (x0 && x0.mrOk){ upd.mrOk = firebase.firestore.FieldValue.delete(); }
-    await db.collection(ISO_REG_COL).doc(id).set(upd, { merge: true });
-    toast("送る準備ができました。メールを作ります");
-    mrMail(fy, { mrSend: send }, false);
-  } catch(e){ console.error(e); toast("送れませんでした: " + e.message); }
+  const d = await mrCollect(fy), id = (x0 && x0.id) || "review_mr_" + fy, x = { ...(x0 || {}) };
+  const f = mrFull(d), o = mrOut(d), dr = mrDraft(d);
+  const add = {}; MR04.forEach(([k]) => { if (!x[k]) add[k] = dr[k]; }); MRF.forEach(([k]) => { if (!x[k]) add[k] = f[k]; }); if (!x0 || !x0.mrOk) MRO.forEach(([k]) => { if (!x[k]) add[k] = o[k]; });
+  const objOk = d.objectives.filter(z => /達成/.test(z.status) && !/未達/.test(z.status)).length, objNg = d.objectives.filter(z => /未達/.test(z.status)).length;
+  const snap = { co2: d.co2, co2P: d.co2P, objN: d.objectives.length, objOk, objNg, legalN: d.legal.n, legalOk: d.legal.ok, legalNa: d.legal.na, legalNg: d.legal.ng.length,
+    audits: d.audits.length, fixes: d.fixes.length, fixDone: d.fixes.filter(z => z.status === "done" || z.status === "完了").length, complaints: d.complaints.length, ext: d.ext.length,
+    changes: d.changes.length, risksHigh: d.risksHigh.length };
+  const now = today(), rep = MR04.map(([k, n]) => "【" + n + "】\n" + ((add[k] != null ? add[k] : x[k]) || "")).join("\n");
+  const send = { at: now, due: mrAdd(now, 14), token: tk, snap, n: ((x0 && x0.mrSend && x0.mrSend.n) || 0) + 1, tpl: { ev: JSON.stringify(mrTplNow().ev), dec: JSON.stringify(mrTplNow().dec) } };
+  const upd = { ...add, reg: "review", draft: false, mrFy: fy, mrSend: send, report: rep, c4date: x.c4date || now, c4by: x.c4by || "環境管理責任者", updatedAt: firebase.firestore.FieldValue.serverTimestamp(), createdMs: x.createdMs || Date.now() };
+  if (!x.lateWhy && MR_LATE0[fy] && mrLate(fy)) upd.lateWhy = MR_LATE0[fy];
+  await db.collection(ISO_REG_COL).doc(id).set(upd, { merge: true });
+  return send;
 }
-async function mrCopyLink(fy){ const x = mrDoc(fy); if (!x || !x.mrSend) return; try { await navigator.clipboard.writeText(mrLink(fy, x)); toast("リンクをコピーしました"); } catch(e){ prompt("このリンクをコピーしてください", mrLink(fy, x)); } }
+const mrNewTk = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const mrLate = fy => today() > (fy + 1) + "-08-31";   /* 年度が終わった次の月（8月）までに行う */
+async function mrCopy(fy){
+  const x = mrDoc(fy);
+  if (x && x.mrSend){ const L = mrLink(fy, x); mrLastLink = L; const ok = mrClip(L); render(); toast(ok ? "リンクをコピーしました。メールやラインにはりつけて、社長に送ってください" : "下のリンクを長押しして、コピーしてください"); return; }
+  const tk = mrNewTk(), L = MR_URL + "?fy=" + fy + "&k=" + encodeURIComponent(tk); mrLastLink = L;
+  const ok = mrClip(L);
+  toast(ok ? "リンクをコピーしました。いま1年分の記録を集めています…" : "1年分の記録を集めています…");
+  try { await mrPrep(fy, tk); toast(ok ? "準備ができました。コピーしたリンクを、社長に送ってください" : "準備ができました。下のリンクを長押しして、コピーしてください"); }
+  catch(e){ console.error(e); mrLastLink = ""; toast("準備できませんでした: " + e.message); }
+}
+async function mrTry(fy){   /* 練習：まだ送っていなければ準備だけして、保存しない社長の画面を開く */
+  const w = window.open("", "_blank");
+  let x = mrDoc(fy);
+  try { if (!x || !x.mrSend){ toast("1年分の記録を集めています…"); await mrPrep(fy, mrNewTk()); await new Promise(r => setTimeout(r, 400)); x = mrDoc(fy); }
+    const L = MR_URL + "?fy=" + fy + "&k=" + encodeURIComponent(x.mrSend.token) + "&try=1";
+    if (w) w.location.href = L; else location.href = L;
+  } catch(e){ if (w) w.close(); toast("開けませんでした: " + e.message); }
+}
+async function mrCancel(fy){
+  const x = mrDoc(fy); if (!x || !x.mrSend){ toast("まだ送っていません"); return; }
+  const msg = x.mrOk ? fy + "年度は、もう社長の承認があります。\n取り消すと、承認と社長が選んだ内容が消えます。取り消しますか？" : "送るのをやめますか？\n社長に渡したリンクは使えなくなります（練習のあとにも押します）";
+  if (!confirm(msg)) return;
+  const D = firebase.firestore.FieldValue.delete();
+  try { await db.collection(ISO_REG_COL).doc(x.id).set({ mrSend: D, mrAns: D, mrOk: D, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); mrLastLink = ""; toast("やめました。もう一度送るときは、送信リンクをコピーから"); }
+  catch(e){ toast("できませんでした: " + e.message); }
+}
+async function mrLateEd(fy){
+  const x = mrDoc(fy), v = prompt("遅れた理由（記録に残ります）", (x && x.lateWhy) || MR_LATE0[fy] || ""); if (v == null) return;
+  try { await db.collection(ISO_REG_COL).doc((x && x.id) || "review_mr_" + fy).set(x ? { lateWhy: v.trim() } : { reg: "review", draft: true, mrFy: fy, lateWhy: v.trim(), createdMs: Date.now() }, { merge: true }); toast("保存しました"); }
+  catch(e){ toast("保存できませんでした: " + e.message); }
+}
 async function mrPrintRec(fy){ const x = mrDoc(fy); await openMrEd(fy, x && x.id); if (mrEd) mrEdPrint("05"); }
-function mrShachoCard(fy){
-  const x = mrDoc(fy), s = x && x.mrSend;
-  const btn = (t, f, pri) => '<button class="btn' + (pri ? ' pri' : '') + '" style="padding:11px 16px;font-size:15px;" onclick="' + f + '">' + t + '</button>';
-  const sumL = '<a class="btn" style="padding:11px 16px;font-size:15px;" href="show.html#dash&fy=' + fy + '-' + (fy + 1) + '" target="_blank">📊 ' + fy + '年度のまとめ</a>';
-  if (!s) return '<div class="card" style="border:2px solid #1e3a5f;"><b style="font-size:17px;color:var(--navy);">👔 社長に送って、承認をもらう</b>' +
-    '<div style="font-size:14.5px;line-height:1.8;margin:4px 0 10px;">1年分の記録から報告が自動でできます。社長はスマホで「読む→選ぶ→承認」をするだけです。承認すると、評価と指示がこの記録に自動で入ります。提出期限は送った日から14日後です。</div>' +
-    '<div class="sBtns" style="margin:0;">' + btn("📨 " + fy + "年度のレビューを社長に送る", "mrSend(" + fy + ")", true) + sumL + '</div></div>';
-  if (x.mrOk){ const a = x.mrAns || {};
-    return '<div class="card" style="border:2px solid #16a34a;background:#f0fdf4;"><b style="font-size:17px;color:#166534;">✓ ' + fy + '年度のレビュー　社長の承認済み（' + mrFdj(x.mrOk.at) + '）</b>' +
-      '<div style="font-size:14.5px;line-height:1.8;margin:4px 0;">評価：' + esc(["fit", "enough", "effect"].map((k, i) => ["合っている", "足りている", "効果"][i] + " " + ((a.ev || {})[k] || "—")).join("・")) + '<br>指示：' + esc(x.decision || "") + '</div>' +
-      '<div class="sBtns" style="margin:6px 0 0;">' + btn("🖨 記録をPDFで保存", "mrPrintRec(" + fy + ")", true) + sumL + btn("↺ もう一度送る", "mrSend(" + fy + ")") + '</div></div>'; }
-  const left = Math.ceil((new Date(s.due + "T23:59:59") - new Date()) / 86400000), late = left < 0;
-  return '<div class="card" style="border:2px solid ' + (late ? '#dc2626' : '#d97706') + ';background:' + (late ? '#fef2f2' : '#fffbeb') + ';"><b style="font-size:17px;color:' + (late ? '#b91c1c' : '#92400e') + ';">👔 ' + fy + '年度のレビュー　社長の承認待ち</b>' +
-    '<div style="font-size:14.5px;line-height:1.8;margin:4px 0 8px;">送った日 ' + mrFdj(s.at) + '・提出期限 ' + mrFdj(s.due) + '　<b>' + (late ? '期限をすぎています' : 'あと' + left + '日') + '</b></div>' +
-    '<div class="sBtns" style="margin:0;">' + btn(late ? "📨 催促のメールを作る" : "📨 もう一度メールを作る", "mrMail(" + fy + ",mrDoc(" + fy + "),true)", true) + btn("🔗 リンクをコピー", "mrCopyLink(" + fy + ")") + sumL + '</div></div>';
+function mrFig(st){   /* スタックの図と同じ形：左にインプット、まん中に主役、右にアウトプット。進んだ線が光る */
+  const N = [["in", 120, "1年の記録", "自動で集める"], ["c", 440, "社長の画面", "読む・選ぶ・承認"], ["o", 760, "ISO管理に反映", "評価・指示が入る"]];
+  const S = { in: "done", c: st === "done" ? "done" : "now", o: st === "done" ? "done" : "no" };
+  const ln = (x1, x2, on) => '<line x1="' + x1 + '" y1="100" x2="' + x2 + '" y2="100" stroke="' + (on ? "#2563eb" : "#cbd5e1") + '" stroke-width="' + (on ? 2 : 1) + '"/>' + (on ? '<circle r="4" fill="#2563eb"><animateMotion dur="1.6s" repeatCount="indefinite" path="M' + x1 + ',100 L' + x2 + ',100"/></circle>' : '');
+  let h = '<svg viewBox="0 0 880 200" style="width:100%;display:block;"><defs><filter id="mrGw"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#2563eb" flood-opacity=".5"/></filter></defs>' +
+    ln(200, 340, st !== "prep") + ln(540, 680, st === "done") + '<line x1="760" y1="142" x2="760" y2="160" stroke="#cbd5e1"/>';
+  N.forEach(([k, x, t, u]) => { const s = S[k], big = k === "c", w = big ? 200 : 160, hh = big ? 110 : 84, col = s === "done" ? "#16a34a" : s === "no" ? "#cbd5e1" : "#2563eb";
+    h += '<g' + (s === "now" ? ' filter="url(#mrGw)"' : '') + '><rect x="' + (x - w / 2) + '" y="' + (100 - hh / 2) + '" width="' + w + '" height="' + hh + '" rx="14" fill="#fff" stroke="' + col + '" stroke-width="' + (big ? 2 : 1.2) + '"/></g>' +
+      '<text x="' + x + '" y="' + (big ? 95 : 96) + '" text-anchor="middle" font-size="' + (big ? 20 : 16) + '" font-weight="800" fill="#0f172a">' + t + '</text><text x="' + x + '" y="' + (big ? 120 : 118) + '" text-anchor="middle" font-size="13" fill="#64748b">' + u + '</text>';
+    if (s === "done") h += '<text x="' + (x + w / 2 - 16) + '" y="' + (100 - hh / 2 + 20) + '" font-size="15" fill="#16a34a" font-weight="800">✓</text>';
+    if (s === "now") h += '<rect x="' + (x - 30) + '" y="' + (100 - hh / 2 - 12) + '" width="60" height="22" rx="11" fill="#2563eb"/><text x="' + x + '" y="' + (100 - hh / 2 + 4) + '" text-anchor="middle" font-size="12" fill="#fff" font-weight="800">いま</text>'; });
+  return h + '<text x="760" y="180" text-anchor="middle" font-size="13" fill="#64748b">完成図 9.3 がはまる・PDF</text>' +
+    '<text x="270" y="88" text-anchor="middle" font-size="12" fill="' + (st !== "prep" ? "#2563eb" : "#94a3b8") + '">リンクを送る</text><text x="610" y="88" text-anchor="middle" font-size="12" fill="' + (st === "done" ? "#2563eb" : "#94a3b8") + '">承認ボタン</text></svg>';
 }
+function mrHub(def){
+  mrTplLoad();
+  const fyNow = ycFy(); if (!mrHubFy) mrHubFy = def; const fy = mrHubFy;
+  const x = mrDoc(fy), s = x && !x.draft && x.mrSend, ok = x && x.mrOk, st = ok ? "done" : s ? "wait" : "prep";
+  const yrs = []; for (let y = fyNow; y >= Math.min(2024, fy); y--) yrs.push(y);
+  const tb = ["流れ", "社長が選ぶもの（ひな形）", "記録・PDF"];
+  let h = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;"><b style="font-size:21px;color:var(--navy);">👔 マネジメントレビュー</b>' +
+    '<select style="width:auto;max-width:100%;font:inherit;font-size:16px;font-weight:800;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;color:#1e3a5f;background:#fff;" onchange="mrHubFy=Number(this.value);mrLastLink=\'\';render()">' +
+    yrs.map(y => '<option value="' + y + '"' + (y === fy ? ' selected' : '') + '>' + y + '年度（' + y + '年8月〜' + (y + 1) + '年7月）</option>').join("") + '</select></div>' +
+    '<div style="display:flex;border-bottom:1px solid #e2e8f0;margin:8px 0 0;overflow-x:auto;">' + tb.map((t, i) => '<button onclick="mrTab=' + i + ';render()" style="border:none;background:none;font:inherit;font-weight:800;font-size:15px;padding:10px 16px;cursor:pointer;white-space:nowrap;color:' + (i === mrTab ? '#1e3a5f' : '#64748b') + ';border-bottom:3px solid ' + (i === mrTab ? '#1e3a5f' : 'transparent') + ';">' + t + '</button>').join("") + '</div>';
+  const bt = (t, f, css) => '<button class="btn" style="padding:12px 14px;font-size:15px;font-weight:700;' + (css || '') + '" onclick="' + f + '">' + t + '</button>';
+  if (mrTab === 0){
+    const link = s ? mrLink(fy, x) : mrLastLink, left = s ? Math.ceil((new Date(s.due + "T23:59:59") - new Date()) / 86400000) : 0, late = mrLate(fy);
+    h += '<div class="card">' + mrFig(st);
+    if (ok) h += '<div style="text-align:center;font-size:17px;font-weight:800;color:#166534;margin:8px 0 4px;">✓ ' + fy + '年度　社長の承認済み（' + mrFdj(ok.at) + '）</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="btn pri" style="flex:1;text-align:center;font-size:17px;padding:14px;text-decoration:none;" href="kansei.html?fy=' + fy + '&mr=1">🧩 完成図で見る</a>' + bt("🖨 記録をPDFで保存", "mrPrintRec(" + fy + ")", "flex:1;") + '</div>';
+    else h += '<button class="btn pri" style="display:block;width:100%;font-size:19px;padding:16px;margin-top:8px;" onclick="mrCopy(' + fy + ')">🔗 マネジメントレビュー送信リンクをコピー</button>' +
+      (link ? '<input readonly value="' + esc(link) + '" onclick="this.select()" style="display:block;width:100%;margin-top:6px;font-family:monospace;font-size:13px;text-align:center;background:#f8fafc;border:1px dashed #94a3b8;border-radius:8px;padding:9px;color:#334155;">' +
+        '<div class="sTip" style="text-align:center;margin-top:2px;">コピーできないときは、リンクの文字を長押しして「コピー」を選びます</div>' : '<div class="sTip" style="text-align:center;margin-top:4px;">押すと、1年分の記録から報告が自動でできて、社長に送るリンクがコピーされます</div>');
+    h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' + bt("👀 社長の画面を見る（練習）", "mrTry(" + fy + ")", "flex:1;") +
+      (s ? bt(ok ? "✕ 承認を取り消す" : "✕ 送るのをやめる（練習を消す）", "mrCancel(" + fy + ")", "flex:1;color:#b91c1c;border-color:#fecaca;") : '') + '</div>';
+    const ft = [];
+    if (s && !ok) ft.push('提出期限 ' + mrFdj(s.due) + '（' + (left >= 0 ? 'あと' + left + '日' : '<b style="color:#b91c1c;">期限をすぎています</b>') + '）');
+    if (late || (x && x.lateWhy)) ft.push('遅れた理由：' + esc(((x && x.lateWhy) || MR_LATE0[fy] || "まだ書いていません")) + ' <a href="javascript:void 0" onclick="mrLateEd(' + fy + ')" style="color:#1e3a5f;font-weight:700;">直す</a>');
+    if (ft.length) h += '<div class="sTip" style="text-align:center;margin-top:10px;line-height:1.8;">' + ft.join('<br>') + '</div>';
+    h += '<div class="sTip" style="text-align:center;margin-top:6px;"><a href="show.html#dash&fy=' + fy + '-' + (fy + 1) + '" target="_blank" style="color:#1e3a5f;">📊 ' + fy + '年度のまとめを見る</a></div></div>';
+  } else if (mrTab === 1){
+    const t = mrTplNow(), chip = (nm, ed, del) => '<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font-size:14px;margin:4px 4px 0 0;background:#fff;"><span style="cursor:pointer;" onclick="' + ed + '">' + esc(nm) + '</span><span style="cursor:pointer;color:#94a3b8;padding:0 2px;" onclick="' + del + '">✕</span></span>',
+      plus = f => '<span style="display:inline-block;border:1px dashed #1e3a5f;border-radius:999px;padding:6px 12px;font-size:14px;margin:4px 4px 0 0;color:#1e3a5f;font-weight:700;cursor:pointer;" onclick="' + f + '">＋ 足す</span>',
+      sub = tx => '<div style="font-weight:800;font-size:15px;margin:14px 0 2px;color:#1e3a5f;">' + esc(tx) + '</div>';
+    h += '<div class="card"><div class="sTip">札を押すと言葉を直せます。✕で消す、＋で足す。直したものは、次に社長へ送るときから使われます。</div>' +
+      sub("評価（A よい・B 少し直す・C 大きく直す）") + t.ev.map((e, i) => chip(e[1], "mrChipEd('ev',0," + i + ")", "mrChipDel('ev',0," + i + ")")).join("") + plus("mrChipAdd('ev',0)") +
+      t.dec.map((d, a) => sub(d[1]) + d[2].map((nm, i) => chip(nm, "mrChipEd('dec'," + a + "," + i + ")", "mrChipDel('dec'," + a + "," + i + ")")).join("") + plus("mrChipAdd('dec'," + a + ")")).join("") +
+      '<div class="sTip" style="margin-top:8px;">「今のままでよい」を選ぶと、同じ段のほかは外れます。⑤は、届かなかった目標があるときだけ社長の画面に出ます。</div>' +
+      '<div style="margin-top:12px;">' + bt("↺ はじめの形にもどす", "mrTplReset()", "padding:8px 12px;font-size:14px;") + '</div></div>';
+  } else {
+    if (ok){ const a = x.mrAns || {}, ev = (s && s.tpl && s.tpl.ev) ? JSON.parse(s.tpl.ev) : MR_TPL0.ev;
+      h += '<div class="card" style="border:2px solid #16a34a;background:#f0fdf4;"><b style="font-size:17px;color:#166534;">✓ ' + fy + '年度　社長の承認済み（' + mrFdj(ok.at) + '）</b>' +
+        '<div style="font-size:14.5px;line-height:1.8;margin:4px 0;">評価：' + esc(ev.map(e => e[1].replace(/か$/, "") + " " + ((a.ev || {})[e[0]] || "—")).join("・")) + '<br>指示：' + esc(x.decision || "") + (x.lateWhy ? '<br>遅れた理由：' + esc(x.lateWhy) : '') + '</div>' +
+        '<div class="sBtns" style="margin:6px 0 0;">' + bt("🖨 記録をPDFで保存", "mrPrintRec(" + fy + ")", "background:#1e3a5f;color:#fff;border-color:#1e3a5f;") +
+        '<a class="btn" style="padding:12px 14px;font-size:15px;" href="show.html#dash&fy=' + fy + '-' + (fy + 1) + '" target="_blank">📊 ' + fy + '年度のまとめ</a><a class="btn" style="padding:12px 14px;font-size:15px;" href="kansei.html?fy=' + fy + '&mr=1">🧩 完成図で見る</a></div></div>'; }
+    else h += '<div class="card"><div class="sTip">' + fy + '年度は、まだ社長の承認がありません。承認されると、ここに評価と指示が出て、PDFで保存できます。</div></div>';
+    const L = rows.filter(r => r.reg === "review" && !r.draft).sort((p, q) => (Number(q.mrFy) || 0) - (Number(p.mrFy) || 0) || String(q.date || "").localeCompare(String(p.date || "")));
+    h += '<div class="card"><b style="color:var(--navy);">これまでの記録</b>' + (L.length ? L.map(r => '<div style="display:flex;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding:8px 0;flex-wrap:wrap;"><span style="flex:1;min-width:120px;font-weight:700;">' + (r.mrFy ? r.mrFy + '年度' : esc(mrFdj(r.date)) + ' 実施') + '</span><span class="sTip" style="margin:0;">' +
+      (r.mrOk ? '承認 ' + mrFdj(r.mrOk.at) : r.mrSend ? '社長の承認待ち' : r.date ? mrFdj(r.date) + ' 実施' : '') + '</span><button class="btn" style="padding:7px 12px;font-size:14px;" onclick="openMrEd(' + (r.mrFy || 0) + ',\'' + r.id + '\')">開く・PDF</button></div>').join("") : '<div class="sTip">まだありません</div>') + '</div>';
+  }
+  return h;
+}
+function mrShachoCard(fy){ return mrHub(fy); }

@@ -39,7 +39,7 @@ details summary { cursor:pointer; color:#1e3a5f; font-weight:700; margin-top:12p
 </style>
 </head>
 <body>
-<div class="ph"><div id="app"><div class="msg">読み込み中…</div></div><div class="ver">版 12/30-1</div></div>
+<div class="ph"><div id="app"><div class="msg">読み込み中…</div></div><div class="ver">版 12/30-2</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
@@ -47,11 +47,11 @@ details summary { cursor:pointer; color:#1e3a5f; font-weight:700; margin-top:12p
 firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", storageBucket:"sekine-store.firebasestorage.app", messagingSenderId:"781856496751", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
 const db = firebase.firestore();
 const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const qs = new URLSearchParams(location.search), FY = Number(qs.get("fy")), KEY = qs.get("k") || "", ID = "review_mr_" + FY;
+const qs = new URLSearchParams(location.search), FY = Number(qs.get("fy")), KEY = qs.get("k") || "", ID = "review_mr_" + FY, TRY = qs.get("try") === "1";   /* 版 12/30-2：try=1 は練習（保存しない） */
 /* 選ぶもの（社長の指示・決定事項）。「今のままでよい」は同じ段のほかと一緒に選べない */
-const EV = [["fit", "会社に合っているか", "仕事・会社の大きさに合っている"], ["enough", "足りているか", "決まり・記録・人で足りている"], ["effect", "効果が出ているか", "目標・CO₂・苦情などで結果が出ている"]];
+let EV = [["fit", "会社に合っているか", "仕事・会社の大きさに合っている"], ["enough", "足りているか", "決まり・記録・人で足りている"], ["effect", "効果が出ているか", "目標・CO₂・苦情などで結果が出ている"]];
 const EVL = { A:"よい", B:"少し直す", C:"大きく直す" };
-const DEC = [
+let DEC = [
   ["d1", "① 改善すること", ["CO₂をさらに減らす（車の使い方・省エネ）", "分別・リサイクルを進める（ブリケット化率を上げる）", "事故・苦情・油もれを減らす", "構内の整理整頓（5S・クリーン度）", "地域の美化・貢献を増やす"]],
   ["d2", "② 決まり・しくみ", ["今のままでよい", "環境方針を見直す", "環境目標を見直す", "環境側面・リスクを見直す", "手順書・決まりを直す"]],
   ["d3", "③ 人・設備・お金", ["今のままでよい", "教育・訓練を増やす", "資格を取らせる", "設備を入れる・入れ替える（低燃費の車・省エネ機器）", "予算をとる"]],
@@ -67,22 +67,28 @@ const today = () => { const d = new Date(); return d.getFullYear() + "-" + Strin
 const showD5 = () => !!(R && R.mrSend && R.mrSend.snap && R.mrSend.snap.objNg);
 function decList(){ return DEC.filter(([k]) => k !== "d5" || showD5()); }
 async function load(){
-  if (!FY || !KEY){ msg("この画面は、メールのリンクから開いてください。"); return; }
+  if (!FY || !KEY){ msg("この画面は、送られたリンクから開いてください。"); return; }
   try { const s = await db.collection("isoRegisters").doc(ID).get(); R = s.exists ? s.data() : null; } catch(e){ msg("読みこめませんでした。電波のよいところで、もう一度開いてください。"); return; }
-  if (!R || !R.mrSend || R.mrSend.token !== KEY){ msg("このリンクは使えません。新しいメールのリンクから開いてください。"); return; }
-  if (R.mrAns) A = JSON.parse(JSON.stringify(R.mrAns));
+  if (!R || !R.mrSend || R.mrSend.token !== KEY){ msg("このリンクは使えません。新しく送られたリンクから開いてください。"); return; }
+  /* 版 12/30-2：送ったときのひな形（ISO管理の「社長が選ぶもの」）を使う */
+  try { const t = R.mrSend.tpl; if (t && t.ev && t.dec){ EV = JSON.parse(t.ev); DEC = JSON.parse(t.dec); } } catch(e){}
+  if (TRY){ R = { ...R }; delete R.mrOk; A = { ev:{}, biko:"", d:{}, other:"" }; }
+  else if (R.mrAns) A = JSON.parse(JSON.stringify(R.mrAns));
   draw();
 }
 function msg(t){ document.getElementById("app").innerHTML = '<div class="hd"><b>👔 マネジメントレビュー</b></div><div class="msg">' + esc(t) + '</div>'; }
 function head(sub){
-  const due = R.mrSend.due, left = Math.ceil((new Date(due + "T23:59:59") - new Date()) / 86400000);
+  const due = R.mrSend.due, left = Math.floor((new Date(due + "T23:59:59") - new Date()) / 86400000);
   return '<div class="hd"><b>👔 マネジメントレビュー ' + FY + '年度</b><small>' + esc(sub) + '</small></div>' +
+    (TRY ? '<div class="dl" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe;">練習の画面です。押しても保存されません</div>' : '') +
     (R.mrOk ? '' : '<div class="dl' + (left < 0 ? ' ng' : '') + '">提出期限：' + fdj(due) + wk(due) + 'まで　' + (left >= 0 ? 'あと' + left + '日' : '期限をすぎています') + '</div>') +
     '<div class="st">' + [1, 2, 3].map(i => '<div' + (i <= step ? ' class="on"' : '') + '></div>').join("") + '</div>';
 }
 function draw(){
   const el = document.getElementById("app"), sn = R.mrSend.snap || {};
-  if (R.mrOk){ step = 3; el.innerHTML = head("承認済み") + '<div class="w"><div class="done">✓ ' + fdj(R.mrOk.at) + ' に承認しました。ありがとうございました。</div><div class="sec">承認した内容</div>' + table() + '</div>'; return; }
+  if (R.mrOk){ step = 3; el.innerHTML = head("承認済み") + '<div class="w"><div class="done" style="font-size:18px;line-height:1.8;text-align:center;padding:20px 16px;">✓ マネジメントレビュー作成ありがとうございました。<br>ISO管理に反映しました。<div style="font-size:14px;font-weight:600;margin-top:4px;">' + (TRY ? '練習なので、保存はしていません' : fdj(R.mrOk.at) + ' に承認') + '</div></div>' +
+    '<a class="ok" style="background:#1e3a5f;margin-top:14px;" href="kansei.html?fy=' + FY + '&mr=1' + (TRY ? '&try=1' : '') + '">🧩 確認する（' + FY + '年度のISO完成図）</a>' +
+    '<div class="n" style="margin-top:4px;text-align:center;">押すと、今回のピースが完成図にはまるところが見られます</div><div class="sec">承認した内容</div>' + table() + '</div>'; return; }
   if (step === 1){
     const c = (k, v, u, s) => '<div class="c"><small>' + k + '</small><b>' + esc(v) + '</b><span>' + esc(u || "") + '</span>' + (s ? '<br><span>' + esc(s) + '</span>' : '') + '</div>';
     el.innerHTML = head("①／3　報告を読む") + '<div class="w"><div class="sec">この1年の報告（記録から自動）</div><div class="k">' +
@@ -140,7 +146,7 @@ async function approve(){
   const L = a => a.map(x => "・" + x).join("\n");
   const pol = has("d2", "環境方針を見直す"), obj = has("d2", "環境目標を見直す") || has("d5", "目標を見直す"), oth = has("d2", "環境側面・リスクを見直す") || has("d2", "手順書・決まりを直す") || not0("d3").length;
   const upd = {
-    mrAns: A, mrOk: { at: today(), by: "代表取締役" }, date: today(), members: R.members || "代表取締役、環境管理責任者",
+    mrAns: A, mrOk: { at: today(), by: "代表取締役" }, mrFy: FY, date: today(), members: R.members || "代表取締役、環境管理責任者",
     evaluation: allA ? "有効" : "改善が必要", c5so: allA ? "1" : "2",
     c5cmt: EV.map(([k, t]) => t + "：" + A.ev[k] + "（" + EVL[A.ev[k]] + "）").join("　") + (A.biko ? "\n" + A.biko : ""),
     decision: sent,
@@ -152,6 +158,7 @@ async function approve(){
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   if (anyC) upd.c5so = "2";
+  if (TRY){ R = { ...R, mrOk: upd.mrOk, mrAns: A }; draw(); window.scrollTo(0, 0); return; }   /* 練習：保存しない */
   try { await db.collection("isoRegisters").doc(ID).set(upd, { merge:true }); R = { ...R, ...upd }; draw(); window.scrollTo(0, 0); }
   catch(e){ b.disabled = false; b.textContent = "✓ この内容で承認する"; alert("保存できませんでした。電波のよいところで、もう一度押してください。\n" + e.message); }
 }

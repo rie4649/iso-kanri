@@ -41,6 +41,8 @@ main{max-width:900px;margin:0 auto;padding:14px}
 .tanka{display:flex;align-items:center;gap:6px}
 .form select,.form input{font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px}
 .form input{width:100%}
+.form textarea{width:100%;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;min-height:56px;resize:vertical}
+.form label.top{align-self:start;padding-top:8px}
 .tanka input{width:120px}
 .btn{font-size:15px;padding:8px 16px;border-radius:8px;border:1px solid var(--navy);cursor:pointer}
 .btn.ok{background:var(--navy);color:#fff}
@@ -57,7 +59,7 @@ main{max-width:900px;margin:0 auto;padding:14px}
 <header>
   <a href="index.html">← ISO管理</a>
   <h1>写真で判定した金属の記録</h1>
-  <span class="ver">版 12/16-3</span>
+  <span class="ver">版 12/30-1</span>
 </header>
 <main>
   <div class="bar" id="bar">
@@ -106,7 +108,8 @@ function draw() {
     const img = x.photo ? '<img class="ph" src="' + esc(x.photo) + '" alt="" loading="lazy">' : '<div class="ph">写真なし</div>';
     const done = st !== '確認待ち'
       ? '<div class="how">' + esc(st) + (x.name ? '：' + esc(x.name) : '') + (x.who ? '（' + esc(x.who) + '）' : '') + (x.day ? '　' + esc(x.day) : '') +
-        (x.tori ? '<br><b>取引先：</b>' + esc(x.tori) : '') + (x.tanka !== '' && x.tanka != null ? '　<b>単価：</b>' + esc(x.tanka) + '円/kg' : '') + '</div>'
+        (x.tori ? '<br><b>取引先：</b>' + esc(x.tori) : '') + (x.tanka !== '' && x.tanka != null ? '　<b>単価：</b>' + esc(x.tanka) + '円/kg' : '') +
+        (x.biko ? '<br><b>備考：</b>' + esc(x.biko) : '') + '</div>'
       : '';
     const subTori = st === '決定' && x.tori ? '　' + esc(x.tori) + (x.tanka !== '' && x.tanka != null ? ' ' + esc(x.tanka) + '円' : '') : '';
     return '<div class="row" data-r="' + x.row + '">' + img +
@@ -121,6 +124,7 @@ function draw() {
       '<label for="p' + x.row + '">単価</label><div class="tanka"><input id="p' + x.row + '" type="number" inputmode="decimal" step="0.1" placeholder="0">' +
       '<span>円/kg</span><span class="zen" id="z' + x.row + '"></span></div>' +
       '<label for="w' + x.row + '">確認した人</label><input id="w' + x.row + '" placeholder="名前">' +
+      '<label class="top" for="b' + x.row + '">備考</label><textarea id="b' + x.row + '" placeholder="気づいたこと・ちがった理由など（なくてもよい）"></textarea>' +
       '<div class="btns">' +
       '<button class="btn ok" data-k="決定" data-r="' + x.row + '">決定</button>' +
       '<button class="btn ng" data-k="ちがった" data-r="' + x.row + '">ちがった</button>' +
@@ -132,6 +136,7 @@ function draw() {
     if (s) s.value = x.name || x.candidate || '';
     const t = document.getElementById('t' + x.row); if (t) t.value = x.tori || '';
     const p = document.getElementById('p' + x.row); if (p && x.tanka !== '' && x.tanka != null) p.value = x.tanka;
+    const bk = document.getElementById('b' + x.row); if (bk) bk.value = x.biko || '';
     zen(x.row);
     const w = document.getElementById('w' + x.row);
     try { if (w && !x.who) w.value = localStorage.getItem('zukanWho') || ''; else if (w) w.value = x.who; } catch (e) {}
@@ -153,6 +158,7 @@ document.getElementById('list').addEventListener('click', async e => {
     const rec = (data.list || []).find(x => String(x.row) === String(r)) || {};
     const name = document.getElementById('n' + r).value.trim(), who = document.getElementById('w' + r).value.trim();
     const tori = document.getElementById('t' + r).value.trim(), tanka = document.getElementById('p' + r).value.trim();
+    const biko = (document.getElementById('b' + r) || {}).value ? document.getElementById('b' + r).value.trim() : '';   /* 版 12/30-1：備考（決定・ちがった の両方で送る） */
     const m = document.getElementById('m' + r);
     if (k === '消す' && !b.classList.contains('sure')) {
       if (!who) { m.textContent = '消した人を「確認した人」の所に入れてください'; return; }
@@ -169,7 +175,7 @@ document.getElementById('list').addEventListener('click', async e => {
       const body = k === '消す'
         ? { action: 'sakujo', row: Number(r), date: rec.date, who: who }
         : { action: 'kettei', row: Number(r), date: rec.date, name: k === '決定' ? name : '', who: who, state: k,
-            tori: k === '決定' ? tori : '', tanka: k === '決定' ? tanka : '' };
+            tori: k === '決定' ? tori : '', tanka: k === '決定' ? tanka : '', biko: biko };
       const res = await fetch(URL_ZUKAN, { method: 'POST', body: JSON.stringify(body) });
       const j = await res.json();
       if (!j.ok) throw new Error(j.msg || '');

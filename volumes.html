@@ -33,18 +33,18 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1>受け入れた量の推移<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/14-6</span></h1></div>
+  <div><h1>受け入れた量の推移<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1></div>
 </header>
 <div class="wrap">
   <p class="sLead">1年に受け入れた量が、前の年から<b>増えたか・減ったか</b>を見る所です。年に1回（8月）です</p>
-  <div class="chips noPrint" id="cats"></div>
+  <div class="noPrint" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;"><select id="ySel" onchange="selY=Number(this.value);render()" style="width:auto;max-width:100%;font:inherit;font-size:16px;font-weight:800;border:1px solid #1e3a5f;border-radius:8px;padding:6px 10px;color:#1e3a5f;background:#fff;"></select><div class="chips" id="cats" style="margin:0;"></div></div>
   <div id="body"><div class="empty">読み込み中…</div></div>
-  <details class="sFold noPrint" data-k="table" style="margin-top:24px;"><summary>🔢 数字を入れる・表で全部見る</summary><div class="sIn">
+  <details class="sFold noPrint" data-k="table" style="margin-top:24px;"><summary>数字を入れる・表で全部見る</summary><div class="sIn">
     <div class="sBtns"><button class="btn" onclick="addYear()">＋ 年度を足す</button><button class="btn" onclick="addItem()">＋ 品目を足す</button></div>
     <p class="sTip">数字のマスを押すと直せます。品目の名前を押すと、名前と単位を直せます</p>
     <div class="chips noPrint" id="range"></div><div id="tbl"></div></div></details>
-  <details class="sFold noPrint"><summary>❓ 使い方</summary><div class="sIn"><ol class="sOl"><li>8月に、去年度（8月〜翌7月）の量を「数字を入れる」から入れます</li><li>大きく変わった品目に、理由を書きます。ボタンを押すだけでも書けます</li><li>「今年のまとめを作る」で、報告書（EMS-A-17）のPDFができます</li></ol><p class="sSub">くわしい説明（ISO14001 6.1.2・9.1）</p><div class="sTxt">大きく変わった品目は、前の年より30％以上ちがうものと、3年続けて同じ向きに10％以上変わっているものです。理由を書いていない品目は、報告書には自動の文が入ります。オレンジのマスは、元のExcelで打ち間違いかもしれない数字です。ガス・電気・水道は「ライフライン」、軽油は「軽油使用量」に記録があるので、ここには入れません。</div></div></details>
-  <div class="byBar noPrint" style="margin-top:14px;"><b style="color:var(--navy);">記入者</b><input id="by" placeholder="例: 川村 理絵"><span class="note" style="margin:0;" id="lastUpd"></span></div>
+  <details class="sFold noPrint"><summary>使い方</summary><div class="sIn"><ol class="sOl"><li>8月に、去年度（8月〜翌7月）の量を「数字を入れる」から入れます</li><li>大きく変わった品目に、理由を書きます。ボタンを押すだけでも書けます</li><li>「今年のまとめを作る」で、報告書（EMS-A-17）のPDFができます</li></ol><p class="sSub">くわしい説明（ISO14001 6.1.2・9.1）</p><div class="sTxt">大きく変わった品目は、前の年より30％以上ちがうものと、3年続けて同じ向きに10％以上変わっているものです。理由を書いていない品目は、報告書には自動の文が入ります。オレンジのマスは、元のExcelで打ち間違いかもしれない数字です。ガス・電気・水道は「ライフライン」、軽油は「軽油使用量」に記録があるので、ここには入れません。</div></div></details>
+  <div class="byBar noPrint" style="margin-top:14px;"><b style="color:var(--navy);">記入者</b><input id="by" placeholder="例: 社員A"><span class="note" style="margin:0;" id="lastUpd"></span></div>
 </div>
 <div id="formStage" style="position:fixed;left:-20000px;top:0;"></div>
 <div class="bg" id="memoBg" onclick="if(event.target===this)closeMemo()"><div class="modal" style="max-width:560px;">
@@ -93,7 +93,7 @@ const db = firebase.firestore();
    まとめの全体の分析: isoSettings/volReport { "2024": "文" }
    ===================================================================== */
 const COL = "isoVolumes";
-let items = [], cat = "産廃", range = 5, extraYears = [], repText = {};
+let items = [], cat = "産廃", range = 5, extraYears = [], repText = {}, selY = 0;
 /* 2026/11/12：ISO管理の「さがす」から #cat=非鉄・金属 のように区分を選んで開けるように */
 try { const hc = decodeURIComponent((location.hash.match(/cat=([^&]+)/) || [])[1] || ""); if (["産廃","非鉄・金属","エネルギー"].includes(hc)) cat = hc; } catch(e){}
 const esc = t => String(t ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -227,16 +227,69 @@ function barsHtml(it, last){
 function vCard(it, y){
   const m = memoParts(it, y), w = (it.memo || {})[y];
   return '<div class="vc '+m.cls+'"><h3>'+esc(it.item)+' <small style="font-weight:normal;font-size:13px;color:#64748b;">'+esc(it.unit)+'</small></h3><div class="big">'+(m.cls === "up" ? "↑ " : m.cls === "dn" ? "↓ " : "")+esc(m.head)+'</div>'+barsHtml(it, y)+
-    (m.avg ? '<p>'+esc(m.avg)+'</p>' : '')+(w ? '<p style="background:#f0fdf4;border-radius:8px;padding:8px 10px;margin-top:6px;"><b class="k">✓ 考察：</b>'+esc(w)+'</p>' : m.todo ? '<p><b class="k">すること：</b>'+esc(m.todo)+'</p>' : '')+
-    '<div style="margin-top:10px;"><button class="btn'+(w ? '' : ' pri')+'" onclick="editMemo(\''+it.id+'\','+y+')">'+(w ? '✏️ 考察を直す' : '✏️ 理由を書く')+'</button></div></div>';
+    (m.avg ? '<p>'+esc(m.avg)+'</p>' : '')+(w ? '<p style="background:#f0fdf4;border-radius:8px;padding:8px 10px;margin-top:6px;"><b class="k">考察：</b>'+esc(w)+'</p>' : '')+
+    (w ? '<div style="margin-top:10px;"><button class="btn" onclick="editMemo(\''+it.id+'\','+y+')">考察を直す</button></div>' : guessBox(it, y))+'</div>';
 }
+/* ===== 版 12/30-1：まとめ（いつもの年＝前の5年の平均とくらべて3つに分ける）と、理由の予測 ===== */
+function avgOf(it, y){ const p = [1, 2, 3, 4, 5].map(k => vAt(it, y - k)).filter(v => v != null && v > 0); return p.length >= 3 ? p.reduce((a, b) => a + b, 0) / p.length : null; }
+function sumView(list, y){
+  const L = list.map(it => { const c = vAt(it, y), a = avgOf(it, y); return c == null || a == null ? null : { it, c, a, pct: Math.round((c / a - 1) * 100) }; }).filter(Boolean);
+  if (!L.length) return "";
+  const up = L.filter(x => x.pct >= 20).sort((a, b) => b.pct - a.pct), dn = L.filter(x => x.pct <= -20).sort((a, b) => a.pct - b.pct), eq = L.filter(x => x.pct > -20 && x.pct < 20).sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct));
+  const card = x => { const hit = Math.abs(x.pct) >= 20, upp = x.pct > 0, c0 = hit ? (upp ? "#f97316" : "#0ea5e9") : "#64748b", c1 = hit ? (upp ? "#fdba74" : "#7dd3fc") : "#cbd5e1";
+    const vs = [4, 3, 2, 1, 0].map(k => vAt(x.it, y - k)), mx = Math.max(x.a, ...vs.map(v => v || 0)) || 1, H = 64, gid = "g" + x.it.id;
+    let sv = '<svg viewBox="0 0 240 ' + (H + 6) + '" style="width:100%;display:block;"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c0 + '"/><stop offset="1" stop-color="' + c1 + '"/></linearGradient></defs>';
+    vs.forEach((v, i) => { const h = (v || 0) / mx * H; sv += '<rect x="' + (i * 48 + 4) + '" y="' + (H - h + 3).toFixed(1) + '" width="40" height="' + h.toFixed(1) + '" rx="4" fill="' + (i === 4 ? 'url(#' + gid + ')' : '#e2e8f0') + '"/>'; });
+    const ay = H - x.a / mx * H + 3; sv += '<line x1="0" y1="' + ay.toFixed(1) + '" x2="240" y2="' + ay.toFixed(1) + '" stroke="#334155" stroke-dasharray="4 3" stroke-width="1.2"/></svg>';
+    const q = x.c / x.a, say = hit ? (upp ? (q >= 1.5 ? "いつもの約" + q.toFixed(1) + "倍" : "いつもより" + x.pct + "%多い") : (q < .8 ? "いつもの約" + Math.round(q * 10) + "割" : "いつもより" + (-x.pct) + "%少ない")) : (upp ? "+" : "−") + Math.abs(x.pct) + "%";
+    return '<div style="background:#fff;border:1px solid #e2e8f0;border-top:5px solid ' + (hit ? c0 : "#e2e8f0") + ';border-radius:12px;padding:10px 12px;"><div><b style="font-size:15px;">' + esc(x.it.item) + '</b> <small style="color:#94a3b8;">' + esc(x.it.unit) + '</small></div><div style="font-size:' + (hit ? 22 : 16) + 'px;font-weight:800;color:' + c0 + ';margin:2px 0;">' + (hit ? (upp ? "↑ " : "↓ ") : "") + say + '</div>' + sv + '</div>'; };
+  const sec = (t, A, col, note) => A.length ? '<div style="display:flex;align-items:center;gap:10px;margin:14px 0 8px;"><span style="background:' + col + ';color:#fff;font-weight:800;font-size:16px;padding:5px 14px;border-radius:999px;">' + t + '　' + A.length + '品目</span><span style="color:#64748b;font-size:13.5px;">' + note + '</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">' + A.map(card).join("") + '</div>' : '';
+  return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#334155;"><span><i style="display:inline-block;width:14px;height:14px;background:#e2e8f0;border-radius:3px;vertical-align:middle;"></i> 前の4年</span><span><i style="display:inline-block;width:14px;height:14px;background:#f97316;border-radius:3px;vertical-align:middle;"></i> 今年（増えた）</span><span><i style="display:inline-block;width:14px;height:14px;background:#0ea5e9;border-radius:3px;vertical-align:middle;"></i> 今年（減った）</span><span>- - - いつもの年（前の5年の平均）</span></div>' +
+    sec("いつもより多い", up, "#f97316", "下で理由の予測を確かめてください") + sec("いつもより少ない", dn, "#0ea5e9", "下で理由の予測を確かめてください") + sec("いつも通り", eq, "#64748b", "とくにすることはありません") + '<div style="height:14px;"></div>';
+}
+/* 理由の予測：電話依頼（その品目の言葉が入った依頼の数）と、前の年の動きから。読むのは電話依頼を1回だけ（2年分） */
+let PH = { y: 0, list: null };
+async function phLoad(y){
+  if (PH.y === y) return; PH = { y, list: [] };
+  try { const from = new Date(y - 1, 7, 1), fy = d => d.getMonth() + 1 >= 8 ? d.getFullYear() : d.getFullYear() - 1, ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01";
+    const [a, b] = await Promise.all([db.collection("phoneRequests").where("requestDate", ">=", ymd(from)).get().catch(() => ({ docs: [] })), db.collection("phoneRequestLog").where("createdMs", ">=", from.getTime()).get().catch(() => ({ docs: [] }))]);
+    const tx = x => [].concat(x.contents || []).join(" ") + " " + (x.contentsFree || "") + " " + (x.memo || x.note || "");
+    PH.list = a.docs.map(d => { const x = d.data(), c = new Date(String(x.requestDate || "").replace(/\//g, "-") + "T00:00:00"); return { fy: fy(c), t: tx(x) }; })
+      .concat(b.docs.map(d => { const x = d.data(); return { fy: fy(new Date(x.createdMs || 0)), t: tx(x) }; }));
+  } catch(e){ console.warn("電話依頼", e); }
+  render();
+}
+const keyOf = it => String(it.item || "").replace(/[（(].*?[）)]/g, "").split(/[・\/]/).map(w => w.replace(/屑|くず|類/g, "")).filter(w => w.length >= 2);
+function guess(it, y){
+  const c = vAt(it, y), p = vAt(it, y - 1), a = avgOf(it, y); if (c == null || !p) return null;
+  const up = c > p, ks = keyOf(it), basis = [];
+  const n = fy => (PH.list || []).filter(r => r.fy === fy && ks.some(k => r.t.indexOf(k) >= 0)).length;
+  const n1 = n(y), n0 = n(y - 1);
+  const past = [2, 3, 4, 5, 6, 7, 8].map(k => [y - k, vAt(it, y - k), vAt(it, y - k - 1)]).filter(([, v, w]) => v != null && w).find(([, v, w]) => up ? v / w >= 1.5 : v / w <= .67);
+  let t;
+  if (PH.list && PH.list.length && (n1 || n0) && (up ? n1 > n0 : n1 < n0)) { t = up ? "引き取りの依頼が増えたため" : "引き取りの依頼が減ったため"; basis.push("電話依頼で「" + ks.join("・") + "」の引き取りが " + n1 + "件（前の年 " + n0 + "件）"); }
+  else if (!up && vAt(it, y - 1) && a && vAt(it, y - 1) > a * 1.3) { t = "前の年が多かった分の反動"; basis.push("前の年は、いつもの年より多かった"); }
+  else if (past) { t = up ? "一時的なまとまった引き取りがあった可能性" : "一時的に減った可能性"; basis.push(past[0] + "年度にも同じように" + (up ? "増えた" : "減った") + "年がある"); }
+  else t = up ? "大きなお客様の片づけや、新しいお客様が増えた可能性" : "お客様の分別が進んだか、ほかの業者に出している可能性";
+  if (a) basis.push("いつもの年（前の5年の平均）の約" + (c / a).toFixed(1) + "倍");
+  const todo = up ? "来年度も続くか、出しているお客様に聞く" : "お客様の仕事が減ったのか、取引が変わったのか確かめる";
+  return { t, basis, todo };
+}
+function guessBox(it, y){
+  const g = guess(it, y); if (!g) return '<div style="margin-top:10px;"><button class="btn pri" onclick="editMemo(\'' + it.id + '\',' + y + ')">理由を書く</button></div>';
+  const txt = g.t + "。" + g.basis.join("。") + "。すること：" + g.todo + "。";
+  return '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:5px solid #1e3a5f;border-radius:12px;padding:10px 14px;margin-top:10px;"><div style="font-size:12.5px;letter-spacing:.15em;color:#1e3a5f;font-weight:800;">スタックの見立て（記録から予測）</div>' +
+    '<div style="font-size:16px;font-weight:800;margin:4px 0;">' + esc(g.t) + '</div><div style="font-size:13.5px;line-height:1.8;color:#334155;">' + g.basis.map(b => "・" + esc(b)).join("<br>") + '</div><div style="font-size:13.5px;margin-top:4px;"><b>すること：</b>' + esc(g.todo) + '</div>' +
+    '<div style="margin-top:8px;display:flex;gap:8px;"><button class="btn pri" onclick="okGuess(\'' + it.id + '\',' + y + ',this)" data-t="' + esc(txt) + '">この理由でよい</button><button class="btn" onclick="editMemo(\'' + it.id + '\',' + y + ')">直す</button></div></div>';
+}
+async function okGuess(id, y, b){ const by = byName(); if (!by) return; b.disabled = true; if (await save(id, { ["memo." + y]: b.dataset.t })) toast("報告書のまとめに入れました"); else b.disabled = false; }
 function cardsView(list, y){
   const L = list.map(it => ({ it, m: memoParts(it, y), t: trend(it, y) })), none = L.filter(x => !x.m), big = L.filter(x => x.m && x.m.big).sort((a, b) => Math.abs(b.t.pct) - Math.abs(a.t.pct)), oth = L.filter(x => x.m && !x.m.big), w = big.filter(x => (x.it.memo || {})[y]).length;
   const step = (n, t, p, b, ok) => '<div class="sStep'+(ok ? ' ok' : '')+'"><i>'+n+'</i><div><h3>'+t+'</h3><p>'+p+'</p>'+b+'</div></div>';
-  return (cat === "エネルギー" ? '' : step(1, "大きく変わった品目の理由を書く", big.length ? y+'年度（'+fyLabel(y)+'）は、'+L.length+'品目のうち <b>'+big.length+'品目</b> が大きく変わりました。<b>'+w+'品目</b> 書いてあります' : y+'年度は、大きく変わった品目はありません', '', !big.length || w === big.length)+
-    step(2, "まとめを作る", "下の内容が、そのまま報告書になります。理由を書いていない品目は、自動の文が入ります", '<button class="btn pri" onclick="openReport()">📄 今年のまとめを作る</button>'))+
+  return (cat === "エネルギー" ? '' : step(1, "大きく変わった品目の理由を確かめる", big.length ? y+'年度（'+fyLabel(y)+'）は、'+L.length+'品目のうち <b>'+big.length+'品目</b> が大きく変わりました。<b>'+w+'品目</b> 書いてあります' : y+'年度は、大きく変わった品目はありません', '', !big.length || w === big.length)+
+    step(2, "まとめを作る", "下の内容が、そのまま報告書になります。理由を書いていない品目は、自動の文が入ります", '<button class="btn pri" onclick="openReport()">今年のまとめを作る</button>'))+
     (cat === "非鉄・金属" ? briqBox([y - 2, y - 1, y]) : "")+
-    '<div class="sHd"><h2>大きく変わった品目<small>'+big.length+'品目</small></h2></div>'+(big.length ? big.map(x => vCard(x.it, y)).join("") : '<div class="sNone">ありません</div>')+
+    '<div class="sHd"><h2>前の年から大きく変わった品目<small>'+big.length+'品目</small></h2></div>'+(big.length ? big.map(x => vCard(x.it, y)).join("") : '<div class="sNone">ありません</div>')+
     (oth.length ? '<details class="sFold"><summary>あまり変わらない品目　'+oth.length+'品目（見るだけ）</summary><div class="sIn">'+oth.map(x => '<div class="vl"><span><b>'+esc(x.it.item)+'</b>　<small>'+esc(fmtN(vAt(x.it, y)))+esc(x.it.unit)+'</small><br>'+esc((x.it.memo || {})[y] || x.m.head)+'</span><button class="btn sm" onclick="editMemo(\''+x.it.id+'\','+y+')">✏️</button></div>').join("")+'</div></details>' : "")+
     (none.length ? '<details class="sFold"><summary>'+y+'年度の数字が入っていない品目　'+none.length+'品目</summary><div class="sIn">'+none.map(x => '<div class="vl"><span><b>'+esc(x.it.item)+'</b>　<small>'+esc(x.it.unit)+'</small></span><button class="btn sm" onclick="editCell(\''+x.it.id+'\','+y+')">数字を入れる</button></div>').join("")+'</div></details>' : "");
 }
@@ -244,7 +297,9 @@ function render(){
   const cats = ["産廃","非鉄・金属","エネルギー"];
   document.getElementById("cats").innerHTML = cats.map(c => '<button class="'+(c === cat ? "on" : "")+'" onclick="cat=\''+c+'\';render()">'+c+'（'+items.filter(i => i.cat === c).length+'）</button>').join("");
   document.getElementById("range").innerHTML = [[3,"直近3年"],[5,"直近5年"],[99,"全部の年度"]].map(([n,l]) => '<button class="'+(n === range ? "on" : "")+'" onclick="range='+n+';render()">'+l+'</button>').join("");
-  const ys = years(), show = ys.slice(-range), last = show[show.length - 1];
+  const ys = years(), show = ys.slice(-range), last0 = show[show.length - 1];
+  if (!selY || !ys.includes(selY)) selY = last0; const last = last0;
+  document.getElementById("ySel").innerHTML = ys.slice().reverse().map(y => '<option value="'+y+'"'+(y === selY ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y + 1)+'年7月）</option>').join("");
   const list = items.filter(i => i.cat === cat).sort((a,b) => (a.order||0) - (b.order||0));
   if (!list.length){ document.getElementById("body").innerHTML = '<div class="empty">この区分の品目はまだありません。「＋ 品目を足す」で入れられます。</div>'; return; }
   const latest = list.reduce((m, i) => { const ks = Object.keys(i.recDate ? { [i.recDate]:1 } : {}); return ks[0] && ks[0] > m.d ? { d:ks[0], by:i.recBy } : m; }, { d:"", by:"" });
@@ -258,7 +313,8 @@ function render(){
   });
   h += '</table></div>'+'<div class="note">⚠ のオレンジのマスは、元のExcelで打ち間違いかもしれない数字です（マスに指を置くとわけが出ます）。黄色の列が、いちばん新しい年度です。</div>';
   document.getElementById("tbl").innerHTML = h;
-  document.getElementById("body").innerHTML = cardsView(list, last);
+  document.getElementById("body").innerHTML = (cat === "エネルギー" ? "" : sumView(list, selY)) + cardsView(list, selY);
+  phLoad(selY);
 }
 async function save(id, upd){
   const by = byName(); if (!by) return false;
@@ -327,7 +383,7 @@ async function fixOnce(){
    もと: 「2025.08.01_2026.07.31」の集計Excel(まとめシート)。売上明細CSVを商品コードで集計し、「含める=○」の行だけ足したもの
    ・すでに2025年度の数字が入っているマスは上書きしない(手で直した分を消さないように)
    ・塩ビは今年なし。廃油(ドラム)は集計に無いので空のまま
-   12/2-2 川村さんの確認で直した分:
+   12/2-2 担当者の確認で直した分:
      乾電池 492kg / アルミ = 320,060 + A356弾丸 78,754 / 銅 = 53,622 + 銅型 4,881 + 光線 1,253
      廃プラスチック(kg) = 38,468.8 + 廃プラ混合 11,870 / ステンスズメッキは304に入れない / 山行き・込中は真鍮に入れない */
 const FY2025 = [

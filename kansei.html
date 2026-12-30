@@ -74,7 +74,7 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .chip.r{background:#fee2e2;color:#991b1b}.chip.b{background:#e0f2fe;color:#075985}
 </style></head><body><div class="wrap">
 <a class="back" href="index.html">← ISO管理</a>
-<h1>ISOの完成図<small>版 12/23-1</small></h1>
+<h1>ISOの完成図<small>版 12/30-1</small></h1>
 <div class="lead">記録から自動でピースがはまります。ピースやカードを押すと、くわしい中身が出ます。</div>
 <div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
 <!-- 版 12/21-2：ホームの「やること」と同じ形。パズルはガラスの光 -->
@@ -123,7 +123,10 @@ async function loadHakari(){
 }
 function build(D){
   const [cl, sp, dr, ll, fr, fe, wt, nc, hv, mr, au, tr, rg, rv, ev, , , , cor, cp] = D;
-  const now = new Date(), m = now.getMonth() + 1, fy = m >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  /* 版 12/30-1：年度を選べる（?fy=2025）。終わった年度は、全部の月が過ぎたものとして、その年度の記録だけで判定する */
+  const today0 = new Date(), m0 = today0.getMonth() + 1, fyNow = m0 >= 8 ? today0.getFullYear() : today0.getFullYear() - 1;
+  const fy = SEL_FY && SEL_FY < fyNow ? SEL_FY : fyNow, isPast = fy < fyNow;
+  const now = isPast ? new Date(fy + 1, 6, 31, 12) : today0, m = now.getMonth() + 1;
   const from = fy + "-08-01", to = (fy + 1) + "-07-31", FY = String(fy), mAug = (m + 12 - 8) % 12;
   const passed = mon => ((mon + 12 - 8) % 12) <= mAug;
   const inFy = (l, k) => (l || []).filter(x => { const d = String(x[k] || ""); return d >= from && d <= to; });
@@ -136,7 +139,9 @@ function build(D){
   const legal = inFy(hv, "date").concat(docRev.filter(x => /A-05/.test(x.code || ""))).concat(R("legal").filter(x => x.checks && x.checks[FY]));
   const aware = inFy(tr, "date").filter(x => /自覚|環境方針|全社員|全員/.test((x.theme || "") + " " + (x.participants || "")) && x.kind !== "test");
   const test = inFy(tr, "date").filter(x => x.kind === "test").concat(inFy(R("emergency"), "date"));
-  const audit = inFy(au, "date"), mrv = inFy(mr, "date").concat(inFy(R("review"), "date"));
+  /* 版 12/30-1：マネジメントレビューは「どの年度の結果を見たか」（mrFy）で数える。遅れて次の年度に行っても、その年度のピースになる */
+  const mrRec0 = R("review").find(x => Number(x.mrFy) === fy && x.mrOk);
+  const audit = inFy(au, "date"), mrv = inFy(mr, "date").concat(R("review").filter(x => x.mrFy != null ? Number(x.mrFy) === fy && (x.mrOk || x.date) : inFy([x], "date").length));
   const survey = inFy(R("auditSurvey"), "date").concat(inFy(R("auditSurvey"), "updated"));
   const vendors = R("vendors"), vEval = vendors.filter(x => inFy([x], "evalDate").length || ((x.checks || {})[FY] || {}).r);
   const tp = R("trainPlan").filter(x => String(x.fy || "") === FY);
@@ -146,7 +151,7 @@ function build(D){
   const gaps = [["パトロール", miss(sp, "date")], ["クリーン度", miss(cl, "date", 2)], ["騒音", miss(nc, "date")], ["圧縮機", miss(cp, "date")], ["軽油", miss(dr, "yearMonth")], ["ライフライン", miss(ll, "yearMonth")]].filter(g => g[1].length);
   const qOf = mm => [8,9,10].includes(mm) ? 0 : [11,12,1].includes(mm) ? 1 : [2,3,4].includes(mm) ? 2 : 3, qMonths = [[8,9,10],[11,12,1],[2,3,4],[5,6,7]][qOf(m)];
   const frDone = new Set((fr || []).filter(x => { const d = String(x.date || ""); return d >= from && qMonths.includes(Number(d.slice(5, 7))); }).map(x => x.equipment)).size;
-  const tday = now.toISOString().slice(0, 10), calib = R("calib").concat(HK.map(h => ({ name:"大型はかり", next:h.exp })));
+  const tday = today0.toISOString().slice(0, 10), calib = R("calib").concat(HK.map(h => ({ name:"大型はかり", next:h.exp })));
   const openCor = (cor || []).filter(x => x.status === "open"), openExt = R("extAudit").filter(x => x.status !== "対応済み"), openComms = R("comms").filter(x => x.status === "対応中");
   const last = l => (l || []).map(x => String(x.date || x.evalDate || "")).filter(Boolean).sort().pop() || "";
   const md = s => s ? Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)) : "";
@@ -171,11 +176,12 @@ function build(D){
     ["9.1", "測定機器", calib.length ? (calib.some(x => x.next && x.next < tday) ? "no" : "ok") : "no", "hu", "期限の120日前から知らせます。", "検査・点検をして、記録します。", "plan.html#calib", calib.length ? calib.length + "台" : "まだ登録なし"],
     ["9.2", "内部監査アンケート", survey.length ? "ok" : "no", "hu", "アンケートの集計と、去年の要望のまとめをします。", "配って、集めて、入れます。", "plan.html#auditSurvey", survey.length ? survey.length + "人分" : ""],
     ["9.2", "内部監査", by(audit.length, 0, 2), "hu", "アンケートの結果から、監査の下書きを作ります。", "監査の場を開いて、結果を記録します。", "index.html#sec=audit", md(last(audit))],
-    ["9.3", "マネジメントレビュー", mrv.length ? "ok" : "no", "hu", "年間サマリーの数字を、紙の様式（C-05・C-04）の形にまとめます。", "社長に見せる日を決めて、社長の指示を書きます。", "index.html#sec=summary", md(last(mrv))],
+    ["9.3", "マネジメントレビュー", mrv.length || MR_TRY ? "ok" : "no", "hu", "1年分の記録から報告を作り、社長に送るリンクを用意します。", "リンクを社長に送り、承認をもらいます。", "plan.html#review", mrRec0 ? md(String(mrRec0.mrOk.at || "")) : md(last(mrv))],
     ["10.2", "是正処置", openCor.length ? "half" : "ok", "hu", "対応中のものを知らせます。", "対策と効果の確認を書きます。", "kiroku.html", openCor.length ? "対応中 " + openCor.length + "件" : "対応中なし"],
     ["10", "審査の観察事項", openExt.length ? "half" : "ok", "hu", "残りの進み具合を見ます。", "残りの取り組みをして、対策を書きます。", "plan.html#extAudit", openExt.length ? "残り " + openExt.length + "件" : "全部対応済み"]
   ];
-  return { P, fy };
+  const mrRec = R("review").find(x => Number(x.mrFy) === fy && x.mrOk) || (MR_TRY ? { mrFy:fy, mrOk:{ at:today0.toISOString().slice(0, 10) } } : null);
+  return { P, fy, isPast, fyNow, mrRec };
 }
 /* ===== 版 12/21-2：パズル（ガラスの光）。章で色を分ける：計画(4〜6)・実行(7〜8)・確認(9)・改善(10) ===== */
 const grp = n => { const c = parseInt(n); return c <= 6 ? "P" : c <= 8 ? "D" : c === 9 ? "C" : "A"; };
@@ -220,6 +226,7 @@ function drawPuzzle(P){
 /* 版 12/21-3：演出。前に開いたときにそろっていなかったピースを「新しくはまった」にする（この端末だけで覚える） */
 let PZD = null;
 function pzPlay(svg, P){
+  if (MRSHOW){ const g0 = svg.querySelector('g.okp[data-i="' + MRSHOW.i + '"]'); if (g0) g0.style.opacity = "0"; setTimeout(() => mrShow(svg), 400); return; }   /* 版 12/30-1：社長の承認から来たときは、マネジメントレビューの演出だけ */
   const NS = "http://www.w3.org/2000/svg", reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let prev = null; try { prev = JSON.parse(localStorage.getItem("isoKanseiOkPrev") || "null"); } catch(e){}
   const okNow = P.filter(x => x[2] === "ok").map(x => x[1]);
@@ -252,6 +259,151 @@ function pzPlay(svg, P){
   /* 3) 光が走る　4) 新しくはまったピース */
   setTimeout(() => { const sh = $("shine"); if (sh){ sh.classList.remove("go"); void sh.offsetWidth; sh.classList.add("go"); } }, end);
   setTimeout(halo, end + 600);
+}
+/* ===== 版 12/30-1：マネジメントレビューの演出（社長の画面の「確認する」から ?fy=2025&mr=1 で来たとき）=====
+   まわりが暗くなる → 9.3のピースが大きく出る → 「社長承認」の判 → ピースが穴へ飛んで、カチッとはまる → 完成度が上がる → 「もう一度見る」 */
+const QS = new URLSearchParams(location.search), SEL_FY = Number(QS.get("fy")) || 0, MR_MODE = QS.get("mr") === "1", MR_TRY = MR_MODE && QS.get("try") === "1";   /* try=1：練習。承認がなくても演出だけ見せる */
+let MRSHOW = null;
+function mrShow(svg){
+  /* 版 12/30-1：長い演出（約15秒）。①暗転と題名 ②穴が呼ぶ ③ピースが回って現れる ④社長承認の判 ⑤光の尾を引いて飛ぶ ⑥はまる ⑦計画→実行→確認→改善の順に光が走る ⑧「関根商店のISO」と完成度 */
+  const M = MRSHOW, g = svg.querySelector('g.okp[data-i="' + M.i + '"]'); if (!g) return;
+  const NS = "http://www.w3.org/2000/svg", GOLD = "#fbbf24", d = g.querySelector("path").getAttribute("d"), at = String((M.rec.mrOk || {}).at || ""),
+    atJ = at ? Number(at.slice(0, 4)) + "年" + Number(at.slice(5, 7)) + "月" + Number(at.slice(8, 10)) + "日" : "";
+  const TM = []; const later = (ms, f) => TM.push(setTimeout(f, ms));
+  if (window._mrStop) window._mrStop();
+  const stage = svg.closest(".glass"), L = [];   /* あとで消すもの */
+  const add = (el, css) => { el.style.cssText = css; document.body.appendChild(el); L.push(el); return el; };
+  const clean = () => { TM.forEach(clearTimeout); L.forEach(e => e.remove()); svg.querySelectorAll(".mrGh,.mrHalo,.mrRing,.mrEdge").forEach(e => e.remove());
+    const b = $("mrBan"); if (b) b.remove(); stage.style.cssText = ""; svg.querySelectorAll("g.okp").forEach(q => { q.style.opacity = ""; q.style.filter = ""; }); };
+  clean();
+  const okG = [...svg.querySelectorAll("g.okp")].filter(q => q !== g);
+  const bb = g.getBBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+  $("pct").textContent = M.from + "%"; g.style.opacity = "0";
+  /* 舞台：まわりを暗くして、完成図だけ前に出す */
+  const ov = add(document.createElement("div"), "position:fixed;inset:0;background:#020617;opacity:0;z-index:80;");
+  stage.style.cssText = "z-index:82;background:#0b1220;border-color:rgba(251,191,36,.35);transition:background .8s";
+  okG.forEach(q => { q.style.opacity = ".22"; q.style.transition = "opacity .5s"; });
+  const gh = document.createElementNS(NS, "path"); gh.setAttribute("d", d); gh.setAttribute("class", "mrGh"); gh.setAttribute("fill", "rgba(251,191,36,.06)"); gh.setAttribute("stroke", GOLD); gh.setAttribute("stroke-width", "1.5"); gh.setAttribute("stroke-dasharray", "4 4"); svg.appendChild(gh);
+  ov.animate([{ opacity:0 }, { opacity:.92 }], { duration:900, fill:"forwards" });
+  /* とばすボタン（何回も見る人のために） */
+  const sk = add(document.createElement("button"), "position:fixed;right:14px;top:14px;z-index:90;background:transparent;color:#cbd5e1;border:1px solid rgba(203,213,225,.5);border-radius:999px;padding:6px 14px;font:600 13px sans-serif;cursor:pointer;");
+  sk.textContent = "とばす ▶▶"; sk.onclick = () => { clean(); finish(); };
+  /* ① 題名：細い金の線が左右にのびて、文字が1文字ずつ出る */
+  const tt = add(document.createElement("div"), "position:fixed;left:0;right:0;top:34%;z-index:86;text-align:center;color:#f8fafc;pointer-events:none;");
+  tt.innerHTML = '<div style="font-size:14px;letter-spacing:.5em;color:' + GOLD + ';opacity:0" id="mrT1">' + M.rec.mrFy + '年度</div>' +
+    '<div style="height:1px;margin:10px auto;background:linear-gradient(90deg,transparent,' + GOLD + ',transparent);width:0" id="mrLn"></div>' +
+    '<div style="font-size:30px;font-weight:800;letter-spacing:.25em;min-height:40px" id="mrT2"></div>' +
+    '<div style="font-size:13px;color:#94a3b8;letter-spacing:.2em;margin-top:8px;opacity:0" id="mrT3">最後のピースは、社長の判断</div>';
+  later(500, () => { $("mrT1").animate([{ opacity:0, letterSpacing:"1.2em" }, { opacity:1, letterSpacing:".5em" }], { duration:900, fill:"forwards" });
+    $("mrLn").animate([{ width:"0" }, { width:"min(420px,80vw)" }], { duration:1100, fill:"forwards", easing:"ease-out" }); });
+  const T2 = "マネジメントレビュー"; [...T2].forEach((c, k) => later(900 + k * 90, () => { $("mrT2").textContent = T2.slice(0, k + 1); }));
+  later(2000, () => $("mrT3").animate([{ opacity:0 }, { opacity:1 }], { duration:700, fill:"forwards" }));
+  /* ② 穴が3回呼ぶ */
+  later(2400, () => [0, 600, 1200].forEach(dl => later(dl, () => { const c = document.createElementNS(NS, "path"); c.setAttribute("d", d); c.setAttribute("class", "mrEdge"); c.setAttribute("fill", "none"); c.setAttribute("stroke", GOLD); c.setAttribute("stroke-width", "2");
+    c.style.transformBox = "fill-box"; c.style.transformOrigin = "center"; svg.appendChild(c); const a = c.animate([{ opacity:1, transform:"scale(1)" }, { opacity:0, transform:"scale(1.6)" }], { duration:900, easing:"ease-out" }); a.onfinish = () => c.remove(); })));
+  later(3900, () => tt.animate([{ opacity:1 }, { opacity:0, transform:"translateY(-30px)" }], { duration:600, fill:"forwards" }));
+  /* ③ 大きなピース：横から回って現れ、光がすべる */
+  const pad = 16, vw = bb.width + pad * 2, vh = bb.height + pad * 2, BW = Math.min(340, innerWidth * .74), BH = BW * vh / vw, X0 = innerWidth / 2 - BW / 2, Y0 = innerHeight * .44 - BH / 2;
+  const mkBig = op => { const v = document.createElementNS(NS, "svg"); v.setAttribute("viewBox", (bb.x - pad) + " " + (bb.y - pad) + " " + vw + " " + vh);
+    v.style.cssText = "position:fixed;left:" + X0 + "px;top:" + Y0 + "px;width:" + BW + "px;height:" + BH + "px;z-index:84;opacity:0;overflow:visible;pointer-events:none;transform-origin:center;";
+    const cl = g.cloneNode(true); cl.style.opacity = "1"; cl.removeAttribute("onclick"); v.appendChild(cl); document.body.appendChild(v); L.push(v); return v; };
+  const big = mkBig(); big.style.filter = "drop-shadow(0 0 14px " + GOLD + ") drop-shadow(0 0 36px rgba(251,191,36,.55))";
+  big.insertAdjacentHTML("beforeend", '<defs><clipPath id="mrClip"><path d="' + d + '"/></clipPath><linearGradient id="mrSw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+    '<g clip-path="url(#mrClip)"><rect id="mrSwR" x="' + (bb.x - 60) + '" y="' + (bb.y - 20) + '" width="50" height="' + (bb.height + 40) + '" fill="url(#mrSw)" transform="skewX(-20)"/></g>');
+  later(4200, () => { big.animate([{ opacity:0, transform:"perspective(700px) rotateY(-100deg) scale(.4)" }, { opacity:1, transform:"perspective(700px) rotateY(15deg) scale(1.15)", offset:.7 }, { opacity:1, transform:"perspective(700px) rotateY(0) scale(1)" }], { duration:1400, fill:"forwards", easing:"cubic-bezier(.2,.8,.3,1)" });
+    later(1300, () => big.querySelector("#mrSwR").animate([{ transform:"skewX(-20deg) translateX(0)" }, { transform:"skewX(-20deg) translateX(" + (bb.width + 140) + "px)" }], { duration:900, easing:"ease-in-out", fill:"forwards" })); });
+  /* ④ 社長承認の判：落ちてきて、画面がゆれて、白く光る */
+  const stp = add(document.createElement("div"), "position:fixed;left:50%;top:" + (Y0 + BH - 4) + "px;z-index:87;border:3px solid " + GOLD + ";color:" + GOLD + ";background:rgba(2,6,23,.8);font-weight:800;font-size:30px;letter-spacing:.35em;padding:8px 18px 8px 28px;border-radius:12px;opacity:0;text-align:center;pointer-events:none;transform:translateX(-50%)");
+  stp.innerHTML = "社長承認" + (atJ ? '<small style="display:block;font-size:13px;letter-spacing:.08em;margin-top:2px;">' + atJ + '</small>' : "");
+  const fl = add(document.createElement("div"), "position:fixed;inset:0;z-index:88;background:#fff;opacity:0;pointer-events:none;");
+  later(6400, () => { stp.animate([{ opacity:0, transform:"translateX(-50%) scale(4) rotate(-20deg)" }, { opacity:1, transform:"translateX(-50%) scale(.92) rotate(-7deg)", offset:.75 }, { opacity:1, transform:"translateX(-50%) scale(1) rotate(-7deg)" }], { duration:420, fill:"forwards", easing:"ease-in" });
+    later(320, () => { fl.animate([{ opacity:.55 }, { opacity:0 }], { duration:500 }); document.body.animate([{ transform:"translate(0,0)" }, { transform:"translate(-7px,5px)" }, { transform:"translate(6px,-4px)" }, { transform:"translate(-3px,2px)" }, { transform:"translate(0,0)" }], { duration:380 });
+      try { navigator.vibrate && navigator.vibrate([80, 40, 80]); } catch(e){} }); });
+  /* ⑤ 光の尾を引いて、穴へ飛ぶ */
+  const box = () => gh.getBoundingClientRect();
+  later(8200, () => { stp.animate([{ opacity:1 }, { opacity:0, transform:"translateX(-50%) scale(1.2) rotate(-7deg)" }], { duration:400, fill:"forwards" });
+    const B = box(), dx = B.left + B.width / 2 - innerWidth / 2, dy = B.top + B.height / 2 - (Y0 + BH / 2), sc = B.width / BW * vw / bb.width;
+    const path = [{ transform:"perspective(700px) translate(0,0) scale(1)" }, { transform:"perspective(700px) translate(" + (dx * .25 + 90) + "px," + (dy * .25 - 110) + "px) scale(.85) rotate(-14deg)", offset:.4 }, { transform:"perspective(700px) translate(" + dx + "px," + dy + "px) scale(" + sc + ") rotate(0)" }];
+    const opt = { duration:1100, fill:"forwards", easing:"cubic-bezier(.5,0,.2,1)" };
+    [1, 2, 3, 4].forEach(k => { const tr = mkBig(); tr.style.opacity = String(.35 - k * .07); tr.style.filter = "blur(" + k + "px)"; tr.animate(path, { ...opt, delay:k * 55 }).onfinish = () => tr.remove(); });
+    big.animate(path, opt).onfinish = snap; });
+  /* ⑥ はまる */
+  function snap(){
+    big.remove(); g.style.opacity = "1"; gh.remove(); g.parentNode.appendChild(g); g.style.transformBox = "fill-box"; g.style.transformOrigin = "center";
+    g.animate([{ transform:"scale(1.18)" }, { transform:"scale(.96)" }, { transform:"scale(1)" }], { duration:500, easing:"ease-out" });
+    svg.animate([{ transform:"translate(0,0)" }, { transform:"translate(0,4px)" }, { transform:"translate(0,-2px)" }, { transform:"translate(0,0)" }], { duration:320 });
+    fl.animate([{ opacity:.35 }, { opacity:0 }], { duration:400 });
+    const hl = document.createElementNS(NS, "path"); hl.setAttribute("d", d); hl.setAttribute("class", "mrHalo"); hl.setAttribute("fill", "none"); hl.setAttribute("stroke", GOLD); hl.setAttribute("stroke-width", "4"); svg.appendChild(hl);
+    [0, 150, 300].forEach(dl => later(dl, () => { const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "mrRing"); c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", 10); c.setAttribute("fill", "none"); c.setAttribute("stroke", GOLD); c.setAttribute("stroke-width", "2"); svg.appendChild(c);
+      c.animate([{ r:10, opacity:1 }, { r:260, opacity:0 }], { duration:1100, easing:"ease-out" }).onfinish = () => c.remove(); }));
+    /* ⑦ 計画→実行→確認→改善の順に、そろったピースへ光が走る */
+    const cap = add(document.createElement("div"), "position:fixed;left:0;right:0;top:12%;z-index:86;text-align:center;color:" + GOLD + ";font-weight:800;font-size:22px;letter-spacing:.4em;pointer-events:none;");
+    const order = ["P", "D", "C", "A"];
+    order.forEach((gp, k) => later(900 + k * 750, () => {
+      cap.textContent = order.slice(0, k + 1).map(x => GN[x]).join("　→　");
+      cap.animate([{ opacity:.3 }, { opacity:1 }], { duration:300 });
+      [...svg.querySelectorAll("g.okp")].forEach(q => { const P0 = PS[+q.dataset.i]; if (!P0 || grp(P0[0]) !== gp) return; q.style.opacity = "1";
+        q.animate([{ filter:"brightness(1)" }, { filter:"brightness(1.7) drop-shadow(0 0 8px " + GOLD + ")" }, { filter:"brightness(1)" }], { duration:700 }); });
+    }));
+    /* ⑧ ISO管理が自動でしたこと（数字が速く回る）→ ⑨ 大きな完成度（金の輪が満ちる・はじける） */
+    later(4300, () => { cap.animate([{ opacity:1 }, { opacity:0 }], { duration:400, fill:"forwards" });
+      ov.animate([{ opacity:.92 }, { opacity:.96 }], { duration:400, fill:"forwards" }); stage.style.transition = "opacity .6s"; stage.style.opacity = ".08";
+      const st = add(document.createElement("div"), "position:fixed;left:50%;top:26%;transform:translateX(-50%);width:min(440px,88vw);z-index:89;color:#e2e8f0;pointer-events:none;");
+      const rows = [["記録を読む", M.recs, "件"], ["台帳を調べる", M.regs, "種類"], ["ピースを判定", M.n, "枚"], ["そろったピース", M.ok, "枚"]];
+      st.innerHTML = '<div style="font-size:13px;letter-spacing:.4em;color:' + GOLD + ';text-align:center;margin-bottom:12px">ISO管理が自動でしたこと</div>' +
+        rows.map((r, k) => '<div class="mrRow" style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid rgba(251,191,36,.25);padding:9px 4px;opacity:0"><span style="font-size:16px;letter-spacing:.1em">' + r[0] + '</span><span><b id="mrN' + k + '" style="font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums">0</b><small style="margin-left:4px;color:#94a3b8">' + r[2] + '</small></span></div>').join("") +
+        '<div id="mrAuto" style="text-align:center;margin-top:14px;font-size:15px;letter-spacing:.15em;color:' + GOLD + ';opacity:0">ここまで、全部自動です</div>';
+      const roll = (el, to, ms) => { const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - q, 3); el.textContent = Math.round(to * e).toLocaleString(); if (q < 1) requestAnimationFrame(f); }; f(); };
+      [...st.querySelectorAll(".mrRow")].forEach((row, k) => later(200 + k * 550, () => { row.animate([{ opacity:0, transform:"translateX(-30px)" }, { opacity:1, transform:"translateX(0)" }], { duration:400, fill:"forwards" }); roll($("mrN" + k), rows[k][1], 700); }));
+      later(2600, () => $("mrAuto").animate([{ opacity:0, letterSpacing:".6em" }, { opacity:1, letterSpacing:".15em" }], { duration:600, fill:"forwards" }));
+      later(3900, () => { st.animate([{ opacity:1 }, { opacity:0, transform:"translateX(-50%) scale(.9)" }], { duration:500, fill:"forwards" });
+        /* ⑨ 金の輪 */
+        const R0 = 120, C0 = 2 * Math.PI * R0, fin = add(document.createElement("div"), "position:fixed;left:50%;top:48%;width:320px;height:320px;margin:-160px 0 0 -160px;z-index:89;pointer-events:none;");
+        fin.innerHTML = '<svg viewBox="-160 -160 320 320" width="320" height="320" style="overflow:visible">' +
+          '<circle r="' + R0 + '" fill="none" stroke="rgba(251,191,36,.18)" stroke-width="2"/>' +
+          '<circle id="mrArc" r="' + R0 + '" fill="none" stroke="' + GOLD + '" stroke-width="4" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="' + C0 + '" stroke-dashoffset="' + C0 + '" style="filter:drop-shadow(0 0 8px ' + GOLD + ')"/>' +
+          '<g id="mrBurst"></g>' +
+          '<text y="-52" text-anchor="middle" fill="' + GOLD + '" font-size="14" letter-spacing="6" font-weight="700">関根商店のISO</text>' +
+          '<text id="mrBigP" y="28" text-anchor="middle" fill="#fff" font-size="82" font-weight="800" style="font-variant-numeric:tabular-nums">0%</text>' +
+          '<text id="mrSub" y="66" text-anchor="middle" fill="#cbd5e1" font-size="13" letter-spacing="3" opacity="0">完成度</text></svg>';
+        fin.animate([{ opacity:0, transform:"scale(.6) rotate(-20deg)" }, { opacity:1, transform:"scale(1) rotate(0)" }], { duration:700, fill:"forwards", easing:"cubic-bezier(.2,.9,.3,1.2)" });
+        const arc = $("mrArc"), num = $("mrBigP"), setP = v => { arc.setAttribute("stroke-dashoffset", C0 * (1 - v / 100)); num.textContent = Math.round(v) + "%"; };
+        /* 0%から、これまでの分まで一気に → ためて → 今回の分をゆっくり */
+        later(600, () => { const t0 = performance.now(), A = 1300; const f = () => { const q = Math.min(1, (performance.now() - t0) / A), e = 1 - Math.pow(1 - q, 4); setP(M.from * e); if (q < 1) requestAnimationFrame(f); }; f(); });
+        later(2200, () => num.animate([{ transform:"scale(1)" }, { transform:"scale(.94)" }], { duration:500, fill:"forwards" }));
+        later(2700, () => { let v = M.from; const step = () => { v++; setP(v); $("pct").textContent = v + "%";
+          num.animate([{ transform:"scale(1.25)", fill:GOLD }, { transform:"scale(1)", fill:"#fff" }], { duration:330 });
+          const sp = document.createElementNS(NS, "circle"), an = (v / 100) * 2 * Math.PI - Math.PI / 2; sp.setAttribute("cx", Math.cos(an) * R0); sp.setAttribute("cy", Math.sin(an) * R0); sp.setAttribute("r", 3); sp.setAttribute("fill", "#fff"); $("mrBurst").appendChild(sp);
+          sp.animate([{ r:3, opacity:1 }, { r:18, opacity:0 }], { duration:500 }).onfinish = () => sp.remove();
+          if (v < M.pct) later(380, step); else boom(); }; if (M.pct > M.from) step(); else boom(); });
+        function boom(){
+          fl.animate([{ opacity:.5 }, { opacity:0 }], { duration:500 }); document.body.animate([{ transform:"scale(1)" }, { transform:"scale(1.015)" }, { transform:"scale(1)" }], { duration:300 });
+          try { navigator.vibrate && navigator.vibrate(120); } catch(e){}
+          const bu = $("mrBurst"); for (let k = 0; k < 36; k++){ const an = k / 36 * Math.PI * 2, ln = document.createElementNS(NS, "line"), r1 = R0 + 8, r2 = R0 + 30 + (k % 3) * 18;
+            ln.setAttribute("x1", Math.cos(an) * r1); ln.setAttribute("y1", Math.sin(an) * r1); ln.setAttribute("x2", Math.cos(an) * r1); ln.setAttribute("y2", Math.sin(an) * r1); ln.setAttribute("stroke", GOLD); ln.setAttribute("stroke-width", "1.5"); bu.appendChild(ln);
+            ln.animate([{ opacity:1 }, { opacity:0 }], { duration:900, delay:150, fill:"forwards" });
+            const t0 = performance.now(); const f = () => { const q = Math.min(1, (performance.now() - t0) / 450); const rr = r1 + (r2 - r1) * q; ln.setAttribute("x2", Math.cos(an) * rr); ln.setAttribute("y2", Math.sin(an) * rr); if (q < 1) requestAnimationFrame(f); }; f(); }
+          [0, 200].forEach(dl => later(dl, () => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", R0); c.setAttribute("fill", "none"); c.setAttribute("stroke", GOLD); c.setAttribute("stroke-width", "2"); bu.appendChild(c);
+            c.animate([{ r:R0, opacity:.9 }, { r:R0 + 90, opacity:0 }], { duration:1000, easing:"ease-out" }).onfinish = () => c.remove(); }));
+          num.animate([{ transform:"scale(1.4)" }, { transform:"scale(1)" }], { duration:600, easing:"cubic-bezier(.2,1.6,.4,1)" });
+          $("mrSub").textContent = "完成度　あと " + (100 - M.pct) + "%"; $("mrSub").animate([{ opacity:0 }, { opacity:1 }], { duration:500, fill:"forwards" });
+          later(2600, () => { fin.animate([{ opacity:1 }, { opacity:0, transform:"scale(1.1)" }], { duration:600, fill:"forwards" }); ov.animate([{ opacity:.96 }, { opacity:0 }], { duration:800, fill:"forwards" }); stage.style.background = ""; stage.style.opacity = "1";
+            const sh = $("shine"); if (sh){ sh.classList.remove("go"); void sh.offsetWidth; sh.classList.add("go"); } });
+          later(3400, () => { clean(); finish(); });
+        }
+      });
+    });
+  }
+  function finish(){
+    g.style.opacity = "1"; $("pct").textContent = M.pct + "%";
+    const ban = document.createElement("div"); ban.id = "mrBan";
+    ban.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,92vw);z-index:85;background:#fff;border:2px solid #16a34a;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(2,6,23,.25);color:#166534;font-weight:800;font-size:16px;";
+    ban.innerHTML = '✓ 9.3 マネジメントレビュー　そろいました<div style="font-weight:600;font-size:13.5px;color:#334155;margin-top:2px;">' + M.rec.mrFy + '年度の結果を、社長が承認しました' + (atJ ? '（' + atJ + '）' : '') + '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;"><button onclick="mrShow(document.getElementById(\'pz\'))" style="flex:1;border:none;border-radius:10px;background:#1e3a5f;color:#fff;font-weight:800;font-size:15px;padding:10px;cursor:pointer;">▶ もう一度見る</button>' +
+      '<button onclick="this.closest(\'#mrBan\').remove()" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer;">とじる</button></div>';
+    document.body.appendChild(ban); ban.animate([{ opacity:0, transform:"translate(-50%,24px)" }, { opacity:1, transform:"translate(-50%,0)" }], { duration:500, fill:"forwards" });
+  }
+  window._mrStop = clean;
 }
 async function refresh(){ $("readAt").textContent = "読み直しています…"; try { localStorage.removeItem("kanseiHakari"); } catch(e){} await main(true); }
 /* 最優先（AIの分析がまだないとき、記録から決める） */
@@ -294,19 +446,22 @@ function saveSummary(P, pct, fy){
   const todo = yearTodo();
   const key = JSON.stringify([pieces, todo]);
   try { if (localStorage.getItem("isoKanseiSent") === key) return; } catch(e){}
-  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, todo, at:new Date().toISOString(), ver:"版 12/23-1" })
+  db.collection("isoSettings").doc("kansei").set({ pct, fy, pieces, todo, at:new Date().toISOString(), ver:"版 12/30-1" })
     .then(() => { try { localStorage.setItem("isoKanseiSent", key); } catch(e){} }).catch(e => console.warn("kansei", e));
 }
 async function main(force){
   let D; try { D = await loadData(force); } catch(e){ $("readAt").textContent = "読み込めませんでした。通信を確かめて、開き直してください。"; return; }
   HK = await loadHakari();
-  const { P, fy } = build(D.data); PS = P;
+  const B = build(D.data), { P, fy, isPast, fyNow, mrRec } = B; PS = P;
   const W = { ok:1, half:.5, no:0 }, pct = Math.round(P.reduce((a, x) => a + W[x[2]], 0) / P.length * 100);
   const t0 = new Date(D.ms); $("readAt").textContent = "状況は " + t0.getHours() + ":" + String(t0.getMinutes()).padStart(2, "0") + " に読んだもの";
   $("nOk").textContent = P.filter(x => x[2] === "ok").length; $("nHf").textContent = P.filter(x => x[2] === "half").length; $("nNo").textContent = P.filter(x => x[2] === "no").length;
-  $("fyL").textContent = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース　" + fy + "年8月〜" + (fy + 1) + "年7月（今年度）";
+  $("fyL").innerHTML = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース　" + '<select id="fySel" onchange="location.href=\'kansei.html?fy=\'+this.value" style="font:inherit;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;padding:1px 4px;background:#fff;color:#1e3a5f;">' +
+    Array.from({ length: fyNow - 2023 }, (_, k) => fyNow - k).map(y => '<option value="' + y + '"' + (y === fy ? ' selected' : '') + '>' + y + '年度（' + y + '年8月〜' + (y + 1) + '年7月）' + (y === fyNow ? '・今年度' : '') + '</option>').join("") + '</select>';
+  MRSHOW = MR_MODE && mrRec ? { rec:mrRec, i:P.findIndex(x => x[0] === "9.3"), pct, recs:D.data.reduce((a, l) => a + (l || []).length, 0), regs:NAMES.length - Object.keys(SKIP).length, n:P.length, ok:P.filter(x => x[2] === "ok").length } : null;
   drawPuzzle(P);
-  let v = 0; const tg = setInterval(() => { v = Math.min(pct, v + 2); $("pct").textContent = v + "%"; if (v >= pct) clearInterval(tg); }, 30);
+  const pctFrom = MRSHOW ? Math.round(P.reduce((a, x, k) => a + (k === MRSHOW.i ? 0 : W[x[2]]), 0) / P.length * 100) : pct; if (MRSHOW) MRSHOW.from = pctFrom;
+  let v = 0; const tg = setInterval(() => { v = Math.min(pctFrom, v + 2); $("pct").textContent = v + "%"; if (v >= pctFrom) clearInterval(tg); }, 30);
   const card = (x, i) => { const g = grp(x[0]), ai = x[3] === "ai";
     return '<div class="kc" onclick="op(' + i + ')"><div class="ic" style="background:' + BG[g] + '">' + (ICON[x[1]] || "🧩") + '</div><div class="n">' + esc(x[1]) + '<i>' + esc(x[0]) + '</i></div>' +
       '<div class="d">' + esc(ai ? x[4] : x[5]) + '</div><div class="chip ' + (ai || x[2] === "half" ? "b" : "r") + '">' + esc(x[7] || (x[2] === "half" ? "時期がまだ" : "まだ")) + '</div></div>'; };
@@ -315,8 +470,8 @@ async function main(force){
   $("la").innerHTML = la.length ? la.map(a => card(a[0], a[1])).join("") : '<div class="none">準備中のものはありません。全部そろっています</div>';
   $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">確認待ちのものはありません。全部そろっています</div>';
   if (!force) aiText(P);
-  saveSummary(P, pct, fy);
-  try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length })); } catch(e){}
+  if (!MR_TRY && !isPast) saveSummary(P, pct, fy);   /* 版 12/30-1：練習と、終わった年度を見たときは、スタック用のまとめを書かない */
+  if (!MR_TRY && !isPast) try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length })); } catch(e){}
 }
 main(false);
 </script></body></html>

@@ -77,7 +77,7 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 .gf .sp{border-radius:12px;padding:10px 6px;text-align:center}.gf .sp::before{display:none}.gf .sp b{font-size:14.5px}
 @media(max-width:760px){.gz{grid-template-columns:1fr}.gc{margin:0 auto}.gw{display:none}.gf{grid-template-columns:1fr}}
 </style></head><body>
-<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/30-4</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
+<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/30-5</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
 <div class="stage" id="stg"><div id="dg" style="width:100%;height:100%"></div></div>
 
 <div class="ch" id="ch"><div class="chTop"><button class="back" id="bk">← 図にもどる</button><span class="crumb" id="cr"></span><span class="auto" id="au"></span></div><div class="chIn" id="chIn"></div><div class="nav"><button id="pv">‹ 前の話</button><button class="nx" id="nx">次の話 ›</button></div></div>
@@ -130,9 +130,9 @@ function openCh(i){cur=(i+KEYS.length)%KEYS.length;const c=D[KEYS[cur]],sub=B.ou
   '<div class="gc"><div class="k">関根商店</div><div class="t">'+c.t+'</div><div class="n">'+c.n.map(n=>'<div>'+n[0]+(/^[0-9０-９]/.test(n[0])?'<small>'+n[1]+'</small>':'')+'</div>').join("")+'</div></div>'+
   '<div><div class="lab">'+(KEYS[cur]==="env"?"関根商店の認証":"関根商店の許可")+'</div>'+c.pm.map(x=>'<div class="gp gq" '+dl()+'>'+x+'</div>').join("")+'</div><svg class="gw" id="gw"></svg></div>'+
   '<div class="h"><b>お仕事の流れ</b></div><div class="gf" id="fl">'+c.f.map((f,j)=>'<div class="sp" '+dl()+'><b>'+(j+1)+'　'+f[0]+'</b><span>'+f[1]+'</span></div>').join("")+'</div>'+
-  '<div class="h"><b>現場の写真</b></div><div class="ph">'+c.ph.map(x=>Array.isArray(x)?'<figure class="phf"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><figcaption>'+x[0]+'</figcaption></figure>':'<div>（'+x+'の写真）</div>').join("")+'</div>'+
+  '<div class="h"><b>現場の写真</b></div><div class="ph">'+c.ph.map(x=>Array.isArray(x)?'<figure class="phf"><img src="'+x[1]+'" alt="'+x[0]+'" loading="lazy"><figcaption>'+x[0]+'</figcaption></figure>':'<div data-ph="'+x+'">（'+x+'の写真）</div>').join("")+'</div>'+
   '<div class="cta"><div><b>ご相談はお気軽に</b><br><span>株式会社 関根商店　上田市住吉316-2</span></div><div class="tel">0268-24-2292</div></div>';
- ch.classList.remove("on");void ch.offsetWidth;ch.classList.add("on");stg.classList.add("away");document.getElementById("hint").style.display="none";try{TSG.play(false)}catch(e){}
+ phFill();ch.classList.remove("on");void ch.offsetWidth;ch.classList.add("on");stg.classList.add("away");document.getElementById("hint").style.display="none";try{TSG.play(false)}catch(e){}
  const sp=[...document.querySelectorAll("#fl .sp")],ln=[...document.querySelectorAll("#fl .ln")];let k=-1;clearInterval(flT);
  setTimeout(()=>{flT=setInterval(()=>{k=(k+1)%sp.length;sp.forEach((s,j)=>s.classList.toggle("on",j<=k));ln.forEach((l,j)=>l.classList.toggle("on",j<k))},1600)},2200);
  document.getElementById("chIn").scrollTop=0;setTimeout(gWire,1100)}
@@ -153,6 +153,14 @@ const tap=k=>{const g=dg.querySelector('.rc[data-k="'+k+'"]');if(g)g.dispatchEve
 const SK={on:false,n:0,db:null};
 function skOk(){try{return localStorage.getItem("isoShowStack")==="1"}catch(e){return false}}
 function skLoad(src){return new Promise((ok,ng)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ng;document.head.appendChild(t)})}
+/* 版 12/30-5：金属の「計量」の写真は、ISO管理の「写真の記録」にある台貫（主な設備・車両の台貫01・台貫02）を使う。1回だけ読む */
+let DKN=null;
+async function phFill(){const el=document.querySelector('[data-ph="計量"]');if(!el)return;
+ try{if(!DKN){const db=await skDb();const q=await db.collection("isoPhotos").where("targetName","in",["台貫01","台貫02"]).get();
+  DKN=q.docs.map(d=>d.data()).filter(x=>x.thumb||x.url).sort((a,b)=>(b.isMain?1:0)-(a.isMain?1:0)||String(a.targetName).localeCompare(String(b.targetName)));}
+  const x=DKN[0];if(!x||!document.body.contains(el))return;
+  el.outerHTML='<figure class="phf"><img src="'+(x.url||x.thumb)+'" alt="計量（台貫）" loading="lazy"><figcaption>計量（台貫）</figcaption></figure>';
+ }catch(e){console.warn("台貫の写真",e)}}
 async function skDb(){if(SK.db)return SK.db;
  if(!window.firebase){await skLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await skLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")}
  await skLoad("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1");

@@ -25,6 +25,7 @@
 <script src="tenken-stats.js?v=1219"></script>
 <script src="diesel-2025.js"></script>
 <script src="week-note.js?v=1216"></script>
+<script src="ripple.js?v=123001"></script>
 <script>
 /* ===== Firebase読み取り節約(通信の自動休止・再開) 2026-10 =====
    ・画面が見えていない(別タブ・最小化・スマホのスリープ)状態が30分続いたら、リアルタイム監視を止めます
@@ -537,7 +538,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-5</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-7</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5985,7 +5986,6 @@ const SECTION_DEFS = [
   { key: "donation", grp: "plan", cl: "6.2", name: "地域貢献（進捗記録・美化活動/草刈りもここ）" },
   // 支援(7章)
   { key: "skills", grp: "sup", cl: "7.2", name: "力量（資格の一覧）" },
-  { key: "quiz", grp: "sup", cl: "7.3", name: "現場のひとこと問題（みんなが分かっているか）" },
   { key: "shuchi", grp: "sup", cl: "7.3 / 7.4", name: "関根レーダーの知らせ周知（点検の保存ボタンの上に流す知らせ）" },
   { key: "mreads", grp: "sup", cl: "7.3 / 7.4", name: "手順書をだれが見たか（点検ラクラクの資料室）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
@@ -6004,7 +6004,6 @@ const SECTION_DEFS = [
   { key: "plan:routes", grp: "op", cl: "8.1", name: "産業廃棄物の行先経路" },
   { key: "survey", grp: "op", cl: "8.1", name: "委託先調査票の回答" },
   { key: "plan:emergency", grp: "op", cl: "8.2", name: "緊急事態の訓練・テスト" },
-  { key: "plan:nearMiss", grp: "op", cl: "8.2 / 10.2", name: "ヒヤリハット報告" },
   { key: "plan:zoneReport", grp: "op", cl: "8.1 / 10.2", name: "ゾーン報告" },
   { key: "shokaki", grp: "op", cl: "8.2", name: "消火器・防火管理" },
   // 監視・測定(9.1)
@@ -6112,7 +6111,6 @@ const FIND_INDEX = [
   ["環境への取り組み 監査 視察 プロジェクター 見せる", "環境への取り組み（監査・視察で見せる画面）", "show"],
   ["委託先調査票 調査票 アンケート 取引先", "委託先調査票の回答", "survey"],
   ["顧客対応 お客様 ニーズ 電話依頼 完了率 進捗記録", "顧客対応（進捗記録・電話依頼）", "custlog"],
-  ["ひとこと問題 認識 自覚教育 理解度 クイズ 問題 7.3", "現場のひとこと問題（みんなが分かっているか）", "quiz"],
   ["周知 伝える ひとこと ヒヤリ予報 今週の注意 方針 認識 関根レーダー 知らせ 7.3 7.4", "関根レーダーの知らせ周知", "shuchi"],
   ["手順書 見た 閲覧 だれが見た 資料室 周知 認識 改定 7.3 7.4", "手順書をだれが見たか", "mreads"],
   ["つながり 連動 アプリ 図 全体 流れ 4.4", "アプリのつながり", "tsunagari"],
@@ -6122,7 +6120,6 @@ const FIND_INDEX = [
   ["できたこと 成果 数字 実績 効果 9.3", "できたこと（数字で見る）", "seika"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
-  ["ヒヤリハット ヒヤリ ハッと 事故 けが EMS-C-12", "ヒヤリハット報告", "plan:nearMiss"],
   ["議事録 会議 環境管理会議 推進委員会 EMS-C-19", "会議の議事録", "plan:minutes"],
   ["配布 掲示 文書配布記録 EMS-C-18", "文書の配布記録", "plan:distrib"],
   ["ISOの要求 プロセス 関係文書 監査の準備 EMS-B-02", "ISOの要求と書類（監査の準備）", "docs"],
@@ -6318,7 +6315,15 @@ async function renderHomeOpen(rg, cor, tr, ev, gaps, due) {
   cor.filter(x => x.status === "open").forEach(x => add(1, "是正処置：" + (x.event || "").slice(0, 24), (x.action || "対策をまだ書いていません").slice(0, 40), "kiroku", "対応中", "ng"));
   R("nearMiss").filter(x => x.status !== "完了").forEach(x => add(3, "ヒヤリハット：" + (x.who || ""), (x.what || "").slice(0, 40), "plan:nearMiss", "対応中", "ng"));
   R("zoneReport").filter(x => x.status !== "完了").forEach(x => add(3, "ゾーン報告：" + (x.zone ? x.zone + "ゾーン" : ""), (x.content || "").slice(0, 40), "plan:zoneReport", "対応中", "ng"));
-  R("changes").filter(x => x.status === "対応中").forEach(x => add(4, "変更管理：" + (x.content || "").slice(0, 24), "「変えたら、ここも確認」で、つながる書類・表を見る" + (x.update ? "（直した書類：" + String(x.update).slice(0, 24) + "）" : ""), "url:imozuru.html", "要確認", "ng"));   // 版 12/12-9
+  /* 版 12/30-7：変えたら、ここも確認。人が確かめるものを1件ずつ「やること」に出す（ripple.js）。まだ調べていない変更は、裏で1回だけ調べる */
+  (window.Ripple ? Ripple.recent(rg) : []).forEach(x => {
+    const rp = x.ripple || {}, nm = String(x.content || "").slice(0, 20);
+    if (window.Ripple && Ripple.needScan(x)) { add(4, "変えたら確認：" + nm, "つながる書類・表を調べています", "url:imozuru.html", "調べ中", "wa"); return; }
+    (x.ripplePend || []).filter(c => !rp[c.key]).forEach(c => add(1, "変えたら確認：" + c.name, "「" + nm + "」を変えたため。" + (c.why || ""), "url:imozuru.html", "要確認", "ng"));
+    const low = (x.rippleLow || []).filter(c => !rp[c.key]).length;
+    if (low) add(4, "変えたら確認：たぶん不要 " + low + "件", "「" + nm + "」。言葉が同じだけのもの。まとめて1回押す", "url:imozuru.html", "たぶん不要", "wa");
+  });
+  if (window.Ripple && !renderHomeOpen._rp){ renderHomeOpen._rp = 1; Ripple.homeScan(db, rg).then(n => { if (n) renderHomeOpen(rg, cor, tr, ev, gaps, due).catch(() => {}); }).catch(e => console.warn("ripple", e)); }
   R("extAudit").filter(x => x.status !== "対応済み").forEach(x => add(4, "観察事項：" + (x.no || ""), (x.topic || x.finding || "").slice(0, 40), "plan:extAudit", x.status || "未対応", "ng"));
   R("auditCheck").filter(x => /不適合/.test(x.overall || "") && x.check2mRes !== "是正済み").forEach(x => add(1, "内部監査の不適合：" + (x.dept || ""), x.due ? "是正の期限 " + fd(x.due) : "是正の期限を決めてください", "audit", x.due && x.due < today ? "期限切れ" : "是正待ち", "ng"));
   // 講習会・研修(カレンダー)のあと、教育訓練の記録がまだのもの(この60日)
@@ -6437,7 +6442,7 @@ function homeYearPlan(o) {
       return Y("年間", "教育訓練の計画", "今年度の教育の計画と実施（7.2）。計画は「ISOの計画」の年間の教育訓練計画、実施は教育訓練に記録", "plan:trainPlan", tp.length ? st(n >= tp.length ? true : null, `${n} / ${tp.length}件 実施`) : st(false, "計画なし")); })() +
     Y("年1回", "法令の順守評価", "法律や条例を守れているかを確認する。法的要求事項特定書（A-05）のチェックシートで点検（9.1.2）", "plan:legal", done(hv) || st(null, "まだ")) +
     Y("年1回", "水質検査", "油水分離槽の水を検査し、計量証明書を添付する（9.1.1）", "waterTest", done(water) || st(null, "まだ")) +
-    Y("8〜9月", "マネジメントレビュー（前の年度の分）", "年度が終わったら早めに、社長に1年の結果を報告して指示をもらう。「資料を作る」で前回の指示のその後まで自動でできる（9.3）" + (highRisk ? `。優先度「高」のリスク ${highRisk}件も確認` : ""), "plan:review", (() => { const w = o.rg.find(x => x.reg === "review" && x.mrSend && !x.mrOk); if (!w) return ""; const late = String(w.mrSend.due) < todayYmdH(); return st(late ? false : null, "社長の承認待ち（期限 " + String(w.mrSend.due).slice(5).replace("-", "/") + (late ? "・すぎています" : "") + "）"); })() || done(mrv) || st(false, (fy - 1) + "年度分 まだ")) +   /* 版 12/30-5：社長に送ったレビューの承認待ち */
+    Y("8〜9月", "マネジメントレビュー（前の年度の分）", "年度が終わったら早めに、社長に1年の結果を見てもらい、承認をもらう。「送信リンクをコピー」で報告が自動ででき、社長がスマホで選んで承認する（9.3）" + (highRisk ? `。優先度「高」のリスク ${highRisk}件も確認` : ""), "plan:review", (() => { const w = o.rg.find(x => x.reg === "review" && x.mrSend && !x.mrOk); if (!w) return ""; const late = String(w.mrSend.due) < todayYmdH(); return st(late ? false : null, "社長の承認待ち（期限 " + String(w.mrSend.due).slice(5).replace("-", "/") + (late ? "・すぎています" : "") + "）"); })() || done(mrv) || st(false, (fy - 1) + "年度分 まだ")) +   /* 版 12/30-5：社長に送ったレビューの承認待ち */
     Y("7月", "文書の見直し・環境活動計画の見直し", "書類が今のやり方に合っているか見直し、来年度の環境目標・活動計画を決める（7.5.3・6.2）", "docs", done(planRev.length ? planRev : docRev, docRev.length ? ` ほか${docRev.length}件` : "") || notYet(7)));
 }
 /* ===== ホーム(2026/10 作り直し) =====
@@ -6455,7 +6460,7 @@ const WORK_GROUPS = [
     ["plan:legal", "法令の順守評価（A-05）", "年1回・チェックシート"], ["waterTest", "水質検査（計量証明書）", "年1回"],
     ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"], ["plan:calib", "測定機器の点検・校正", "騒音計などは年1回。台貫（大型はかり）は2年に1回の検査（検査証PDFと期限は「許可一覧」）"], ["shokaki", "消火器・防火管理", "点検のとき"]]],
   ["🚨", "何かあったとき", "起きたらすぐ記録する", [
-    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"], ["plan:nearMiss", "ヒヤリハット", "けが・油漏れにならなかったけど危なかった（C-12）"], ["plan:zoneReport", "ゾーン報告", "ゾーンの置場・油漏れ・飛散など（C-14）"],
+    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"], ["plan:zoneReport", "ゾーン報告", "ゾーンの置場・油漏れ・飛散など（C-14）"],
     ["kiroku", "事故・不適合 → 是正処置", "原因と対策を記録"], ["plan:changes", "何かが変わった（変更管理）", "設備・法律・人・委託先"], ["newhire", "🔰 新入社員研修", "人が入ったとき・研修プログラムと記録"],
     ["calendar", "行政の立入検査・照会", "カレンダーに行政照会記録"], ["plan:minutes", "会議をした（議事録）", "環境管理会議・推進委員会"]]],
   ["🎯", "計画・ルール・書類", "何か変わったとき・見直すときに使う", [
@@ -6499,7 +6504,7 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["company", "従業員名簿・組織図", "会社情報の中"], ["skills", "力量（資格の一覧）", ""], ["plan:roles", "役割・責任と権限", ""],
     ["plan:trainPlan", "年間の教育訓練計画", "8月"], ["safety", "教育訓練の記録", "講習・研修"], ["jikaku", "自覚教育（全社員）", "8月・資料の印刷も", "p"],
     ["newhire", "🔰 新しい人が入った", "渡す資料・研修・記録が、この1つで全部", "p"], ["kit", "📦 資料セット（新入社員・会社案内）", "選んだ資料を1つのPDFに", "p"],
-    ["quiz", "現場のひとこと問題", "みんなが分かっているか"], ["shuchi", "関根レーダーの知らせ周知", "点検の保存ボタンの上に流す"],
+    ["shuchi", "関根レーダーの知らせ周知", "点検の保存ボタンの上に流す"],
     ["mreads", "手順書をだれが見たか", "点検ラクラクの資料室"], ["handover", "ISOの引き継ぎ手帳", "担当が休んでも止まらない"]]],
   ["law", "📜", "法令・許可", "法律・許可証・届出の期限", [
     ["horei", "法規制一覧", "法改正のお知らせ"], ["plan:legal", "法令の順守評価（A-05）", "年1回"],
@@ -6515,7 +6520,7 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"],
     ["survey", "委託先調査票の回答", "取引先から届いたとき"], ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
   ["trouble", "🚨", "何かあったとき", "苦情・ヒヤリ・事故・緊急", [
-    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"], ["plan:nearMiss", "ヒヤリハット", "危なかったこと"],
+    ["plan:comms", "苦情・問い合わせ・提案", "お客様・近隣・行政から"],
     ["kiroku", "事故・不適合 → 是正処置", "原因と対策を記録"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
     ["ttest", "緊急事態の定期テスト", "11月・用紙の印刷も", "p"], ["shokaki", "消火器・防火管理", "消防の点検結果"], ["calendar", "行政の立入検査・照会", "カレンダーに記録"]]],
   ["iso", "🔁", "ISOのしくみ・見直し", "証拠の地図・監査・レビュー", [
