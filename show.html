@@ -131,7 +131,7 @@ table.t tr.sigRow td { background:#fff1f2 !important; }
 /* 版 12/12-22：入口では、上の操作の帯と「見せる側」の札を目立たなくする(上のはしにさわると出る) */
 body.onEntr { background:#07090f; } body.onEntr .slide { box-shadow:none; }
 /* 版 12/30-2：入口の右下の丸いボタン。幅がせまいタブレットでは、上の帯の全画面・印刷・PDFを出さない(スタックのボタンが画面の外に出ないように) */
-#stkBt2 { display:none; position:fixed; right:18px; bottom:18px; z-index:60; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.06); color:#fff; border-radius:999px; padding:12px 20px; font-size:15px; font-weight:bold; cursor:pointer; touch-action:manipulation; }
+#stkBt2 { display:none; position:fixed; left:14px; top:12px; z-index:60; border:1px solid rgba(255,255,255,.4); background:rgba(7,9,15,.85); color:#fff; border-radius:999px; padding:7px 16px; font-size:13.5px; font-weight:bold; cursor:pointer; touch-action:manipulation; }
 body.onEntr #stkBt2 { display:block; }
 @media (max-width:1100px){ #bar .noNarrow { display:none; } #bar { gap:6px; padding:0 8px; } #bar .bt { padding:8px 10px; } }
 @media print { #stkBt2 { display:none !important; } }
@@ -860,7 +860,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/30-3</div></div>';
+    '<div class="ever">版 12/30-4</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -903,7 +903,7 @@ async function entrStart(){
   if (NS > 0) add("関根レーダーの知らせ", "伝わった人", NS, "人");
   /* 版 12/15-1：ISO14001を続けた年数は、上の「ISO14001」の横へ(受信中とかぶらないように)。受信中は創業からの年数だけ */
   try { const h = await docGet("companyInfo", "history"), it = (h && h.items) || [], yf = d => { const m = String(d||"").match(/(昭和|平成|令和)(\d+|元)年/); return m ? new Date().getFullYear() - ({ 昭和:1925, 平成:1988, 令和:2018 }[m[1]] + (m[2] === "元" ? 1 : Number(m[2]))) : null; };
-    add("会社のあゆみ", "創業から", it[0] ? yf(it[0].date) : null, "年"); const iso = it.find(x => /ISO/.test(x.text || "")), iy = iso ? yf(iso.date) : null, ey = document.getElementById("eIsoY"); if (ey && iy) ey.innerHTML = "続けて <b>" + iy + "</b>年"; } catch(e){}
+    add("会社のあゆみ", "創業から", it[0] ? yf(it[0].date) : null, "年"); const iso = it.find(x => /ISO/.test(x.text || "")), iy = iso ? yf(iso.date) : null, ey = null;   /* 版 12/30-4：入口に「続けて◯年」は出さない */ } catch(e){}
   entrNews();
   /* 版 12/15-1：受信中は見本の案2。上に知らせの出どころ(アプリ)が並び、光のつぶが飛んで札に届くと、札が光って開く。4つの札に順番に入る */
   const tl = document.getElementById("eTl"); if (!tl || !F.length){ const b = document.getElementById("eF"); if (b) b.style.display = "none"; return; }
@@ -2951,7 +2951,7 @@ function stkConnect(){
 }
 function stkDisconnect(){ if (STKS.unsub){ try { STKS.unsub(); } catch(e){} } STKS.unsub = null; STKS.on = false; STKS.ready = false; STKS.tour = null; try { stkHlClear(); } catch(e){} stkBtn(); }
 function stkBtn(){ const b2 = document.getElementById("stkBt2"), b = document.getElementById("stkBt"); if (!b) return;
-  b.innerHTML = STKS.on ? '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px;vertical-align:1px;"></i>スタック つないでいる' : '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #94a3b8;margin-right:6px;vertical-align:1px;"></i>スタックとつなぐ';
+  b.innerHTML = STKS.on ? '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px;vertical-align:1px;"></i>スタック 受信中' : '<i style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #94a3b8;margin-right:6px;vertical-align:1px;"></i>スタックとつなぐ';
   b.title = STKS.on ? "押すと、この端末とスタックをはずします" : "押すと、この端末をスタックとつなぎます（つないだままになります）";
   if (b2) { b2.innerHTML = b.innerHTML; b2.title = b.title; } }
 function stkToggle(){
@@ -2995,7 +2995,7 @@ async function stkSay(p, F){
   const pf = await profile().catch(() => ({})), co = pf.company || COMPANY, cp = coursePages();
   const j = a => a.filter(Boolean).join("");
   if (p.key === "cover"){ const w = ((document.querySelector("#eWel .ew2") || {}).textContent || "").trim();
-    return j([w ? "ようこそ、" + w.replace(/(さま|様)$/, "") + "さま。" : "ようこそ。", co + "へ。", stkV(F, "iso") ? "環境マネジメントシステム、ISO14001を、取得から" + stkV(F, "iso") + "続けています。" : "",
+    return j([w ? "ようこそ、" + w.replace(/(さま|様)$/, "") + "さま。" : "ようこそ。", co + "へ。", "環境マネジメントシステム、ISO14001に取り組んでいます。",   /* 版 12/30-4：年数は言わない */
       STKS.tour ? "これから、会社案内、ひと目で見るまとめ、環境への取り組み、アプリのつながりの順にご案内します。" : ""]); }
   if (p.key === "annai") return j(["会社案内です。わたしたちは、機械作業、金属の回収、産業廃棄物の収集運搬を、一社でまるごと行っています。",
     stkV(F, "founded") ? "創業から" + stkV(F, "founded") + "。" : "", stkV(F, "veh") ? "車両は" + stkV(F, "veh") + "、" : "", stkV(F, "permit") ? "期限のある許可は" + stkV(F, "permit") + "です。" : ""]);

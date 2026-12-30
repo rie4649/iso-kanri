@@ -57,6 +57,8 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes pop{to{opacity:1;transform:none}}@keyframes sl{to{opacity:1;transform:none}}
 @media(max-width:700px){.ph{grid-template-columns:1fr}.ring{width:110px;height:110px}.hero{flex-wrap:wrap}.wire{display:none}.big{margin-left:12px}}
 #dg .tsgPlay{display:none}
+/* 版 12/30-4：スタックとつないだ端末だけ、図の右下に「▶ スタックが読む」 */
+#stkRd{position:absolute;bottom:12px;right:14px;z-index:3;border:1px solid rgba(147,197,253,.45);background:rgba(15,23,42,.85);color:#e2e8f0;font-size:14px;font-weight:800;border-radius:999px;padding:9px 18px;cursor:pointer;touch-action:manipulation}#stkRd.on{background:#3a2408;border-color:#f59e0b;color:#fde68a}
 /* 版 12/29-3：業務のくわしい画面を、スタックの図の形に（左＝お客さまの困りごと・まん中＝業務・右＝関根商店の許可） */
 .gk{font-size:12.5px;color:#fbbf24;letter-spacing:.25em;margin:8px 0 2px;opacity:0}.gT{font-size:clamp(26px,4vw,40px);font-weight:800;color:#fff;letter-spacing:.06em;opacity:0}
 .ch.on .gk,.ch.on .gT{animation:up .5s .3s forwards}
@@ -75,7 +77,7 @@ body{margin:0;background:#05070c;font-family:"Hiragino Sans","Noto Sans JP",sans
 .gf .sp{border-radius:12px;padding:10px 6px;text-align:center}.gf .sp::before{display:none}.gf .sp b{font-size:14.5px}
 @media(max-width:760px){.gz{grid-template-columns:1fr}.gc{margin:0 auto}.gw{display:none}.gf{grid-template-columns:1fr}}
 </style></head><body>
-<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/30-3</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
+<div style="position:fixed;right:10px;bottom:6px;z-index:4;font-size:10px;color:#475569;">版 12/30-4</div><div class="hint" id="hint">光が業務内容に届くと、くわしい案内へ進みます</div>
 <div class="stage" id="stg"><div id="dg" style="width:100%;height:100%"></div></div>
 
 <div class="ch" id="ch"><div class="chTop"><button class="back" id="bk">← 図にもどる</button><span class="crumb" id="cr"></span><span class="auto" id="au"></span></div><div class="chIn" id="chIn"></div><div class="nav"><button id="pv">‹ 前の話</button><button class="nx" id="nx">次の話 ›</button></div></div>
@@ -107,7 +109,7 @@ const D={
   f:[["計画","目標を決める"],["実行","毎日の仕事で"],["評価して学ぶ","記録で確かめ、学ぶ"],["改善","次の年へ"]],
   q:["取引先の環境の取り組みを知りたい","委託先調査に答えてほしい","SDGsへの取り組みを知りたい"],pm:["ISO14001:2015","JIS Q 14001:2015"],ph:["点検","地域の美化","研修"]},
 };
-const INS=[["設立","1974年9月","52年",[0,3],["昭和49年に設立","昭和・平成・令和を見てきた会社"]],["社員","33名","33名",[2,3],["男性29名・女性4名","機械作業も運搬も自社の社員で"]],["車両","36台","36台",[0,3],["キャブオーバー29台・塵芥車4台","コンテナ専用車ほか"]],["許可","5県・6市町","許可",[3,0],["産業廃棄物の収集運搬・処分","古物商・金属くず商・計量証明"]],["ISO14001","2004年から","ISO",[4],["環境マネジメントシステム","続けて22年"]],["アプリとAI","近未来へ","AI",[4,3],["点検・回収・環境の記録を","アプリとスタックで管理"]]];
+const INS=[["設立","1974年9月","52年",[0,3],["昭和49年に設立","昭和・平成・令和を見てきた会社"]],["社員","33名","33名",[2,3],["男性29名・女性4名","機械作業も運搬も自社の社員で"]],["車両","36台","36台",[0,3],["キャブオーバー29台・塵芥車4台","コンテナ専用車ほか"]],["許可","5県・6市町","許可",[3,0],["産業廃棄物の収集運搬・処分","古物商・金属くず商・計量証明"]],["ISO14001","認証","ISO",[4],["環境マネジメントシステム","認証を続けている"]],["アプリとAI","近未来へ","AI",[4,3],["点検・回収・環境の記録を","アプリとスタックで管理"]]];
 const KEYS=["metal","rare","kikai","sanpai","env"];
 const B={live:true,noAuto:true,aria:"会社案内",R:122,
  ins:INS.map(x=>({label:x[0],sub:x[1],pkt:x[2],to:x[3],detail:x[4]})),
@@ -146,16 +148,35 @@ function closeCh(){clearInterval(flT);clearInterval(gT);ch.classList.remove("on"
 /* 自動で回る：入力の札が光る → まん中 → 業務内容に光が届く → そのまま中身へ → しばらくして図にもどる → 次の業務 */
 let AUTO=true,step=0,AT=[],idle=null;const later=(f,ms)=>AT.push(setTimeout(f,ms));const stopAuto=()=>{AT.forEach(clearTimeout);AT=[];document.getElementById("au").innerHTML=""};
 const tap=k=>{const g=dg.querySelector('.rc[data-k="'+k+'"]');if(g)g.dispatchEvent(new MouseEvent("click",{bubbles:true}))};
+/* 版 12/30-4：「▶ スタックが読む」を押すと、自動の案内を最初から始めて、光った札と業務のくわしい画面をスタックが読む（5つの業務をひと回り）。
+   書く場所は環境への取り組みと同じ stackLink/show_state（src:"annai"）。データベースは押したときにだけ読みこむ */
+const SK={on:false,n:0,db:null};
+function skOk(){try{return localStorage.getItem("isoShowStack")==="1"}catch(e){return false}}
+function skLoad(src){return new Promise((ok,ng)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=ng;document.head.appendChild(t)})}
+async function skDb(){if(SK.db)return SK.db;
+ if(!window.firebase){await skLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");await skLoad("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")}
+ await skLoad("https://rie4649.github.io/sekine-store/sekine-auth.js?v=1");
+ if(!firebase.apps.length)firebase.initializeApp({apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"});
+ return SK.db=firebase.firestore()}
+async function skSay(t){if(!SK.on||!t)return;try{const db=await skDb();await db.collection("stackLink").doc("show_state").set({src:"annai",key:"annai",name:"会社案内",say:String(t).replace(/[　]+/g,"、").replace(/[›→]/g,""),cmdMs:0,ms:Date.now()},{merge:true})}catch(e){console.error(e)}}
+function skBtn(){const b=document.getElementById("stkRd");if(b){b.textContent=SK.on?"■ 止める":"▶ スタックが読む";b.classList.toggle("on",SK.on)}}
+function skStop(){if(!SK.on)return;SK.on=false;skBtn();skSay("");}
+function skPut(){if(!skOk()||document.getElementById("stkRd"))return;const w=dg.querySelector(".rdw");if(!w)return;const b=document.createElement("button");b.id="stkRd";b.type="button";w.appendChild(b);skBtn();
+ b.addEventListener("click",e=>{e.stopPropagation();if(SK.on){SK.on=false;skBtn();skSay("");return}SK.on=true;SK.n=0;skBtn();skDb().catch(()=>{});clearTimeout(idle);stopAuto();AUTO=true;step=0;tour()})}
+function skIn(i){const x=B.ins[i];return x?[x.label+"、"+x.sub].concat(x.detail||[]).join("。"):""}
+function skCh(j){const c=D[KEYS[j]];return["業務"+(j+1)+"、"+c.t+"。"+String(c.l).replace(/。$/,""),"お客さまの困りごと。"+c.q.join("。"),(KEYS[j]==="env"?"関根商店の認証。":"関根商店の許可。")+c.pm.join("、"),"お仕事の流れ。"+c.f.map((f,k)=>(k+1)+"、"+f[0]).join("。")].join("。")}
 function tour(){if(!AUTO)return;const j=step%KEYS.length;step++;closeCh();
  const fromIn=B.ins.findIndex(x=>x.to.includes(j));
- later(()=>tap("i"+(fromIn<0?0:fromIn)),1500);
- later(()=>{tap("o"+j)},6500);   /* 業務内容に届いた → 札が光って、1.3秒後に中身へ(clickの動き) */
+ if(SK.on&&SK.n>=KEYS.length)skStop();
+ later(()=>{tap("i"+(fromIn<0?0:fromIn));if(SK.on)skSay(skIn(fromIn<0?0:fromIn))},1500);
+ later(()=>{tap("o"+j)},6500);
+ later(()=>{if(SK.on){SK.n++;skSay(skCh(j))}},8200);   /* 業務内容に届いた → 札が光って、1.3秒後に中身へ(clickの動き) */
  later(()=>{const au=document.getElementById("au");au.innerHTML='自動で案内中<i><b id="aub"></b></i>';const bb=document.getElementById("aub");bb.style.transition="none";bb.style.width="0";void bb.offsetWidth;bb.style.transition="width 32s linear";bb.style.width="100%"},8000);
  later(tour,40000)}
-function userTouch(){AUTO=false;stopAuto();clearTimeout(idle);idle=setTimeout(()=>{AUTO=true;tour()},25000)}
+function userTouch(e){if(e&&e.target&&e.target.closest&&e.target.closest("#stkRd"))return;skStop();AUTO=false;stopAuto();clearTimeout(idle);idle=setTimeout(()=>{AUTO=true;tour()},25000)}
 document.addEventListener("pointerdown",userTouch,true);
 document.getElementById("bk").onclick=closeCh;document.getElementById("nx").onclick=()=>openCh(cur+1);document.getElementById("pv").onclick=()=>openCh(cur-1);
 document.getElementById("nx").textContent="次の業務 ›";document.getElementById("pv").textContent="‹ 前の業務";
-new ResizeObserver(fit).observe(stg);draw(B);setTimeout(tour,800);
+new ResizeObserver(fit).observe(stg);draw(B);skPut();setTimeout(tour,800);
 }
 </script></body></html>
