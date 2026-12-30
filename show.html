@@ -862,7 +862,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/30-7</div></div>';
+    '<div class="ever">版 12/30-9</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -1301,7 +1301,7 @@ async function renderDash(p){
   const [kd, co, au, sp, fr, fe, wt, nc, tr, dr, dt, hv, ev, pf, cl, cs] = await Promise.all([col("isoKyokaDocs"), col("isoCorrectives"), col("isoAudits"), col("safetyPatrols"), col("freonRecords"),
     col("freonEquipments"), col("waterTests"), col("noiseChecks"), col("trainingRecords"), col("dieselRecords"), col("dieselTargets"), horeiEvals(), col("isoEvents"), profile(), col("cleanlinessChecks"), docGet("isoSettings","cleanItems")]);
   const cards = [];
-  const card = (cls, k, v, s, go) => cards.push('<div class="dc '+cls+'" onclick="'+(/^https?:/.test(go) ? 'window.open(\''+go+'\',\'_blank\')' : 'goKey(\''+go+'\')')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>');
+  const card = (cls, k, v, s, go) => cards.push('<div class="dc '+cls+'" onclick="'+(/^https?:/.test(go) ? 'window.open(\''+go+'\',\'_blank\')' : 'goKeyFy(\''+go+'\')')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+(/^0(?![.,０-９0-9])/.test(String(v).replace(/<[^>]*>/g, "").trim()) ? '<br><span style="display:inline-block;margin-top:3px;font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 7px;opacity:.75;">記録なし（確かめられません）</span>' : '')+'</div></div>');   /* 版 12/30-8：0のときは「記録なし」と出す */
   // 許可
   const g = {}; kd.forEach(d => { const k = d.type||""; if (!g[k] || String(d.date) > String(g[k].date)) g[k] = d; });
   const lim = Object.values(g).filter(d => (d.dateKind||"許可期限") === "許可期限" && d.date);
@@ -1315,9 +1315,11 @@ async function renderDash(p){
   if (past){ const n = l => l.filter(x => x.date && fyOf(String(x.date).slice(0,7)) === fy).length; card("n", "🛠 是正処置・内部監査", n(co)+"件・"+n(au)+"回", fyLabel(fy)+"の是正処置の件数・内部監査の回数", "audit"); }
   else card(coOpen + auOpen ? "y" : "g", "🛠 対応中の是正・指摘", (coOpen + auOpen)+"件", "是正処置 "+coOpen+"件 / 内部監査の指摘 "+auOpen+"件", coOpen ? "corrective" : "audit");
   // 法令の順守評価
-  const hl = hv.filter(x => !past || (x.date && fyOf(String(x.date).slice(0,7)) === fy)).sort((a,b) => String(b.date).localeCompare(String(a.date)))[0];
+  /* 版 12/30-8：年度は、A-05の「何年度の点検か」で見る（日付が7月だと前の年度に数えてしまっていた）。なければ、いちばん新しい評価の日を出す */
+  const fyS = fy.split("-")[0], hvS = hv.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  const hl = hvS.find(x => !past ? true : (x.fy != null ? String(x.fy) === fyS : (x.date && fyOf(String(x.date).slice(0,7)) === fy))), hlast = hvS[0];
   const ng = hl ? Object.values(hl.results||{}).filter(v => v === "×").length : 0;
-  card(!hl ? "y" : ng ? "r" : "g", "⚖️ 法令の順守評価", !hl ? "未実施" : ng ? "× "+ng+"件" : "すべて ○", hl ? "最新の評価 "+fd(hl.date) : past ? "この年度の記録なし" : "評価を記録してください", "horei");
+  card(!hl ? "y" : ng ? "r" : "g", "⚖️ 法令の順守評価", !hl ? "未実施" : ng ? "× "+ng+"件" : "すべて ○", hl ? "評価した日 "+fd(hl.date)+(hl.fy != null ? "（"+hl.fy+"年度の点検）" : "") : past ? "この年度の記録なし"+(hlast ? "<br>いちばん新しい評価："+fd(hlast.date)+(hlast.fy != null ? "（"+hlast.fy+"年度）" : "") : "") : "評価を記録してください", "horei");
   // 安全パトロール(月1回)
   const spM = new Set(sp.filter(x => fyOf(x.date) === fy).map(x => String(x.date).slice(0,7))).size;
   card(spM >= el ? "g" : spM >= el - 1 ? "y" : "r", "🦺 安全衛生パトロール", spM+" / "+el+"か月", fyLabel(fy)+"の実施月数(毎月)", "safety");
@@ -1366,10 +1368,18 @@ async function renderDash(p){
   // 軽油
   const lit = x => Number(x.totalLiters) || (x.vehicles||[]).reduce((a,v) => a + (Number(v.liters)||0), 0);
   const dTot = dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).reduce((a,x) => a + lit(x), 0);
-  const tg = dt.find(x => String(x.year) === fy.split("-")[0]);
+  /* 版 12/30-8：軽油の目標。①その年度の目標 ②前の年度に決めた「次年度目標」 ③環境目標の表の「軽油」の行（「前年度比◯%減」なら、前の年度の実績から計算） */
+  const fy0 = Number(fy.split("-")[0]);
+  let tg = dt.find(x => String(x.year) === String(fy0)) || dt.find(x => String(x.year) === String(fy0 - 1)), tgNote = "";
+  if (tg && !Number(tg.targetLiters)) tg = null;
+  if (!tg){ const ob = (await col(ISO_REG_COL)).find(r => r.reg === "objectives" && !r.draft && /軽油/.test((r.goal || "") + (r.act || ""))), txt = ob ? String(ob.target2 || ob.target || "") : "";
+    const pc = txt.match(/(\d+(?:\.\d+)?)\s*[%％]\s*(?:減|削減)/), lm = txt.match(/([\d,]+)\s*L/);
+    const prevTot = dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === (fy0 - 1)+"-"+fy0).reduce((a,x) => a + lit(x), 0);
+    if (lm) tg = { targetLiters:Number(lm[1].replace(/,/g, "")) }; else if (pc && prevTot) tg = { targetLiters:Math.round(prevTot * (1 - Number(pc[1]) / 100)) };
+    if (txt) tgNote = "（環境目標：" + esc(txt) + "）"; }
   const months = new Set(dr.filter(x => x.yearMonth && fyOf(x.yearMonth) === fy).map(x => x.yearMonth)).size;
   const pace = tg && months && !past ? dTot / months * 12 : null;
-  card(!tg || !months ? "n" : (pace ?? dTot) <= tg.targetLiters ? "g" : "y", "⛽ 軽油使用量(今年度)", num(dTot, 0)+" L", (tg ? "目標 "+num(tg.targetLiters,0)+" L" : "目標未設定")+(pace ? "<br>このままだと年間 約"+num(pace,0)+" L" : ""), "diesel");
+  card(!tg || !months ? "n" : (pace ?? dTot) <= tg.targetLiters ? "g" : "y", "⛽ 軽油使用量("+(past ? fyLabel(fy) : "今年度")+")", num(dTot, 0)+" L", (tg ? "目標 "+num(tg.targetLiters,0)+" L"+tgNote : tgNote ? "目標"+tgNote : "目標未設定")+(pace ? "<br>このままだと年間 約"+num(pace,0)+" L" : ""), "diesel");
   // これからの予定
   const t0 = todayYmd(), t30 = (() => { const d = new Date(); d.setDate(d.getDate()+30); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); })();
   const up = ev.filter(x => x.date >= t0 && x.date <= t30).sort((a,b) => String(a.date).localeCompare(String(b.date)));
@@ -1493,6 +1503,8 @@ async function dashFacts(permits, dr, selFy){   // 版 12/11-7：selFy＝見て�
   return '<div class="factHead">会社のいま<small>'+Number(t[0])+"."+t[1]+"."+t[2]+' 時点・それぞれの台帳から自動で数えています</small></div>'+(hero.length ? '<div class="fHero">'+hero.join("")+'</div>' : '')+'<div class="facts">'+rest.join("")+'</div>'+(DASH_SRC_LATER ? (window._dashSrc = srcTable(srcs), '') : srcTable(srcs));   /* 版 12/22-1：ひと目で見るまとめでは「この数字はどこから」をいちばん下へ */
 }
 function goKey(k){ const c = courseFor(k); if (!c) return; course = c; go(coursePages().findIndex(x => x.key === k)); }
+/* 版 12/30-8：ひと目で見るまとめで年度を選んでいるときは、くわしいページも同じ年度で開く */
+function goKeyFy(k){ if (dashFy) per[k] = dashFy; goKey(k); }
 
 
 /* ---------- 審査前チェック(準備漏れを自動で見つける) ---------- */
@@ -3291,7 +3303,9 @@ function kitPrint(){ doPrint(window._kitHtml || ""); }
 
 /* 最初に開くページ(アドレスの #名前 があればそのページ) */
 const KIT_SET = new URLSearchParams(location.search).get("kit");
-if (KIT_SET) buildKit(KIT_SET); else (function(){ const h = location.hash.replace("#",""); const c = h ? courseFor(h) : null; if (c) course = c; const i = coursePages().findIndex(p => p.key === h); show(i >= 0 ? i : 0); })();
+/* 版 12/30-9：?pdf=1 で開いたら、ページを描き終わったあと印刷（PDFに保存）の画面を出す（マネジメントレビューの「まとめを見る（PDF）」） */
+if (/[?&]pdf=1/.test(location.search)) (function(){ let n = 0; const t = setInterval(() => { n++; const ok = document.querySelector(".slide .dc, .slide .kpi, .slide table"); if (ok || n > 40){ clearInterval(t); setTimeout(() => { try { printCurrent(); } catch(e){ window.print(); } }, 1200); } }, 500); })();
+if (KIT_SET) buildKit(KIT_SET); else (function(){ let h = location.hash.replace("#",""); const fm = h.match(/[&?]fy=(\d{4}-\d{4})/); if (fm){ dashFy = fm[1]; h = h.replace(fm[0], ""); }   /* 版 12/30-8：#dash&fy=2025-2026 で、その年度のまとめを開く */ const c = h ? courseFor(h) : null; if (c) course = c; const i = coursePages().findIndex(p => p.key === h); show(i >= 0 ? i : 0); })();
 </script>
 </body>
 </html>

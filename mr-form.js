@@ -157,3 +157,61 @@ function mrEdPrint(which){
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>EMS-C-'+which+'</title><style>@page{size:A4 portrait;margin:14mm 12mm;} body{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:10.5pt;color:#000;margin:0;} table{border-collapse:collapse;width:100%;} .pg{page-break-after:always;}</style></head><body>'+(which === "04" ? p04 : which === "full" ? pFull : which === "out" ? pOut : p05)+'<script>setTimeout(()=>print(),400)<\/script></body></html>');
   w.document.close();
 }
+
+/* =====================================================================
+   版 12/30-1：社長に送って、承認をもらう（mr.html）。
+   ①「社長に送る」…1年分の記録から報告の数字（snap）と報告書の下書きを作って、review_mr_{年度} に入れる。提出期限は14日後。メールを作る
+   ② 社長が mr.html で選んで承認すると、同じ1件に評価・指示・C-05の欄が自動で入る（mrAns・mrOk）
+   ③ ここに「承認待ち／承認済み」を出す。期限をすぎたら赤。催促のメール・もう一度送る・記録のPDF
+   ===================================================================== */
+const MR_URL = "https://rie4649.github.io/iso-kanri/mr.html";
+const mrDoc = fy => rows.find(r => r.reg === "review" && (r.id === "review_mr_" + fy || r.mrFy === fy));
+const mrFdj = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : ""; };
+const mrAdd = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function mrLink(fy, x){ return MR_URL + "?fy=" + fy + "&k=" + encodeURIComponent(x.mrSend.token); }
+function mrMail(fy, x, again){
+  const due = x.mrSend.due, sub = (again ? "【再送】" : "") + "マネジメントレビュー " + fy + "年度　ご確認のお願い（期限 " + mrFdj(due) + "）";
+  const body = "社長\n\n" + fy + "年度（" + fy + "年8月〜" + (fy + 1) + "年7月）のマネジメントレビューの資料ができました。\n下のリンクを開いて、①報告を読む ②評価と指示を選ぶ ③承認する、の順に進めてください（5分ほどです）。\n\n" +
+    mrLink(fy, x) + "\n\n提出期限：" + mrFdj(due) + "\n\n環境管理責任者";
+  location.href = "mailto:?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(body);
+}
+async function mrSend(fy){
+  const x0 = mrDoc(fy);
+  if (x0 && x0.mrOk && !confirm(fy + "年度は、もう社長の承認があります。\nもう一度送ると、社長がもう一度選び直せます。送りますか？")) return;
+  toast("1年分の記録を集めています…");
+  try {
+    const d = await mrCollect(fy), id = (x0 && x0.id) || "review_mr_" + fy, x = { ...(x0 || {}) };
+    const f = mrFull(d), o = mrOut(d), dr = mrDraft(d);
+    const add = {}; MR04.forEach(([k]) => { if (!x[k]) add[k] = dr[k]; }); MRF.forEach(([k]) => { if (!x[k]) add[k] = f[k]; }); if (!x0 || !x0.mrOk) MRO.forEach(([k]) => { if (!x[k]) add[k] = o[k]; });
+    const objOk = d.objectives.filter(z => /達成/.test(z.status) && !/未達/.test(z.status)).length, objNg = d.objectives.filter(z => /未達/.test(z.status)).length;
+    const snap = { co2: d.co2, co2P: d.co2P, objN: d.objectives.length, objOk, objNg, legalN: d.legal.n, legalOk: d.legal.ok, legalNa: d.legal.na, legalNg: d.legal.ng.length,
+      audits: d.audits.length, fixes: d.fixes.length, fixDone: d.fixes.filter(z => z.status === "done" || z.status === "完了").length, complaints: d.complaints.length, ext: d.ext.length,
+      changes: d.changes.length, risksHigh: d.risksHigh.length };
+    const tk = Math.random().toString(36).slice(2) + Date.now().toString(36), now = today();
+    const rep = MR04.map(([k, n]) => "【" + n + "】\n" + ((add[k] != null ? add[k] : x[k]) || "")).join("\n");
+    const send = { at: now, due: mrAdd(now, 14), token: tk, snap, n: ((x0 && x0.mrSend && x0.mrSend.n) || 0) + 1 };
+    const upd = { ...add, reg: "review", draft: false, mrFy: fy, mrSend: send, report: rep, c4date: x.c4date || now, c4by: x.c4by || "環境管理責任者", updatedAt: firebase.firestore.FieldValue.serverTimestamp(), createdMs: x.createdMs || Date.now() };
+    if (x0 && x0.mrOk){ upd.mrOk = firebase.firestore.FieldValue.delete(); }
+    await db.collection(ISO_REG_COL).doc(id).set(upd, { merge: true });
+    toast("送る準備ができました。メールを作ります");
+    mrMail(fy, { mrSend: send }, false);
+  } catch(e){ console.error(e); toast("送れませんでした: " + e.message); }
+}
+async function mrCopyLink(fy){ const x = mrDoc(fy); if (!x || !x.mrSend) return; try { await navigator.clipboard.writeText(mrLink(fy, x)); toast("リンクをコピーしました"); } catch(e){ prompt("このリンクをコピーしてください", mrLink(fy, x)); } }
+async function mrPrintRec(fy){ const x = mrDoc(fy); await openMrEd(fy, x && x.id); if (mrEd) mrEdPrint("05"); }
+function mrShachoCard(fy){
+  const x = mrDoc(fy), s = x && x.mrSend;
+  const btn = (t, f, pri) => '<button class="btn' + (pri ? ' pri' : '') + '" style="padding:11px 16px;font-size:15px;" onclick="' + f + '">' + t + '</button>';
+  const sumL = '<a class="btn" style="padding:11px 16px;font-size:15px;" href="show.html#dash&fy=' + fy + '-' + (fy + 1) + '" target="_blank">📊 ' + fy + '年度のまとめ</a>';
+  if (!s) return '<div class="card" style="border:2px solid #1e3a5f;"><b style="font-size:17px;color:var(--navy);">👔 社長に送って、承認をもらう</b>' +
+    '<div style="font-size:14.5px;line-height:1.8;margin:4px 0 10px;">1年分の記録から報告が自動でできます。社長はスマホで「読む→選ぶ→承認」をするだけです。承認すると、評価と指示がこの記録に自動で入ります。提出期限は送った日から14日後です。</div>' +
+    '<div class="sBtns" style="margin:0;">' + btn("📨 " + fy + "年度のレビューを社長に送る", "mrSend(" + fy + ")", true) + sumL + '</div></div>';
+  if (x.mrOk){ const a = x.mrAns || {};
+    return '<div class="card" style="border:2px solid #16a34a;background:#f0fdf4;"><b style="font-size:17px;color:#166534;">✓ ' + fy + '年度のレビュー　社長の承認済み（' + mrFdj(x.mrOk.at) + '）</b>' +
+      '<div style="font-size:14.5px;line-height:1.8;margin:4px 0;">評価：' + esc(["fit", "enough", "effect"].map((k, i) => ["合っている", "足りている", "効果"][i] + " " + ((a.ev || {})[k] || "—")).join("・")) + '<br>指示：' + esc(x.decision || "") + '</div>' +
+      '<div class="sBtns" style="margin:6px 0 0;">' + btn("🖨 記録をPDFで保存", "mrPrintRec(" + fy + ")", true) + sumL + btn("↺ もう一度送る", "mrSend(" + fy + ")") + '</div></div>'; }
+  const left = Math.ceil((new Date(s.due + "T23:59:59") - new Date()) / 86400000), late = left < 0;
+  return '<div class="card" style="border:2px solid ' + (late ? '#dc2626' : '#d97706') + ';background:' + (late ? '#fef2f2' : '#fffbeb') + ';"><b style="font-size:17px;color:' + (late ? '#b91c1c' : '#92400e') + ';">👔 ' + fy + '年度のレビュー　社長の承認待ち</b>' +
+    '<div style="font-size:14.5px;line-height:1.8;margin:4px 0 8px;">送った日 ' + mrFdj(s.at) + '・提出期限 ' + mrFdj(s.due) + '　<b>' + (late ? '期限をすぎています' : 'あと' + left + '日') + '</b></div>' +
+    '<div class="sBtns" style="margin:0;">' + btn(late ? "📨 催促のメールを作る" : "📨 もう一度メールを作る", "mrMail(" + fy + ",mrDoc(" + fy + "),true)", true) + btn("🔗 リンクをコピー", "mrCopyLink(" + fy + ")") + sumL + '</div></div>';
+}

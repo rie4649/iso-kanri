@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マネジメントレビュー（社長の確認）| 関根商店</title>
+<style>
+/* 版 12/30-1：社長がスマホで見て、選んで、承認するページ。①報告を読む ②評価と指示を選ぶ ③一覧の表で確かめて承認
+   読むのは、ISO管理の「マネジメントレビュー」の1件だけ（isoRegisters/review_mr_{年度}）。承認すると同じ1件に書きこむ */
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Yu Gothic",sans-serif; background:#f1f5f9; color:#0f172a; font-size:17px; line-height:1.7; }
+.ph { max-width:560px; margin:0 auto; background:#fff; min-height:100vh; }
+.hd { background:#1e3a5f; color:#fff; padding:16px 18px; position:sticky; top:0; z-index:3; }
+.hd b { font-size:20px; display:block; } .hd small { font-size:14px; opacity:.85; }
+.dl { background:#fff7ed; color:#9a3412; font-weight:800; padding:10px 18px; font-size:16px; border-bottom:1px solid #fed7aa; }
+.dl.ng { background:#fef2f2; color:#b91c1c; }
+.st { display:flex; gap:6px; padding:12px 18px 0; } .st div { flex:1; height:7px; border-radius:4px; background:#e2e8f0; } .st .on { background:#1e3a5f; }
+.w { padding:6px 18px 30px; }
+.sec { font-weight:800; color:#1e3a5f; font-size:17px; margin:18px 0 8px; border-bottom:2px solid #1e3a5f; padding-bottom:2px; }
+.k { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.c { border:1px solid #e2e8f0; border-radius:10px; padding:8px 11px; } .c small { display:block; color:#64748b; font-size:13px; } .c b { font-size:21px; } .c span { font-size:14px; color:#334155; }
+.pdf, .ok, .bk, .nx { display:block; width:100%; border:none; border-radius:12px; padding:14px; font-size:17px; font-weight:800; cursor:pointer; text-align:center; text-decoration:none; font-family:inherit; }
+.pdf { background:#fff; color:#1e3a5f; border:2px solid #1e3a5f; margin-top:12px; }
+.ok { background:#166534; color:#fff; margin-top:14px; } .ok:disabled { opacity:.5; }
+.nav { display:flex; gap:8px; margin-top:16px; } .bk { background:#e2e8f0; color:#334155; } .nx { background:#1e3a5f; color:#fff; }
+.row { display:flex; align-items:center; gap:8px; margin:10px 0; } .row span { flex:1; font-size:16px; } .row span small { display:block; color:#64748b; font-size:13px; }
+.abc { display:flex; gap:5px; } .abc button { width:48px; height:42px; border:2px solid #cbd5e1; border-radius:9px; background:#fff; font-size:19px; font-weight:800; cursor:pointer; color:#0f172a; }
+.abc button.on { background:#1e3a5f; border-color:#1e3a5f; color:#fff; }
+.sub { font-weight:800; font-size:16px; margin:14px 0 4px; color:#0f172a; } .n { font-size:13px; color:#64748b; font-weight:normal; }
+label.ck { display:flex; gap:10px; align-items:flex-start; margin:7px 0; font-size:16px; cursor:pointer; }
+label.ck input { width:22px; height:22px; flex:none; margin-top:3px; accent-color:#1e3a5f; }
+textarea { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:9px 11px; font-size:16px; font-family:inherit; min-height:64px; margin-top:6px; }
+table { width:100%; border-collapse:collapse; font-size:15px; margin-top:6px; } th, td { border:1px solid #cbd5e1; padding:8px 9px; vertical-align:top; text-align:left; } th { background:#f1f5f9; width:36%; }
+.msg { padding:30px 20px; text-align:center; font-size:17px; color:#334155; }
+.done { background:#f0fdf4; border:2px solid #16a34a; border-radius:12px; padding:14px 16px; margin-top:16px; color:#166534; font-weight:700; }
+.rep { white-space:pre-wrap; font-size:14.5px; color:#334155; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-top:6px; background:#f8fafc; }
+details summary { cursor:pointer; color:#1e3a5f; font-weight:700; margin-top:12px; }
+.ver { text-align:center; font-size:12px; color:#94a3b8; padding:10px; }
+</style>
+</head>
+<body>
+<div class="ph"><div id="app"><div class="msg">読み込み中…</div></div><div class="ver">版 12/30-1</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script>
+firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", storageBucket:"sekine-store.firebasestorage.app", messagingSenderId:"781856496751", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
+const db = firebase.firestore();
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const qs = new URLSearchParams(location.search), FY = Number(qs.get("fy")), KEY = qs.get("k") || "", ID = "review_mr_" + FY;
+/* 選ぶもの（社長の指示・決定事項）。「今のままでよい」は同じ段のほかと一緒に選べない */
+const EV = [["fit", "会社に合っているか", "仕事・会社の大きさに合っている"], ["enough", "足りているか", "決まり・記録・人で足りている"], ["effect", "効果が出ているか", "目標・CO₂・苦情などで結果が出ている"]];
+const EVL = { A:"よい", B:"少し直す", C:"大きく直す" };
+const DEC = [
+  ["d1", "① 改善すること", ["CO₂をさらに減らす（車の使い方・省エネ）", "分別・リサイクルを進める（ブリケット化率を上げる）", "事故・苦情・油もれを減らす", "構内の整理整頓（5S・クリーン度）", "地域の美化・貢献を増やす"]],
+  ["d2", "② 決まり・しくみ", ["今のままでよい", "環境方針を見直す", "環境目標を見直す", "環境側面・リスクを見直す", "手順書・決まりを直す"]],
+  ["d3", "③ 人・設備・お金", ["今のままでよい", "教育・訓練を増やす", "資格を取らせる", "設備を入れる・入れ替える（低燃費の車・省エネ機器）", "予算をとる"]],
+  ["d4", "④ 法令・外とのかかわり", ["法改正に合わせて対応する", "委託先・取引先の確認を強める", "緊急事態の備え（訓練・資材）を強める", "気候変動（豪雨・暑さ）への備えをする", "お客さま・地域への発信を増やす"]],
+  ["d5", "⑤ 届かなかった目標への処置", ["やり方を変えて続ける", "目標を見直す", "担当・期限を決め直す"]],
+  ["d6", "⑥ ふだんの仕事とのつながり", ["ふだんの仕事の中でISOの記録が取れるようにする", "会議・朝礼で環境の話をする"]],
+  ["d7", "⑦ 会社の進む方向", ["これからの仕事に合わせて、環境目標を考える", "CO₂を減らす取り組みを、会社の大きな目標にする", "リサイクル・資源の循環（都市鉱山）の仕事を広げる", "環境の取り組みを、お客さまへの説明・営業に生かす", "お客さまの環境の困りごと（分別・報告）を手伝う", "地域とのつながり（上田市・美化活動）を深める", "人を育てて、安全で働きやすい職場にする", "次の審査（2026年版への移行）に向けて準備する"]]
+];
+let R = null, step = 1, A = { ev:{}, biko:"", d:{}, other:"" };
+const fdj = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : ""; };
+const wk = s => { const d = new Date(String(s) + "T00:00:00"); return isNaN(d) ? "" : "（" + "日月火水木金土"[d.getDay()] + "）"; };
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const showD5 = () => !!(R && R.mrSend && R.mrSend.snap && R.mrSend.snap.objNg);
+function decList(){ return DEC.filter(([k]) => k !== "d5" || showD5()); }
+async function load(){
+  if (!FY || !KEY){ msg("この画面は、メールのリンクから開いてください。"); return; }
+  try { const s = await db.collection("isoRegisters").doc(ID).get(); R = s.exists ? s.data() : null; } catch(e){ msg("読みこめませんでした。電波のよいところで、もう一度開いてください。"); return; }
+  if (!R || !R.mrSend || R.mrSend.token !== KEY){ msg("このリンクは使えません。新しいメールのリンクから開いてください。"); return; }
+  if (R.mrAns) A = JSON.parse(JSON.stringify(R.mrAns));
+  draw();
+}
+function msg(t){ document.getElementById("app").innerHTML = '<div class="hd"><b>👔 マネジメントレビュー</b></div><div class="msg">' + esc(t) + '</div>'; }
+function head(sub){
+  const due = R.mrSend.due, left = Math.ceil((new Date(due + "T23:59:59") - new Date()) / 86400000);
+  return '<div class="hd"><b>👔 マネジメントレビュー ' + FY + '年度</b><small>' + esc(sub) + '</small></div>' +
+    (R.mrOk ? '' : '<div class="dl' + (left < 0 ? ' ng' : '') + '">提出期限：' + fdj(due) + wk(due) + 'まで　' + (left >= 0 ? 'あと' + left + '日' : '期限をすぎています') + '</div>') +
+    '<div class="st">' + [1, 2, 3].map(i => '<div' + (i <= step ? ' class="on"' : '') + '></div>').join("") + '</div>';
+}
+function draw(){
+  const el = document.getElementById("app"), sn = R.mrSend.snap || {};
+  if (R.mrOk){ step = 3; el.innerHTML = head("承認済み") + '<div class="w"><div class="done">✓ ' + fdj(R.mrOk.at) + ' に承認しました。ありがとうございました。</div><div class="sec">承認した内容</div>' + table() + '</div>'; return; }
+  if (step === 1){
+    const c = (k, v, u, s) => '<div class="c"><small>' + k + '</small><b>' + esc(v) + '</b><span>' + esc(u || "") + '</span>' + (s ? '<br><span>' + esc(s) + '</span>' : '') + '</div>';
+    el.innerHTML = head("①／3　報告を読む") + '<div class="w"><div class="sec">この1年の報告（記録から自動）</div><div class="k">' +
+      c("CO₂（軽油）", sn.co2 != null ? Math.round(sn.co2) : "—", "t", sn.co2P ? "前年 " + Math.round(sn.co2P) + "t" : "") +
+      c("環境目標", (sn.objOk || 0) + "/" + (sn.objN || 0), "達成", sn.objNg ? "未達 " + sn.objNg : "") +
+      c("法令の順守", sn.legalN ? (sn.legalOk + sn.legalNa) + "/" + sn.legalN : "—", "", sn.legalNg ? "要改善 " + sn.legalNg : "") +
+      c("内部監査", (sn.audits || 0) + "回", "", "是正 " + (sn.fixes || 0) + "件（済 " + (sn.fixDone || 0) + "）") +
+      c("苦情", (sn.complaints || 0) + "件", "", "外部審査の指摘 " + (sn.ext || 0)) +
+      c("変更・リスク", (sn.changes || 0) + "件", "", "高のリスク " + (sn.risksHigh || 0)) + '</div>' +
+      '<a class="pdf" href="show.html?pdf=1#dash&fy=' + FY + '-' + (FY + 1) + '" target="_blank">📊 ' + FY + '年度のまとめを見る（PDF）</a>' +
+      '<div class="n" style="margin-top:4px;">押すと「ひと目で見るまとめ」が開き、印刷の画面で「PDFに保存」を選べます</div>' +
+      (R.report ? '<details><summary>報告書（くわしい文）を読む</summary><div class="rep">' + esc(R.report) + '</div></details>' : '') +
+      '<div class="nav"><button class="nx" onclick="go(2)">次へ（評価と指示） ›</button></div></div>';
+    return;
+  }
+  if (step === 2){
+    el.innerHTML = head("②／3　評価と指示を選ぶ") + '<div class="w"><div class="sec">環境マネジメントシステムの評価</div><div class="n">A よい・B 少し直す・C 大きく直す</div>' +
+      EV.map(([k, t, s]) => '<div class="row"><span>' + t + '<small>' + s + '</small></span><div class="abc">' + ["A", "B", "C"].map(v => '<button class="' + (A.ev[k] === v ? 'on' : '') + '" onclick="A.ev.' + k + '=\'' + v + '\';draw()">' + v + '</button>').join("") + '</div></div>').join("") +
+      '<textarea placeholder="備考（あれば）" oninput="A.biko=this.value">' + esc(A.biko) + '</textarea>' +
+      '<div class="sec">社長の指示・決定事項（選ぶ・いくつでも）</div><div class="n">「今のままでよい」を選ぶと、同じ段のほかは外れます</div>' +
+      decList().map(([k, t, L]) => '<div class="sub">' + t + (k === "d5" ? ' <span class="n">（届かなかった目標があります）</span>' : '') + '</div>' +
+        L.map((x, i) => '<label class="ck"><input type="checkbox"' + ((A.d[k] || []).includes(x) ? ' checked' : '') + ' onchange="tick(\'' + k + '\',' + i + ',this.checked)">' + esc(x) + '</label>').join("")).join("") +
+      '<textarea placeholder="そのほかの指示（あれば）" oninput="A.other=this.value">' + esc(A.other) + '</textarea>' +
+      '<div id="err" style="color:#b91c1c;font-weight:700;margin-top:8px;" aria-live="polite"></div>' +
+      '<div class="nav"><button class="bk" onclick="go(1)">‹ もどる</button><button class="nx" onclick="toStep3()">次へ ›</button></div></div>';
+    return;
+  }
+  el.innerHTML = head("③／3　確かめて承認") + '<div class="w"><div class="sec">社長が選んだ内容</div>' + table() +
+    '<button class="ok" id="okBt" onclick="approve()">✓ この内容で承認する</button><div class="nav"><button class="bk" onclick="go(2)">‹ 直す</button></div></div>';
+}
+function tick(k, i, on){
+  const L = DEC.find(x => x[0] === k)[2], x = L[i], cur = new Set(A.d[k] || []);
+  if (on){ if (x === "今のままでよい") cur.clear(); else cur.delete("今のままでよい"); cur.add(x); } else cur.delete(x);
+  A.d[k] = L.filter(y => cur.has(y)); draw();
+}
+function go(n){ step = n; draw(); window.scrollTo(0, 0); }
+function toStep3(){
+  const miss = EV.filter(([k]) => !A.ev[k]).map(x => x[1]);
+  if (miss.length){ document.getElementById("err").textContent = "評価の「" + miss.join("・") + "」を選んでください"; return; }
+  go(3);
+}
+function table(){
+  const a = R.mrOk ? R.mrAns : A, row = (t, v) => '<tr><th>' + esc(t) + '</th><td>' + (v ? esc(v) : "—") + '</td></tr>';
+  return '<table>' + EV.map(([k, t]) => row(t, a.ev[k] ? a.ev[k] + "　" + EVL[a.ev[k]] : "")).join("") + row("備考", a.biko) +
+    decList().map(([k, t]) => row(t, (a.d[k] || []).join("・"))).join("") + row("そのほかの指示", a.other) + '</table>';
+}
+/* 承認：ISO管理の記録（C-05・アウトプット一覧）の欄にも、選んだ内容を自動で入れる */
+async function approve(){
+  const b = document.getElementById("okBt"); b.disabled = true; b.textContent = "保存しています…";
+  const d = k => A.d[k] || [], has = (k, x) => d(k).includes(x), not0 = k => d(k).filter(x => x !== "今のままでよい");
+  const all = [].concat(...decList().map(([k]) => d(k))).filter(x => x !== "今のままでよい");
+  const sent = [d("d1").join("。"), has("d2", "今のままでよい") ? "決まり・しくみは今のままでよい" : not0("d2").join("。"), has("d3", "今のままでよい") ? "人・設備・お金は今のままでよい" : not0("d3").join("。"),
+    d("d4").join("。"), d("d5").length ? "届かなかった目標は、" + d("d5").join("・") : "", d("d6").join("。"), d("d7").join("。"), A.other].filter(Boolean).join("。") + "。";
+  const allA = EV.every(([k]) => A.ev[k] === "A"), anyC = EV.some(([k]) => A.ev[k] === "C");
+  const L = a => a.map(x => "・" + x).join("\n");
+  const pol = has("d2", "環境方針を見直す"), obj = has("d2", "環境目標を見直す") || has("d5", "目標を見直す"), oth = has("d2", "環境側面・リスクを見直す") || has("d2", "手順書・決まりを直す") || not0("d3").length;
+  const upd = {
+    mrAns: A, mrOk: { at: today(), by: "代表取締役" }, date: today(), members: R.members || "代表取締役、環境管理責任者",
+    evaluation: allA ? "有効" : "改善が必要", c5so: allA ? "1" : "2",
+    c5cmt: EV.map(([k, t]) => t + "：" + A.ev[k] + "（" + EVL[A.ev[k]] + "）").join("　") + (A.biko ? "\n" + A.biko : ""),
+    decision: sent,
+    kaiPol: "無", kaiPolTx: "", kaiObj: d("d1").length || d("d5").length ? "有" : "無", kaiObjTx: L(d("d1").concat(d("d5"))), kaiOth: d("d4").length || d("d6").length || d("d7").length ? "有" : "無", kaiOthTx: L(d("d4").concat(d("d6"), d("d7"))),
+    chgPol: pol ? "有" : "無", chgPolTx: pol ? "・環境方針を見直す" : "", chgObj: obj ? "有" : "無", chgObjTx: obj ? L(["環境目標を見直す"]) : "", chgOth: oth ? "有" : "無",
+    chgOthTx: L(d("d2").filter(x => /側面|手順書/.test(x)).concat(not0("d3"))),
+    o1: L(d("d1")), o2: L(d("d4").filter(x => /法改正/.test(x))), o3: L(d("d4").filter(x => !/法改正/.test(x)).concat(d("d2").filter(x => /リスク/.test(x)))),
+    o4: L(d("d2").filter(x => /目標/.test(x)).concat(d("d5"))), o5: L(has("d3", "今のままでよい") ? ["今のままでよい"] : d("d3")), o6: L(d("d2").filter(x => /方針|手順書/.test(x)).concat(d("d6"))), o7: L(d("d7").concat(A.other ? [A.other] : [])),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if (anyC) upd.c5so = "2";
+  try { await db.collection("isoRegisters").doc(ID).set(upd, { merge:true }); R = { ...R, ...upd }; draw(); window.scrollTo(0, 0); }
+  catch(e){ b.disabled = false; b.textContent = "✓ この内容で承認する"; alert("保存できませんでした。電波のよいところで、もう一度押してください。\n" + e.message); }
+}
+load();
+</script>
+</body>
+</html>

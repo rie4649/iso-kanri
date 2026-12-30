@@ -81,7 +81,7 @@
 <body>
 <header class="bz">
   <button class="back" onclick="goBack()">← もどる</button>
-  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-2</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
+  <div><h1><span id="pTtl">ISOの計画・記録</span><span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-3</span></h1><div class="sub" style="display:none">課題・利害関係者・環境側面・リスクと機会・目標・委託先・監視測定・苦情・緊急事態の訓練・校正・マネジメントレビュー。ここで入力した内容が「環境への取り組み」に表示されます</div></div>
 </header>
 <div class="wrap">
   <div id="body"><div class="empty">読み込み中…</div></div>
@@ -889,7 +889,8 @@ function reviewTop(){   // マネジメントレビューの資料を1年分の�
   /* 版 12/11-1：年度(8月〜7月)が終わったら、その年度の分をすぐに行う(2026/2の審査の観察事項№2「時期が遅い」への対応)。
      今の年度(8月〜)にまだレビューがなければ、前の年度の分が「まだ」 */
   const fyNow = ycFy(), done = rows.some(x => x.reg === "review" && !x.draft && String(x.date || "") >= fyNow+"-08-01"), def = done ? fyNow : fyNow - 1;
-  return (done ? '' : '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;"><b style="font-size:17px;color:#b91c1c;">'+(fyNow - 1)+'年度（'+(fyNow - 1)+'年8月〜'+fyNow+'年7月）のレビューが、まだです</b><div style="font-size:14.5px;line-height:1.8;margin-top:4px;">年度が終わったら、なるべく早く（8〜9月に）行います。前回は2月で「遅い」と審査で言われました（観察事項№2）。<br>下のボタンで資料を作ると、<b>前回の社長の指示が、その後どうなったか</b>も自動で入ります。</div></div>')+'<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
+  const shacho = (() => { try { return mrShachoCard(def); } catch(e){ console.error(e); return ""; } })();   /* 版 12/30-3：社長に送って承認をもらう（mr-form.js） */
+  return shacho + (done ? '' : '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;"><b style="font-size:17px;color:#b91c1c;">'+(fyNow - 1)+'年度（'+(fyNow - 1)+'年8月〜'+fyNow+'年7月）のレビューが、まだです</b><div style="font-size:14.5px;line-height:1.8;margin-top:4px;">年度が終わったら、なるべく早く（8〜9月に）行います。前回は2月で「遅い」と審査で言われました（観察事項№2）。<br>下のボタンで資料を作ると、<b>前回の社長の指示が、その後どうなったか</b>も自動で入ります。</div></div>')+'<label class="sPick">どの年度？ <select id="mrFy">'+[def + 1, def, def - 1].filter(y => y <= fyNow).map(y => '<option value="'+y+'"'+(y === def ? ' selected' : '')+'>'+y+'年度（'+y+'年8月〜'+(y+1)+'年7月）</option>').join("")+'</select></label>'+
     sBig("📝 この年度のレビューを書く（紙と同じ形）", "openMrEd(Number(document.getElementById('mrFy').value))")+'<p class="sTip" style="margin-top:8px;">報告書（C-04）の「まとめ」は、1年分の記録から下書きが自動で入ります。社長と話したら、記録（C-05）を書きます</p>'+
     (() => { const L = rows.filter(x => x.reg === "review" && !x.draft).sort((a, b) => String(b.date).localeCompare(String(a.date))); return L.length ? '<div class="sHd"><h2>これまでのレビュー<small>紙と同じ形で開く・印刷</small></h2></div>'+L.map(x => '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:180px;"><b style="font-size:16px;">'+esc(fdj(x.date))+' 実施</b>'+(x.mrFy ? '<span class="sTip" style="margin-left:6px;">'+x.mrFy+'年度の分</span>' : '')+'</span><button class="btn pri" onclick="openMrEd('+(x.mrFy || 0)+',\''+x.id+'\')">開く</button></div>').join("") : ""; })()+
     '<details class="sFold"><summary>前のつくりの資料（細かい表）</summary><div class="sIn">'+sBig("📊 細かい報告資料を作る", "openMr()")+'</div></details>';
@@ -2053,6 +2054,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeEdit();
 render();
 </script>
 <script src="mr-report.js?v=122301"></script>
-<script src="mr-form.js?v=121112"></script>
+<script src="mr-form.js?v=123001"></script>
 </body>
 </html>
