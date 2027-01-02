@@ -72,25 +72,34 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .kc .d{font-size:12px;color:#64748b;margin-top:4px;line-height:1.5;flex:1}
 .chip{align-self:flex-start;margin-top:8px;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800}
 .chip.r{background:#fee2e2;color:#991b1b}.chip.b{background:#e0f2fe;color:#075985}
+/* 版 1/2-1：数の箱を押せるように。4列の「何が？どうすれば？」 */
+.tiles{grid-template-columns:repeat(5,1fr)!important}.tl .tls{display:block;font-size:11px;opacity:.9;margin-top:2px;font-weight:normal}.tl.tb{cursor:pointer}.tl.tb:hover{filter:brightness(1.08)}
+.bd{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.bh{color:#fff;border-radius:10px;padding:7px 11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.bh b{font-size:15px}.bh i{font-style:normal;font-size:24px;font-weight:800}
+.bc{background:#fff;border:1px solid #e2e8f0;border-left:5px solid;border-radius:9px;padding:7px 9px;margin-bottom:7px;font-size:13px;line-height:1.55}
+.bc .no{font-size:11px;color:#64748b}.bc .nm{font-weight:800;font-size:14.5px}.bc .w{font-weight:700}.bc .h b{color:#1e3a5f}
+.bc .bt{display:inline-block;margin-top:5px;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:3px 12px;font-weight:800;font-size:12.5px;cursor:pointer;background:#fff}
+.bmore{font-size:12px;color:#475569;text-align:center;cursor:pointer;text-decoration:underline}.bnone{font-size:12.5px;color:#94a3b8;text-align:center;padding:8px}
+@media(max-width:720px){.bd{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)!important}}
 </style></head><body><div class="wrap">
 <a class="back" href="index.html">← ISO管理</a>
-<h1>ISOの完成図<small>版 12/30-1</small></h1>
-<div class="lead">記録から自動でピースがはまります。ピースやカードを押すと、くわしい中身が出ます。</div>
+<h1>ISOの完成図<small>版 1/2-1</small></h1>
+<div class="lead"><b>ISOの完成図とは</b>　ISOで1年にやること21個を、パズルのピースにしたものです。記録が入ると自動でピースがはまり、全部そろうと、その年度のISOが完成します。</div>
 <div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
 <!-- 版 12/21-2：ホームの「やること」と同じ形。パズルはガラスの光 -->
 <div class="panel">
- <div class="ph">🧩 ISOの完成図</div>
- <div class="stl"><span id="readAt">記録を確かめています…</span>　<a href="#" onclick="refresh();return false">🔄 最新にする</a></div>
+ <div class="ph">ISOの完成図</div>
+ <div class="stl"><span id="readAt">記録を確かめています…</span>　<a href="#" onclick="refresh();return false">最新にする</a></div>
  <div class="tiles">
-  <div class="tl" style="background:#1e3a8a"><div class="ti">🧩</div><b id="pct">0%</b><span>完成度</span></div>
-  <div class="tl" style="background:#0d9488"><div class="ti">✅</div><b id="nOk">-</b><span>そろった</span></div>
-  <div class="tl" style="background:#93b4f0"><div class="ti">⏳</div><b id="nHf">-</b><span>少し足りない</span></div>
-  <div class="tl" style="background:#dc2626"><div class="ti">⚠️</div><b id="nNo">-</b><span>まだ</span></div>
+  <div class="tl" style="background:#1e3a8a"><b id="pct">0%</b><span>完成度</span><small class="tls" id="pctS"></small></div>
+  <div class="tl tb" style="background:#0d9488" onclick="goCol('ok')"><b id="nOk">-</b><span>そろった</span><small class="tls">押すと、何がそろったか</small></div>
+  <div class="tl tb" style="background:#d97706" onclick="goCol('mid')"><b id="nMid">-</b><span>途中</span><small class="tls">押すと、何が残っているか</small></div>
+  <div class="tl tb" style="background:#94a3b8" onclick="goCol('wait')"><b id="nWt">-</b><span>時期がまだ</span><small class="tls">やる月がまだ。問題なし</small></div>
+  <div class="tl tb" style="background:#dc2626" onclick="goCol('no')"><b id="nNo">-</b><span>まだ</span><small class="tls">押すと、どうすればいいか</small></div>
  </div>
  <div class="glass"><div id="shine"></div><div class="fyl" id="fyL"></div><svg id="pz" viewBox="-18 -16 736 346"></svg><div class="leg" id="lg"></div></div>
 </div>
-<div class="panel"><div class="ph">⚙️ 準備中</div><div class="stl">記録から下書き・集計を進めています</div><div class="grid" id="la"></div></div>
-<div class="panel"><div class="ph">✋ 確認待ち</div><div class="stl">目で確かめると、ピースがはまります</div><div class="grid" id="lh"></div></div>
+<div class="panel" id="bdP"><div class="ph">何が？　どうすれば？</div><div class="stl">4つに分けて、全部のピースを出します。ボタンを押すと、その記録の画面が開きます</div><div class="bd" id="bd"></div></div>
 </div>
 <div class="mb" id="mb" onclick="if(event.target===this)this.classList.remove('on')"><div class="md" id="md"></div></div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -133,7 +142,7 @@ function build(D){
   const R = k => (rg || []).filter(x => x.reg === k && !x.draft);
   const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), thisM = ym(now);
   const regStat = k => { const L = R(k); if (!L.length) return "no"; return L.some(x => (x.checks && x.checks[FY]) || inFy([x], "date").length || inFy([x], "updated").length) ? "ok" : "half"; };
-  const by = (ok, notTime, mon) => ok ? "ok" : (mon && !passed(mon)) || notTime ? "half" : "no";
+  const by = (ok, notTime, mon) => ok ? "ok" : (mon && !passed(mon)) || notTime ? "hw" : "no";   /* 版 1/2-1：時期がまだは hw（あとで half＋wait にする） */
   const docRev = inFy(rv, "date"), planRev = docRev.filter(x => /A-1[023]|A-22/.test(x.code || ""));
   const aspRev = docRev.filter(x => /A-0[678]|A-17|C-20/.test(x.code || "")).concat(R("aspects").filter(x => x.checks && x.checks[FY]));
   const legal = inFy(hv, "date").concat(docRev.filter(x => /A-05/.test(x.code || ""))).concat(R("legal").filter(x => x.checks && x.checks[FY]));
@@ -172,7 +181,7 @@ function build(D){
     ["8.2", "緊急事態の訓練", by(test.length, 0, 11), "hu", "訓練の記録用紙を用意します。", "訓練をして、記録します。", "index.html#sec=safety", test.length ? md(last(test)) : ""],
     ["9.1", "毎月の記録", gaps.length ? "half" : "ok", "hu", "記録が切れている月を見つけて知らせます。", "切れている月の記録を入れます。", "index.html", gaps.length ? gaps.map(g => g[0]).join("・") + " に切れ目" : "切れ目なし"],
     ["9.1", "フロン点検", (fe || []).length ? (frDone >= fe.length ? "ok" : "half") : "half", "hu", "3か月ごとに、まだの機器を知らせます。", "まだの機器を点検します。", "index.html#sec=freon", frDone + " / " + (fe || []).length + "台"],
-    ["9.1", "水質検査", inFy(wt, "date").length ? "ok" : "half", "hu", "時期が来たら知らせます。", "検査をして、証明書を入れます。", "index.html#sec=waterTest", md(last(inFy(wt, "date")))],
+    ["9.1", "水質検査", inFy(wt, "date").length ? "ok" : "hw", "hu", "時期が来たら知らせます。", "検査をして、証明書を入れます。", "index.html#sec=waterTest", md(last(inFy(wt, "date")))],
     ["9.1", "測定機器", calib.length ? (calib.some(x => x.next && x.next < tday) ? "no" : "ok") : "no", "hu", "期限の120日前から知らせます。", "検査・点検をして、記録します。", "plan.html#calib", calib.length ? calib.length + "台" : "まだ登録なし"],
     ["9.2", "内部監査アンケート", survey.length ? "ok" : "no", "hu", "アンケートの集計と、去年の要望のまとめをします。", "配って、集めて、入れます。", "plan.html#auditSurvey", survey.length ? survey.length + "人分" : ""],
     ["9.2", "内部監査", by(audit.length, 0, 2), "hu", "アンケートの結果から、監査の下書きを作ります。", "監査の場を開いて、結果を記録します。", "index.html#sec=audit", md(last(audit))],
@@ -180,6 +189,8 @@ function build(D){
     ["10.2", "是正処置", openCor.length ? "half" : "ok", "hu", "対応中のものを知らせます。", "対策と効果の確認を書きます。", "kiroku.html", openCor.length ? "対応中 " + openCor.length + "件" : "対応中なし"],
     ["10", "審査の観察事項", openExt.length ? "half" : "ok", "hu", "残りの進み具合を見ます。", "残りの取り組みをして、対策を書きます。", "plan.html#extAudit", openExt.length ? "残り " + openExt.length + "件" : "全部対応済み"]
   ];
+  /* 版 1/2-1：「少し足りない」を2つに分ける。x[8]＝"wait"（やる月がまだ。問題なし）か "mid"（途中。残っているものがある） */
+  P.forEach(x => { if (x[2] === "hw"){ x[2] = "half"; x[8] = "wait"; } else if (x[2] === "half") x[8] = "mid"; });
   const mrRec = R("review").find(x => Number(x.mrFy) === fy && x.mrOk) || (MR_TRY ? { mrFy:fy, mrOk:{ at:today0.toISOString().slice(0, 10) } } : null);
   return { P, fy, isPast, fyNow, mrRec };
 }
@@ -187,6 +198,9 @@ function build(D){
 const grp = n => { const c = parseInt(n); return c <= 6 ? "P" : c <= 8 ? "D" : c === 9 ? "C" : "A"; };
 const GN = { P:"計画", D:"実行", C:"確認", A:"改善" };
 const PAL = { P:["#0d9488","#5eead4"], D:["#7c3aed","#c4b5fd"], C:["#2563eb","#93c5fd"], A:["#d97706","#fcd34d"] };
+/* 版 1/2-1：ピースの色は、章ではなく「そろった・途中・時期がまだ・まだ」で分ける。全部そろったら完成度の色（紺）1色 */
+const SC = { ok:["#0d9488","#5eead4"], mid:["#d97706","#fcd34d"], wait:["#64748b","#cbd5e1"], no:["#dc2626","#fca5a5"], all:["#1e3a8a","#60a5fa"] };
+const stK = x => x[2] === "ok" ? "ok" : x[2] === "no" ? "no" : (x[8] || "mid");
 const BG = { P:"#ccfbf1", D:"#ede9fe", C:"#dbeafe", A:"#fef3c7" };
 const ICON = { "課題":"🧭", "利害関係者の要求":"🤝", "リスクと機会":"⚖️", "環境側面":"🌿", "法令の順守評価":"📜", "環境目標":"🎯", "教育訓練の計画":"🎓", "自覚教育":"💡", "苦情・問い合わせ":"📞", "文書の見直し":"📂",
   "取引先チェック":"🏢", "緊急事態の訓練":"🚨", "毎月の記録":"📅", "フロン点検":"❄️", "水質検査":"💧", "測定機器":"📏", "内部監査アンケート":"📝", "内部監査":"🔍", "マネジメントレビュー":"📋", "是正処置":"🔧", "審査の観察事項":"👁️" };
@@ -200,28 +214,30 @@ function drawPuzzle(P){
   for (let r = 0; r < R - 1; r++){ hT[r] = []; for (let c = 0; c < C; c++) hT[r][c] = pr() < .5 ? 1 : -1; }
   for (let r = 0; r < R; r++){ vT[r] = []; for (let c = 0; c < C - 1; c++) vT[r][c] = pr() < .5 ? 1 : -1; }
   const last = P.length - 1, has = (r, c) => r * C + c <= last;
-  let h = '<defs>'; Object.keys(PAL).forEach(g => { const [a, b] = PAL[g];
+  let h = '<defs>'; Object.keys(SC).forEach(g => { const [a, b] = SC[g];
     h += '<linearGradient id="ok' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b + '"/><stop offset=".55" stop-color="' + a + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient>' +
       '<linearGradient id="hf' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + b + '" stop-opacity=".55"/><stop offset="1" stop-color="' + b + '" stop-opacity=".3"/></linearGradient>'; });
   h += '<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
     '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f2a4a" flood-opacity=".22"/></filter></defs>';
   pzSeed = 99;
   const order = P.map((x, i) => i).sort((a, b) => (P[a][2] === "ok") - (P[b][2] === "ok"));
-  order.forEach(i => { const x = P[i], r = Math.floor(i / C), c = i % C, X = c * W, Y = r * H, st = x[2], g = grp(x[0]), cx = X + 50, cy = Y + 52;
+  const allOk = P.every(x => x[2] === "ok");
+  order.forEach(i => { const x = P[i], r = Math.floor(i / C), c = i % C, X = c * W, Y = r * H, st = x[2], g = allOk ? "all" : stK(x), cx = X + 50, cy = Y + 52;
     const t = r ? -hT[r - 1][c] : 0, b = (r < R - 1 && has(r + 1, c)) ? hT[r][c] : 0, l = c ? -vT[r][c - 1] : 0, rt = (c < C - 1 && has(r, c + 1)) ? vT[r][c] : 0;
     const d = "M" + X + "," + Y + pEdge(X, Y, X + W, Y, t) + pEdge(X + W, Y, X + W, Y + H, rt) + pEdge(X + W, Y + H, X, Y + H, b) + pEdge(X, Y + H, X, Y, l) + "Z";
     const body = st === "ok" ? '<path d="' + d + '" fill="url(#ok' + g + ')" filter="url(#sh)" stroke="rgba(255,255,255,.55)"/><path d="' + d + '" fill="url(#gl)"/>'
-      : st === "half" ? '<path d="' + d + '" fill="url(#hf' + g + ')" stroke="' + PAL[g][0] + '" stroke-opacity=".45" stroke-width="1.2"/>'
-      : '<path class="slot" d="' + d + '" fill="rgba(148,163,184,.10)" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.3"/>';
-    const L = pWrap(x[1]), tc = st === "ok" ? "#fff" : st === "half" ? PAL[g][0] : "#94a3b8", nc = st === "ok" ? "rgba(255,255,255,.8)" : tc;
+      : st === "half" ? '<path d="' + d + '" fill="url(#hf' + g + ')" stroke="' + SC[g][0] + '" stroke-opacity=".55" stroke-width="1.3"/>'
+      : '<path class="slot" d="' + d + '" fill="rgba(220,38,38,.07)" stroke="#dc2626" stroke-opacity=".6" stroke-dasharray="4 4" stroke-width="1.3"/>';
+    const L = pWrap(x[1]), tc = st === "ok" ? "#fff" : st === "half" ? SC[g][0] : "#b91c1c", nc = st === "ok" ? "rgba(255,255,255,.8)" : tc;
     const fl = st === "ok" ? ' class="pq okp" data-i="' + i + '" data-cx="' + cx + '" data-cy="' + cy + '"' : ' class="pq"';
     h += '<g' + fl + ' onclick="op(' + i + ')">' + body + '<text x="' + cx + '" y="' + (Y + 36 - (L.length > 2 ? 8 : 0)) + '" text-anchor="middle" font-size="10.5" font-weight="700" letter-spacing="1" fill="' + nc + '">' + esc(x[0]) + '</text>' +
       L.map((tx, j) => '<text x="' + cx + '" y="' + (Y + 62 + j * 16 - (L.length - 1) * 8) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' + tc + '">' + esc(tx) + '</text>').join("") + '</g>'; });
   const sv = $("pz"); sv.setAttribute("viewBox", "-18 -16 736 " + (R * H + 32)); sv.innerHTML = h;
   PZD = { C, W, H, R, hT, vT, has };
   pzPlay(sv, P);
-  $("lg").innerHTML = Object.keys(GN).map(g => '<span><i style="background:linear-gradient(135deg,' + PAL[g][1] + ',' + PAL[g][0] + ')"></i>' + GN[g] + '</span>').join("") +
-    '<span><i style="background:#e2e8f0"></i>少し足りない</span><span><i style="border:1.3px dashed #94a3b8"></i>まだ（空いた穴）</span>';
+  $("lg").innerHTML = allOk ? '<span><i style="background:linear-gradient(135deg,#60a5fa,#1e3a8a)"></i>全部そろいました。この年度のISOは完成です</span>' :
+    [["ok","そろった"],["mid","途中"],["wait","時期がまだ"]].map(a => '<span><i style="background:linear-gradient(135deg,' + SC[a[0]][1] + ',' + SC[a[0]][0] + ')"></i>' + a[1] + '</span>').join("") +
+    '<span><i style="border:1.3px dashed #dc2626"></i>まだ（空いた穴）</span>';
 }
 /* 版 12/21-3：演出。前に開いたときにそろっていなかったピースを「新しくはまった」にする（この端末だけで覚える） */
 let PZD = null;
@@ -414,8 +430,27 @@ function autoTop(P){
   return ["最優先：" + h[1], h[5] + "　AIの準備：" + h[4]];
 }
 let PS = [];
+/* 版 1/2-1：4列の「何が？どうすれば？」。記録から自動で出す（新しく書くことはない） */
+const WAITM = { "環境側面":8, "自覚教育":8, "文書の見直し":7, "取引先チェック":8, "緊急事態の訓練":11, "内部監査":2 };
+const BCOL = { ok:["そろった","#0d9488"], mid:["途中","#d97706"], wait:["時期がまだ","#94a3b8"], no:["まだ","#dc2626"] };
+let BOPEN = {};
+function bcard(x, i){ const k = stK(x), c = BCOL[k][1];
+  const what = k === "ok" ? (x[7] ? "記録あり：" + x[7] : "記録がそろっています")
+    : k === "wait" ? (WAITM[x[1]] ? WAITM[x[1]] + "月にやる（まだ時期が来ていない）" : "まだ時期が来ていない")
+    : (x[7] && !/^0件/.test(x[7]) ? x[7] : (k === "no" ? "今年度の記録がまだない" : "今年度の確認がまだ"));
+  const how = k === "ok" ? "" : k === "wait" ? "時期が来たら、ここが「まだ」に変わって知らせます" : x[5];
+  return '<div class="bc" style="border-left-color:' + c + '"><div class="no">' + esc(x[0]) + '</div><div class="nm">' + esc(x[1]) + '</div>' +
+    '<div class="w" style="color:' + (k === "ok" ? "#334155" : c) + ';font-weight:' + (k === "ok" ? 400 : 700) + '">' + esc(what) + '</div>' +
+    (how ? '<div class="h"><b>どうすれば：</b>' + esc(how) + '</div>' : '') +
+    (k === "wait" ? '' : '<span class="bt" onclick="location.href=\'' + x[6] + '\'">' + (k === "ok" ? "開く" : "記録の画面を開く") + '</span>') + '</div>'; }
+function board(P){ const el = $("bd"); if (!el) return;
+  el.innerHTML = ["ok","mid","wait","no"].map(k => { const L = P.map((x, i) => [x, i]).filter(a => stK(a[0]) === k), c = BCOL[k][1], max = BOPEN[k] ? 99 : 3;
+    return '<div id="col_' + k + '"><div class="bh" style="background:' + c + '"><b>' + BCOL[k][0] + '</b><i>' + L.length + '</i></div>' +
+      (L.length ? L.slice(0, max).map(a => bcard(a[0], a[1])).join("") : '<div class="bnone">ありません</div>') +
+      (L.length > max ? '<div class="bmore" onclick="BOPEN.' + k + '=1;board(PS)">ほか ' + (L.length - max) + '個（押すと全部）</div>' : '') + '</div>'; }).join(""); }
+function goCol(k){ BOPEN[k] = 1; board(PS); const e = $("col_" + k); if (e) e.scrollIntoView({ behavior:"smooth", block:"start" }); }
 function op(i){
-  const x = PS[i], st = { ok:"そろった", half:"少し足りない・時期がまだ", no:"まだ" }[x[2]];
+  const x = PS[i], st = { ok:"そろった", mid:"途中", wait:"時期がまだ", no:"まだ" }[stK(x)];
   $("md").innerHTML = '<div class="c">' + esc(x[0]) + '　' + st + '</div><h3>' + esc(x[1]) + '</h3>' +
     (x[7] ? '<div class="row n"><b>いまの記録</b>' + esc(x[7]) + '</div>' : '') +
     (x[2] === "ok" ? '<div class="row a"><b>AI</b>記録がそろっています。期限が近づいたらお知らせします。</div>' :
@@ -455,23 +490,17 @@ async function main(force){
   const B = build(D.data), { P, fy, isPast, fyNow, mrRec } = B; PS = P;
   const W = { ok:1, half:.5, no:0 }, pct = Math.round(P.reduce((a, x) => a + W[x[2]], 0) / P.length * 100);
   const t0 = new Date(D.ms); $("readAt").textContent = "状況は " + t0.getHours() + ":" + String(t0.getMinutes()).padStart(2, "0") + " に読んだもの";
-  $("nOk").textContent = P.filter(x => x[2] === "ok").length; $("nHf").textContent = P.filter(x => x[2] === "half").length; $("nNo").textContent = P.filter(x => x[2] === "no").length;
+  $("nOk").textContent = P.filter(x => x[2] === "ok").length; $("nMid").textContent = P.filter(x => stK(x) === "mid").length; $("nWt").textContent = P.filter(x => stK(x) === "wait").length; $("pctS").textContent = P.length + "個のうち" + P.filter(x => x[2] === "ok").length + "個"; $("nNo").textContent = P.filter(x => x[2] === "no").length;
   $("fyL").innerHTML = P.filter(x => x[2] === "ok").length + " / " + P.length + " ピース　" + '<select id="fySel" onchange="location.href=\'kansei.html?fy=\'+this.value" style="font:inherit;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;padding:1px 4px;background:#fff;color:#1e3a5f;">' +
     Array.from({ length: fyNow - 2023 }, (_, k) => fyNow - k).map(y => '<option value="' + y + '"' + (y === fy ? ' selected' : '') + '>' + y + '年度（' + y + '年8月〜' + (y + 1) + '年7月）' + (y === fyNow ? '・今年度' : '') + '</option>').join("") + '</select>';
   MRSHOW = MR_MODE && mrRec ? { rec:mrRec, i:P.findIndex(x => x[0] === "9.3"), pct, recs:D.data.reduce((a, l) => a + (l || []).length, 0), regs:NAMES.length - Object.keys(SKIP).length, n:P.length, ok:P.filter(x => x[2] === "ok").length } : null;
   drawPuzzle(P);
   const pctFrom = MRSHOW ? Math.round(P.reduce((a, x, k) => a + (k === MRSHOW.i ? 0 : W[x[2]]), 0) / P.length * 100) : pct; if (MRSHOW) MRSHOW.from = pctFrom;
   let v = 0; const tg = setInterval(() => { v = Math.min(pctFrom, v + 2); $("pct").textContent = v + "%"; if (v >= pctFrom) clearInterval(tg); }, 30);
-  const card = (x, i) => { const g = grp(x[0]), ai = x[3] === "ai";
-    return '<div class="kc" onclick="op(' + i + ')"><div class="ic" style="background:' + BG[g] + '">' + (ICON[x[1]] || "🧩") + '</div><div class="n">' + esc(x[1]) + '<i>' + esc(x[0]) + '</i></div>' +
-      '<div class="d">' + esc(ai ? x[4] : x[5]) + '</div><div class="chip ' + (ai || x[2] === "half" ? "b" : "r") + '">' + esc(x[7] || (x[2] === "half" ? "時期がまだ" : "まだ")) + '</div></div>'; };
-  const rest = P.map((x, i) => [x, i]).filter(a => a[0][2] !== "ok");
-  const la = rest.filter(a => a[0][3] === "ai"), lh = rest.filter(a => a[0][3] === "hu");
-  $("la").innerHTML = la.length ? la.map(a => card(a[0], a[1])).join("") : '<div class="none">準備中のものはありません。全部そろっています</div>';
-  $("lh").innerHTML = lh.length ? lh.map(a => card(a[0], a[1])).join("") : '<div class="none">確認待ちのものはありません。全部そろっています</div>';
+  board(P);
   if (!force) aiText(P);
   if (!MR_TRY && !isPast) saveSummary(P, pct, fy);   /* 版 12/30-1：練習と、終わった年度を見たときは、スタック用のまとめを書かない */
-  if (!MR_TRY && !isPast) try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length })); } catch(e){}
+  if (!MR_TRY && !isPast) try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length, mid:P.filter(x => stK(x) === "mid").map(x => x[1]), no:P.filter(x => stK(x) === "no").map(x => x[1]) })); } catch(e){}
 }
 main(false);
 </script></body></html>
