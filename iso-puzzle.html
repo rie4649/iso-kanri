@@ -105,7 +105,7 @@ canvas.dust{position:absolute;left:0;top:0;pointer-events:none;z-index:46}
  <div id="ov"></div>
  <div id="cd"><span class="x" id="cx">×</span><div id="cin"></div></div>
  <div class="btns"><button id="bk" onclick="if(/[?&]from=show/.test(location.search)){history.length>1?history.back():location.href='show.html#tsunagari';return;}try{sessionStorage.setItem('isoRestore','1')}catch(e){};location.href='index.html'">← ISO管理</button><button id="nx" style="display:none">つぎへ ›</button><button id="skip">説明をとばす ›</button><button id="gapb" style="display:none">今の姿（28枚そろった形） ›</button><button id="again">はじめから</button></div>
- <div class="ver">版 12/30-1</div>
+ <div class="ver">版 1/2-4</div>
 </div>
 <script>
 function edge(px,py,qx,qy,s,t){const dx=qx-px,dy=qy-py,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux;if(!s)return" L"+qx+" "+qy;
@@ -256,7 +256,7 @@ function hl(pcs,ins,outs){clearHL();PC.forEach(p=>p.el.classList.add(pcs.include
  LO.forEach(l=>{if(outs.includes(l.k)){l.p.style.stroke="#f5d98a";l.p.style.strokeWidth="1.2";}});}
 function cardHTML(i,foot){const d=D[i];return '<div class="h">'+GRP[d[2]][0]+'　'+d[0]+'</div><div class="n">'+esc(d[1])+(d[8]===1?'<small>★ 関根商店が自分で足した決まり</small>':d[8]===2?'<small>★ 2025年に先に入れ、2026年版で規格になった</small>':'')+'</div><div class="ez">'+esc(d[3])+'</div>'+
  '<div class="we"><span class="k">わたしたちができること</span><span class="v">'+esc(d[4])+'</span></div>'+
- '<div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">'+esc(d[5])+'</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">'+esc(d[6])+'</div></div>'+(foot||"");}
+ '<div class="r ai"><div class="k">◇ アプリが手伝うこと</div><div class="v">'+esc(d[5])+'</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">'+esc(d[6])+'</div></div>'+(foot||"");}
 function card(h){$("cin").innerHTML=h;if(YM.on&&DONE)yomu(yText(h));$("cd").classList.add("on");$("ov").style.opacity=1;}
 function closeCard(){if(YM.on&&DONE)yStop(false);$("cd").classList.remove("on");$("ov").style.opacity=0;clearHL();}
 $("cx").onclick=()=>{if(NEXT){NEXT();return;}closeCard();};$("cd").onclick=()=>{if(NEXT)NEXT();};$("ov").onclick=closeCard;
@@ -269,7 +269,7 @@ function showIn(k){const pcs=D.map((d,i)=>i).filter(i=>D[i][7].includes(k)),outs
 function showOut(k){const pcs=D.map((d,i)=>i).filter(i=>POUT(i).includes(k));hl(pcs,[],[k]);
  card('<div class="h">つながる先</div><div class="n">'+OUT[k][0]+'</div><div class="ez">'+OUT[k][1]+'</div><div class="we"><span class="k">使う記録</span><span class="v">'+pcs.length+'のピースの記録</span></div>');}
 function showAu(){hl([26,25,23],[],[]);AU.classList.add("hl");
- card('<div class="h">パズルの外から</div><div class="n">審査員</div><div class="ez">年1回、外の目で仕組みを確かめる人。<br>指摘する人ではなく、会社をよくする力を貸してくれる人。</div><div class="we"><span class="k">わたしたちができること</span><span class="v">ありのままを見せ、助言を次の計画に生かす</span></div><div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">審査で見せる記録を、すぐ出せるように整える</div></div>');}
+ card('<div class="h">パズルの外から</div><div class="n">審査員</div><div class="ez">年1回、外の目で仕組みを確かめる人。<br>指摘する人ではなく、会社をよくする力を貸してくれる人。</div><div class="we"><span class="k">わたしたちができること</span><span class="v">ありのままを見せ、助言を次の計画に生かす</span></div><div class="r ai"><div class="k">◇ アプリが手伝うこと</div><div class="v">審査で見せる記録を、すぐ出せるように整える</div></div>');}
 /* ===== 流れ ===== */
 const say=async(t,ms,top,fs)=>{const cp=$("cap");cp.style.opacity=0;await sl(220);cp.innerHTML=t;if(top!=null)cp.style.top=top+"px";if(fs)cp.style.fontSize=fs;cp.style.opacity=1;if(ms)await sl(ms);};
 async function run(){const my=++RUN;sumOff();FAST=false;DONE=false;NEXT=null;GAPON=false;GAPEL.forEach(e=>e.remove());GAPEL=[];$("gapb").style.display="none";$("gapb").textContent="今の姿（28枚そろった形） ›";closeCard();$("skip").style.display="";$("nx").style.display="none";$("pd").innerHTML="";$("cap").style.opacity=0;
@@ -382,7 +382,7 @@ async function ending(my){FAST=false;const {W,H,C,BX,BY}=L,cy=BY+2*C,capTop=BY+4
  /* 3 はじまりでも、終わりでもない：下に過去の層、上に来年のわく */
  say("これまでの記録が、この下に積み重なっています",0,capTop,cfs);   /* 版 12/30-1：「22年分の」はいらない */
  for(const e of LAY){e.style.opacity=1;await sl(380);}await sl(1600);if(my!==RUN)return;
- say("過去の記録をすべて大切に。AIがつなぎ、来年はもっと便利に",0,capTop,cfs);FUT.style.opacity=1;await sl(3200);if(my!==RUN)return;
+ say("過去の記録をすべて大切に。アプリがつなぎ、来年はもっと便利に",0,capTop,cfs);FUT.style.opacity=1;await sl(3200);if(my!==RUN)return;
  FUT.style.borderStyle="solid";say("2027年3月の審査で、2026年版へ移る意思を伝え　来年度、新しい規格のパズルへ",0,capTop,cfs);await sl(3600);if(my!==RUN)return;FUT.style.borderStyle="";
 
  say("はじまりでも、終わりでもない。<b>2026年の、関根商店のISO</b>",0,capTop,cfs);await sl(3000);if(my!==RUN)return;
@@ -397,7 +397,7 @@ async function ending(my){FAST=false;const {W,H,C,BX,BY}=L,cy=BY+2*C,capTop=BY+4
 function showFut(){clearHL();
  card('<div class="h">次の姿</div><div class="n">ISO14001:2026へ</div><div class="ez">2026年4月に新しい版の規格が出ました。2015年版の認証は、2029年4月30日までに移ります。</div>'+
  '<div class="we"><span class="k">関根商店の予定</span><span class="v">2027年3月の審査で、移る意思を伝える<br>マネジメントレビューで、社長が移行を決める<br>来年度（2027年8月〜2028年7月）にマニュアル第11版・教育・内部監査<br>移行審査を受ける</span></div>'+
- '<div class="r ai"><div class="k">◇ AIが手伝うこと</div><div class="v">変わる箇条の一覧と、直す文書を出す。マネジメントレビューの資料に自動で入れる</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">ISO14001:2026 移行の計画・マネジメントレビュー報告書（C-04）</div></div>');}
+ '<div class="r ai"><div class="k">◇ アプリが手伝うこと</div><div class="v">変わる箇条の一覧と、直す文書を出す。マネジメントレビューの資料に自動で入れる</div></div><div class="r"><div class="k">関根商店の記録</div><div class="v">ISO14001:2026 移行の計画・マネジメントレビュー報告書（C-04）</div></div>');}
 /* ===== 2026年への道：2026年版で変わる6枚を「足りないピース」にする ===== */
 const GAP={
  "4.1":["課題を考えるとき、汚染・資源・気候変動・生物多様性・生態系の5つを必ず見る","環境の状態は会社の仕事に影響し、会社の仕事も環境に影響するため",["リスク対応計画書の「外部・内部の課題」に、5つの観点の欄を作る","1つずつ「関係する・しない」と理由を書く（例：気候変動→大雨で収集運搬が止まる）","マネジメントレビューで報告する"],"2027年8月（環境側面の見直しと一緒に）"],

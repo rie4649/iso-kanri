@@ -447,6 +447,16 @@
   .noise-db-value { font-size: 22px; font-weight: 800; margin-top: 4px; }
 
   /* 2026/10 ホーム作り直し：大きい行の形にそろえる */
+  .hmDoors { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+  @media (max-width:900px){ .hmDoors { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:520px){ .hmDoors { grid-template-columns:1fr; } }
+  .hmDoor { border-radius:14px; padding:18px 16px 16px; color:#fff; cursor:pointer; display:flex; flex-direction:column; gap:4px; min-height:150px; }
+  .hmDoor > b { font-size:22px; letter-spacing:.02em; }
+  .hmDoor > small { font-size:13.5px; opacity:.92; }
+  .hmDoor .hmChips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .hmDoor .hmChips button { font-size:14px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
+  .hmDoor .hmChips button:hover { background:rgba(255,255,255,.28); }
+  .hmDoor .hmMore { margin-top:auto; padding-top:6px; font-size:12px; opacity:.8; }
   .hm-quick { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .hm-quick button { padding:10px 14px; font-size:14.5px; font-weight:700; border:1.5px solid #1e3a5f; border-radius:8px; background:#fff; color:#1e3a5f; cursor:pointer; }
   .hm-quick button.pri { background:#1e3a5f; color:#fff; font-size:15.5px; }
@@ -538,7 +548,7 @@
 
 <header>
   <div class="header-top">
-    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 1/2-1</span></h1>
+    <h1>ISO管理 <span style="font-size:12px;font-weight:normal;opacity:.8;margin-left:6px;">ISO14001 運用記録</span><span id="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 1/2-3</span></h1>
     <button class="sm-live" id="showLiveBtn" type="button" style="margin-left:auto;" onclick="ISOShowMode.live()" title="ほかの端末に同じページを出す">📡 連動</button>
     <button class="install-btn" id="installBtn" style="display:none;">📲 アプリを追加</button>
   </div>
@@ -5990,7 +6000,6 @@ const SECTION_DEFS = [
   { key: "mreads", grp: "sup", cl: "7.3 / 7.4", name: "手順書をだれが見たか（点検ラクラクの資料室）" },
   { key: "handover", grp: "sup", cl: "7.1 / 7.5", name: "ISOの引き継ぎ手帳（担当が休んでも止まらない）" },
   { key: "renshu", grp: "mon", cl: "", name: "審査の練習（よく聞かれること）" },
-  { key: "seika", grp: "imp", cl: "9.3 / 10", name: "できたこと（数字で見る）" },
   { key: "imozuru", grp: "plan", cl: "6.3", name: "変えたら、ここも確認（つながる書類・表の直し忘れを防ぐ）" },
   { key: "safety", grp: "sup", cl: "7.2 / 8.2", name: "安全災害対策（安全衛生パトロール・教育訓練）" },
   { key: "plan:comms", grp: "sup", cl: "7.4", name: "コミュニケーション・苦情" },
@@ -6117,7 +6126,7 @@ const FIND_INDEX = [
   ["引き継ぎ 手帳 担当 休み 代わり 1年の流れ やること", "ISOの引き継ぎ手帳", "handover"],
   ["審査 練習 よく聞かれること 質問 答え方 準備", "審査の練習（よく聞かれること）", "renshu"],
   ["芋づる 変更 つながり 波及 直す 書類 修正 直し忘れ ここも確認 6.3", "変えたら、ここも確認", "imozuru"],
-  ["できたこと 成果 数字 実績 効果 9.3", "できたこと（数字で見る）", "seika"],
+  ["できたこと 成果 数字 実績 効果 9.3", "ひと目で見るまとめ（できたこと）", "seika"],
   ["EMS 文書 原本 PDF 見直し 廃止 一覧", "EMS文書管理（原本PDF・見直しの記録）", "docs"],
   ["内部監査 計画 日程 監査日程決定記録 EMS-C-01", "内部監査の計画（日程・分担）", "plan:auditPlan"],
   ["議事録 会議 環境管理会議 推進委員会 EMS-C-19", "会議の議事録", "plan:minutes"],
@@ -6130,14 +6139,14 @@ const FIND_INDEX = [
   ["顧客対応確認書 顧客対応確認表 EMS-C-15", "顧客対応の進捗（電話依頼）", "custlog"],
   ["行先経路 行先 処分先 中間処理 品目 EMS-B-06", "産業廃棄物の行先経路", "plan:routes"],
   ["環境側面調査記録 取扱量 インプット 産廃 非鉄 推移 傾向 EMS-A-17 C-20", "環境側面調査記録（取扱量の推移）", "volumes"],
-  ["写真 AI カメラ 撮る 書類 読み取り マニフェスト 許可証 計量伝票 金属 非鉄 見分け 品目 パトロール 気づき スタック", "📷 写真をAIに見てもらう", "photoai"],
+  ["写真 AI カメラ 撮る 書類 読み取り マニフェスト 許可証 計量伝票 金属 非鉄 見分け 品目 パトロール 気づき スタック", "写真で下書きを作る", "photoai"],
   ["月の任務報告 スタック 先月 まとめ 処分先 取引先 電話依頼 期限 報告 9.1", "📊 月の任務報告（スタック）", "tsuki"],
   ["年間まとめ 推移 傾向 年度別 クリーン度 パトロール 騒音 圧縮機 フロン 軽油 ライフライン 車両不具合 監視 測定 9.1", "📊 毎月の記録の年間まとめ", "trends"],
   ["使い方 ヘルプ 質問 わからない どこ", "❓ 使い方（よくある質問）", "help"],
   ["バックアップ 保存 ダウンロード 控え", "💾 バックアップ", "backup"],
   ["車両 呼び名 愛称 車番 一覧 新入社員 新人", "🚛 車両の愛称一覧（新入社員用）", "vehlist"],
   ["点検 おしらせ メモ 記録なし 点検していない 印刷 タイムカード", "📝 点検のおしらせメモ（記録がない人へ）", "tkmemo"],
-  ["パズル ISO14001 2026 移行 PDCA PDSA しくみ 説明 新入社員 審査", "🧩 ISOのパズル（だれでもわかる・2026年への道）", "puzzle"],   // 版 12/23-1   // 版 12/22-5
+  ["パズル ISO14001 2026 移行 PDCA PDSA しくみ 説明 新入社員 審査", "🧩 ISOの完成図（だれでもわかる説明も）", "kansei"],   // 版 12/23-1   // 版 12/22-5
   ["新入社員 新人 入社 教育 研修 自覚 渡す書類", "🔰 新入社員研修", "newhire"],
   ["履歴 直した 消した 元に戻す 間違えた 変更履歴 だれが", "🕘 直した履歴", "edithist"],
   ["書類 置き場 PDF 入れる 保存 フォルダ 環境マニュアル 資料 ファイル", "📁 書類の置き場（PDF・写真を入れる）", "library"],
@@ -6521,7 +6530,7 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["https://docs.google.com/spreadsheets/d/1DiZIspjnDVr_wD_KDeOfxeiGSFKNciEqaFK7GHwnn78/edit", "📑 紙マニフェスト（検索・印刷）", "台帳からA票の形で（スプレッドシート）"],
     ["volumes:産廃", "産業廃棄物の量の推移", "8月・去年度の量（A-17）"], ["volumes:非鉄・金属", "非鉄・金属の量の推移", "8月・去年度の量（A-17）"],
     ["sdgs", "♻️ ブリケット化率", "センダライ粉の再生率（3年平均80％）"], ["zukan", "📒 品名図鑑", "有価物と廃棄物の見分け方"],
-    ["photoai:metal", "📷 写真で金属を見分ける（AI）", "品目の候補と確かめ方"], ["kinzokukiroku", "📷 写真で判定した記録", "押して品名を決定"],
+    ["photoai:metal", "写真で金属を見分ける", "品目の候補と確かめ方"], ["kinzokukiroku", "📷 写真で判定した記録", "押して品名を決定"],
     ["plan:vendors", "外部委託先の管理", "取引先チェック・委託契約状況集計表"], ["plan:routes", "産業廃棄物の行先経路", "B-06"],
     ["survey", "委託先調査票の回答", "取引先から届いたとき"], ["custlog", "顧客対応の進捗（電話依頼）", "毎月"]]],
   ["trouble", "🚨", "何かあったとき", "苦情・ヒヤリ・事故・緊急", [
@@ -6529,22 +6538,22 @@ const FIND_TOPICS = [   /* 版 12/30-1：さがすを10枚に分け直した（�
     ["kiroku", "事故・不適合 → 是正処置", "原因と対策を記録"], ["plan:zoneReport", "ゾーン報告書", "ゾーンで何かあったとき"],
     ["ttest", "緊急事態の定期テスト", "11月・用紙の印刷も", "p"], ["shokaki", "消火器・防火管理", "消防の点検結果"], ["calendar", "行政の立入検査・照会", "カレンダーに記録"]]],
   ["iso", "🔁", "ISOのしくみ・見直し", "証拠の地図・監査・レビュー", [
-    ["flow", "🧭 迷ったらここ", "つぎにやること・これからの予定"], ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""],
+    ["manualbook", "📘 環境マニュアル", "目次から章へ"], ["manual", "📖 環境手順書", ""],
     ["docs", "EMS文書管理", "書類の一覧・原本PDF"], ["plan", "ISOの計画・記録を全部見る", "課題・利害関係者・リスク・目標"],
     ["volumes", "環境側面調査記録（取扱量）", "8月"], ["plan:aspects", "環境側面の見直し", "8月"],
     ["audit", "内部監査", "計画・チェックシート・アンケート・結果"], ["plan:extAudit", "観察事項の取り組み", "審査の指摘と対策"],
     ["summary", "📊 年間サマリー", "マネジメントレビューの資料"], ["show:hokokusho", "📗 環境報告書（年1回）", "マネジメントレビューの資料にも"], ["plan:review", "マネジメントレビュー", "年1回・社長へ報告"],
     ["plan:changes", "変更管理", "何かが変わったとき"], ["imozuru", "🔗 変えたら、ここも確認", "つながる書類・表の直し忘れを防ぐ"],
     ["plan:minutes", "会議の議事録", ""], ["plan:distrib", "文書の配布記録", "自動で残る。紙で配ったときだけ書く"],
-    ["renshu", "審査の練習", "よく聞かれること"], ["seika", "できたこと（数字で見る）", ""]]],
+    ["renshu", "審査の練習", "よく聞かれること"]]],
   ["co", "🏢", "会社・地域・見せる", "会社情報・SDGs・視察", [
     ["company", "会社情報", "沿革・組織図・環境方針"], ["show:hokokusho", "📗 環境報告書（年1回）", "A4横1枚・記録から自動・代表者のことばだけ書く"], ["donation", "地域貢献・美化活動", "草刈り・上小環境美化"],
     ["show", "👀 環境への取り組み", "審査・視察で見せる"], ["omukae", "🎉 お迎えの表示", "入口に「ようこそ ○○さま」"],
     ["tsunagari", "🔗 アプリのつながり", "記録がどこから集まり、どこへ届くか"]]],
-  ["photo", "📷", "写真・書類", "写真・PDF・AIで読む", [
+  ["photo", "📷", "写真・書類", "写真・PDFを読む", [
     ["photos", "写真を入れる・直す（写真の記録）", "車両・設備・保管・掲示・現場"], ["show:records", "保管・掲示の写真", "マニフェスト・許可証・環境方針の掲示"],
-    ["docpdfs", "📚 保存したPDF", ""], ["photoai:doc", "📷 写真で書類を読む（AI）", "許可証・紙マニフェスト・計量伝票"],
-    ["photoai:patrol", "📷 写真でパトロール（AI）", "現場を撮ると気づきの候補 → パトロールの記録へ"]]],
+    ["docpdfs", "📚 保存したPDF", ""], ["photoai:doc", "写真で書類を読む", "許可証・紙マニフェスト・計量伝票"],
+    ["photoai:patrol", "写真でパトロール", "現場を撮ると気づきの候補 → パトロールの記録へ"]]],
   ["set", "⚙️", "設定・使い方", "登録・直した履歴・困ったとき", [
     ["master", "マスター管理", "場所・項目・車両などの登録"], ["edithist", "🕘 直した履歴", "間違えたら元に戻す"], ["help", "❓ 使い方（よくある質問）", ""]]]
 ];
@@ -6628,17 +6637,22 @@ function renderHomeMenu() {
   const row = d => `<div class="hm-row" onclick="openSection('${d.key}')"><span class="nm">${d.name}</span>${d.cl ? `<span class="cl">${d.cl}</span>` : ""}<span class="ar">›</span></div>`;
   const wrow = ([to, n, sub]) => `<div class="hm-in" onclick="openSection('${to}')"><span class="nm">${n}${sub ? `<span class="hm-sub1">${sub}</span>` : ""}</span><span class="to">›</span></div>`;
   const fold = (ic, t, sub, L, open) => `<details class="hm-acc"${open ? " open" : ""}><summary><span class="ic">${ic}</span><span class="tx"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span><span class="n">${L.length}</span></summary>${L.map(wrow).join("")}</details>`;
-  const quick = [["kansei", "🧩", "ISOの完成図", "完成まであと何か・AIと人の分担", 1], ["puzzle", "🧩", "ISOのパズル", "だれでもわかるISO14001・2026年への道", 1], ["flow", "🧭", "迷ったらここ", "つぎにやることがわかる", 1], ["library", "📥", "写真・書類を入れる", "撮った写真や書類を1か所に", 1], ["tsunagari", "🔗", "アプリのつながり", "どこから集まり、だれに伝えるか"], ["trends", "📊", "毎月の記録の年間まとめ", "12か月の表と推移"],
-    ["show", "👀", "環境への取り組み", "入口・視察や監査で見せる"], ["omukae", "🎉", "お迎えの表示", "入口に「ようこそ ○○さま」"], ["manualbook", "📘", "環境マニュアル", "会社のISOの決まり"], ["manual", "📖", "環境手順書", "作業ごとの手順・確認しました"], ["docs", "📂", "EMS文書管理", "文書の版と見直し"], ["docpdfs", "📚", "保存したPDF", "印刷・保存したもの"], ["summary", "📋", "年間サマリー", "1年のまとめ（見直しの会議）"]];
-  /* 版 12/12-25：並び ①やること ②さがす ③よく使うもの(使った回数で並ぶ) ④予定(たたむ) ⑤ISOの章ごと(たたむ) */
-  const use = useCounts(), qs = quick.map((q, i) => [q, i]).sort((a, b) => (use[b[0][0]] || 0) - (use[a[0][0]] || 0) || a[1] - b[1]).map(x => x[0]);
+  /* 版 1/2-3：案A。よく使うものをやめて、大きな扉4つに（重なっていた入口を1つにした。ほかの画面は「さがす」と「ISOの章ごと」から） */
+  let kp = null; try { kp = JSON.parse(localStorage.getItem("isoKanseiPct") || "null"); } catch(e){}
+  const kc = kp && kp.n ? [`完成度 ${kp.pct}%`, `そろった ${kp.ok}・途中 ${kp.mid.length}・まだ ${kp.no.length}`] : ["開くと、今の進み具合を数えます"];
+  const DOORS = [
+    ["kansei", "ISOの完成図", "進み具合。何が？どうすれば？", "#1e3a8a", kc.map(t => ["kansei", t])],
+    ["", "記録する", "毎日・毎月・年1回の記録を入れる", "#0f766e", [["safety", "点検・パトロール"], ["library", "写真・書類"], ["audit", "内部監査"], ["training", "訓練・教育"]]],
+    ["show:dash", "ひと目で見るまとめ", "1年の数字と状況", "#2563eb", [["trends", "毎月の記録"], ["tkmatome", "点検のまとめ"], ["tsuki", "月の報告"]]],
+    ["show", "見せる", "審査・視察・お客さま", "#475569", [["show", "環境への取り組み"], ["url:annai.html", "会社案内"], ["url:slideshow.html", "流す"], ["kit", "PDFにする"]]]];
   document.getElementById("homeMenu").innerHTML =
     `<div id="hmRadar"></div>` +   /* 版 12/14-3：関根レーダー */
-    `<div class="hm-find hm-todo"><h3>📋 やること</h3><div class="yxTabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
-    `<div class="hm-find hm-todo fdBox"><h3>🗂 さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？ 押すと、入力する画面・まとめ・印刷・書類（PDF）が全部出ます</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>` +
-    `<div class="hm-find"><h3 class="cdH">⭐ よく使うもの<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">押した回数が多いものから、自動で並びかわります</span></h3><div class="cdGrid">` + qs.map(([to, ic, n, sub, pri]) => `<button class="fd-card${pri ? " pri" : ""}" onclick="openSection('${to}')"><span class="ic">${ic}</span><b>${n}</b><small>${sub}</small></button>`).join("") + `</div></div>` +
-    `<details class="hmFold"><summary>📅 これから2週間の予定<span class="n" id="hmCalN">…</span><button style="margin-left:auto;padding:6px 14px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="event.preventDefault();openSection('calendar')">📅 カレンダーを開く</button></summary><div id="hmCal" style="margin-top:8px;"></div></details>` +
-    `<details class="hmFold"><summary>📚 ISOの章ごと<span style="font-size:12px;font-weight:normal;color:#6b7280;">監査で「◯章はどこ？」と聞かれたとき</span></summary><div class="cdGrid" id="chTabs" style="margin-top:8px;"></div><div id="chList"></div></details>` +
+    `<div class="hm-find hm-todo"><h3>やること</h3><div class="yxTabs" id="hmTabs"></div><div id="hmTodo"><div style="font-size:13px;color:#6b7280;">確認中…</div></div></div>` +
+    `<div class="hmDoors">` + DOORS.map(([to, t, sub, c, L]) => `<div class="hmDoor" style="background:${c}"${to ? ` onclick="openSection('${to}')"` : ` onclick="document.querySelector('.fdBox').scrollIntoView({behavior:'smooth'})"`}><b>${t}</b><small>${sub}</small><div class="hmChips">${L.map(([k, n]) => `<button onclick="event.stopPropagation();openSection('${k}')">${n}</button>`).join("")}</div>${to ? "" : '<small class="hmMore">ほかの記録は、下の「さがす」から</small>'}</div>`).join("") + `</div>` +
+    `<div class="hm-find hm-todo fdBox"><h3>さがす<span style="font-size:12px;font-weight:normal;color:#6b7280;margin-left:8px;">何についてのこと？ 押すと、入力する画面・まとめ・印刷・書類（PDF）が全部出ます</span></h3><div id="fdTabs"></div><div id="fdList"></div></div>` +
+    
+    `<details class="hmFold"><summary>これから2週間の予定<span class="n" id="hmCalN">…</span><button style="margin-left:auto;padding:6px 14px;font-size:14px;font-weight:700;border:none;border-radius:8px;background:#1e3a5f;color:#fff;cursor:pointer;" onclick="event.preventDefault();openSection('calendar')">カレンダーを開く</button></summary><div id="hmCal" style="margin-top:8px;"></div></details>` +
+    `<details class="hmFold"><summary>ISOの章ごと<span style="font-size:12px;font-weight:normal;color:#6b7280;">監査で「◯章はどこ？」と聞かれたとき</span></summary><div class="cdGrid" id="chTabs" style="margin-top:8px;"></div><div id="chList"></div></details>` +
     `<div class="hm-info" id="hmInfo" style="display:none;"></div>` +
     `<div id="hmTasks" style="display:none;"></div><div id="hmNow" style="display:none;"></div><div id="hmOpen" style="display:none;"></div>`;
   renderFindTabs(); renderChTabs();
@@ -6722,14 +6736,14 @@ window.openSection = function(sec) {
   useCount(sec);   // 版 12/12-25
   if (String(sec).startsWith("url:")) { location.href = sec.slice(4); return; }   // 版 12/11-15
   if (sec === "show") { location.href = "show.html"; return; }
-  if (sec === "flow") { location.href = "flow.html"; return; }
+  if (sec === "flow") { openSection("home"); setTimeout(() => { const t = document.getElementById("hmTodo"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); return; }   // 版 1/2-3：迷ったらここは、ホームのやることに1つにした
   if (sec === "shokaki") { location.href = "shokaki.html"; return; }
   if (sec === "photos") { location.href = "photos.html"; return; }
   if (sec === "plan") { location.href = "plan.html"; return; }
   if (String(sec).startsWith("plan:")) { location.href = "plan.html#" + sec.slice(5); return; }
   if (sec === "survey") { location.href = "survey.html"; return; }
   if (sec === "omukae") { location.href = "omukae.html"; return; }   // 版 12/12-22
-  if (sec === "puzzle") { location.href = "iso-puzzle.html"; return; }   // 版 12/23-1：ISOのパズル（28枚・2026年への道）
+  if (sec === "puzzle") { location.href = "kansei.html"; return; }   // 版 1/2-3：ISOのパズルは、ISOの完成図に1つにした（説明は完成図の下から開く）   // 版 12/23-1：ISOのパズル（28枚・2026年への道）
   if (sec === "kansei") { location.href = "kansei.html"; return; }   // 版 12/20-1：ISOの完成図
   if (sec === "tsunagari") { location.href = "tsunagari.html"; return; }   // 版 12/12-12
   if (sec === "shuchi") { location.href = "shuchi.html"; return; }
@@ -6737,7 +6751,7 @@ window.openSection = function(sec) {
   if (sec === "quiz") { location.href = "quiz.html"; return; }   // 版 12/11-17
   if (sec === "handover") { location.href = "handover.html"; return; }   // 版 12/11-18
   if (sec === "imozuru") { location.href = "imozuru.html"; return; }   // 版 12/12-9
-  if (sec === "seika") { location.href = "show.html#seika"; return; }   // 版 12/12-14：できたことはISO管理の中だけ
+  if (sec === "seika") { location.href = "show.html#dash"; return; }   // 版 1/2-2：できたことは、ひと目で見るまとめに入れた   // 版 12/12-14：できたことはISO管理の中だけ
   if (sec === "renshu") { location.href = "show.html#renshu"; return; }   // 版 12/12-8：審査の練習(社内だけ)
   if (sec === "custlog") { location.href = "custlog.html"; return; }
   if (sec === "volumes") { location.href = "volumes.html"; return; }
@@ -6758,6 +6772,7 @@ window.openSection = function(sec) {
   if (sec === "bika") { openSection("donation"); setTimeout(() => { const t = document.querySelector('#section-donation .master-sub-tab[data-donationview="bika"]'); if (t) t.click(); }, 50); return; }
   if (sec === "comp") { openSection("noiseCheck"); setTimeout(() => { const t = document.querySelector('#section-noiseCheck .master-sub-tab[data-noiseview="comp"]'); if (t) t.click(); }, 50); return; }
   if (String(sec).startsWith("evtr:")) { evToTraining(sec.slice(5)); return; }
+  if (sec === "training") { openSection("safety"); setTimeout(() => { const t = document.querySelector('#section-safety .master-sub-tab[data-safetyview="training"]'); if (t) t.click(); }, 50); return; }   // 版 1/2-3：ホームの扉「記録する」から
   if (sec === "ttest") { openSection("safety"); setTimeout(async () => { const t = document.querySelector('#section-safety .master-sub-tab[data-safetyview="training"]'); if (t) t.click();
     await openTrainingModal(null); document.getElementById("trainingKind").value = "test"; toggleTrainingTestFields();
     await ttLoad(); const sel = document.getElementById("ttTheme"); if (!sel.value && ttThemes.length === 1) { sel.value = ttThemes[0].id; ttApplyTheme(false); } }, 50); return; }

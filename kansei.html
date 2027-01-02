@@ -78,14 +78,21 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
 .bh{color:#fff;border-radius:10px;padding:7px 11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.bh b{font-size:15px}.bh i{font-style:normal;font-size:24px;font-weight:800}
 .bc{background:#fff;border:1px solid #e2e8f0;border-left:5px solid;border-radius:9px;padding:7px 9px;margin-bottom:7px;font-size:13px;line-height:1.55}
 .bc .no{font-size:11px;color:#64748b}.bc .nm{font-weight:800;font-size:14.5px}.bc .w{font-weight:700}.bc .h b{color:#1e3a5f}
+.bc .bt.an{background:#1e3a5f;color:#fff;font-size:13.5px;padding:6px 14px}
+.anFlow{font-size:13.5px;color:#475569;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.6}
+.anOpt{border:2px solid #cbd5e1;border-radius:11px;padding:10px 12px;margin-bottom:9px;cursor:pointer;background:#fff}
+.anOpt.sel{border-color:#0d9488;background:#f0fdfa}.anOpt.no{border-style:dashed}
+.anOpt h4{margin:0 0 4px;font-size:16px}.anOpt h4 span{display:inline-block;background:#1e3a5f;color:#fff;border-radius:6px;padding:0 8px;margin-right:7px;font-size:13.5px}
+.anOpt p{margin:2px 0;font-size:13.5px;line-height:1.6}.anOpt .fr{font-size:12px;color:#64748b;margin-top:3px}
+.anOpt .pk{display:inline-block;margin-top:6px;border:2px solid #0d9488;color:#0f766e;border-radius:8px;padding:3px 12px;font-weight:800;font-size:13px}.anOpt.sel .pk{background:#0d9488;color:#fff}
 .bc .bt{display:inline-block;margin-top:5px;border:1px solid #1e3a5f;color:#1e3a5f;border-radius:8px;padding:3px 12px;font-weight:800;font-size:12.5px;cursor:pointer;background:#fff}
 .bmore{font-size:12px;color:#475569;text-align:center;cursor:pointer;text-decoration:underline}.bnone{font-size:12.5px;color:#94a3b8;text-align:center;padding:8px}
 @media(max-width:720px){.bd{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)!important}}
 </style></head><body><div class="wrap">
 <a class="back" href="index.html">← ISO管理</a>
-<h1>ISOの完成図<small>版 1/2-1</small></h1>
-<div class="lead"><b>ISOの完成図とは</b>　ISOで1年にやること21個を、パズルのピースにしたものです。記録が入ると自動でピースがはまり、全部そろうと、その年度のISOが完成します。</div>
-<div class="ai"><div class="k"><span>AIの分析　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
+<h1>ISOの完成図<small>版 1/2-4</small></h1>
+<div class="lead"><b>ISOの完成図とは</b>　ISOで1年にやること21個を、パズルのピースにしたものです。記録が入ると自動でピースがはまり、全部そろうと、その年度のISOが完成します。<a href="iso-puzzle.html" style="display:inline-block;margin-left:10px;font-weight:700;color:#1e3a8a;">ISOをはじめて知る人への説明（ISOのパズル）を開く ›</a></div>
+<div class="ai"><div class="k"><span>記録から見た　今日の最優先</span><i id="aiAt"></i></div><div class="t" id="aiT"></div><div class="s" id="aiS"></div></div>
 <!-- 版 12/21-2：ホームの「やること」と同じ形。パズルはガラスの光 -->
 <div class="panel">
  <div class="ph">ISOの完成図</div>
@@ -99,13 +106,14 @@ h1{font-size:20px;margin:12px 0 2px;color:#0f2744}h1 small{font-size:11px;color:
  </div>
  <div class="glass"><div id="shine"></div><div class="fyl" id="fyL"></div><svg id="pz" viewBox="-18 -16 736 346"></svg><div class="leg" id="lg"></div></div>
 </div>
-<div class="panel" id="bdP"><div class="ph">何が？　どうすれば？</div><div class="stl">4つに分けて、全部のピースを出します。ボタンを押すと、その記録の画面が開きます</div><div class="bd" id="bd"></div></div>
+<div class="panel" id="bdP"><div class="ph">何が？　どうすれば？</div><div class="stl">4つに分けて、全部のピースを出します。「案を見て承認する」を押すと、アプリが作った案から選んで、その場で終わります</div><div class="bd" id="bd"></div></div>
 </div>
 <div class="mb" id="mb" onclick="if(event.target===this)this.classList.remove('on')"><div class="md" id="md"></div></div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="permit-sync.js"></script>
+<script src="registers.js"></script>
 <script>
 firebase.initializeApp({ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" });
 const db = firebase.firestore();
@@ -141,7 +149,8 @@ function build(D){
   const inFy = (l, k) => (l || []).filter(x => { const d = String(x[k] || ""); return d >= from && d <= to; });
   const R = k => (rg || []).filter(x => x.reg === k && !x.draft);
   const ym = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), thisM = ym(now);
-  const regStat = k => { const L = R(k); if (!L.length) return "no"; return L.some(x => (x.checks && x.checks[FY]) || inFy([x], "date").length || inFy([x], "updated").length) ? "ok" : "half"; };
+  const regStat = k => { const L = R(k); if (!L.length) return "no"; if (L.some(x => x.checks && x.checks[FY] && x.checks[FY].r === "見直し")) return "half";   /* 版 1/2-4：「見直しが必要」を選んだら、直すまで途中 */
+    return L.some(x => (x.checks && x.checks[FY]) || inFy([x], "date").length || inFy([x], "updated").length) ? "ok" : "half"; };
   const by = (ok, notTime, mon) => ok ? "ok" : (mon && !passed(mon)) || notTime ? "hw" : "no";   /* 版 1/2-1：時期がまだは hw（あとで half＋wait にする） */
   const docRev = inFy(rv, "date"), planRev = docRev.filter(x => /A-1[023]|A-22/.test(x.code || ""));
   const aspRev = docRev.filter(x => /A-0[678]|A-17|C-20/.test(x.code || "")).concat(R("aspects").filter(x => x.checks && x.checks[FY]));
@@ -427,7 +436,7 @@ const ORDER = ["マネジメントレビュー", "内部監査アンケート", 
 function autoTop(P){
   const h = P.filter(x => x[2] === "no" && x[3] === "hu").sort((a, b) => (ORDER.indexOf(a[1]) + 99) % 99 - (ORDER.indexOf(b[1]) + 99) % 99)[0] || P.find(x => x[2] !== "ok" && x[3] === "hu");
   if (!h) return ["今日は、人がやることはありません", "記録はそろっています。期限が近づいたらお知らせします。"];
-  return ["最優先：" + h[1], h[5] + "　AIの準備：" + h[4]];
+  return ["最優先：" + h[1], h[5] + "　アプリの準備：" + h[4]];
 }
 let PS = [];
 /* 版 1/2-1：4列の「何が？どうすれば？」。記録から自動で出す（新しく書くことはない） */
@@ -442,20 +451,78 @@ function bcard(x, i){ const k = stK(x), c = BCOL[k][1];
   return '<div class="bc" style="border-left-color:' + c + '"><div class="no">' + esc(x[0]) + '</div><div class="nm">' + esc(x[1]) + '</div>' +
     '<div class="w" style="color:' + (k === "ok" ? "#334155" : c) + ';font-weight:' + (k === "ok" ? 400 : 700) + '">' + esc(what) + '</div>' +
     (how ? '<div class="h"><b>どうすれば：</b>' + esc(how) + '</div>' : '') +
-    (k === "wait" ? '' : '<span class="bt" onclick="location.href=\'' + x[6] + '\'">' + (k === "ok" ? "開く" : "記録の画面を開く") + '</span>') + '</div>'; }
+    (k === "wait" ? '' : AN_REG[x[1]] && k !== "ok" && !PASTG && anOk(x) ? '<span class="bt an" onclick="openAn(' + i + ')">案を見て承認する</span>' : '<span class="bt" onclick="go(\'' + x[6] + '\')">' + (k === "ok" ? "開く" : "記録の画面を開く") + '</span>') + '</div>'; }
 function board(P){ const el = $("bd"); if (!el) return;
   el.innerHTML = ["ok","mid","wait","no"].map(k => { const L = P.map((x, i) => [x, i]).filter(a => stK(a[0]) === k), c = BCOL[k][1], max = BOPEN[k] ? 99 : 3;
     return '<div id="col_' + k + '"><div class="bh" style="background:' + c + '"><b>' + BCOL[k][0] + '</b><i>' + L.length + '</i></div>' +
       (L.length ? L.slice(0, max).map(a => bcard(a[0], a[1])).join("") : '<div class="bnone">ありません</div>') +
       (L.length > max ? '<div class="bmore" onclick="BOPEN.' + k + '=1;board(PS)">ほか ' + (L.length - max) + '個（押すと全部）</div>' : '') + '</div>'; }).join(""); }
+/* ===== 版 1/2-4：案を選んで承認する =====
+   アプリが決まりにそって案を2〜3個作る → 環境管理責任者が1つ選ぶ → 台帳の各行に今年度の確認（checks[年度]）を入れ、
+   選んだ案・選ばなかった案を isoSettings/kanseiShonin に「考えた記録」として残す。すべて自動では確定しない */
+let RG = [], FYG = 0, PASTG = false, AN = null;
+const AN_REG = { "課題":"issues", "利害関係者の要求":"parties", "リスクと機会":"risks", "環境側面":"aspects", "環境目標":"objectives", "教育訓練の計画":"trainPlan" };
+const SHONIN_BY = "環境管理責任者";
+const regDef = k => (typeof ISO_REGS !== "undefined" ? ISO_REGS : []).find(r => r.key === k) || { key:k, title:"content", examples:[] };
+const tday0 = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function anOk(x){ const k = AN_REG[x[1]]; if (k !== "trainPlan") return true; return !RG.some(r => r.reg === "trainPlan" && String(r.fy || "") === String(FYG)) && RG.some(r => r.reg === "trainPlan" && String(r.fy || "") === String(FYG - 1)); }
+function go(u){ try { sessionStorage.setItem("kanseiBack", "1"); } catch(e){} location.href = u; }
+function anOptions(key){
+  const def = regDef(key), L = RG.filter(r => r.reg === key), T = r => String(r[def.title] || r.content || r.name || "").trim(), FY = String(FYG);
+  const from = FYG + "-08-01", to = (FYG + 1) + "-07-31", inFy = d => { d = String(d || ""); return d >= from && d <= to; };
+  const O = [];
+  if (key === "trainPlan"){
+    const prev = L.filter(r => String(r.fy || "") === String(FYG - 1));
+    O.push({ id:"copy", h:"去年の計画を写す", p:"去年の計画 " + prev.length + "件を、今年度の計画にします（中身は同じ・全部「予定」）", from:"アプリが見たもの：" + prev.slice(0, 4).map(r => r.theme ? String(r.theme).split("（")[0] : "").filter(Boolean).join("・") + (prev.length > 4 ? " ほか" : ""), prev });
+    return O;
+  }
+  const chg = RG.filter(r => r.reg === "changes" && inFy(r.date)), cor = RG.filter(r => (r.reg === "comms" || r.reg === "nearMiss") && inFy(r.date));
+  const have = new Set(L.map(T)), ex = (def.examples || []).filter(e => !have.has(String(e[def.title] || "").trim()));
+  if (L.length) O.push({ id:"keep", h:"このまま続ける", p:L.length + "件とも、今年度も変わりなし", from:"アプリが見たもの：今の " + L.length + "件" + (chg.length ? "" : "。今年度の変更管理記録は0件") });
+  if (L.length && (chg.length || cor.length)) O.push({ id:"fix", h:"今年の変化を見て直す", p:"今年度の変更管理記録 " + chg.length + "件" + (cor.length ? "・苦情やヒヤリ " + cor.length + "件" : "") + " を見て、直すところを直します（「見直しが必要」で記録し、表の画面を開きます）",
+    from:"アプリが見つけたこと：" + chg.concat(cor).slice(0, 3).map(r => String(r.content || r.what || "").slice(0, 24)).filter(Boolean).join("／") });
+  if (ex.length) O.push({ id:"add", h:(L.length ? "見本から " + ex.length + "件足す" : "見本 " + ex.length + "件を、たたき台にする"), p:ex.map(e => String(e[def.title] || "").slice(0, 20)).join("・"), from:"アプリが見たもの：環境マニュアルの一般的な例のうち、まだ入っていないもの", ex });
+  return O;
+}
+function openAn(i){
+  const x = PS[i], key = AN_REG[x[1]], O = anOptions(key); AN = { i, key, O, sel:O.length === 1 ? 0 : -1 };
+  drawAn(); $("mb").classList.add("on");
+}
+function drawAn(){
+  const x = PS[AN.i], O = AN.O, def = regDef(AN.key);
+  $("md").innerHTML = '<div class="c">' + esc(x[0]) + '　' + FYG + '年度</div><h3>' + esc(x[1]) + '　案を見て承認する</h3>' +
+    '<div class="anFlow">アプリが案を作りました。読んで、いちばん合う案を1つ選びます。選んだ案と、ほかの案も記録に残ります</div>' +
+    (O.length ? O.map((o, k) => '<div class="anOpt' + (AN.sel === k ? ' sel' : '') + '" onclick="AN.sel=' + k + ';drawAn()"><h4><span>案' + (k + 1) + '</span>' + esc(o.h) + '</h4><p>' + esc(o.p) + '</p><div class="fr">' + esc(o.from) + '</div><span class="pk">' + (AN.sel === k ? 'この案にする（選んだ）' : 'この案にする') + '</span></div>').join("") : '<div class="anFlow">アプリが作れる案がありません。表の画面で入れてください</div>') +
+    '<div class="anOpt no" onclick="go(\'' + x[6] + '\')"><h4>どれも合わない</h4><p>自分で直す（いつもの表の画面が開く）</p></div>' +
+    (AN.sel >= 0 ? '<button class="go" id="anGo" onclick="doAn()">案' + (AN.sel + 1) + 'で承認する（' + SHONIN_BY + '）</button>' : '<button disabled style="opacity:.45">案を1つ選んでください</button>') +
+    '<button onclick="$(\'mb\').classList.remove(\'on\')">とじる</button>';
+}
+async function doAn(){
+  const o = AN.O[AN.sel], key = AN.key, FY = String(FYG), d = tday0(), x = PS[AN.i], btn = $("anGo"); if (btn){ btn.disabled = true; btn.textContent = "保存しています…"; }
+  const col = db.collection("isoRegisters"), ck = r => ({ ...(r.checks || {}), [FY]: { r: o.id === "fix" ? "見直し" : "OK", d, by:SHONIN_BY, memo:"完成図で案" + (AN.sel + 1) + "（" + o.h + "）を選んで承認" } });
+  try {
+    const ops = [];
+    if (o.id === "copy") o.prev.forEach((r, k) => { const { _id, checks, updatedAt, createdMs, ...rest } = r; ops.push(["set", col.doc(), { ...rest, fy:FY, status:"予定", memo:"", draft:false, createdMs:Date.now() + k, fromPrevFy:FYG - 1, updatedAt:firebase.firestore.FieldValue.serverTimestamp() }]); });
+    else {
+      RG.filter(r => r.reg === key).forEach(r => ops.push(["update", col.doc(r._id), { checks:ck(r) }]));
+      if (o.id === "add") o.ex.forEach((e, k) => ops.push(["set", col.doc(), { ...e, reg:key, draft:false, fromExample:true, recDate:d, checks:{ [FY]: { r:"OK", d, by:SHONIN_BY, memo:"完成図で見本から足して承認" } }, createdMs:Date.now() + k, updatedAt:firebase.firestore.FieldValue.serverTimestamp() }]));
+    }
+    for (let k = 0; k < ops.length; k += 400){ const b = db.batch(); ops.slice(k, k + 400).forEach(([t, ref, v]) => t === "set" ? b.set(ref, v) : b.update(ref, v)); await b.commit(); }
+    await db.collection("isoSettings").doc("kanseiShonin").set({ [FY + "_" + key]: { piece:x[0] + " " + x[1], an:AN.sel + 1, choice:o.h, text:o.p, others:AN.O.filter((_, k) => k !== AN.sel).map((q, k) => q.h + "：" + q.p), by:SHONIN_BY, at:d, n:ops.length } }, { merge:true });
+    $("mb").classList.remove("on");
+    if (o.id === "fix"){ go(x[6]); return; }
+    await main(true);
+    const e = document.querySelector("#bdP"); if (e) e.scrollIntoView({ behavior:"smooth" });
+  } catch(e){ alert("保存できませんでした。通信を確かめて、もう一度押してください（" + e.message + "）"); if (btn){ btn.disabled = false; btn.textContent = "もう一度承認する"; } }
+}
 function goCol(k){ BOPEN[k] = 1; board(PS); const e = $("col_" + k); if (e) e.scrollIntoView({ behavior:"smooth", block:"start" }); }
 function op(i){
   const x = PS[i], st = { ok:"そろった", mid:"途中", wait:"時期がまだ", no:"まだ" }[stK(x)];
   $("md").innerHTML = '<div class="c">' + esc(x[0]) + '　' + st + '</div><h3>' + esc(x[1]) + '</h3>' +
     (x[7] ? '<div class="row n"><b>いまの記録</b>' + esc(x[7]) + '</div>' : '') +
-    (x[2] === "ok" ? '<div class="row a"><b>AI</b>記録がそろっています。期限が近づいたらお知らせします。</div>' :
+    (x[2] === "ok" ? '<div class="row a"><b>アプリ</b>記録がそろっています。期限が近づいたらお知らせします。</div>' :
      '<div class="row a"><b>自動で準備すること</b>' + esc(x[4]) + '</div><div class="row h"><b>確かめること</b>' + esc(x[5]) + '</div>') +
-    '<button class="go" onclick="location.href=\'' + x[6] + '\'">記録の画面を開く</button><button onclick="$(\'mb\').classList.remove(\'on\')">とじる</button>';
+    ''+(AN_REG[x[1]] && x[2] !== "ok" && !PASTG && anOk(x) ? '<button class="go" onclick="openAn(' + i + ')">案を見て承認する</button>' : '') + '<button class="go" onclick="go(\'' + x[6] + '\')">記録の画面を開く</button><button onclick="$(\'mb\').classList.remove(\'on\')">とじる</button>';
   $("mb").classList.add("on");
 }
 async function type(el, t, ms, cur){ for (let i = 1; i <= t.length; i++){ el.innerHTML = esc(t.slice(0, i)) + (cur ? '<span class="cur"></span>' : ''); await sleep(ms); } el.textContent = t; }
@@ -463,7 +530,7 @@ async function aiText(P){
   let a = null; try { const c = JSON.parse(localStorage.getItem("isoKanseiAI") || "null"); if (c && Date.now() - c.ms < 12 * 3600e3) a = c.v; } catch(e){}
   if (!a){ try { const d = await db.collection("isoSettings").doc("kanseiAI").get(); a = d.exists ? d.data() : {}; localStorage.setItem("isoKanseiAI", JSON.stringify({ ms:Date.now(), v:a })); } catch(e){ a = {}; } }
   let t, s, at;
-  if (a && a.text){ t = a.text; s = a.sub || ""; at = a.at ? "AI　" + a.at + " 更新" : "AI"; }
+  if (a && a.text){ t = a.text; s = a.sub || ""; at = a.at ? "自動　" + a.at + " 更新" : "自動"; }
   else { [t, s] = autoTop(P); at = "記録から自動"; }
   $("aiAt").textContent = at; await type($("aiT"), t, 45, true); await type($("aiS"), s, 16);
 }
@@ -487,7 +554,7 @@ function saveSummary(P, pct, fy){
 async function main(force){
   let D; try { D = await loadData(force); } catch(e){ $("readAt").textContent = "読み込めませんでした。通信を確かめて、開き直してください。"; return; }
   HK = await loadHakari();
-  const B = build(D.data), { P, fy, isPast, fyNow, mrRec } = B; PS = P;
+  const B = build(D.data), { P, fy, isPast, fyNow, mrRec } = B; PS = P; RG = (D.data[12] || []).filter(x => !x.draft); FYG = fy; PASTG = isPast;
   const W = { ok:1, half:.5, no:0 }, pct = Math.round(P.reduce((a, x) => a + W[x[2]], 0) / P.length * 100);
   const t0 = new Date(D.ms); $("readAt").textContent = "状況は " + t0.getHours() + ":" + String(t0.getMinutes()).padStart(2, "0") + " に読んだもの";
   $("nOk").textContent = P.filter(x => x[2] === "ok").length; $("nMid").textContent = P.filter(x => stK(x) === "mid").length; $("nWt").textContent = P.filter(x => stK(x) === "wait").length; $("pctS").textContent = P.length + "個のうち" + P.filter(x => x[2] === "ok").length + "個"; $("nNo").textContent = P.filter(x => x[2] === "no").length;
@@ -502,5 +569,8 @@ async function main(force){
   if (!MR_TRY && !isPast) saveSummary(P, pct, fy);   /* 版 12/30-1：練習と、終わった年度を見たときは、スタック用のまとめを書かない */
   if (!MR_TRY && !isPast) try { localStorage.setItem("isoKanseiPct", JSON.stringify({ ms:Date.now(), pct, ok:P.filter(x => x[2] === "ok").length, n:P.length, mid:P.filter(x => stK(x) === "mid").map(x => x[1]), no:P.filter(x => stK(x) === "no").map(x => x[1]) })); } catch(e){}
 }
-main(false);
+/* 版 1/2-4：完成図のボタンから記録の画面へ行って戻ったときは、必ず読み直す（前は半日前の記録のままで、色が変わらなかった） */
+let BACK = false; try { BACK = sessionStorage.getItem("kanseiBack") === "1"; sessionStorage.removeItem("kanseiBack"); } catch(e){}
+main(BACK);
+window.addEventListener("pageshow", ev => { if (ev.persisted){ let b = false; try { b = sessionStorage.getItem("kanseiBack") === "1"; sessionStorage.removeItem("kanseiBack"); } catch(e){} if (b) main(true); } });
 </script></body></html>

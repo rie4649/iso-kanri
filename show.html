@@ -801,7 +801,6 @@ const PAGES = [
   { key:"corrective", ch:5, icon:"🛠", name:"是正処置", render: renderCorrective },
   { key:"hokokusho", ch:5, icon:"📗", name:"環境報告書（年1回）", render: renderHokokusho },   /* 版 12/30-7 */
   { key:"donation", ch:6, icon:"🤝", name:"地域貢献", purpose:"donation", render: renderDonation },
-  { key:"seika", ch:7, icon:"🏆", name:"できたこと（数字で見る）", render: renderSeika },
   { key:"renshu", ch:7, icon:"🎤", name:"審査の練習（よく聞かれること）", render: renderRenshu },
   { key:"shinsa", ch:7, icon:"🔎", name:"審査モード（すぐさがす）", render: renderShinsa },
   { key:"isoMap", ch:7, icon:"🗺️", name:"規格マップ（ISO14001の項目と証拠）", render: renderIsoMap },
@@ -811,8 +810,8 @@ const PAGES = [
 /* 見せる相手ごとのコース(表紙で選ぶ) */
 /* 監査・視察・行政で中身は同じ(コース分けはしない)。いつも全ページを同じ順番で見せる */
 const COURSES = {
-  all:   { name:"環境への取り組み", sub:"全ページ", keys:null, skip:["renshu","seika"] },
-  uchi:  { name:"ISO管理の中だけ", sub:"審査の練習・できたこと", keys:["renshu","seika"] }   // 版 12/12-14：できたこと(数字で見る)もISO管理の中だけに   // 版 12/12-8：審査の練習は、見せる側(目次・◀▶)に出さない。ISO管理のメニューから開く
+  all:   { name:"環境への取り組み", sub:"全ページ", keys:null, skip:["renshu"] },
+  uchi:  { name:"ISO管理の中だけ", sub:"審査の練習", keys:["renshu"] }   // 版 12/12-14：できたこと(数字で見る)もISO管理の中だけに   // 版 12/12-8：審査の練習は、見せる側(目次・◀▶)に出さない。ISO管理のメニューから開く
 };
 let course = "all";
 function coursePages(){ const c = COURSES[course]; return c.keys ? PAGES.filter(p => c.keys.includes(p.key)) : PAGES.filter(p => !(c.skip||[]).includes(p.key)); }
@@ -862,7 +861,7 @@ async function renderCover(p){
     '</div></div></div>'+
     '<div class="ebt">'+b("#4c1d95", "annai", "co", "会社案内", 1.35)+b("#1d4ed8", "dash", "eye", "ひと目で<br>見るまとめ", 1.5)+b("#15803d", "toc", "book", "環境への<br>取り組み", 1.65)+b("#ea580c", "tsunagari", "link", "アプリの<br>つながり", 1.8)+'</div>'+
     '<div class="erx er" id="eF" style="animation-delay:2.1s"><div class="eh"><i></i>受信中<span>現場のいま</span><em id="eCnt"></em></div><div class="etl" id="eTl"></div></div>'+   // 版 12/13-10：4つ並べて、今の1つが光る
-    '<div class="ever">版 12/30-9</div></div>';
+    '<div class="ever">版 1/2-1</div></div>';
 }
 /* 版 12/14-3：関根レーダー(公開シートを読むだけ。確認ずみは変更管理記録で見分ける：端末に3時間覚えたものを使う) */
 async function radarNews(){
@@ -1108,43 +1107,7 @@ function rsList(){
   return l.filter(v => (!rs.ch || v.x.no.split(".")[0] === rs.ch) && (!rs.only || !ok[v.id]));
 }
 /* 版 12/11-20：できたことを数字で見る。記録から数えられる数字だけを出す(推測の数字は出さない)。読み込みは col のキャッシュ(1日1回) */
-async function renderSeika(p){
-  const nowFy = curFy(), y0 = Number(nowFy.slice(0, 4)), prevFy = (y0 - 1)+"-"+y0;
-  const inFy = (v, fy) => { const t = typeof v === "number" ? tsOf(v) : String(v || ""); return t.length >= 7 && fyOf(t.slice(0, 7)) === fy; };
-  const D = [["安全衛生パトロール","safetyPatrols","date"],["クリーン度チェック","cleanlinessChecks","date"],["騒音チェック","noiseChecks","date"],["水質検査","waterTests","date"],["教育訓練・定期テスト","trainingRecords","date"],
-    ["圧縮機の点検","compressorInspections","date"],["フロンの点検","freonRecords","date"],["軽油の記録","dieselRecords","yearMonth"],["ライフライン","lifelineRecords","yearMonth"],["是正処置","isoCorrectives","date"],["内部監査","isoAudits","date"],["地域貢献・行事","isoEvents","date"],["金属拾い上げ","metalRecords","date"]];
-  const data = await Promise.all(D.map(d => col(d[1]).catch(() => [])));
-  const [acks, quiz, regs, cust] = await Promise.all([col("isoAcks").catch(() => []), col("isoQuizLog").catch(() => []), col(ISO_REG_COL).catch(() => []), col("isoCustMonthly").catch(() => [])]);
-  const cnt = fy => D.map((d, i) => ({ n: d[0], c: data[i].filter(x => inFy(x[d[2]] || x.date, fy)).length }));
-  const now = cnt(nowFy), prev = cnt(prevFy), regN = fy => regs.filter(x => !x.draft && inFy(x.date || x.recDate, fy)).length;
-  const totN = now.reduce((a, x) => a + x.c, 0) + regN(nowFy), totP = prev.reduce((a, x) => a + x.c, 0) + regN(prevFy);
-  const ackN = acks.reduce((a, x) => a + Object.values(x.acks || {}).filter(v => inFy(v.ms, nowFy)).length, 0), ackP = new Set(acks.flatMap(x => Object.keys(x.acks || {}))).size;
-  const qz = quiz.filter(x => inFy(x.ms, nowFy) && x.choice != null), qzOk = qz.filter(x => x.ok).length, qzP = new Set(qz.map(x => x.staff)).size;
-  const custN = cust.filter(x => inFy(x.id, nowFy)).length;
-  let live = []; try { live = await isoMapLive(window.ISO_MAP || []); } catch(e){}
-  const sc = live.filter(v => ["ok","wa","ng"].includes(v.lv)), health = sc.length ? Math.round(sc.reduce((a, v) => a + (v.lv === "ok" ? 1 : v.lv === "wa" ? 0.5 : 0), 0) / sc.length * 100) : null;
-  const M = window.ISO_MAP || [], ev = M.filter(x => x.st === "◎").length, auto = M.filter(x => (x.src || []).length).length;
-  // 毎月の記録がそろった月(今年度の終わった月)
-  const months = []; for (let d = new Date(y0, 7, 1); d < new Date(new Date().getFullYear(), new Date().getMonth(), 1); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(d.getFullYear()+"-"+String(d.getMonth() + 1).padStart(2, "0"));
-  const mon = [[0, "date", 1], [1, "date", 2], [2, "date", 1], [7, "yearMonth", 1], [8, "yearMonth", 1]];
-  const full = months.filter(m => mon.every(([i, f, need]) => data[i].filter(x => String(x[f] || "").startsWith(m)).length >= need)).length;
-  const big = (icon, t, v, sub, col2) => '<div style="background:#fff;border:2px solid #dbe3ee;border-radius:16px;padding:14px 16px;"><div style="font-weight:800;color:#1e3a5f;">'+(icon ? icon+' ' : '')+t+'</div><div style="font-size:40px;font-weight:900;color:'+(col2 || "#1e3a5f")+';line-height:1.2;">'+v+'</div><div style="font-size:13.5px;color:#475569;line-height:1.6;">'+sub+'</div></div>';
-  return await head(p, fyLabel(nowFy)+"・記録から自動で数えています") +
-    '<div class="purpose">ISO管理アプリで<b>できたこと</b>を、記録から<b>自動で数えた数字</b>です。会社の中でも外でも、このまま見せて説明できます。（数えられないものは出していません）</div>'+
-    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 14px;">'+
-      big("", "しくみの稼働率", health != null ? health+'<small style="font-size:18px;">%</small>' : "—", "規格の項目のうち、決めたとおりに記録が続いている割合", health >= 80 ? "#15803d" : health >= 60 ? "#b45309" : "#b91c1c")+
-      big("📝", "アプリで残した記録", totN+'<small style="font-size:18px;">件</small>', "今年度。紙で書けば約"+totN+"枚分"+(totP ? "<br>前の年度 1年で "+totP+"件" : ""))+
-      big("🔎", "審査ですぐ出せる証拠", ev+'<small style="font-size:18px;"> / '+M.length+'項目</small>', "規格マップで、押すだけで証拠が開く項目", "#15803d")+
-      big("", "仕事から自動で来る証拠", auto+'<small style="font-size:18px;">項目</small>', "現場のアプリ（点検ラクラク・電話依頼など）から、入力なしで集まる")+
-      big("✅", "記録がそろった月", months.length ? full+'<small style="font-size:18px;"> / '+months.length+'か月</small>' : "—", "パトロール・クリーン度（月2回）・騒音・軽油・ライフラインが全部そろった月", months.length && full === months.length ? "#15803d" : "#b45309")+
-      big("👷", "現場の参加", (ackP + qzP)+'<small style="font-size:18px;">人</small>', "「確認しました」"+ackN+"回・ひとこと問題"+qz.length+"回"+(qz.length ? "（正解 "+Math.round(qzOk / qz.length * 100)+"%）" : ""))+
-    '</div>'+
-    '<div class="tw"><table class="t"><tr><th>記録</th><th>'+esc(fyLabel(nowFy))+'</th><th>'+esc(fyLabel(prevFy))+'（1年）</th></tr>'+
-      now.map((x, i) => '<tr><td>'+esc(x.n)+'</td><td class="c"><b>'+x.c+'</b></td><td class="c">'+prev[i].c+'</td></tr>').join("")+
-      '<tr><td>ISOの計画・台帳の記録</td><td class="c"><b>'+regN(nowFy)+'</b></td><td class="c">'+regN(prevFy)+'</td></tr>'+
-      '<tr><td>顧客対応（電話依頼から自動で数えた月）</td><td class="c"><b>'+custN+'</b></td><td class="c">—</td></tr></table></div>'+
-    '<div class="note" style="margin-top:6px;">「紙で書けば約○枚分」は、記録1件を紙1枚として数えています。今年度はまだ途中なので、前の年度より少なく見えることがあります。</div>';
-}
+/* 版 1/2-1：renderSeika（できたこと）はなくした。中身は「ひと目で見るまとめ」に入れた */
 async function renderRenshu(p){
   setTimeout(rsDraw, 0);
   const chs = ["","4","5","6","7","8","9","10"];
@@ -1398,6 +1361,21 @@ async function renderDash(p){
     const lit = {}; dr.filter(x => ms.includes(String(x.yearMonth || ""))).forEach(x => { const v = x.totalLiters != null ? Number(x.totalLiters) : (x.vehicles || []).reduce((a, b) => a + (Number(b.liters) || 0), 0); lit[x.yearMonth] = (lit[x.yearMonth] || 0) + (v || 0); });
     const both = ms.filter(m => byM[m] && lit[m]), per = both.length ? both.reduce((a, m) => a + lit[m], 0) / both.reduce((a, m) => a + byM[m], 0) : null;
     if (pick) card("n", "🚚 回収の件数（関根カレンダー）", num(pick, 0)+"件", fyLabel(fy)+"に「行けた」回収"+(per != null ? "<br>1回の回収あたりの軽油 <b>"+num(per, 1)+" L</b>（軽油と回収の両方がある "+both.length+"か月）" : ""), "https://rie4649.github.io/denwa-irai/calendar.html"); } catch(e){ console.warn(e); }
+  /* 版 1/2-1：「できたこと（数字で見る）」をなくして、ここにまとめた（ISOの完成度・アプリで残した記録・仕事から自動で来る証拠・現場の参加）。稼働率は完成図の完成度と重なるので出さない */
+  try {
+    if (!past){ let kp = null; try { kp = JSON.parse(localStorage.getItem("isoKanseiPct") || "null"); } catch(e){}
+      card(!kp ? "n" : kp.pct >= 100 ? "g" : (kp.no || []).length ? "y" : "g", "ISOの完成度", kp ? kp.pct+"%" : "完成図を開く", kp ? "21個のうち"+kp.ok+"個そろった"+((kp.no || []).length + (kp.mid || []).length ? "<br>まだ "+(kp.no || []).length+"・途中 "+(kp.mid || []).length : "") : "完成図を開くと、ここに出ます", "https://rie4649.github.io/iso-kanri/kansei.html"); cards.unshift(cards.pop()); }   /* 完成度は、いちばん前に出す */
+    const fyIn = v => { const t = typeof v === "number" ? tsOf(v) : String(v || ""); return t.length >= 7 && fyOf(t.slice(0, 7)) === fy; };
+    const L = [[sp,"date"],[cl,"date"],[nc,"date"],[wt,"date"],[tr,"date"],[fr,"date"],[dr,"yearMonth"],[co,"date"],[au,"date"],[ev,"date"],[await col("compressorInspections").catch(() => []),"date"],[await col("lifelineRecords").catch(() => []),"yearMonth"],[await col("metalRecords").catch(() => []),"date"]];
+    const regs = await col(ISO_REG_COL).catch(() => []);
+    const recN = L.reduce((a, [l, k]) => a + (l || []).filter(x => fyIn(x[k] || x.date)).length, 0) + regs.filter(x => !x.draft && fyIn(x.date || x.recDate)).length;
+    card("g", "アプリで残した記録", num(recN, 0)+"件", fyLabel(fy)+"。紙で書けば約"+num(recN, 0)+"枚分", "trends");
+    const M = window.ISO_MAP || [], auto = M.filter(x => (x.src || []).length).length;
+    if (M.length) card("g", "仕事から自動で来る証拠", auto+"項目", "点検ラクラク・電話依頼などから、入力なしで集まる（規格マップ）", "isoMap");
+    const [acks, quiz] = await Promise.all([col("isoAcks").catch(() => []), col("isoQuizLog").catch(() => [])]);
+    const ackN = acks.reduce((a, x) => a + Object.values(x.acks || {}).filter(v => fyIn(v.ms)).length, 0), qz = quiz.filter(x => fyIn(x.ms) && x.choice != null), ppl = new Set(acks.flatMap(x => Object.keys(x.acks || {})).concat(qz.map(x => x.staff))).size;
+    card(ppl ? "g" : "n", "現場の参加", ppl+"人", "「確認しました」"+ackN+"回・ひとこと問題"+qz.length+"回"+(qz.length ? "（正解 "+Math.round(qz.filter(x => x.ok).length / qz.length * 100)+"%）" : ""), "training");
+  } catch(e){ console.warn("dash seika", e); }
   /* 版 12/22-1：並びを「会社のいま → 記録の状況（まん中）→ 毎月の記録 → この数字はどこから（いちばん下）」に */
   DASH_SRC_LATER = true; window._dashSrc = ""; let facts = "";
   try { facts = await dashFacts(lim.length, dr, past ? fy : ""); } finally { DASH_SRC_LATER = false; }

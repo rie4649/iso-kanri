@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>写真をAIに見てもらう | ISO管理</title>
+<title>写真で下書きを作る | ISO管理</title>
 <link rel="stylesheet" href="biz.css">
 <style>
   body { background:#eef2f7; }
@@ -53,8 +53,8 @@
 <body>
 <header class="bz">
   <button class="back" onclick="location.href='index.html'">← ISO管理に戻る</button>
-  <div><h1>📷 写真をAIに見てもらう<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/17-1</span></h1>
-  <div class="sub">撮るだけで、AIが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
+  <div><h1>写真で下書きを作る<span style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 1/2-4</span></h1>
+  <div class="sub">撮るだけで、アプリが下書きを作ります。保存するのは、人が確かめて「これでよい」を押したときだけです</div></div>
 </header>
 <div class="wrap">
   <div class="modes" id="modes">
@@ -72,9 +72,9 @@
     <div id="pv"><img id="pvImg" alt="撮った写真"></div>
     <input class="hint" id="hint" placeholder="">
     <button type="button" id="ltrBtn" onclick="(function(){var h=document.getElementById('hint');if(!/^レター/.test(h.value))h.value='レター '+h.value;h.focus();})()" style="margin-top:6px;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid #1e3a5f;background:#fff;color:#1e3a5f;cursor:pointer;">✉️ レター（郵送・FAXの案内）として関根レーダーに入れる</button>
-    <div class="row"><button class="btn main" id="goBtn" disabled>🤖 AIに見てもらう</button></div>
+    <div class="row"><button class="btn main" id="goBtn" disabled>写真を見てもらう</button></div>
     <div class="note" id="logSt"></div>
-    <div class="note">写真はAIに見せたらすぐに捨て、どこにも残りません。人の顔・車のナンバー・人の名前は、答えに書かないようにしてあります。1日に3つ合わせて30枚まで使えます。</div>
+    <div class="note">写真は見てもらったらすぐに捨て、どこにも残りません。人の顔・車のナンバー・人の名前は、答えに書かないようにしてあります。1日に3つ合わせて30枚まで使えます。</div>
   </div>
 
   <div class="card" id="resCard" style="display:none;"></div>
@@ -86,7 +86,7 @@
       <label>スタックのアドレス</label><input id="sUrl" placeholder="https://stack-brain-….run.app">
       <label>通信キー</label><input id="sKey" type="password" placeholder="通信キー">
       <button class="btn ok" onclick="saveSet()">保存する</button>
-      <div class="note" style="margin-top:16px;">📒 <b>記録を残すスプレッドシート</b>（「関根レーダー」の「写真AIの記録」）のアドレスです。会社で1回入れれば、どの端末も使えます。写真は残さず、AIの答えと人が決めたものを文字で残します。</div>
+      <div class="note" style="margin-top:16px;">📒 <b>記録を残すスプレッドシート</b>（「関根レーダー」の「写真AIの記録」）のアドレスです。会社で1回入れれば、どの端末も使えます。写真は残さず、自動の答えと人が決めたものを文字で残します。</div>
       <label>記録のアドレス</label><input id="sLog" placeholder="https://script.google.com/macros/s/…/exec">
       <button class="btn ok" onclick="saveLog()">記録のアドレスを保存する</button>
     </div>
@@ -166,26 +166,26 @@ $("goBtn").onclick = ask;
 async function ask(){
   if (!mode){ toast("上の3つから、どれを見てもらうか選んでください"); return; }
   const s = getSet(); if (!s.key){ $("setBox").classList.add("open"); $("sUrl").value = s.url; toast("先にスタックの通信キーを入れてください"); return; }
-  const rc = $("resCard"); rc.style.display = "block"; rc.innerHTML = '<div class="wait"><i></i>AIが写真を見ています…（10〜20秒ほど）</div>'; $("goBtn").disabled = true;
+  const rc = $("resCard"); rc.style.display = "block"; rc.innerHTML = '<div class="wait"><i></i>写真を見ています…（10〜20秒ほど）</div>'; $("goBtn").disabled = true;
   rc.scrollIntoView({ behavior:"smooth", block:"start" });
   try {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 60000);
     const r = await fetch(s.url.replace(/\/+$/, "") + "/ai/photo", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ key:s.key, mode, image:img, hint:$("hint").value.trim() }), signal:ctl.signal });
     clearTimeout(tm); let j = null; try { j = await r.json(); } catch(e){}
-    if (!j || !j.ok){ rc.innerHTML = '<div class="err">⚠️ '+esc((j && j.reason) || (r.status === 429 ? "今日の回数の上限に達しました。明日また使えます。" : "AIにつながりませんでした（番号 " + r.status + "）"))+'</div>'; return; }
+    if (!j || !j.ok){ rc.innerHTML = '<div class="err">⚠️ '+esc((j && j.reason) || (r.status === 429 ? "今日の回数の上限に達しました。明日また使えます。" : "つながりませんでした（番号 " + r.status + "）"))+'</div>'; return; }
     last = j; show(j); logAnswer(j); if (j.mode === "metal") zukanSend(j);   /* 版 12/16-3：品名図鑑に自動で記録 */
   } catch(e){ rc.innerHTML = '<div class="err">⚠️ '+(e.name === "AbortError" ? "時間がかかりすぎたので止めました。もう一度ためしてください。" : "通信できませんでした。電波を確かめて、もう一度ためしてください。")+'</div>'; }
   finally { $("goBtn").disabled = !img; }
 }
 function show(j){
-  const r = j.result || {}, rc = $("resCard"), note = '<div class="ainote">🤖 '+esc(j.note || "AIの推測です。必ず目で確かめてから使ってください。")+'</div>', left = j.left != null ? '<div class="left">今日あと '+esc(j.left)+' 枚</div>' : '';
+  const r = j.result || {}, rc = $("resCard"), note = '<div class="ainote">🤖 '+esc(j.note || "自動で出した推測です。必ず目で確かめてから使ってください。")+'</div>', left = j.left != null ? '<div class="left">今日あと '+esc(j.left)+' 枚</div>' : '';
   if (j.mode === "doc"){
     const F = r.fields || {}, uns = r.unsure || [], keys = DOC_KEYS.filter(k => k in F).concat(Object.keys(F).filter(k => !DOC_KEYS.includes(k)));
     const empty = !Object.values(F).some(v => String(v ?? "").trim());   /* 版 12/15-1：全部の欄が空＝書類が写っていない */
     const noDoc = empty ? '<div style="background:#fff7ed;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:8px 0 10px;font-size:15px;line-height:1.7;color:#7c2d12;"><b>📄 書類が写っていないようです</b><br>文字が読めませんでした。書類なら、明るい所で、書類全体が入るように撮り直してください。<br>金属なら、上の「<a href="#" onclick="setMode(\'metal\');return false;" style="color:#c2410c;font-weight:800;">金属を見分ける</a>」を選んで、もう一度見てもらってください。</div>' : '';
     rc.innerHTML = '<h2>📄 読み取った中身</h2>' + note + noDoc + '<span class="kind">'+esc(r.kind || "書類")+'</span>'+
       '<div class="fl">'+(keys.length ? keys : DOC_KEYS.slice(0, 5)).map(k => '<label>'+esc(k)+(uns.includes(k) ? " ⚠️" : "")+'</label><input data-k="'+esc(k)+'" value="'+esc(F[k] ?? "")+'"'+(uns.includes(k) ? ' class="unsure"' : '')+'>').join("")+'</div>'+
-      (uns.length ? '<div class="note">⚠️ の項目は、AIが読みにくかったところです。写真と見くらべて直してください。</div>' : '')+
+      (uns.length ? '<div class="note">⚠️ の項目は、読みにくかったところです。写真と見くらべて直してください。</div>' : '')+
       '<div class="row"><button class="btn sub" onclick="copyDoc()">📋 写す（台帳にはり付ける）</button><button class="btn ok" onclick="saveDoc()">✅ これでよい・下書きに残す</button></div>' + left;
   } else if (j.mode === "metal"){
     const C = r.candidates || [];
@@ -194,7 +194,7 @@ function show(j){
       '<div id="zkSt" style="font-size:12.5px;color:#64748b;text-align:right;margin:6px 0 0;"></div>'+'<div class="pkw"><b>確かめたら、何だったかを押してください（記録に残ります）</b><div class="pks">'+C.map(c => '<button class="pk" data-n="'+esc(c.name)+'" onclick="metalPick(this.dataset.n)">'+esc(c.name)+'</button>').join("")+'<button class="pk" data-n="__other" onclick="metalPick(\'__other\')">ほかの品目</button><button class="pk" data-n="わからない" onclick="metalPick(\'わからない\')">わからない</button></div></div><div style="margin-top:8px;text-align:right;"><a href="kinzoku-kiroku.html" style="color:#1F3A5F;font-weight:700;">📒 品名図鑑の記録を見る ›</a></div>' + left;
   } else {
     const N = r.notes || [];
-    rc.innerHTML = '<h2>🦺 気づきの候補</h2>' + note + (N.length ? '<div class="note" style="margin-top:0;">パトロールの記録に入れたいものに ✓ を付けてください。</div>' + N.map((n, i) => '<label class="nt"><input type="checkbox" data-i="'+i+'"'+(n.level !== "よい" ? " checked" : "")+'><span class="lvb '+esc(n.level || "")+'">'+esc(n.level || "")+'</span><div>'+esc(n.what || "")+'<small>'+esc(n.where || "")+'</small></div></label>').join("") : '<div class="tips">AIは気になるところを見つけませんでした。</div>')+
+    rc.innerHTML = '<h2>🦺 気づきの候補</h2>' + note + (N.length ? '<div class="note" style="margin-top:0;">パトロールの記録に入れたいものに ✓ を付けてください。</div>' + N.map((n, i) => '<label class="nt"><input type="checkbox" data-i="'+i+'"'+(n.level !== "よい" ? " checked" : "")+'><span class="lvb '+esc(n.level || "")+'">'+esc(n.level || "")+'</span><div>'+esc(n.what || "")+'<small>'+esc(n.where || "")+'</small></div></label>').join("") : '<div class="tips">気になるところは見つかりませんでした。</div>')+
       (N.length ? '<div class="row"><button class="btn ok" onclick="toPatrol()">✅ 安全衛生パトロールの記録に入れる</button></div>' : '') + left;
   }
 }
@@ -251,7 +251,7 @@ async function doneDraft(id){ if (!confirm("台帳に入れ終わりましたか
 function toPatrol(){
   const N = (last && last.result && last.result.notes) || [], pick = [...document.querySelectorAll("#resCard .nt input:checked")].map(i => N[+i.dataset.i]).filter(Boolean);
   if (!pick.length){ toast("入れるものに ✓ を付けてください"); return; }
-  const txt = "【写真AIの気づき（人が確かめた）】\n" + pick.map(n => "・" + (n.level ? "［" + n.level + "］" : "") + n.what + (n.where ? "（" + n.where + "）" : "")).join("\n");
+  const txt = "【写真の気づき（人が確かめた）】\n" + pick.map(n => "・" + (n.level ? "［" + n.level + "］" : "") + n.what + (n.where ? "（" + n.where + "）" : "")).join("\n");
   logDecide("パトロールの記録へ：" + pick.map(n => n.what).join("／"));
   try { localStorage.setItem("isoPatrolDraft", JSON.stringify({ ms:Date.now(), text:txt })); } catch(e){}
   location.href = "index.html#sec=safety:add";

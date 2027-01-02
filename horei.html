@@ -44,7 +44,7 @@
 <body>
 
 <header>
-  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 12/30-1</span></h1>
+  <h1>⚖️ 法規制一覧<span class="appVer" style="font-size:11px;font-weight:normal;opacity:.65;margin-left:8px;">版 1/2-4</span></h1>
   <div class="sub">A-05の表から自動で並ぶ・改正は国のデータ（e-Gov法令API）から自動</div>
 </header>
 
@@ -406,7 +406,7 @@ function rdDraw(){
   const kk = x => x.kind === "法令の改正" ? "L" : "P";
   const L = RD.rows.filter(x => RD.tab === "new" ? !rdIsDone(x) : RD.tab === "done" ? rdIsDone(x) : kk(x) === RD.tab).slice(0, 40);
   box.innerHTML = '<div class="rdHd"><h2>📡 法令レーダー</h2><span class="rdN'+(N.length ? '' : ' z')+'">'+(N.length ? '新しい '+N.length+'件' : '新しいものはありません')+'</span><small>毎朝6時に国の窓口を自動で確認'+(last ? '　最新 '+esc(last) : '')+'</small></div>'+
-    '<div class="rdLead">関根商店に関係ある「法令の改正」「意見募集（これから変わりそうなこと）」だけを集めています。紫の文はAIの見立て（推測）なので、かならずリンク先で確かめてください。</div>'+
+    '<div class="rdLead">関根商店に関係ある「法令の改正」「意見募集（これから変わりそうなこと）」だけを集めています。紫の文はアプリの見立て（推測）なので、かならずリンク先で確かめてください。</div>'+
     '<div class="rdTabs">'+tabs.map(t => '<button class="'+(RD.tab === t[0] ? 'on' : '')+'" onclick="RD.tab=\''+t[0]+'\';rdDraw()">'+t[1]+'</button>').join("")+'</div>'+
     (L.length ? L.map((x, i) => { const d = rdIsDone(x), dn = RD.done[x.key];
       return '<div class="rdRow'+(d ? ' rdDone' : '')+'"><div class="rdK '+kk(x)+'">'+esc(x.kind)+'</div><div class="rdT">'+(x.area ? '<span class="rdLaw">'+esc(x.area)+'</span>' : '')+'<b>'+esc(x.title)+'</b>'+
